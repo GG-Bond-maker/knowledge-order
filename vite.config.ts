@@ -69,7 +69,6 @@ export default defineConfig({
             if (id.includes('echarts')) return 'vendor-echarts';
             if (id.includes('codemirror') || id.includes('@lezer')) return 'vendor-codemirror';
             if (id.includes('sql.js')) return 'vendor-sqljs';
-            if (id.includes('antd') || id.includes('@ant-design') || id.includes('rc-')) return 'vendor-antd';
             return 'vendor';
           }
           return undefined;

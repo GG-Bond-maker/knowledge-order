@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { loadContent } from './store/contentStore';
-import 'antd/dist/reset.css';
+import './styles/reset.css';
 import 'katex/dist/katex.min.css';
 import './styles/global.css';
 import './styles/pages.css';
