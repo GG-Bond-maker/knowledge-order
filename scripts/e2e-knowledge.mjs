@@ -83,7 +83,11 @@ if (imported) {
   await page.waitForTimeout(250);
   const sourceHref = await page.locator('.knowledge-source-banner a').getAttribute('href');
   const sourceText = await page.locator('.knowledge-source-banner a').innerText();
-  check('课程回链可用', sourceHref === '/course/python/chapter/python-1', sourceHref ?? '无');
+  check(
+    '课程回链可用',
+    Boolean(sourceHref && sourceHref.startsWith('/course/python/chapter/python-1')),
+    sourceHref ?? '无',
+  );
   check('课程回链显示课程标题', sourceText.includes('Python 数据分析基础'), sourceText);
 }
 

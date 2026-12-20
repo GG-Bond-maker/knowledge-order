@@ -782,7 +782,7 @@ function Feedback({ result, exercise }: { result: JudgeResult; exercise: Exercis
               </span>
             </div>
             <Link
-              to={`/course/${found.course.id}/chapter/${found.chapter.id}`}
+              to={`/course/${found.course.id}/chapter/${found.chapter.id}?lesson=${encodeURIComponent(found.lesson.id)}`}
               className="btn btn-sm btn-outline"
               style={{ whiteSpace: 'nowrap', fontSize: 12 }}
             >

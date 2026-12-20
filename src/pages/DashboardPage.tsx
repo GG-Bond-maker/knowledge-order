@@ -23,6 +23,7 @@ import { CourseIcon } from '../components/CourseIcon';
 import { CourseRoadmap } from '../components/CourseRoadmap';
 import { CourseProgressChart } from '../components/CourseProgressChart';
 import { dueExerciseIds } from '../store/reviewScheduler';
+import { latestReadingPosition } from '../utils/readingPosition';
 
 /** 每秒刷新的时钟（拆成独立组件，避免整页与图表 option 每秒重算） */
 function useClock() {
@@ -95,6 +96,38 @@ export function DashboardPage() {
   const masteryPct = stats.exercises ? (masteredTotal / stats.exercises) * 100 : 0;
 
   const learningTarget = useMemo(() => {
+    // 优先使用最近阅读位置（精确到小节），其次回退到最近学习/答题活动
+    const stored = latestReadingPosition();
+    const storedCourse = stored ? courseList.find((item) => item.id === stored.courseId) : undefined;
+    const storedChapter =
+      stored && storedCourse
+        ? storedCourse.chapters.find((item) => item.id === stored.position.chapterId)
+        : undefined;
+    if (stored && storedCourse && storedChapter) {
+      const chapterIdx = Math.max(
+        1,
+        storedCourse.chapters.findIndex((item) => item.id === storedChapter.id) + 1,
+      );
+      const chapterDone = storedChapter.exercises.filter(
+        (exercise) => state.mastery[exercise.id]?.lastCorrect,
+      ).length;
+      const chapterTotal = storedChapter.exercises.length;
+      const chapterPct = chapterTotal ? (chapterDone / chapterTotal) * 100 : 0;
+      const lessonId = storedChapter.lessons.some((l) => l.id === stored.position.lessonId)
+        ? stored.position.lessonId
+        : storedChapter.lessons[0]?.id;
+      return {
+        course: storedCourse,
+        chapter: storedChapter,
+        chapterIdx,
+        chapterDone,
+        chapterTotal,
+        chapterPct,
+        isResume: true,
+        lessonId,
+      };
+    }
+
     const latestActivity = [
       ...Object.values(state.lessons)
         .filter((lesson) => lesson.read)
@@ -137,6 +170,7 @@ export function DashboardPage() {
       chapterTotal,
       chapterPct,
       isResume: Boolean(latestActivity),
+      lessonId: undefined as string | undefined,
     };
   }, [courseList, state.lessons, state.mastery]);
 
@@ -582,7 +616,11 @@ export function DashboardPage() {
                     </div>
                   </div>
                   <Link
-                    to={`/course/${learningTarget.course.id}/chapter/${learningTarget.chapter.id}`}
+                    to={`/course/${learningTarget.course.id}/chapter/${learningTarget.chapter.id}${
+                      learningTarget.lessonId
+                        ? `?lesson=${encodeURIComponent(learningTarget.lessonId)}`
+                        : ''
+                    }`}
                     className="dash-btn dash-btn-primary dash-learning-action"
                     aria-label={`${learningTarget.isResume ? '继续学习' : '开始学习'} ${learningTarget.course.title} 第 ${learningTarget.chapterIdx} 章`}
                   >

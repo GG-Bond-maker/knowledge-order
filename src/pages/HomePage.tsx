@@ -7,6 +7,7 @@ import { dueExerciseIds } from '../store/reviewScheduler';
 import { TYPE_META } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
 import { usePyodideStage } from '../hooks/usePyodideStage';
+import { latestReadingPosition } from '../utils/readingPosition';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -73,6 +74,29 @@ export function HomePage() {
 
   // 上次研习进度推断
   const recentResume = useMemo(() => {
+    // 优先使用最近阅读位置（精确到小节），其次回退到最近标记已读的小节
+    const stored = latestReadingPosition();
+    if (stored) {
+      const storedCourse = courseList.find((c) => c.id === stored.courseId);
+      const storedChapter = storedCourse?.chapters.find((ch) => ch.id === stored.position.chapterId);
+      if (storedCourse && storedChapter) {
+        const lessonId = storedChapter.lessons.some((l) => l.id === stored.position.lessonId)
+          ? stored.position.lessonId
+          : storedChapter.lessons[0]?.id;
+        const chapterIdx = storedCourse.chapters.findIndex((ch) => ch.id === storedChapter.id);
+        return {
+          course: storedCourse,
+          chapter: storedChapter,
+          chapterIdx: chapterIdx >= 0 ? chapterIdx + 1 : 1,
+          progress: chapterProgress(storedChapter),
+          lessonId,
+          href: `/course/${storedCourse.id}/chapter/${storedChapter.id}${
+            lessonId ? `?lesson=${encodeURIComponent(lessonId)}` : ''
+          }`,
+        };
+      }
+    }
+
     const readLessons = Object.values(state.lessons).filter((l) => l.read);
     if (readLessons.length === 0) return null;
 
@@ -89,12 +113,19 @@ export function HomePage() {
     const chapter = course.chapters.find((ch) => ch.id === latest.chapterId) ?? course.chapters[0];
     const p = chapterProgress(chapter);
     const chapterIdx = course.chapters.findIndex((ch) => ch.id === chapter.id);
+    const lessonId = chapter.lessons.some((l) => l.id === latest.lessonId)
+      ? latest.lessonId
+      : chapter.lessons[0]?.id;
 
     return {
       course,
       chapter,
       chapterIdx: chapterIdx >= 0 ? chapterIdx + 1 : 1,
       progress: p,
+      lessonId,
+      href: `/course/${course.id}/chapter/${chapter.id}${
+        lessonId ? `?lesson=${encodeURIComponent(lessonId)}` : ''
+      }`,
     };
   }, [state.lessons, courseList]);
 
@@ -171,7 +202,7 @@ export function HomePage() {
             className="db-btn db-btn-primary"
             onClick={() => {
               if (recentResume) {
-                navigate(`/course/${recentResume.course.id}/chapter/${recentResume.chapter.id}`);
+                navigate(recentResume.href);
               } else {
                 navigate('/course/python-foundations-data');
               }
@@ -367,7 +398,7 @@ export function HomePage() {
           {recentResume ? (
             <>
               <Link
-                to={`/course/${recentResume.course.id}/chapter/${recentResume.chapter.id}`}
+                to={recentResume.href}
                 className="db-btn db-btn-primary"
                 aria-label={`继续学习 ${recentResume.chapter.title}`}
               >

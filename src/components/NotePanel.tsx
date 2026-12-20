@@ -136,8 +136,8 @@ export function NotesList({ notes }: { notes: Note[] }) {
             <Link
               to={
                 n.targetType === 'lesson'
-                  ? `/course/${n.courseId}/chapter/${n.chapterId}`
-                  : `/practice/${n.courseId}/${n.chapterId}`
+                  ? `/course/${n.courseId}/chapter/${n.chapterId}?lesson=${encodeURIComponent(n.targetId)}`
+                  : `/practice/${n.courseId}/${n.chapterId}?exercise=${encodeURIComponent(n.targetId)}`
               }
             >
               {n.courseId} / {n.chapterId}

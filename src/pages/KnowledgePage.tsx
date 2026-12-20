@@ -36,9 +36,10 @@ function draftFromEntry(entry: KnowledgeEntry): KnowledgeDraft {
 }
 
 function sourceHref(source: KnowledgeSource): string {
+  const target = source.targetId ? encodeURIComponent(source.targetId) : '';
   return source.kind === 'exercise'
-    ? `/practice/${source.courseId}/${source.chapterId}`
-    : `/course/${source.courseId}/chapter/${source.chapterId}`;
+    ? `/practice/${source.courseId}/${source.chapterId}${target ? `?exercise=${target}` : ''}`
+    : `/course/${source.courseId}/chapter/${source.chapterId}${target ? `?lesson=${target}` : ''}`;
 }
 
 function sourceLabel(source: KnowledgeSource, courses?: Course[]): string {

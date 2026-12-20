@@ -13,6 +13,7 @@ import { getCourses } from '../content';
 import { useContent } from '../store/contentStore';
 import { useStudyState } from '../store/studyState';
 import { resultHref, searchCourses, tokenize, TYPE_LABEL } from '../search/searchIndex';
+import { latestReadingPosition } from '../utils/readingPosition';
 import './search-palette.css';
 
 interface SearchPaletteProps {
@@ -78,17 +79,21 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
   );
 
   const quickLinks = useMemo<QuickLink[]>(() => {
+    const stored = latestReadingPosition();
     const latestRead = Object.values(state.lessons)
       .filter((l) => l.read)
       .sort((a, b) => (b.readAt ?? 0) - (a.readAt ?? 0))[0];
-    const resumeHref = latestRead
-      ? `/course/${latestRead.courseId}/chapter/${latestRead.chapterId}?lesson=${encodeURIComponent(latestRead.lessonId)}`
-      : '/course/python-foundations-data';
+    const resumeHref = stored
+      ? `/course/${stored.courseId}/chapter/${stored.position.chapterId}?lesson=${encodeURIComponent(stored.position.lessonId)}`
+      : latestRead
+        ? `/course/${latestRead.courseId}/chapter/${latestRead.chapterId}?lesson=${encodeURIComponent(latestRead.lessonId)}`
+        : '/course/python-foundations-data';
+    const hasResume = Boolean(stored || latestRead);
     return [
       {
         icon: '▶️',
-        label: latestRead ? '继续上次学习' : '从 Python 基础开始',
-        sub: latestRead ? '回到最近阅读的小节' : '推荐起点',
+        label: hasResume ? '继续上次学习' : '从 Python 基础开始',
+        sub: hasResume ? '回到上次阅读的小节' : '推荐起点',
         href: resumeHref,
       },
       { icon: '🗺️', label: '学习地图', sub: '12 个学科路线', href: '/learning-map' },

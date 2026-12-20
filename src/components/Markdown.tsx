@@ -15,6 +15,7 @@ import { WEB_CRAWLING_DIAGRAM_KINDS } from './diagrams/webCrawlingDiagramKinds';
 import { AttentionWorkbench } from './AttentionWorkbench';
 import { CrossEntropyLab } from './CrossEntropyLab';
 import { escapeHtml, sanitizeHref } from '../utils/markdownSafety';
+import { CodeBlock } from './CodeBlock';
 import {
   BizWorkflowDemo,
   FunnelDemo,
@@ -1136,11 +1137,7 @@ export function Markdown({ text, className }: MdProps) {
         case 'paragraph':
           return <p key={key}>{renderInlineWithBreaks(b.text, key)}</p>;
         case 'code':
-          return (
-            <pre key={key} data-lang={b.lang}>
-              <code>{b.code}</code>
-            </pre>
-          );
+          return <CodeBlock key={key} lang={b.lang} code={b.code} />;
         case 'list':
           return b.ordered ? (
             <ol key={key}>
@@ -1159,24 +1156,32 @@ export function Markdown({ text, className }: MdProps) {
           return <blockquote key={key}>{renderInlineWithBreaks(b.text, key)}</blockquote>;
         case 'table':
           return (
-            <table key={key}>
-              <thead>
-                <tr>
-                  {b.header.map((h, j) => (
-                    <th key={j}>{parseInline(h, `${key}-h${j}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {b.rows.map((r, j) => (
-                  <tr key={j}>
-                    {b.header.map((_, c) => (
-                      <td key={c}>{parseInline(r[c] ?? '', `${key}-${j}-${c}`)}</td>
+            <div
+              key={key}
+              className="table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="表格，可横向滚动"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {b.header.map((h, j) => (
+                      <th key={j}>{parseInline(h, `${key}-h${j}`)}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {b.rows.map((r, j) => (
+                    <tr key={j}>
+                      {b.header.map((_, c) => (
+                        <td key={c}>{parseInline(r[c] ?? '', `${key}-${j}-${c}`)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         case 'hr':
           return <hr key={key} />;
