@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { findSeries } from '../content/series';
 import { chapterProgress } from '../store/studyState';
+import { isLearningMapActive, isNavTargetActive, matchCourseRoute } from '../utils/navMatch';
 import type { Course } from '../types';
 import './llm-nav.css';
 
@@ -55,11 +56,23 @@ export function DomainNavGroup({
   );
 
   const isCourseActive = (c: Course) =>
-    activeMatch
-      ? activeMatch(pathname, c)
-      : pathname.includes(`/course/${c.id}`) || pathname.includes(`/practice/${c.id}`);
+    activeMatch ? activeMatch(pathname, c) : matchCourseRoute(pathname, c.id);
 
-  const anyActive = courses.some(isCourseActive) || Boolean(extraLink && pathname.includes(extraLink.to));
+  // 学习地图链接：/learning-map 默认属于 ai 学科，其余按 /learning-map/:domain 精确判断
+  const mapDomain = extraLink?.to.startsWith('/learning-map')
+    ? extraLink.to === '/learning-map'
+      ? 'ai'
+      : extraLink.to.split('/')[2]
+    : null;
+  const isExtraActive = (to: string) =>
+    isNavTargetActive(pathname, to) || Boolean(mapDomain && isLearningMapActive(pathname, mapDomain));
+
+  const anyActive = courses.some(isCourseActive) || Boolean(extraLink && isExtraActive(extraLink.to));
+
+  // 跳转进入本组课程或本学科地图时自动展开（用户手动折叠后不再被强行展开）
+  useEffect(() => {
+    if (anyActive) setOpen(true);
+  }, [anyActive]);
 
   /**
    * 按子系列分组（仅 useSeriesSubgroups 时使用）。
@@ -130,7 +143,10 @@ export function DomainNavGroup({
           {extraLink && (
             <NavLink
               to={extraLink.to}
-              className={({ isActive }) => `nav-sub-item nav-sub-map ${isActive ? 'active' : ''}`}
+              end
+              className={({ isActive }) =>
+                `nav-sub-item nav-sub-map ${isActive || isExtraActive(extraLink.to) ? 'active' : ''}`
+              }
             >
               <span className="nav-sub-dot" style={{ background: extraLink.color ?? '#7c5cff' }} />
               <span>{extraLink.label}</span>

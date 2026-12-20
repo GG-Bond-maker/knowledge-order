@@ -163,8 +163,10 @@ await page.screenshot({
   clip: { x: 0, y: 0, width: 300, height: 1080 },
 });
 
-// 6. 点击数据分析子课程能正常跳转
-await dataGroup.locator('.nav-sub-item').first().click();
+// 6. 点击数据分析子课程能正常跳转（学科分组顶部现在还有「学习地图」入口，需按课程项定位）
+const dataMapLinks = await dataGroup.locator('.nav-sub-map').count();
+check('数据分析分组包含学习地图入口', dataMapLinks === 1, `${dataMapLinks} 个`);
+await dataGroup.locator('.nav-sub-item').filter({ has: page.locator('.nav-sub-label') }).first().click();
 await page.waitForTimeout(1000);
 const url = page.url();
 check('点击子课程可跳转', url.includes('/course/'), url.replace(base, ''));

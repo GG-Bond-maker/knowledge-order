@@ -3,11 +3,12 @@
  */
 
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCourses, siteStats } from '../content';
 import { useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { chapterProgress, useStudyState } from '../store/studyState';
+import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
 import { PyodideStatus } from './PyodideStatus';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
@@ -18,6 +19,70 @@ export function AppLayout() {
   const navigate = useNavigate();
   const { courses, status, domains } = useContent();
   const courseList = useMemo(() => getCourses(), [courses, status]);
+
+  /* ─────────── 移动端抽屉与桌面端侧栏折叠 ─────────── */
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ko:sidebar-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerWasOpenRef = useRef(false);
+
+  // 路由变化时关闭移动端抽屉
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname, location.search]);
+
+  // 抽屉打开：锁定背景滚动、Esc 关闭、焦点移入侧栏；关闭后还原焦点
+  useEffect(() => {
+    if (!mobileNavOpen) {
+      if (drawerWasOpenRef.current) {
+        drawerWasOpenRef.current = false;
+        menuBtnRef.current?.focus();
+      }
+      return;
+    }
+    drawerWasOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    sidebarRef.current?.querySelector<HTMLElement>('.sidebar-brand')?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileNavOpen]);
+
+  // 从窄屏切回桌面宽度时自动收起抽屉
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 820px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) setMobileNavOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem('ko:sidebar-collapsed', next ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
 
   /** 各学科内部的课程展示顺序 */
   const DOMAIN_COURSE_ORDER: Record<string, string[]> = {
@@ -98,11 +163,8 @@ export function AppLayout() {
   // 大模型组是否应展开：只在本组课程页 或 「大模型学习地图」时展开
   // 注意：不能简单用 includes('/learning-map')，否则其他学科的路线图也会展开本组
   const isLlmActive =
-    llmCourses.some(
-      (c) => location.pathname.includes(`/course/${c.id}`) || location.pathname.includes(`/practice/${c.id}`),
-    ) ||
-    location.pathname === '/learning-map' ||
-    location.pathname === '/learning-map/ai';
+    llmCourses.some((c) => matchCourseRoute(location.pathname, c.id)) ||
+    isLearningMapActive(location.pathname, 'ai');
   const dueCount = useMemo(() => dueExerciseIds(state.mastery).length, [state.mastery]);
   const stats = useMemo(() => siteStats(), [courses, status]);
 
@@ -114,8 +176,20 @@ export function AppLayout() {
   );
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
+    <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      {mobileNavOpen && (
+        <div
+          className="sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+      <aside
+        id="app-sidebar"
+        ref={sidebarRef}
+        className={`sidebar ${mobileNavOpen ? 'open' : ''}`}
+        aria-label="课程导航"
+      >
         <Link to="/" className="sidebar-brand" style={{ textDecoration: 'none' }}>
           <div className="logo">ZX</div>
           <div>
@@ -142,13 +216,10 @@ export function AppLayout() {
           </NavLink>
           {/* 各学科：一级导航，下挂该学科的全部课程（通用渲染，新增学科无需改代码） */}
           {domainGroups.map(({ domain, courses: groupCourses }) => {
-            // 本组是否处于活跃状态：课程页 / 练习页 / 该学科的学习地图
+            // 本组是否处于活跃状态：课程页 / 练习页 / 该学科的学习地图（按路径分段精确匹配）
             const active =
-              groupCourses.some(
-                (c) => location.pathname.includes(`/course/${c.id}`) || location.pathname.includes(`/practice/${c.id}`),
-              ) ||
-              // 该学科有学习地图时，访问对应路线图也视为活跃（展开该组）
-              location.pathname === `/learning-map/${domain.id}`;
+              groupCourses.some((c) => matchCourseRoute(location.pathname, c.id)) ||
+              isLearningMapActive(location.pathname, domain.id);
             // 单门课程的学科直接平铺（如算法），避免多一层点击；
             // 但「论文导读」即使只有 1 门课也走分组，以显示学科名
             if (
@@ -189,19 +260,12 @@ export function AppLayout() {
                   domain.id === 'ai-native' ||
                   domain.id === 'ml'
                 }
-                extraLink={
-                  domain.id === 'mining'
-                    ? { to: '/learning-map/mining', label: '学习地图', tag: '路线', color: '#f59e0b' }
-                    : domain.id === 'ai-auto'
-                      ? { to: '/learning-map/ai-auto', label: '学习地图', tag: '路线', color: '#f97316' }
-                      : domain.id === 'quant'
-                        ? { to: '/learning-map/quant', label: '学习地图', tag: '路线', color: '#10b981' }
-                        : domain.id === 'paper'
-                          ? { to: '/learning-map/paper', label: '学习地图', tag: '路线', color: '#6366f1' }
-                          : domain.id === 'ai-native'
-                            ? { to: '/learning-map/ai-native', label: '学习地图', tag: '路线', color: '#8C1515' }
-                            : undefined
-                }
+                extraLink={{
+                  to: `/learning-map/${domain.id}`,
+                  label: '学习地图',
+                  tag: '路线',
+                  color: domain.color,
+                }}
               />
             );
           })}
@@ -264,7 +328,31 @@ export function AppLayout() {
         <header
           className={`topbar ${location.pathname === '/' || location.pathname === '/dashboard' ? 'topbar-dark' : ''}`}
         >
-          <div className="topbar-title">知序学院 · Knowledge Order</div>
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="topbar-menu-btn topbar-menu-btn-mobile"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="打开导航菜单"
+            aria-controls="app-sidebar"
+            aria-expanded={mobileNavOpen}
+          >
+            ☰
+          </button>
+          <button
+            type="button"
+            className="topbar-menu-btn topbar-menu-btn-desktop"
+            onClick={toggleSidebarCollapsed}
+            aria-label={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+            aria-controls="app-sidebar"
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+          >
+            {sidebarCollapsed ? '»' : '«'}
+          </button>
+          <Link to="/" className="topbar-title">
+            知序学院 · Knowledge Order
+          </Link>
 
           <div className="topbar-right">
             <span className="badge badge-blue">🔥 连续 {state.streakDays} 天</span>

@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════
    「大模型」一级导航（可展开分组）
+   深色侧栏专用样式：统一使用 --sidebar-* token
    ═══════════════════════════════════════════════ */
 
 .nav-group {
@@ -17,8 +18,8 @@
 }
 
 .nav-group-head.active {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
 }
 
 .nav-group-title {
@@ -31,7 +32,7 @@
 
 .nav-caret {
   font-size: 10px;
-  color: var(--text-3);
+  color: var(--sidebar-text-muted);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   margin-left: 2px;
 }
@@ -46,7 +47,7 @@
   gap: 2px;
   padding: 4px 0 6px 10px;
   margin-left: 8px;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--sidebar-border);
   animation: navExpand 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -71,7 +72,7 @@
 .nav-sub-group-title {
   font-size: 10px;
   font-weight: 700;
-  color: var(--text-3);
+  color: var(--sidebar-text-muted);
   letter-spacing: 0.6px;
   padding: 4px 8px 3px;
   text-transform: uppercase;
@@ -84,20 +85,20 @@
   padding: 6px 9px;
   border-radius: 7px;
   font-size: 12.5px;
-  color: var(--text-2);
+  color: var(--sidebar-text);
   text-decoration: none;
   transition: background 0.14s, color 0.14s;
   position: relative;
 }
 
 .nav-sub-item:hover {
-  background: #f2f5fb;
-  color: var(--text);
+  background: var(--sidebar-hover);
+  color: var(--sidebar-active-text);
 }
 
 .nav-sub-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
   font-weight: 650;
 }
 
@@ -106,7 +107,7 @@
   height: 7px;
   border-radius: 50%;
   flex: 0 0 auto;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
 }
 
 .nav-sub-label {
@@ -117,12 +118,21 @@
   white-space: nowrap;
 }
 
+.nav-sub-item .progress-mini {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--sidebar-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .nav-sub-tag {
   font-size: 9.5px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #ede9fe;
-  color: #7c5cff;
+  background: rgba(124, 92, 255, 0.22);
+  border: 1px solid rgba(124, 92, 255, 0.38);
+  color: #c4b5fd;
   font-weight: 700;
 }
 
