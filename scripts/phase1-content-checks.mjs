@@ -442,6 +442,11 @@ export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATAS
       for (const e of ch.exercises) {
         if (e.type !== 'fill') continue;
         for (const blank of e.blanks ?? []) {
+          // 每个空必须是候选数组（string[][]），扁平字符串数组会在判分与「查看答案」时崩溃
+          if (!Array.isArray(blank)) {
+            b10Issues.push(`${e.id} 填空 blanks 必须是二维数组（每个空一个候选数组）：${short(blank)}`);
+            continue;
+          }
           for (const cand of blank) {
             if (typeof cand !== 'string') {
               b10Issues.push(`${e.id} 填空候选不是字符串：${short(cand)}`);

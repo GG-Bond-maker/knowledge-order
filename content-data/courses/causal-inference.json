@@ -380,7 +380,9 @@
           "difficulty": 2,
           "question": "在潜在结果框架中，观测到的结果变量 $Y$ 与潜在结果 $Y(1), Y(0)$ 及处理指示变量 $D \\in \\{0, 1\\}$ 之间的结合方程为：$Y = D \\cdot Y(1) + (1 - D) \\cdot$ ____。",
           "blanks": [
-            "Y(0)"
+            [
+              "Y(0)"
+            ]
           ],
           "explanation": "此即观测结果的一致性连接方程：当接受处理 D=1 时观测到 Y(1)；当未接受处理 D=0 时观测到 Y(0)，公式写作 Y = D * Y(1) + (1 - D) * Y(0)。",
           "relatedLessonId": "causal-inference-l1-2",
@@ -396,8 +398,12 @@
           "difficulty": 2,
           "question": "在因果关系的层级阶梯中，第一层关联的数学符号是 $P(Y|X)$，第二层主动干预引入的核心算子是____算子，记作 $P(Y | \\text{____}(X=x))$。",
           "blanks": [
-            "do",
-            "do"
+            [
+              "do"
+            ],
+            [
+              "do"
+            ]
           ],
           "explanation": "Judea Pearl 创立的因果代数中，主动外部物理干预被定义为 do 算子，记为 do(X=x)。",
           "relatedLessonId": "causal-inference-l1-5",
@@ -848,8 +854,12 @@
           "difficulty": 2,
           "question": "在潜在结果框架中，总体平均因果效应记作 ATE，其数学定义公式为数学期望：E[____ - ____]。",
           "blanks": [
-            "Y(1)",
-            "Y(0)"
+            [
+              "Y(1)"
+            ],
+            [
+              "Y(0)"
+            ]
           ],
           "explanation": "ATE = E[Y(1) - Y(0)]，度量接受处理潜在结果与对照潜在结果差值的全人群无条件期望。",
           "relatedLessonId": "causal-inference-l2-3",
@@ -865,8 +875,12 @@
           "difficulty": 2,
           "question": "SUTVA 假定包含两个核心支柱：第一是个体之间不存在____（溢出影响）；第二是每个处理水平均不存在____。",
           "blanks": [
-            "干扰",
-            "隐藏版本"
+            [
+              "干扰"
+            ],
+            [
+              "隐藏版本"
+            ]
           ],
           "explanation": "SUTVA 要求无干扰（No Interference / 无溢出）与无隐藏变体（No Hidden Variations of Treatment）。",
           "relatedLessonId": "causal-inference-l2-4",
@@ -1299,8 +1313,12 @@
           "difficulty": 2,
           "question": "在因果图结构 $A \\to B \\to C$ 中，节点 $B$ 处于____结构（填'链条'或'分叉'或'碰撞体'）；若在数据分析中对变量 $B$ 施加了条件控制，则变量 $A$ 与变量 $C$ 处于条件____状态（填'相关'或'独立'）。",
           "blanks": [
-            "链条",
-            "独立"
+            [
+              "链条"
+            ],
+            [
+              "独立"
+            ]
           ],
           "explanation": "A -> B -> C 属于链条结构（中介链），控制中间节点 B 后，信息传递被阻断，A 与 C 条件独立（A ⊥ C | B）。",
           "relatedLessonId": "causal-inference-l3-2",
@@ -1316,9 +1334,15 @@
           "difficulty": 2,
           "question": "在因果图结构 $A \\to C \\leftarrow B$ 中，节点 $C$ 称为____节点（英文原词是 Collider）；在默认不对 $C$ 进行控制时，$A$ 与 $B$ 相互____；一旦对 $C$ 施加了控制，$A$ 与 $B$ 就会被反常导通产生____关联。",
           "blanks": [
-            "碰撞体",
-            "独立",
-            "条件"
+            [
+              "碰撞体"
+            ],
+            [
+              "独立"
+            ],
+            [
+              "条件"
+            ]
           ],
           "explanation": "两箭头相向汇聚在 C 点，C 为碰撞体（Collider）。默认时路径阻断相互独立；控制 C 后路径被激活产生虚假的条件关联（Collider bias）。",
           "relatedLessonId": "causal-inference-l3-2",
@@ -1753,8 +1777,12 @@
           "difficulty": 2,
           "question": "在因果推断实验中，意向性分析的英文全称是____（填写大写缩写 ITT）；真实依从者平均因果效应的英文缩写是____（Complier Average Causal Effect）。",
           "blanks": [
-            "ITT",
-            "CACE"
+            [
+              "ITT"
+            ],
+            [
+              "CACE"
+            ]
           ],
           "explanation": "意向性分析为 Intention-to-Treat (ITT)；依从者平均因果效应为 Complier Average Causal Effect (CACE)。",
           "relatedLessonId": "causal-inference-l4-4",
@@ -1770,7 +1798,9 @@
           "difficulty": 3,
           "question": "在单向不依从试验中，若对照组依从率为 0，实验组依从率为 50%；测算得出的意向性效应 ITT 为 8 分，则真实依从者因果效应 CACE 为____分。",
           "blanks": [
-            "16"
+            [
+              "16"
+            ]
           ],
           "explanation": "依据 Wald 估计量公式：CACE = ITT_Y / ITT_D = 8 / (0.50 - 0.0) = 8 / 0.50 = 16 分。",
           "relatedLessonId": "causal-inference-l4-5",
@@ -2218,7 +2248,9 @@
           "difficulty": 2,
           "question": "计量经济学中证明多元回归偏回归系数等价于残差简单回归的著名正交投影定理被称为____定理（填写三个学者姓氏首字母连写的经典定理缩写 FWL 定理）。",
           "blanks": [
-            "FWL"
+            [
+              "FWL"
+            ]
           ],
           "explanation": "Frisch-Waugh-Lovell 定理在学术界与工业界通称为 FWL 定理。",
           "relatedLessonId": "causal-inference-l5-2",
@@ -2233,7 +2265,9 @@
           "difficulty": 2,
           "question": "若遗漏变量 $U$ 对结局的影响为负（$\\beta_2 < 0$），而处理变量 $D$ 与遗漏变量 $U$ 呈现负相关（$\\gamma_{UD} < 0$），根据遗漏变量公式，简略回归中 $D$ 的估计系数将发生____（填'向上正偏'或'向下负偏'）。",
           "blanks": [
-            "向上正偏"
+            [
+              "向上正偏"
+            ]
           ],
           "explanation": "依据符号相乘法则：负数乘以负数得正数（(-β_2) * (-γ_UD) > 0），偏误为正，因此估计量发生向上正偏（高估）。",
           "relatedLessonId": "causal-inference-l5-3",
@@ -2666,8 +2700,12 @@
           "difficulty": 1,
           "question": "由于倾向得分在数学上被严格定义为条件概率 $P(D=1|X)$，根据概率论公理，其数值取值范围严格介于____与____之间（填两个整数数字）。",
           "blanks": [
-            "0",
-            "1"
+            [
+              "0"
+            ],
+            [
+              "1"
+            ]
           ],
           "explanation": "作为概率，其取值范围严格属于开区间 (0, 1)。在满足正值性假定下不能取 0 或 1。",
           "relatedLessonId": "causal-inference-l6-1",
@@ -2683,8 +2721,12 @@
           "difficulty": 2,
           "question": "在因果推断前沿中，增广逆概率加权估计量被称为双重稳健估计量，其英文标准大写字母缩写是____估计量；它将逆概率加权与结局模型____（填'回归'或'聚类'）调整进行了有机融合。",
           "blanks": [
-            "AIPW",
-            "回归"
+            [
+              "AIPW"
+            ],
+            [
+              "回归"
+            ]
           ],
           "explanation": "AIPW（Augmented Inverse Probability Weighting）融合了 IPTW 逆概率加权与结果回归调整（Outcome Regression Adjustment）。",
           "relatedLessonId": "causal-inference-l6-6",
@@ -3133,8 +3175,12 @@
           "difficulty": 1,
           "question": "双重差分法在英文中全称为 Difference-in-Differences，标准英文首字母大写缩写是____；其最关键的因果识别前提公理称为____假定。",
           "blanks": [
-            "DID",
-            "平行趋势"
+            [
+              "DID"
+            ],
+            [
+              "平行趋势"
+            ]
           ],
           "explanation": "缩写为 DID，最核心的不可直接检验的前提假定为平行趋势假定（Parallel Trends Assumption）。",
           "relatedLessonId": "causal-inference-l7-1",
@@ -3150,7 +3196,9 @@
           "difficulty": 1,
           "question": "在 2x2 DID 经典回归模型中，处理组指示变量为 Treat，政策后时间指示变量为 Post，则衡量纯净因果处理效应的参数是变量 Treat 与 Post 的____项系数（填写两个汉字）。",
           "blanks": [
-            "交互"
+            [
+              "交互"
+            ]
           ],
           "explanation": "交互项 Treat * Post 的偏回归系数即为双重差分因果估计量。",
           "relatedLessonId": "causal-inference-l7-2",
@@ -3606,7 +3654,9 @@
           "difficulty": 2,
           "question": "在计量经济学前沿中，将传统多期 TWFE 回归分解为不同 2x2 DID 加权和并首次揭露负权重来源的著名定理是____分解定理（填写学者复合姓氏 Goodman-Bacon 分解）。",
           "blanks": [
-            "Goodman-Bacon"
+            [
+              "Goodman-Bacon"
+            ]
           ],
           "explanation": "Goodman-Bacon (2021) 提出的 Goodman-Bacon 分解定理彻底改变了多期 DID 的研究范式。",
           "relatedLessonId": "causal-inference-l8-3",
@@ -3621,7 +3671,9 @@
           "difficulty": 2,
           "question": "Callaway & Sant'Anna (2021) 稳健估计框架的核心微观因果参数记作 $ATT(g, t)$，其中参数 $g$ 代表受试个体首次接入处理的____时间（填写'队列'或'起始'），$t$ 代表观测评估的日历时间。",
           "blanks": [
-            "队列"
+            [
+              "队列"
+            ]
           ],
           "explanation": "g 代表 Group / Cohort（即个体首次被干预的批次/队列时间点）。",
           "relatedLessonId": "causal-inference-l8-4",
@@ -4071,8 +4123,12 @@
           "difficulty": 1,
           "question": "两阶段最小二乘法在统计学与计量经济学中的标准英文首字母大写缩写是____；在第一阶段回归中用于防御弱工具变量的核心检验统计量是____统计量。",
           "blanks": [
-            "2SLS",
-            "F"
+            [
+              "2SLS"
+            ],
+            [
+              "F"
+            ]
           ],
           "explanation": "缩写为 2SLS，排查弱工具变量的核心为第一阶段 F 统计量。",
           "relatedLessonId": "causal-inference-l9-3",
@@ -4088,7 +4144,9 @@
           "difficulty": 1,
           "question": "在 Angrist-Imbens 潜在结果工具变量模型中，由工具变量所识别的、针对依从者群体的因果效应被称为____平均处理效应（填写'局部'或'总体'），英文缩写为 LATE。",
           "blanks": [
-            "局部"
+            [
+              "局部"
+            ]
           ],
           "explanation": "LATE 全称为 Local Average Treatment Effect（局部平均处理效应）。",
           "relatedLessonId": "causal-inference-l9-2",
@@ -4525,8 +4583,12 @@
           "difficulty": 1,
           "question": "在断点回归中，用于决定个体是否落入处理门槛之内的基础连续变量被称为____变量（填'驱动'或'配对'），其英文术语为 Running Variable；断点回归设计的标准英文缩写是____。",
           "blanks": [
-            "驱动",
-            "RDD"
+            [
+              "驱动"
+            ],
+            [
+              "RDD"
+            ]
           ],
           "explanation": "基础连续变量称为驱动变量（Running / Forcing Variable），断点回归缩写为 RDD。",
           "relatedLessonId": "causal-inference-l10-1",
@@ -4542,7 +4604,9 @@
           "difficulty": 2,
           "question": "用于检验断点回归中驱动变量在门槛临界值处是否存在人为蓄意操纵、刷分作弊或自选择聚集的著名非参数密度断裂检验称为____检验（填写学者英文姓氏 McCrary 检验）。",
           "blanks": [
-            "McCrary"
+            [
+              "McCrary"
+            ]
           ],
           "explanation": "Justin McCrary (2008) 提出的 McCrary Sorting Test 是断点回归人为操纵排查的权威标准检验。",
           "relatedLessonId": "causal-inference-l10-4",
@@ -4991,7 +5055,9 @@
           "difficulty": 1,
           "question": "在合成控制法中，包含所有潜在未受干预、可供算法挑选以合成反事实克隆人的候选对照地区的集合被称为____池（填写'供体'或'对照'，英文术语为 Donor Pool）。",
           "blanks": [
-            "供体"
+            [
+              "供体"
+            ]
           ],
           "explanation": "未受干预的对照群体集合被称为供体池（Donor Pool）。",
           "relatedLessonId": "causal-inference-l11-2",
@@ -5007,7 +5073,9 @@
           "difficulty": 1,
           "question": "在合成控制法中，用于度量真实曲线与合成曲线拟合偏离程度的核心指标是预测均方根误差，其英文缩写全称为五个大写英文字母____（Root Mean Squared Prediction Error）。",
           "blanks": [
-            "RMSPE"
+            [
+              "RMSPE"
+            ]
           ],
           "explanation": "预测均方根误差缩写为 RMSPE（Root Mean Squared Prediction Error）。",
           "relatedLessonId": "causal-inference-l11-4",
@@ -5444,8 +5512,12 @@
           "difficulty": 1,
           "question": "面板数据（Panel Data）相比于纯截面数据，其最本质的结构特征是同时包含两个维度：____维度（跨不同个体）与____维度（跨不同时间步）。",
           "blanks": [
-            "截面",
-            "时间"
+            [
+              "截面"
+            ],
+            [
+              "时间"
+            ]
           ],
           "explanation": "面板数据由横截面维度（Cross-sectional）与时间序列维度（Time-series）二维嵌套构成。",
           "relatedLessonId": "causal-inference-l12-1",
@@ -5461,7 +5533,9 @@
           "difficulty": 1,
           "question": "在面板数据计量中，用于检验个体效应与解释变量是否外生独立、进而判定采用固定效应还是随机效应的检验称为____检验（填写学者英文姓氏 Hausman 检验）。",
           "blanks": [
-            "Hausman"
+            [
+              "Hausman"
+            ]
           ],
           "explanation": "Jerry Hausman (1978) 创立的 Hausman Specification Test 是面板模型选型的通用标准。",
           "relatedLessonId": "causal-inference-l12-4",
@@ -5898,8 +5972,12 @@
           "difficulty": 1,
           "question": "在现代反事实因果中介分析中，自然直接效应的英文缩写全称为四个大写英文字母____（Natural Direct Effect）；自然间接效应的英文缩写全称为____（Natural Indirect Effect）。",
           "blanks": [
-            "NDE",
-            "NIE"
+            [
+              "NDE"
+            ],
+            [
+              "NIE"
+            ]
           ],
           "explanation": "【中介效应核心概念】在 Pearl 的因果中介分析框架中：\n1. **自然直接效应（Natural Direct Effect, NDE）**：表示处理变量 T 从 0 变到 1 时，保持中介变量 M 冻结在其自然对照状态 M(0) 下，结果 Y 的期望变化量；\n2. **自然间接效应（Natural Indirect Effect, NIE）**：表示在保持处理变量 T 恒定为 1 的条件下，若中介变量 M 从 M(0) 变化至 M(1)，由于该中介通道传导所导致的 Y 期望变动量；\n【二者勾稽关系】在无交互项的线性模型下，总因果效应严格满足：$TE = NDE + NIE$。",
           "relatedLessonId": "causal-inference-l13-3",
@@ -5914,8 +5992,12 @@
           "difficulty": 2,
           "question": "心理学中著名的中介分析三步法由学者____与 Kenny 于 1986 年提出；用于评估中介效应对未测混杂抵御强度的经典非参数敏感性分析框架由哈佛大学教授 Kosuke ____ 等学者确立。",
           "blanks": [
-            "Baron",
-            "Imai"
+            [
+              "Baron"
+            ],
+            [
+              "Imai"
+            ]
           ],
           "explanation": "传统三步法由 Baron & Kenny 提出；现代敏感性分析框架由 Kosuke Imai 教授确立。",
           "relatedLessonId": "causal-inference-l13-2",
