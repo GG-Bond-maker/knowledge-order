@@ -273,7 +273,12 @@ export interface UnifiedRunResult {
 
 export async function runPythonSmart(
   code: string,
-  options: { setupCode?: string; timeoutMs?: number; namespace?: string } = {},
+  options: {
+    setupCode?: string;
+    timeoutMs?: number;
+    namespace?: string;
+    allowedModules?: string[];
+  } = {},
 ): Promise<UnifiedRunResult> {
   const kind = chooseRunner(`${options.setupCode ?? ''}\n${code}`);
 
@@ -285,6 +290,7 @@ export async function runPythonSmart(
     const r = await runInPyodide(fullCode, {
       namespace: options.namespace,
       timeoutMs: options.timeoutMs,
+      allowedModules: options.allowedModules,
     });
     return {
       ok: r.ok,

@@ -54,6 +54,20 @@ export { runSql } from './src/engine/sqlRunner.ts';
     'import.meta.env': JSON.stringify({ BASE_URL: publicBase, VITE_API_BASE: '/api' }),
   },
   external: ['sql.js', 'react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom'],
+  plugins: [
+    {
+      // Vite 的 `?worker` 导入在 Node 守卫里无法解析：替换为最小 stub（守卫不实际执行 Pyodide）
+      name: 'vite-worker-stub',
+      setup(b) {
+        b.onResolve({ filter: /\?worker$/ }, (args) => ({ path: args.path, namespace: 'worker-stub' }));
+        b.onLoad({ filter: /.*/, namespace: 'worker-stub' }, () => ({
+          contents:
+            'export default class WorkerStub { postMessage() {} terminate() {} addEventListener() {} removeEventListener() {} }',
+          loader: 'js',
+        }));
+      },
+    },
+  ],
 });
 
 const mod = await import(pathToFileURL(outFile).href);
