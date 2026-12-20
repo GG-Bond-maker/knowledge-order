@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCourses, siteStats } from '../content';
 import { useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
-import { chapterProgress, useStudyState } from '../store/studyState';
+import { chapterProgress, countMastered, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
 import { PyodideStatus } from './PyodideStatus';
 import { DomainNavGroup } from './DomainNavGroup';
@@ -168,7 +168,8 @@ export function AppLayout() {
   const dueCount = useMemo(() => dueExerciseIds(state.mastery).length, [state.mastery]);
   const stats = useMemo(() => siteStats(), [courses, status]);
 
-  const solvedCount = useMemo(() => Object.values(state.mastery).filter((m) => m.lastCorrect).length, [state.mastery]);
+  // 「已掌握」唯一口径：连续答对 ≥2 次
+  const masteredCount = useMemo(() => countMastered(state.mastery), [state.mastery]);
   const bookmarks = useMemo(() => Object.values(state.mastery).filter((m) => m.bookmarked).length, [state.mastery]);
   const wrongCount = useMemo(
     () => Object.values(state.mastery).filter((m) => m.everWrong && !m.lastCorrect).length,
@@ -312,7 +313,7 @@ export function AppLayout() {
           <div className="sidebar-section-title">概览</div>
           <div className="sidebar-summary">
             <div>
-              <strong>{solvedCount}</strong> / {stats.exercises} 题已掌握
+              <strong>{masteredCount}</strong> / {stats.exercises} 题已掌握
             </div>
             <div>
               连续打卡 <strong>{state.streakDays}</strong> 天 · 最长 {state.longestStreak} 天

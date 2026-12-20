@@ -2,38 +2,42 @@
  * Python 运行时状态指示器：点击可预加载。
  */
 
-import { useEffect, useState } from 'react';
-import { onPyodideStage, preloadPython } from '../engine/pyodideRunner';
+import { useState } from 'react';
+import { preloadPython } from '../engine/pyodideRunner';
+import { usePyodideStage } from '../hooks/usePyodideStage';
 import './PyodideStatus.css';
 
 export function PyodideStatus() {
-  const [stage, setStage] = useState('未加载');
-  const [loading, setLoading] = useState(false);
+  const { ready, failed, loading, label } = usePyodideStage();
+  const [preloading, setPreloading] = useState(false);
 
-  useEffect(() => onPyodideStage(setStage), []);
-
-  const ready = stage === '就绪';
-  const failed = stage === '加载失败';
+  const busy = preloading || loading;
 
   const onClick = async () => {
-    if (loading || ready) return;
-    setLoading(true);
+    if (busy || ready) return;
+    setPreloading(true);
     try {
       await preloadPython();
     } finally {
-      setLoading(false);
+      setPreloading(false);
     }
   };
 
   return (
     <button
-      className={`py-status ${ready ? 'ok' : failed ? 'fail' : loading ? 'loading' : ''}`}
+      className={`py-status ${ready ? 'ok' : failed ? 'fail' : busy ? 'loading' : ''}`}
       onClick={onClick}
-      title={ready ? 'Python 运行时就绪（numpy / pandas 可用）' : '点击预加载 Python 运行时'}
+      title={
+        ready
+          ? 'Python 运行时就绪（numpy / pandas 可用）'
+          : failed
+            ? '加载失败，点击重试'
+            : '点击预加载 Python 运行时'
+      }
       type="button"
     >
       <span className="dot" />
-      {ready ? 'Python 已就绪' : failed ? '加载失败，点击重试' : loading ? '加载 Python…' : '预加载 Python'}
+      {ready ? 'Python 已就绪' : failed ? '加载失败，点击重试' : busy ? label : '预加载 Python'}
     </button>
   );
 }

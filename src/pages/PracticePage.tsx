@@ -160,7 +160,7 @@ export function PracticePage() {
           </div>
           <div>
             <div className="stat-value">{solved}</div>
-            <div className="stat-label">本章已掌握 / {chapter.exercises.length}</div>
+            <div className="stat-label">本章已答对 / {chapter.exercises.length}</div>
           </div>
           <div>
             <div className="stat-value">{minutes}</div>
@@ -200,7 +200,7 @@ export function PracticePage() {
         </div>
         <div className="row">
           <span className="badge badge-blue">
-            已掌握 {solved}/{chapter.exercises.length}
+            已答对 {solved}/{chapter.exercises.length}
           </span>
           <span className="badge">
             本次正确 {correctCount} · 错误 {wrongCount}

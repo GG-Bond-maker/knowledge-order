@@ -149,7 +149,8 @@
 
 .dash-kpis {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  /* 9 张 KPI 卡固定 3 列（3×3），避免 8 列布局出现落单 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -1172,7 +1173,7 @@
 
 @media (max-width: 1400px) {
   .dash-kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .route-map-lanes {
@@ -1199,6 +1200,11 @@
 
   .dash-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 9 张卡在 2 列布局下最后一张横跨整行，避免落单 */
+  .dash-kpis > .dash-kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .dash-grid {

@@ -11,6 +11,7 @@ import type {
   CourseId,
   DailyStat,
   Exercise,
+  ExerciseMastery,
   KnowledgeEntry,
   KnowledgeSource,
   LessonProgress,
@@ -429,17 +430,39 @@ export function updatePlan(patch: Partial<StudyPlan>): void {
 
 /* ─────────────────── 派生指标（读取当前快照） ─────────────────── */
 
-/** 单题掌握度：连续答对 ≥2 次视为"已掌握" */
-export function isMastered(exerciseId: string): boolean {
-  const m = state.mastery[exerciseId];
+/**
+ * 「已掌握」唯一判定口径：同一题连续答对 ≥ 2 次。
+ *
+ * 全站所有「已掌握 / 掌握度 / 掌握率」指标必须通过本函数或其聚合 `countMastered` 计算，
+ * 不要直接读取 `lastCorrect`（`lastCorrect` 只表示「最近一次答对」，用于错题本与完成进度）。
+ */
+export function isMasteredRecord(m?: Pick<ExerciseMastery, 'consecutiveCorrect'> | null): boolean {
   return Boolean(m && m.consecutiveCorrect >= 2);
 }
 
-/** 单题是否已答对（章节进度的判定标准） */
+/** 单题掌握度（读取当前快照）：连续答对 ≥2 次视为"已掌握" */
+export function isMastered(exerciseId: string): boolean {
+  return isMasteredRecord(state.mastery[exerciseId]);
+}
+
+/** 统计已掌握题数（唯一口径，见 isMasteredRecord） */
+export function countMastered(mastery: Record<string, ExerciseMastery>): number {
+  let n = 0;
+  for (const m of Object.values(mastery)) {
+    if (isMasteredRecord(m)) n += 1;
+  }
+  return n;
+}
+
+/** 单题是否已答对（章节进度/完成度的判定标准，不等同于“已掌握”） */
 export function isSolved(exerciseId: string): boolean {
   return Boolean(state.mastery[exerciseId]?.lastCorrect);
 }
 
+/**
+ * 章节完成进度：按「已答对过的题 / 总题数」计算（不等同于「已掌握」）。
+ * 用于进度条、侧栏计数与学习地图解锁。
+ */
 export function chapterProgress(chapter: { exercises: { id: string }[] }): {
   done: number;
   total: number;

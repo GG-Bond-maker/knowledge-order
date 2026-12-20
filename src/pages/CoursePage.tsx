@@ -131,7 +131,7 @@ export function CoursePage() {
           <div className="course-loop-head">
             <span>学习闭环</span>
             <small>
-              当前 {totalRead}/{stats.lessons} 节已读 · {totalDone}/{stats.exercises} 题已掌握
+              当前 {totalRead}/{stats.lessons} 节已读 · {totalDone}/{stats.exercises} 题已答对
             </small>
           </div>
           <ol className="course-loop-list">
@@ -147,7 +147,7 @@ export function CoursePage() {
               <div>
                 <b>练：让错误暴露出来</b>
                 <p>
-                  本章 {nextChapter.exercises.length} 道分层题，当前已掌握 {nextChapterProgress.done}/
+                  本章 {nextChapter.exercises.length} 道分层题，当前已答对 {nextChapterProgress.done}/
                   {nextChapterProgress.total} 道。
                 </p>
               </div>

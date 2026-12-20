@@ -2,29 +2,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { getCourses, courseStats, siteStats } from '../content';
 import { useContent } from '../store/contentStore';
-import { chapterProgress, recentDays, useStudyState } from '../store/studyState';
+import { chapterProgress, countMastered, recentDays, useStudyState } from '../store/studyState';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { TYPE_META } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
-
-/** 学科分类切换标签 */
-const DOMAIN_TABS = [
-  { id: 'all', label: '全部学科', icon: '🌌' },
-  { id: 'ml', label: '机器学习', icon: '🧠' },
-  { id: 'python-track', label: 'Python 现代开发', icon: '🐍' },
-  { id: 'ai', label: '人工智能 · 大模型', icon: '🤖' },
-  { id: 'data-engineering', label: '数据工程与管道', icon: '🛠️' },
-  { id: 'ai-native', label: 'AI Native 软件工程', icon: '💻' },
-  { id: 'data', label: '数据分析与方法', icon: '📊' },
-  { id: 'mining', label: '数据挖掘与算法', icon: '⛏️' },
-  { id: 'quant', label: '量化金融工程', icon: '📈' },
-  { id: 'coding', label: '核心算法', icon: '⚡' },
-];
+import { usePyodideStage } from '../hooks/usePyodideStage';
 
 export function HomePage() {
   const navigate = useNavigate();
   const state = useStudyState();
   const { courses, status, source, domains } = useContent();
+  const py = usePyodideStage();
 
   const [activeDomain, setActiveDomain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,11 +26,27 @@ export function HomePage() {
     [domains],
   );
 
-  // 核心指标计算
-  const mastered = useMemo(
-    () => Object.values(state.mastery).filter((m) => m.lastCorrect).length,
-    [state.mastery],
-  );
+  // 学科筛选标签：由内容域数据动态生成（全部学科 + 12 学科），带课程数
+  const domainTabs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of courseList) {
+      const did = c.domainId ?? 'data';
+      counts.set(did, (counts.get(did) ?? 0) + 1);
+    }
+    const sorted = [...domains].sort((a, b) => a.order - b.order);
+    return [
+      { id: 'all', label: '全部学科', icon: '🌌', count: courseList.length },
+      ...sorted.map((d) => ({
+        id: d.id,
+        label: d.title,
+        icon: d.icon,
+        count: counts.get(d.id) ?? 0,
+      })),
+    ];
+  }, [domains, courseList]);
+
+  // 核心指标计算：「已掌握」统一走 countMastered（连续答对 ≥2 次）
+  const mastered = useMemo(() => countMastered(state.mastery), [state.mastery]);
   const masteryRate = useMemo(
     () => (stats.exercises > 0 ? (mastered / stats.exercises) * 100 : 0),
     [mastered, stats.exercises],
@@ -99,14 +103,9 @@ export function HomePage() {
     return courseList.filter((course) => {
       const cDomain = course.domainId ?? 'data';
 
-      // 学科过滤
-      if (activeDomain !== 'all') {
-        if (activeDomain === 'ai') {
-          // 大模型系列与 ai 域归并
-          if (cDomain !== 'ai' && !course.seriesId) return false;
-        } else if (cDomain !== activeDomain) {
-          return false;
-        }
+      // 学科过滤：严格按 domainId 精确匹配
+      if (activeDomain !== 'all' && cDomain !== activeDomain) {
+        return false;
       }
 
       // 关键词检索
@@ -136,9 +135,13 @@ export function HomePage() {
       <section className="dash-hero-banner" aria-label="仪表板主概览">
         <div className="dash-hero-content">
           <div className="dash-badge-row">
-            <span className="dash-chip dash-chip-live">
+            <span
+              className={`dash-chip dash-chip-sandbox is-${py.tone}`}
+              data-py-stage={py.stage}
+              title={`Pyodide 阶段：${py.stage}`}
+            >
               <span className="live-dot" aria-hidden="true" />
-              <span>WebAssembly 沙箱已就绪</span>
+              <span>{py.label}</span>
             </span>
             <span className="dash-chip">
               <span>📚 {courseList.length} 门体系化研习课程</span>
@@ -351,7 +354,7 @@ export function HomePage() {
             <div className="dash-resume-sub">
               {recentResume ? (
                 <span>
-                  本章已掌握 {recentResume.progress.done} / {recentResume.progress.total} 道习题 ({Math.round(recentResume.progress.ratio * 100)}%)
+                  本章已答对 {recentResume.progress.done} / {recentResume.progress.total} 道习题 ({Math.round(recentResume.progress.ratio * 100)}%)
                 </span>
               ) : (
                 <span>从 Python 解释器执行模型、变量堆指针到 NumPy/Pandas 真实业务全流程清洗</span>
@@ -440,20 +443,23 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* 学科分类 Tab 栏 */}
+        {/* 学科分类 Tab 栏（全部学科 + 各学科，含课程数） */}
         <div className="dash-domain-tabs" role="tablist" aria-label="学科分类筛选">
-          {DOMAIN_TABS.map((tab) => {
+          {domainTabs.map((tab) => {
             const isActive = activeDomain === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
                 role="tab"
                 aria-selected={isActive}
+                data-domain-tab={tab.id}
                 className={`dash-tab-btn ${isActive ? 'active' : ''}`}
                 onClick={() => setActiveDomain(tab.id)}
               >
-                <span>{tab.icon}</span>
+                <span aria-hidden="true">{tab.icon}</span>
                 <span>{tab.label}</span>
+                <span className="dash-tab-count">{tab.count}</span>
               </button>
             );
           })}
@@ -514,7 +520,7 @@ export function HomePage() {
                 </div>
 
                 <div className="dash-course-progress-row">
-                  <span>掌握进度 ({done}/{s.exercises})</span>
+                  <span>已答对进度 ({done}/{s.exercises})</span>
                   <span style={{ color: course.color || '#818cf8', fontWeight: 700 }}>
                     {Math.round(ratio * 100)}%
                   </span>

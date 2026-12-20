@@ -9,15 +9,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
-import { getCourses, courseStats, siteStats } from '../content';
+import { getCourses, siteStats } from '../content';
 import { useContent } from '../store/contentStore';
-import { overallAccuracy, recentDays, todayStr, useStudyState } from '../store/studyState';
+import {
+  isMasteredRecord,
+  overallAccuracy,
+  recentDays,
+  todayStr,
+  useStudyState,
+} from '../store/studyState';
 import { TYPE_META } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
 import { CourseRoadmap } from '../components/CourseRoadmap';
+import { CourseProgressChart } from '../components/CourseProgressChart';
 import { dueExerciseIds } from '../store/reviewScheduler';
 
-/** 每秒刷新的时钟 */
+/** 每秒刷新的时钟（拆成独立组件，避免整页与图表 option 每秒重算） */
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -25,6 +32,19 @@ function useClock() {
     return () => window.clearInterval(t);
   }, []);
   return now;
+}
+
+function DashboardClock() {
+  const now = useClock();
+  return (
+    <div className="dash-clock">
+      <span className="dash-clock-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>
+      <span className="dash-clock-date">
+        {now.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })} 星期
+        {WEEK[now.getDay()]}
+      </span>
+    </div>
+  );
 }
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -53,23 +73,26 @@ export function DashboardPage() {
   const courseList = useMemo(() => getCourses(), [content]);
   const stats = useMemo(() => siteStats(), [content]);
   const navigate = useNavigate();
-  const now = useClock();
 
-  const courseProgress = useMemo(
-    () =>
-      courseList.map((c) => {
-        const s = courseStats(c);
-        const done = c.chapters.reduce(
-          (acc, ch) => acc + ch.exercises.filter((e) => state.mastery[e.id]?.lastCorrect).length,
-          0,
-        );
-        return { course: c, done, total: s.exercises, pct: s.exercises ? (done / s.exercises) * 100 : 0 };
-      }),
-    [courseList, state.mastery],
-  );
+  // 已答对（完成进度）与已掌握（连续答对 ≥2，唯一口径）分开统计
+  const exerciseTotals = useMemo(() => {
+    let solved = 0;
+    let mastered = 0;
+    for (const c of courseList) {
+      for (const ch of c.chapters) {
+        for (const e of ch.exercises) {
+          const m = state.mastery[e.id];
+          if (m?.lastCorrect) solved += 1;
+          if (isMasteredRecord(m)) mastered += 1;
+        }
+      }
+    }
+    return { solved, mastered };
+  }, [courseList, state.mastery]);
 
-  const totalDone = courseProgress.reduce((s, c) => s + c.done, 0);
-  const totalPct = stats.exercises ? (totalDone / stats.exercises) * 100 : 0;
+  const totalSolved = exerciseTotals.solved;
+  const masteredTotal = exerciseTotals.mastered;
+  const masteryPct = stats.exercises ? (masteredTotal / stats.exercises) * 100 : 0;
 
   const learningTarget = useMemo(() => {
     const latestActivity = [
@@ -118,322 +141,276 @@ export function DashboardPage() {
   }, [courseList, state.lessons, state.mastery]);
 
   const days30 = useMemo(() => recentDays(30), [state]);
-  const today = state.daily[todayStr()];
-  const todayAttempts = today?.attempts ?? 0;
-  const dailyGoal = 20;
+  const todayKey = todayStr();
+  const today = state.daily[todayKey];
+  const todaySolved = today?.solved ?? 0;
+  const dailyGoal = Math.max(1, state.plan.dailyGoal || 20);
 
   const totalAttempts = Object.values(state.daily).reduce((s, d) => s + d.attempts, 0);
   const totalCorrect = Object.values(state.daily).reduce((s, d) => s + d.correct, 0);
-  const mastered = Object.values(state.mastery).filter((m) => m.consecutiveCorrect >= 2).length;
-  const bookmarks = Object.values(state.mastery).filter((m) => m.bookmarked).length;
   const dueToday = dueExerciseIds(state.mastery).length;
   const noteCount = Object.keys(state.notes ?? {}).length;
   const wrongPending = Object.values(state.mastery).filter((m) => m.everWrong && !m.lastCorrect).length;
   const activeDays = Object.values(state.daily).filter((d) => d.attempts > 0).length;
-  const riskCount = Object.values(state.mastery).filter((m) => m.consecutiveCorrect < 2).length;
+  // 待巩固：尚未达到「连续答对 ≥2 次」的习题数（含未作答）
+  const riskCount = Math.max(0, stats.exercises - masteredTotal);
   const minutes = Object.values(state.daily).reduce((s, d) => s + d.minutes, 0);
 
-  // ── 课程进度（横向柱状） ──
-  const courseOption = {
-    backgroundColor: 'transparent',
-    grid: { left: 96, right: 46, top: 8, bottom: 8 },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(10,26,48,0.94)',
-      borderColor: 'rgba(79,172,254,0.4)',
-      textStyle: { color: '#dff1ff', fontSize: 12 },
-      formatter: (p: { name: string; value: number; data: { done: number; total: number } }[]) => {
-        const d = p[0].data;
-        return `${p[0].name}<br/>已掌握 ${d.done} / ${d.total} 题<br/>完成度 <b>${p[0].value.toFixed(1)}%</b>`;
+  // ── 近 30 天学习曲线（面积折线） ──
+  const trendOption = useMemo(
+    () => ({
+      backgroundColor: 'transparent',
+      grid: { left: 40, right: 40, top: 34, bottom: 26 },
+      legend: {
+        data: ['作答次数', '正确率'],
+        top: 0,
+        textStyle: { color: '#8fb8e6', fontSize: 11 },
+        itemWidth: 12,
+        itemHeight: 8,
       },
-    },
-    xAxis: { type: 'value', max: 100, ...AXIS_STYLE, axisLabel: { ...AXIS_STYLE.axisLabel, formatter: '{value}%' } },
-    yAxis: {
-      type: 'category',
-      data: courseProgress.map((c) => c.course.title.slice(0, 6)),
-      ...AXIS_STYLE,
-      axisLabel: { ...AXIS_STYLE.axisLabel, color: '#bfe0ff', fontSize: 11 },
-    },
-    series: [
-      {
-        type: 'bar',
-        barWidth: 13,
-        showBackground: true,
-        backgroundStyle: { color: 'rgba(148,197,255,0.08)', borderRadius: 7 },
-        data: courseProgress.map((c) => ({
-          value: Number(c.pct.toFixed(1)),
-          done: c.done,
-          total: c.total,
-          itemStyle: {
-            borderRadius: 7,
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(10,26,48,0.94)',
+        borderColor: 'rgba(79,172,254,0.4)',
+        textStyle: { color: '#dff1ff', fontSize: 12 },
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: days30.map((d) => d.date.slice(5)),
+        ...AXIS_STYLE,
+        axisLabel: { ...AXIS_STYLE.axisLabel, fontSize: 9 },
+      },
+      yAxis: [
+        { type: 'value', name: '次数', ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
+        { type: 'value', name: '正确率%', max: 100, ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
+      ],
+      series: [
+        {
+          name: '作答次数',
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 4,
+          data: days30.map((d) => d.attempts),
+          lineStyle: { width: 2.5, color: '#00eaff' },
+          itemStyle: { color: '#00eaff' },
+          areaStyle: {
             color: {
               type: 'linear',
               x: 0,
               y: 0,
-              x2: 1,
-              y2: 0,
+              x2: 0,
+              y2: 1,
               colorStops: [
-                { offset: 0, color: `${c.course.color}cc` },
-                { offset: 1, color: '#4facfe' },
+                { offset: 0, color: 'rgba(0,234,255,0.42)' },
+                { offset: 1, color: 'rgba(0,234,255,0)' },
               ],
             },
           },
-        })),
-        label: {
-          show: true,
-          position: 'right',
-          formatter: (p: { value: number }) => `${p.value}%`,
-          color: '#bfe0ff',
-          fontSize: 11,
-          fontWeight: 600,
         },
-      },
-    ],
-  };
-
-  // ── 近 30 天学习曲线（面积折线） ──
-  const trendOption = {
-    backgroundColor: 'transparent',
-    grid: { left: 40, right: 40, top: 34, bottom: 26 },
-    legend: {
-      data: ['作答次数', '正确率'],
-      top: 0,
-      textStyle: { color: '#8fb8e6', fontSize: 11 },
-      itemWidth: 12,
-      itemHeight: 8,
-    },
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: 'rgba(10,26,48,0.94)',
-      borderColor: 'rgba(79,172,254,0.4)',
-      textStyle: { color: '#dff1ff', fontSize: 12 },
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: days30.map((d) => d.date.slice(5)),
-      ...AXIS_STYLE,
-      axisLabel: { ...AXIS_STYLE.axisLabel, fontSize: 9 },
-    },
-    yAxis: [
-      { type: 'value', name: '次数', ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
-      { type: 'value', name: '正确率%', max: 100, ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
-    ],
-    series: [
-      {
-        name: '作答次数',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 4,
-        data: days30.map((d) => d.attempts),
-        lineStyle: { width: 2.5, color: '#00eaff' },
-        itemStyle: { color: '#00eaff' },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(0,234,255,0.42)' },
-              { offset: 1, color: 'rgba(0,234,255,0)' },
-            ],
-          },
+        {
+          name: '正确率',
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: true,
+          symbol: 'none',
+          connectNulls: true,
+          data: days30.map((d) => (d.attempts ? Math.round((d.correct / d.attempts) * 100) : null)),
+          lineStyle: { width: 2, color: '#ffb547', type: 'dashed' },
+          itemStyle: { color: '#ffb547' },
         },
-      },
-      {
-        name: '正确率',
-        type: 'line',
-        yAxisIndex: 1,
-        smooth: true,
-        symbol: 'none',
-        connectNulls: true,
-        data: days30.map((d) => (d.attempts ? Math.round((d.correct / d.attempts) * 100) : null)),
-        lineStyle: { width: 2, color: '#ffb547', type: 'dashed' },
-        itemStyle: { color: '#ffb547' },
-      },
-    ],
-  };
+      ],
+    }),
+    [days30],
+  );
 
   // ── 题型雷达 ──
-  const typeData = Object.entries(TYPE_META).map(([key, meta]) => {
-    let attempts = 0;
-    let correct = 0;
-    for (const c of courseList) {
-      for (const ch of c.chapters) {
-        for (const e of ch.exercises) {
-          if (e.type !== key) continue;
-          const m = state.mastery[e.id];
-          if (!m) continue;
-          attempts += m.attemptCount;
-          correct += m.correctCount;
+  const radarOption = useMemo(() => {
+    const typeData = Object.entries(TYPE_META).map(([key, meta]) => {
+      let attempts = 0;
+      let correct = 0;
+      for (const c of courseList) {
+        for (const ch of c.chapters) {
+          for (const e of ch.exercises) {
+            if (e.type !== key) continue;
+            const m = state.mastery[e.id];
+            if (!m) continue;
+            attempts += m.attemptCount;
+            correct += m.correctCount;
+          }
         }
       }
-    }
-    return { name: meta.label, value: attempts ? Math.round((correct / attempts) * 100) : 0, attempts };
-  });
-  const radarOption = {
-    backgroundColor: 'transparent',
-    tooltip: {
-      backgroundColor: 'rgba(10,26,48,0.94)',
-      borderColor: 'rgba(79,172,254,0.4)',
-      textStyle: { color: '#dff1ff', fontSize: 12 },
-    },
-    radar: {
-      indicator: Object.entries(TYPE_META).map(([, m]) => ({ name: m.label, max: 100 })),
-      radius: '64%',
-      axisName: { color: '#8fb8e6', fontSize: 10 },
-      splitLine: { lineStyle: { color: 'rgba(148,197,255,0.18)' } },
-      splitArea: { areaStyle: { color: ['rgba(31,86,168,0.05)', 'rgba(31,86,168,0.12)'] } },
-      axisLine: { lineStyle: { color: 'rgba(148,197,255,0.22)' } },
-    },
-    series: [
-      {
-        type: 'radar',
-        symbolSize: 5,
-        data: [
-          {
-            value: typeData.map((t) => t.value),
-            name: '正确率',
-            areaStyle: { color: 'rgba(0,234,255,0.22)' },
-            lineStyle: { color: '#00eaff', width: 2 },
-            itemStyle: { color: '#00eaff' },
-          },
-        ],
+      return { name: meta.label, value: attempts ? Math.round((correct / attempts) * 100) : 0, attempts };
+    });
+    return {
+      backgroundColor: 'transparent',
+      tooltip: {
+        backgroundColor: 'rgba(10,26,48,0.94)',
+        borderColor: 'rgba(79,172,254,0.4)',
+        textStyle: { color: '#dff1ff', fontSize: 12 },
       },
-    ],
-  };
+      radar: {
+        indicator: Object.entries(TYPE_META).map(([, m]) => ({ name: m.label, max: 100 })),
+        radius: '64%',
+        axisName: { color: '#8fb8e6', fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(148,197,255,0.18)' } },
+        splitArea: { areaStyle: { color: ['rgba(31,86,168,0.05)', 'rgba(31,86,168,0.12)'] } },
+        axisLine: { lineStyle: { color: 'rgba(148,197,255,0.22)' } },
+      },
+      series: [
+        {
+          type: 'radar',
+          symbolSize: 5,
+          data: [
+            {
+              value: typeData.map((t) => t.value),
+              name: '正确率',
+              areaStyle: { color: 'rgba(0,234,255,0.22)' },
+              lineStyle: { color: '#00eaff', width: 2 },
+              itemStyle: { color: '#00eaff' },
+            },
+          ],
+        },
+      ],
+    };
+  }, [courseList, state.mastery]);
 
   // ── 近 15 周打卡热力图 ──
-  const heatDays = lastNDays(105);
-  const heatData = heatDays.map((d) => [d, state.daily[d]?.attempts ?? 0]);
-  const heatMax = Math.max(10, ...heatData.map((x) => x[1] as number));
-  const heatOption = {
-    backgroundColor: 'transparent',
-    tooltip: {
-      backgroundColor: 'rgba(10,26,48,0.94)',
-      borderColor: 'rgba(79,172,254,0.4)',
-      textStyle: { color: '#dff1ff', fontSize: 12 },
-      formatter: (p: { value: [string, number] }) => `${p.value[0]}<br/>作答 <b>${p.value[1]}</b> 次`,
-    },
-    visualMap: {
-      min: 0,
-      max: heatMax,
-      orient: 'horizontal',
-      left: 'center',
-      bottom: 0,
-      itemWidth: 10,
-      itemHeight: 60,
-      text: ['多', '少'],
-      textStyle: { color: '#8fb8e6', fontSize: 10 },
-      inRange: { color: ['rgba(148,197,255,0.06)', '#1f5fa8', '#2f8fe0', '#00eaff'] },
-    },
-    calendar: {
-      top: 26,
-      left: 34,
-      right: 12,
-      range: [heatDays[0], heatDays[heatDays.length - 1]],
-      cellSize: ['auto', 13],
-      splitLine: { show: false },
-      itemStyle: { borderWidth: 2, borderColor: 'rgba(6,20,38,0.9)', color: 'rgba(148,197,255,0.05)' },
-      yearLabel: { show: false },
-      dayLabel: { nameMap: WEEK, color: '#8fb8e6', fontSize: 10 },
-      monthLabel: { color: '#8fb8e6', fontSize: 10 },
-    },
-    series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: heatData }],
-  };
+  const heatDays = useMemo(() => lastNDays(105), [todayKey]);
+  const heatOption = useMemo(() => {
+    const heatData = heatDays.map((d) => [d, state.daily[d]?.attempts ?? 0]);
+    const heatMax = Math.max(10, ...heatData.map((x) => x[1] as number));
+    return {
+      backgroundColor: 'transparent',
+      tooltip: {
+        backgroundColor: 'rgba(10,26,48,0.94)',
+        borderColor: 'rgba(79,172,254,0.4)',
+        textStyle: { color: '#dff1ff', fontSize: 12 },
+        formatter: (p: { value: [string, number] }) => `${p.value[0]}<br/>作答 <b>${p.value[1]}</b> 次`,
+      },
+      visualMap: {
+        min: 0,
+        max: heatMax,
+        orient: 'horizontal',
+        left: 'center',
+        bottom: 0,
+        itemWidth: 10,
+        itemHeight: 60,
+        text: ['多', '少'],
+        textStyle: { color: '#8fb8e6', fontSize: 10 },
+        inRange: { color: ['rgba(148,197,255,0.06)', '#1f5fa8', '#2f8fe0', '#00eaff'] },
+      },
+      calendar: {
+        top: 26,
+        left: 34,
+        right: 12,
+        range: [heatDays[0], heatDays[heatDays.length - 1]],
+        cellSize: ['auto', 13],
+        splitLine: { show: false },
+        itemStyle: { borderWidth: 2, borderColor: 'rgba(6,20,38,0.9)', color: 'rgba(148,197,255,0.05)' },
+        yearLabel: { show: false },
+        dayLabel: { nameMap: WEEK, color: '#8fb8e6', fontSize: 10 },
+        monthLabel: { color: '#8fb8e6', fontSize: 10 },
+      },
+      series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: heatData }],
+    };
+  }, [heatDays, state.daily]);
 
   // ── 打卡连续天数（仪表盘） ──
-  const streakOption = {
-    backgroundColor: 'transparent',
-    series: [
-      {
-        type: 'gauge',
-        startAngle: 220,
-        endAngle: -40,
-        min: 0,
-        max: Math.max(30, state.longestStreak, state.streakDays),
-        radius: '92%',
-        center: ['50%', '58%'],
-        progress: { show: true, width: 10, roundCap: true, itemStyle: { color: '#00eaff' } },
-        axisLine: { lineStyle: { width: 10, color: [[1, 'rgba(148,197,255,0.12)']] } },
-        pointer: { show: false },
-        axisTick: { show: false },
-        splitLine: { show: false },
-        axisLabel: { show: false },
-        anchor: { show: false },
-        title: { show: true, offsetCenter: [0, '58%'], color: '#8fb8e6', fontSize: 11 },
-        detail: {
-          valueAnimation: true,
-          offsetCenter: [0, '6%'],
-          fontSize: 30,
-          fontWeight: 800,
-          color: '#ffffff',
-          formatter: (v: number) => `${Math.round(v)}`,
+  const streakOption = useMemo(
+    () => ({
+      backgroundColor: 'transparent',
+      series: [
+        {
+          type: 'gauge',
+          startAngle: 220,
+          endAngle: -40,
+          min: 0,
+          max: Math.max(30, state.longestStreak, state.streakDays),
+          radius: '92%',
+          center: ['50%', '58%'],
+          progress: { show: true, width: 10, roundCap: true, itemStyle: { color: '#00eaff' } },
+          axisLine: { lineStyle: { width: 10, color: [[1, 'rgba(148,197,255,0.12)']] } },
+          pointer: { show: false },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          axisLabel: { show: false },
+          anchor: { show: false },
+          title: { show: true, offsetCenter: [0, '58%'], color: '#8fb8e6', fontSize: 11 },
+          detail: {
+            valueAnimation: true,
+            offsetCenter: [0, '6%'],
+            fontSize: 30,
+            fontWeight: 800,
+            color: '#ffffff',
+            formatter: (v: number) => `${Math.round(v)}`,
+          },
+          data: [{ value: state.streakDays, name: `当前连续打卡（最长 ${state.longestStreak} 天）` }],
         },
-        data: [{ value: state.streakDays, name: `当前连续打卡（最长 ${state.longestStreak} 天）` }],
-      },
-    ],
-  };
+      ],
+    }),
+    [state.streakDays, state.longestStreak],
+  );
 
-  // ── 今日目标环形 ──
-  const goalPct = Math.min(100, Math.round((todayAttempts / dailyGoal) * 100));
-  const goalOption = {
-    backgroundColor: 'transparent',
-    series: [
-      {
-        type: 'pie',
-        radius: ['64%', '82%'],
-        center: ['50%', '50%'],
-        startAngle: 90,
-        label: { show: false },
-        emphasis: { scale: false },
-        data: [
-          {
-            value: goalPct,
-            itemStyle: {
-              color: {
-                type: 'linear',
-                x: 0,
-                y: 0,
-                x2: 1,
-                y2: 1,
-                colorStops: [
-                  { offset: 0, color: '#00eaff' },
-                  { offset: 1, color: '#4facfe' },
-                ],
+  // ── 今日目标环形（与 PlanPage 同口径：daily.solved / plan.dailyGoal） ──
+  const goalPct = Math.min(100, Math.round((todaySolved / dailyGoal) * 100));
+  const goalOption = useMemo(
+    () => ({
+      backgroundColor: 'transparent',
+      series: [
+        {
+          type: 'pie',
+          radius: ['64%', '82%'],
+          center: ['50%', '50%'],
+          startAngle: 90,
+          label: { show: false },
+          emphasis: { scale: false },
+          data: [
+            {
+              value: goalPct,
+              itemStyle: {
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 1,
+                  y2: 1,
+                  colorStops: [
+                    { offset: 0, color: '#00eaff' },
+                    { offset: 1, color: '#4facfe' },
+                  ],
+                },
+                borderRadius: 8,
               },
-              borderRadius: 8,
             },
-          },
-          {
-            value: 100 - goalPct,
-            itemStyle: { color: 'rgba(148,197,255,0.1)' },
-          },
-        ],
-      },
-    ],
-    graphic: [
-      {
-        type: 'text',
-        left: 'center',
-        top: '44%',
-        style: {
-          text: `${todayAttempts}/${dailyGoal}`,
-          fill: '#ffffff',
-          fontSize: 17,
-          fontWeight: 800,
-          textAlign: 'center',
+            {
+              value: 100 - goalPct,
+              itemStyle: { color: 'rgba(148,197,255,0.1)' },
+            },
+          ],
         },
-      },
-    ],
-  };
+      ],
+      graphic: [
+        {
+          type: 'text',
+          left: 'center',
+          top: '44%',
+          style: {
+            text: `${todaySolved}/${dailyGoal}`,
+            fill: '#ffffff',
+            fontSize: 17,
+            fontWeight: 800,
+            textAlign: 'center',
+          },
+        },
+      ],
+    }),
+    [goalPct, todaySolved, dailyGoal],
+  );
 
   const kpis = [
-    { label: '已掌握习题', value: `${totalDone}`, unit: `/ ${stats.exercises}`, color: '#00eaff', icon: '🎯' },
+    { label: '已掌握习题', value: `${masteredTotal}`, unit: `/ ${stats.exercises}`, color: '#00eaff', icon: '🎯' },
     {
       label: '总正确率',
       value: totalAttempts ? `${Math.round(overallAccuracy(state) * 100)}` : '—',
@@ -462,13 +439,7 @@ export function DashboardPage() {
           </div>
         </div>
         <div className="dash-header-right">
-          <div className="dash-clock">
-            <span className="dash-clock-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>
-            <span className="dash-clock-date">
-              {now.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })} 星期
-              {WEEK[now.getDay()]}
-            </span>
-          </div>
+          <DashboardClock />
           <button className="dash-btn" onClick={() => navigate('/')}>
             ← 返回课程
           </button>
@@ -499,12 +470,15 @@ export function DashboardPage() {
         <div className="dash-col">
           <div className="dash-panel">
             <div className="dash-panel-head">
-              <span className="dash-panel-title">课程掌握度</span>
-              <span className="dash-panel-tag">总进度 {totalPct.toFixed(1)}%</span>
+              <span className="dash-panel-title">课程掌握度（按学科）</span>
+              <span className="dash-panel-tag">掌握率 {masteryPct.toFixed(1)}%</span>
             </div>
-            <div className="dash-chart" style={{ height: 214 }}>
-              <ReactECharts option={courseOption} style={{ height: '100%' }} notMerge />
-            </div>
+            <CourseProgressChart
+              courses={courseList}
+              domains={content.domains}
+              mastery={state.mastery}
+              theme="dark"
+            />
           </div>
 
           <div className="dash-panel">
@@ -526,7 +500,7 @@ export function DashboardPage() {
               <ReactECharts option={goalOption} style={{ height: '100%' }} notMerge />
             </div>
             <div className="dash-goal-hint">
-              {goalPct >= 100 ? '🎉 今日目标已达成！' : `再完成 ${dailyGoal - todayAttempts} 题达成今日目标`}
+              {goalPct >= 100 ? '🎉 今日目标已达成！' : `再完成 ${Math.max(0, dailyGoal - todaySolved)} 题达成今日目标`}
             </div>
           </div>
         </div>
@@ -685,8 +659,8 @@ export function DashboardPage() {
                 <b>{stats.exercises}</b>
               </li>
               <li>
-                <span>已掌握</span>
-                <b className="ok">{totalDone}</b>
+                <span>已掌握（连续答对 ≥2）</span>
+                <b className="ok">{masteredTotal}</b>
               </li>
               <li>
                 <span>待巩固（未连续答对 2 次）</span>
@@ -694,7 +668,7 @@ export function DashboardPage() {
               </li>
               <li>
                 <span>掌握率</span>
-                <b>{totalPct.toFixed(1)}%</b>
+                <b>{masteryPct.toFixed(1)}%</b>
               </li>
             </ul>
           </div>
@@ -730,7 +704,7 @@ export function DashboardPage() {
             <p className="dash-advice">
               {wrongPending > 0
                 ? `你有 ${wrongPending} 道错题待复习。建议先去「错题本」把错题重做一遍——连续答对 2 次才算真正掌握。`
-                : totalDone === 0
+                : totalSolved === 0
                   ? '还没有开始练习。建议从「Python 数据分析基础」第 1 章入手，每学完一节立刻做对应习题。'
                   : '目前没有待复习的错题，保持节奏继续推进下一章吧！'}
             </p>
