@@ -273,6 +273,8 @@ export interface ExerciseMastery {
   nextReviewAt?: number;
   /** 累计复习次数 */
   reviewCount?: number;
+  /** 最近一次“到期复习”的时间戳（未到期提交不写入，用于统计今日复习数） */
+  lastReviewAt?: number;
 }
 
 /** 每日学习记录，用于连续打卡与正确率曲线 */

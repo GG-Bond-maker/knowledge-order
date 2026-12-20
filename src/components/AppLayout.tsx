@@ -6,7 +6,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { getCourses, siteStats, useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
-import { chapterProgress, clearStorageWarning, countMastered, useStorageWarning, useStudyState } from '../store/studyState';
+import { chapterProgress, clearStorageWarning, countMastered, effectiveStreak, useStorageWarning, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
@@ -333,7 +333,7 @@ export function AppLayout() {
               <strong>{masteredCount}</strong> / {stats.exercises} 题已掌握
             </div>
             <div>
-              连续打卡 <strong>{state.streakDays}</strong> 天 · 最长 {state.longestStreak} 天
+              连续打卡 <strong>{effectiveStreak(state)}</strong> 天 · 最长 {state.longestStreak} 天
             </div>
             <div>
               课程 {courseList.length} 门 · 章节 {stats.chapters} 个 · 知识点 {stats.lessons} 节
@@ -384,7 +384,7 @@ export function AppLayout() {
               <span className="topbar-search-label">搜索</span>
               <kbd>Ctrl K</kbd>
             </button>
-            <span className="badge badge-blue">🔥 连续 {state.streakDays} 天</span>
+            <span className="badge badge-blue">🔥 连续 {effectiveStreak(state)} 天</span>
             <Suspense fallback={<span className="py-status" aria-hidden="true"><span className="dot" />预加载 Python</span>}>
               <PyodideStatus />
             </Suspense>

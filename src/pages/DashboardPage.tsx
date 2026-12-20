@@ -11,6 +11,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import { getCourses, siteStats, useContent } from '../store/contentStore';
 import {
+  effectiveStreak,
   isMasteredRecord,
   overallAccuracy,
   recentDays,
@@ -350,7 +351,8 @@ export function DashboardPage() {
     };
   }, [heatDays, state.daily]);
 
-  // ── 打卡连续天数（仪表盘） ──
+  // ── 打卡连续天数（仪表盘）：断签后按读取时衰减为 0，不改写存储值 ──
+  const streak = effectiveStreak(state);
   const streakOption = useMemo(
     () => ({
       backgroundColor: 'transparent',
@@ -360,7 +362,7 @@ export function DashboardPage() {
           startAngle: 220,
           endAngle: -40,
           min: 0,
-          max: Math.max(30, state.longestStreak, state.streakDays),
+          max: Math.max(30, state.longestStreak, streak),
           radius: '92%',
           center: ['50%', '58%'],
           progress: { show: true, width: 10, roundCap: true, itemStyle: { color: '#00eaff' } },
@@ -379,11 +381,11 @@ export function DashboardPage() {
             color: '#ffffff',
             formatter: (v: number) => `${Math.round(v)}`,
           },
-          data: [{ value: state.streakDays, name: `当前连续打卡（最长 ${state.longestStreak} 天）` }],
+          data: [{ value: streak, name: `当前连续打卡（最长 ${state.longestStreak} 天）` }],
         },
       ],
     }),
-    [state.streakDays, state.longestStreak],
+    [streak, state.longestStreak],
   );
 
   // ── 今日目标环形（与 PlanPage 同口径：daily.solved / plan.dailyGoal） ──
@@ -454,7 +456,7 @@ export function DashboardPage() {
     { label: '累计作答', value: `${totalAttempts}`, unit: '次', color: '#4facfe', icon: '📝' },
     { label: '今日待复习', value: `${dueToday}`, unit: '题', color: '#ff4d6d', icon: '⏰' },
     { label: '待复习错题', value: `${wrongPending}`, unit: '题', color: '#ff6b81', icon: '🔁' },
-    { label: '连续打卡', value: `${state.streakDays}`, unit: '天', color: '#ffb547', icon: '🔥' },
+    { label: '连续打卡', value: `${streak}`, unit: '天', color: '#ffb547', icon: '🔥' },
     { label: '学习天数', value: `${activeDays}`, unit: '天', color: '#b47cff', icon: '📅' },
     { label: '我的笔记', value: `${noteCount}`, unit: '条', color: '#ff9ecd', icon: '📝' },
     { label: '练习时长', value: `${Math.round(minutes)}`, unit: '分钟', color: '#5ee7c6', icon: '⏱️' },

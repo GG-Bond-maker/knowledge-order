@@ -3,7 +3,7 @@
  */
 
 import { useMemo } from 'react';
-import { recentDays, updatePlan, useStudyState, todayStr } from '../store/studyState';
+import { effectiveStreak, recentDays, updatePlan, useStudyState, todayStr } from '../store/studyState';
 import { todayReviewStats } from '../store/reviewScheduler';
 import { NotesList } from '../components/NotePanel';
 
@@ -124,7 +124,7 @@ export function PlanPage() {
         <div className="plan-card">
           <div className="plan-card-title">🔥 连续打卡</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 34, fontWeight: 800, color: 'var(--warning)' }}>{state.streakDays}</span>
+            <span style={{ fontSize: 34, fontWeight: 800, color: 'var(--warning)' }}>{effectiveStreak(state)}</span>
             <span className="muted">天 · 最长 {state.longestStreak} 天</span>
           </div>
           <div style={{ display: 'flex', gap: 4, marginTop: 12, flexWrap: 'wrap' }}>

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { getCourses, courseStatsSync, siteStats, useContent } from '../store/contentStore';
-import { chapterProgress, countMastered, recentDays, useStudyState } from '../store/studyState';
+import { chapterProgress, countMastered, effectiveStreak, recentDays, useStudyState } from '../store/studyState';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
@@ -260,14 +260,14 @@ export function HomePage() {
             </div>
           </div>
           <div className="dash-kpi-value-row">
-            <span className="dash-kpi-value">{state.streakDays}</span>
+            <span className="dash-kpi-value">{effectiveStreak(state)}</span>
             <span className="dash-kpi-unit">天连击</span>
           </div>
           <div className="dash-kpi-progress">
             <div
               className="dash-kpi-progress-bar"
               style={{
-                width: `${Math.min(100, (state.streakDays / Math.max(state.longestStreak, 7)) * 100)}%`,
+                width: `${Math.min(100, (effectiveStreak(state) / Math.max(state.longestStreak, 7)) * 100)}%`,
                 background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
               }}
             />

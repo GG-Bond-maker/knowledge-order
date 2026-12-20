@@ -226,6 +226,25 @@ function touchStreak(s: AppState, date: string): AppState {
   };
 }
 
+/**
+ * 读取时的“有效连续打卡天数”：
+ * - lastActiveDate 为今天或昨天 → 返回已存储的 streakDays（昨天打卡今天还没答仍算连续）；
+ * - 否则视为已断签 → 返回 0。
+ * 只影响展示，不修改存储值；下次答题时 touchStreak 会按原规则重置为 1。
+ */
+export function effectiveStreak(
+  s: Pick<AppState, 'streakDays' | 'lastActiveDate'>,
+  now = new Date(),
+): number {
+  if (!s.lastActiveDate || s.streakDays <= 0) return 0;
+  const today = todayStr(now);
+  if (s.lastActiveDate === today) return s.streakDays;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (s.lastActiveDate === todayStr(yesterday)) return s.streakDays;
+  return 0;
+}
+
 export interface SubmitArgs {
   exercise: Exercise;
   courseId: CourseId;
@@ -243,17 +262,26 @@ export function recordAttempt(args: SubmitArgs): void {
   const date = todayStr();
   const prev = state.mastery[exercise.id];
 
-  // 复习调度：先判断本次是否为“到期复习”
-  const wasDue = prev?.nextReviewAt !== undefined && prev.nextReviewAt <= now;
-  const schedule =
-    prev?.nextReviewAt === undefined
-      ? // 首次进入队列：只有答对才排复习
-        correct
-        ? scheduleFirst(prev?.reviewCount ?? 0)
-        : { stage: -1, nextReviewAt: undefined as number | undefined, reviewCount: prev?.reviewCount ?? 0 }
-      : scheduleNext(prev.reviewStage ?? -1, correct, prev.reviewCount ?? 0);
+  // 复习调度：只有首次答对或“到期复习”才重排；未到期重复提交保持原调度不变
+  const hasSchedule = prev?.nextReviewAt !== undefined;
+  const wasDue = hasSchedule && prev!.nextReviewAt! <= now;
+  let schedule: { stage: number; nextReviewAt: number | undefined; reviewCount: number };
+  if (!hasSchedule) {
+    // 首次进入队列：只有答对才排复习
+    schedule = correct
+      ? scheduleFirst(prev?.reviewCount ?? 0)
+      : { stage: -1, nextReviewAt: undefined, reviewCount: prev?.reviewCount ?? 0 };
+  } else if (wasDue) {
+    schedule = scheduleNext(prev!.reviewStage ?? -1, correct, prev!.reviewCount ?? 0);
+  } else {
+    schedule = {
+      stage: prev!.reviewStage ?? -1,
+      nextReviewAt: prev!.nextReviewAt,
+      reviewCount: prev!.reviewCount ?? 0,
+    };
+  }
 
-  const mastery = {
+  const mastery: ExerciseMastery = {
     exerciseId: exercise.id,
     courseId,
     chapterId,
@@ -267,15 +295,23 @@ export function recordAttempt(args: SubmitArgs): void {
     reviewStage: schedule.stage,
     nextReviewAt: schedule.nextReviewAt,
     reviewCount: schedule.reviewCount,
+    lastReviewAt: wasDue ? now : prev?.lastReviewAt,
   };
 
   const daily: DailyStat = state.daily[date] ?? { date, attempts: 0, correct: 0, solved: 0, minutes: 0, reviews: 0 };
-  const sameDay = prev ? new Date(prev.lastAttemptAt).toDateString() === new Date(now).toDateString() : false;
+  // 当日完成题数：只计答对，且按 solvedIds 去重；旧记录没有 solvedIds 时保留原 solved 值作基线
+  const solvedIds = daily.solvedIds ? [...daily.solvedIds] : [];
+  let solved = daily.solved;
+  if (correct && !solvedIds.includes(exercise.id)) {
+    solvedIds.push(exercise.id);
+    solved += 1;
+  }
   const nextDaily: DailyStat = {
     ...daily,
     attempts: daily.attempts + 1,
     correct: daily.correct + (correct ? 1 : 0),
-    solved: daily.solved + (sameDay ? 0 : 1),
+    solved,
+    solvedIds,
     minutes: Math.round((daily.minutes + Math.min(durationMs, 10 * 60_000) / 60_000) * 10) / 10,
     reviews: (daily.reviews ?? 0) + (wasDue ? 1 : 0),
   };

@@ -100,15 +100,23 @@ export function dueExerciseIds(mastery: Record<string, ExerciseMastery>, now = D
 }
 
 /**
- * 未来 7 天的复习负荷预测（每天应复习的题数）。
+ * 未来 7 天的复习负荷预测（按本地日历日分桶，每天应复习的题数）。
+ * 第 0 天（今天）包含已逾期与今天到期的题目；其余各天统计 [当天 00:00, 次日 00:00) 内到期的题目。
  */
-export function upcomingLoad(mastery: Record<string, ExerciseMastery>, days = 7): { date: string; count: number }[] {
+export function upcomingLoad(
+  mastery: Record<string, ExerciseMastery>,
+  days = 7,
+  now = Date.now(),
+): { date: string; count: number }[] {
   const out: { date: string; count: number }[] = [];
-  const now = Date.now();
   for (let i = 0; i < days; i += 1) {
-    const dayStart = now + i * DAY_MS;
-    const dayEnd = dayStart + DAY_MS;
-    const d = new Date(now + i * DAY_MS);
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + i);
+    const dayStart = d.getTime();
+    const nextDay = new Date(d);
+    nextDay.setDate(nextDay.getDate() + 1);
+    const dayEnd = nextDay.getTime();
     const count = Object.values(mastery).filter((m) => {
       const t = m.nextReviewAt;
       if (t === undefined) return false;
@@ -119,15 +127,13 @@ export function upcomingLoad(mastery: Record<string, ExerciseMastery>, days = 7)
   return out;
 }
 
-/** 今日复习完成率所需的数据 */
-export function todayReviewStats(mastery: Record<string, ExerciseMastery>) {
-  const now = Date.now();
-  const todayKey = todayStr();
+/** 今日复习完成率所需的数据（reviewedToday 只统计今天真正“到期复习”过的题） */
+export function todayReviewStats(mastery: Record<string, ExerciseMastery>, now = Date.now()) {
+  const todayKey = todayStr(new Date(now));
   const due = Object.values(mastery).filter((m) => isDue(m, now)).length;
   const reviewedToday = Object.values(mastery).filter((m) => {
-    if (!m.lastAttemptAt) return false;
-    if (todayStr(new Date(m.lastAttemptAt)) !== todayKey) return false;
-    return (m.reviewCount ?? 0) > 0;
+    if (!m.lastReviewAt) return false;
+    return todayStr(new Date(m.lastReviewAt)) === todayKey;
   }).length;
   return { due, reviewedToday };
 }

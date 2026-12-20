@@ -7,6 +7,7 @@ import ReactECharts from 'echarts-for-react';
 import { getCourses, useContent, apiExportContent, apiImportContent } from '../store/contentStore';
 import {
   countMastered,
+  effectiveStreak,
   exportState,
   importState,
   overallAccuracy,
@@ -264,7 +265,7 @@ export function StatsPage() {
           <div className="stat-label">总正确率（{totalCorrect} 次答对）</div>
         </div>
         <div className="panel stat-card">
-          <div className="stat-value">{state.streakDays}</div>
+          <div className="stat-value">{effectiveStreak(state)}</div>
           <div className="stat-label">当前连续打卡（最长 {state.longestStreak} 天）</div>
         </div>
         <div className="panel stat-card">
