@@ -12,6 +12,7 @@ import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
 import { PyodideStatus } from './PyodideStatus';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
+import { SearchPalette } from './SearchPalette';
 
 export function AppLayout() {
   const state = useStudyState();
@@ -22,6 +23,7 @@ export function AppLayout() {
 
   /* ─────────── 移动端抽屉与桌面端侧栏折叠 ─────────── */
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('ko:sidebar-collapsed') === '1';
@@ -70,6 +72,18 @@ export function AppLayout() {
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // 全局快捷键：Ctrl/Cmd + K 开关全站搜索
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const toggleSidebarCollapsed = () => {
@@ -356,6 +370,17 @@ export function AppLayout() {
           </Link>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              className="topbar-search-btn"
+              onClick={() => setSearchOpen(true)}
+              aria-label="打开全站搜索"
+              title="搜索课程、章节、知识点与习题（Ctrl+K）"
+            >
+              <span aria-hidden="true">🔍</span>
+              <span className="topbar-search-label">搜索</span>
+              <kbd>Ctrl K</kbd>
+            </button>
             <span className="badge badge-blue">🔥 连续 {state.streakDays} 天</span>
             <PyodideStatus />
             <button className="btn btn-sm btn-ghost" onClick={() => navigate('/knowledge')}>
@@ -382,6 +407,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 }

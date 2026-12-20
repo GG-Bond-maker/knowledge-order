@@ -3,7 +3,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { findChapter, findCourse } from '../content';
 import { useContent } from '../store/contentStore';
 import { ExerciseRunner, TYPE_META } from '../components/ExerciseRunner';
@@ -23,6 +23,8 @@ const FILTERS = [
 export function PracticePage() {
   useContent();
   const { courseId, chapterId } = useParams();
+  const [searchParams] = useSearchParams();
+  const exerciseParam = searchParams.get('exercise');
   const course = findCourse(courseId);
   const chapter = courseId && chapterId ? findChapter(courseId, chapterId) : undefined;
   const state = useStudyState();
@@ -54,17 +56,21 @@ export function PracticePage() {
     return list;
   }, [chapter, filter, tier, ladder, state.mastery]);
 
-  // 切换课程/章节时重置整轮练习状态
+  // 切换课程/章节（或从搜索深链 ?exercise= 进入）时重置整轮练习状态
   useEffect(() => {
     setFilter('all');
     setTier('all');
     setLadder(false);
-    setCursor(0);
+    const targetIdx = exerciseParam
+      ? (chapter?.exercises.findIndex((e) => e.id === exerciseParam) ?? -1)
+      : -1;
+    setCursor(targetIdx >= 0 ? targetIdx : 0);
     setSessionResult({});
     setFrozenList(null);
     setFinished(false);
     setStartTime(Date.now());
-  }, [courseId, chapterId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseId, chapterId, exerciseParam]);
 
   useEffect(() => {
     setCursor(0);
