@@ -134,7 +134,7 @@ export function probeInterpreter(interpreter, timeoutMs = 40_000) {
     const script = `
 import json, sys
 info = {"version": sys.version.split()[0], "executable": sys.executable, "packages": {}}
-for name in ["numpy", "scipy", "matplotlib", "torch", "torchvision", "gymnasium", "pandas", "PIL"]:
+for name in ["numpy", "scipy", "matplotlib", "torch", "torchvision", "gymnasium", "pandas", "PIL", "sklearn", "transformers", "sympy", "pydantic", "joblib", "requests"]:
     try:
         mod = __import__(name)
         info["packages"][name] = getattr(mod, "__version__", "unknown")
@@ -191,7 +191,14 @@ export async function runPython(interpreter, code, options = {}) {
   );
 
   if (!interpreter) {
-    return { ok: false, error: '未找到 Python 解释器，请先创建 .venv-pytorch 并安装依赖', stdout: '', stderr: '', images: [], durationMs: 0 };
+    return {
+      ok: false,
+      error: '未找到 Python 解释器，请运行 pnpm run dev:all 并确认 .venv-pytorch 已安装 requirements-pytorch.txt',
+      stdout: '',
+      stderr: '',
+      images: [],
+      durationMs: 0,
+    };
   }
 
   if (running >= CONFIG.maxConcurrent) {

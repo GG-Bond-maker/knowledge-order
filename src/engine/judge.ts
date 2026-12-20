@@ -14,6 +14,7 @@ import type {
 } from '../types';
 import { runSql } from './sqlRunner';
 import { judgePython } from './pyodideRunner';
+import { chooseRunner, runInBackend } from './hybridRunner';
 import { RETAIL_DATASET } from './datasets';
 import { BIZ_DATASET, getBizPythonSetup } from './bizData';
 
@@ -131,22 +132,53 @@ export async function judgeCode(ex: CodeExercise, code: string): Promise<JudgeRe
   if (!code.trim()) return { correct: false, score: 0, details: [], message: '请先编写代码' };
   try {
     const setupCode = ex.setupCode ?? (ex.setupDataset === 'biz' ? getBizPythonSetup() : undefined);
-    const res = await judgePython(code, ex.tests, { setupCode });
-    if (res.error && res.details.length === 0) {
+    const kind = chooseRunner(
+      `${ex.starterCode ?? ''}\n${setupCode ?? ''}\n${code}\n${ex.tests ?? ''}`,
+    );
+
+    if (kind === 'pyodide') {
+      const res = await judgePython(code, ex.tests, { setupCode });
+      if (res.error && res.details.length === 0) {
+        return {
+          correct: false,
+          score: 0,
+          details: [{ label: '代码执行', passed: false, actual: res.error.split('\n').slice(-4).join('\n') }],
+          message: '代码无法运行或测试断言执行失败',
+        };
+      }
+      const passedCount = res.details.filter((d) => d.passed).length;
+      const score = res.details.length ? passedCount / res.details.length : 0;
       return {
-        correct: false,
-        score: 0,
-        details: [{ label: '代码执行', passed: false, actual: res.error.split('\n').slice(-4).join('\n') }],
-        message: '代码无法运行或测试断言执行失败',
+        correct: res.passed,
+        score,
+        details: res.details.map((d) => ({ label: d.label, passed: d.passed, actual: d.actual })),
+        message: res.passed ? undefined : `${res.details.length - passedCount} / ${res.details.length} 个测试未通过`,
       };
     }
-    const passedCount = res.details.filter((d) => d.passed).length;
-    const score = res.details.length ? passedCount / res.details.length : 0;
+
+    // 后端路径：setup + 用户代码 + tests 一起执行，退出码 0 即全部断言通过
+    const script = [setupCode ?? '', code, ex.tests ?? ''].filter(Boolean).join('\n\n');
+    const r = await runInBackend(script, { timeoutMs: 60_000 });
+    if (r.ok) {
+      return {
+        correct: true,
+        score: 1,
+        details: [{ label: '本地 Python 后端测试断言', passed: true }],
+      };
+    }
+    const stderr = r.stderr.trim();
+    const combined = [r.error, stderr].filter(Boolean).join('\n');
+    const actual = combined.split('\n').slice(-8).join('\n') || '执行失败（退出码非 0）';
+    const isUnavailable = Boolean(r.error && (r.error.includes('本地 Python 后端') || r.error.includes('未找到 Python 解释器')));
     return {
-      correct: res.passed,
-      score,
-      details: res.details.map((d) => ({ label: d.label, passed: d.passed, actual: d.actual })),
-      message: res.passed ? undefined : `${res.details.length - passedCount} / ${res.details.length} 个测试未通过`,
+      correct: false,
+      score: 0,
+      details: [{ label: '本地 Python 后端测试断言', passed: false, actual }],
+      message: isUnavailable
+        ? r.error!
+        : r.killedByTimeout
+          ? '代码执行超时（本地 Python 后端）'
+          : '代码无法运行或测试断言未通过（本地 Python 后端）',
     };
   } catch (e) {
     return {

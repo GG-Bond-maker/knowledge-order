@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Demo } from '../types';
 import type { RunResult } from '../engine/result';
-import { runPython, onPyodideStage } from '../engine/pyodideRunner';
+import { onPyodideStage } from '../engine/pyodideRunner';
+import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { runSql } from '../engine/sqlRunner';
 import { SQL_DATASETS } from '../engine/judge';
 import { getBizPythonSetup } from '../engine/bizData';
@@ -62,8 +63,11 @@ export function useDemoRunner(demo: Demo) {
     setRunning(true);
     try {
       if (demo.lang === 'python') {
-        const setup = demo.setupDataset === 'biz' ? `${getBizPythonSetup()}\n` : '';
-        const res = await runPython(setup + code, { namespace: `demo_${hash(demo.code)}` });
+        const unified = await runPythonSmart(code, {
+          setupCode: demo.setupDataset === 'biz' ? getBizPythonSetup() : undefined,
+          namespace: `demo_${hash(demo.code)}`,
+        });
+        const res = toRunResult(unified);
         if (mountRef.current) setResult(res);
       } else if (demo.lang === 'sql') {
         const ds = SQL_DATASETS[demo.dataset ?? 'retail'];

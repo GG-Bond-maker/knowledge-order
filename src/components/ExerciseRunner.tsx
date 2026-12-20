@@ -20,7 +20,7 @@ import type {
 import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS, parseRegexBlank } from '../engine/judge';
 import { getBizPythonSetup } from '../engine/bizData';
 import { runSql } from '../engine/sqlRunner';
-import { runPython } from '../engine/pyodideRunner';
+import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { useLocalDraft } from '../store/studyState';
 import './ExerciseRunner.css';
 
@@ -388,21 +388,25 @@ function CodeAnswer({
 }) {
   const [code, setCode] = useLocalDraft(`knowledge-order:code:${exercise.id}`, exercise.starterCode);
   const [running, setRunning] = useState(false);
-  const [runOut, setRunOut] = useState<{ ok: boolean; text: string } | null>(null);
+  const [runOut, setRunOut] = useState<{ ok: boolean; text: string; images?: string[] } | null>(null);
 
   const run = async () => {
     if (running) return;
     setRunning(true);
     try {
-      const setup = exercise.setupCode ?? (exercise.setupDataset === 'biz' ? getBizPythonSetup() : '');
-      const r = await runPython(setup ? `${setup}
-${code}` : code, { namespace: `ex_${exercise.id}` });
+      const setupCode = exercise.setupCode ?? (exercise.setupDataset === 'biz' ? getBizPythonSetup() : undefined);
+      const unified = await runPythonSmart(code, {
+        setupCode,
+        namespace: `ex_${exercise.id}`,
+      });
+      const r = toRunResult(unified);
       const parts: string[] = [];
       if (r.stdout) parts.push(r.stdout);
       if (r.table) parts.push(`[表格] ${r.table.rows.length} 行 × ${r.table.columns.length} 列`);
       if (r.valueText) parts.push(`返回值：${r.valueText}`);
       if (r.error) parts.push(r.error);
-      setRunOut({ ok: r.ok, text: parts.join('\n') || '（没有输出）' });
+      if (r.images?.length) parts.push(`[图片] ${r.images.length} 张`);
+      setRunOut({ ok: r.ok, text: parts.join('\n') || '（没有输出）', images: r.images });
     } finally {
       setRunning(false);
     }
@@ -444,9 +448,14 @@ ${code}` : code, { namespace: `ex_${exercise.id}` });
         <span className="muted">{exercise.expectedOutput ? `期望输出：${exercise.expectedOutput}` : ''}</span>
       </div>
       {runOut && (
-        <pre className={`console ${runOut.ok ? '' : 'error'}`} style={{ marginTop: 10 }}>
-          {runOut.text}
-        </pre>
+        <>
+          <pre className={`console ${runOut.ok ? '' : 'error'}`} style={{ marginTop: 10 }}>
+            {runOut.text}
+          </pre>
+          {runOut.images?.map((img, i) => (
+            <img key={i} className="out-image" alt={`输出图 ${i + 1}`} src={`data:image/png;base64,${img}`} />
+          ))}
+        </>
       )}
     </div>
   );

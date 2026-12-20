@@ -249,7 +249,7 @@ app.get('/api/python/status', async (_req, res) => {
     return res.json({
       ok: false,
       interpreter: null,
-      error: '未找到 Python 解释器。请创建 .venv-pytorch 并安装 requirements-pytorch.txt',
+      error: '未找到 Python 解释器。请运行 pnpm run dev:all 并确认 .venv-pytorch 已安装 requirements-pytorch.txt',
       runner: getRunnerStatus(),
     });
   }

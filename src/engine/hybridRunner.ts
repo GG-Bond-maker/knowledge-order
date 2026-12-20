@@ -3,21 +3,22 @@
  *
  * 两条执行路径，按代码依赖自动选择：
  *
- *   ① Pyodide（浏览器内）—— 纯 numpy / pandas / matplotlib / scipy
+ *   ① Pyodide（浏览器内）—— 纯 numpy / pandas / matplotlib
  *      · 零延迟、无需后端、隐私最佳
  *      · 12 篇 30u30 论文走这条路
  *
- *   ② 本地后端（Node → 本地 Python）—— torch / torchvision / gymnasium
- *      · 真正能跑 PyTorch 训练
- *      · 18 篇 30u30 论文走这条路
- *      · 需要本地 .venv-pytorch 已安装依赖
+ *   ② 本地后端（Node → 本地 Python）—— torch / torchvision / gymnasium /
+ *      sklearn / scipy / transformers 等重型依赖
+ *      · 真正能跑 PyTorch 训练与本地机器学习工具链
+ *      · 需要运行 pnpm run dev:all 且本地 .venv-pytorch 已安装依赖
  *
  * 选择策略见 chooseRunner()。
  */
 
+import type { RunResult, TableData } from './result';
 import { runPython as runInPyodide, judgePython } from './pyodideRunner';
 
-/** 只能在后端运行的包（Pyodide 不支持） */
+/** 只能在后端运行的包（Pyodide 未预装或体积/兼容性不适合 WASM） */
 const BACKEND_ONLY_PACKAGES = [
   'torch',
   'torchvision',
@@ -35,11 +36,22 @@ const BACKEND_ONLY_PACKAGES = [
   // 数学符号计算：Pyodide 未预装 sympy，但后端 .venv-pytorch 已装（1.17.1）。
   // 推理模型课程的答案判等（c14）依赖它。
   'sympy',
+  // 机器学习 / 科学计算 / 工具链：统一走本地 .venv-pytorch
+  'sklearn',
+  'scipy',
+  'pydantic',
+  'joblib',
+  'requests',
+  'airflow',
   // HuggingFace 生态的其他常用包（后端已装或可装）
   'safetensors',
   'huggingface_hub',
   'tokenizers',
 ];
+
+/** 后端不可用时的统一中文提示 */
+export const BACKEND_UNAVAILABLE_HINT =
+  '请运行 pnpm run dev:all 启动本地后端，并确认 .venv-pytorch 已安装 requirements-pytorch.txt 中的依赖';
 
 /** 执行后端类型 */
 export type RunnerKind = 'pyodide' | 'backend';
@@ -66,16 +78,68 @@ export interface BackendStatus {
 }
 
 /**
+ * 去掉 Python 注释与字符串字面量（保留换行），避免把说明文本里示例性
+ * 的 `from airflow import DAG` / `import torch` 误判为真实依赖。
+ */
+export function stripPythonStringsAndComments(code: string): string {
+  let out = '';
+  let i = 0;
+  const n = code.length;
+  while (i < n) {
+    const ch = code[i];
+    if (ch === '#') {
+      while (i < n && code[i] !== '\n') {
+        out += ' ';
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const triple = code.startsWith(ch.repeat(3), i);
+      const quote = triple ? ch.repeat(3) : ch;
+      const step = quote.length;
+      out += ' '.repeat(step);
+      i += step;
+      while (i < n) {
+        if (code[i] === '\\') {
+          out += '  ';
+          i += 2;
+          continue;
+        }
+        if (code.startsWith(quote, i)) {
+          out += ' '.repeat(step);
+          i += step;
+          break;
+        }
+        if (!triple && code[i] === '\n') {
+          // 未闭合的单行字符串：保留换行，继续按代码扫描
+          out += '\n';
+          i += 1;
+          break;
+        }
+        out += code[i] === '\n' ? '\n' : ' ';
+        i += 1;
+      }
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/**
  * 判断一段代码应该走哪个执行器。
  *
  * 规则：出现 BACKEND_ONLY_PACKAGES 中任一包的 import，就走后端。
- * 使用词边界匹配，避免 "torch" 误匹配 "torchvision" 之类的问题（虽然这里都该走后端）。
+ * 使用顶层包名精确匹配，忽略注释与字符串字面量中的示例代码。
  */
 export function chooseRunner(code: string): RunnerKind {
+  const cleaned = stripPythonStringsAndComments(code);
   // 匹配 import X / from X import / import X.Y
   const importRe = /(?:^|\n)\s*(?:import|from)\s+([a-zA-Z_][\w.]*)/g;
   let m: RegExpExecArray | null;
-  while ((m = importRe.exec(code)) !== null) {
+  while ((m = importRe.exec(cleaned)) !== null) {
     const top = m[1].split('.')[0].toLowerCase();
     if (BACKEND_ONLY_PACKAGES.includes(top)) return 'backend';
   }
@@ -157,27 +221,28 @@ export async function runInBackend(
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
+      const hint = res.status >= 500 || res.status === 404 ? ` ${BACKEND_UNAVAILABLE_HINT}` : '';
       return {
         ok: false,
         stdout: '',
         stderr: '',
-        error: `后端返回 ${res.status}${text ? `: ${text.slice(0, 200)}` : ''}`,
+        error: `本地 Python 后端返回 ${res.status}${text ? `：${text.slice(0, 200)}` : ''}。${hint}`.replace(/。\s*$/, '。'),
         images: [],
         durationMs: 0,
       };
     }
     return (await res.json()) as BackendRunResult;
   } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    const error =
+      e instanceof Error && e.name === 'TimeoutError'
+        ? `请求本地 Python 后端超时。${BACKEND_UNAVAILABLE_HINT}`
+        : `无法连接本地 Python 后端（${detail}）。${BACKEND_UNAVAILABLE_HINT}`;
     return {
       ok: false,
       stdout: '',
       stderr: '',
-      error:
-        e instanceof Error && e.name === 'TimeoutError'
-          ? '请求超时（后端可能未启动）'
-          : e instanceof Error
-            ? e.message
-            : String(e),
+      error,
       images: [],
       durationMs: 0,
     };
@@ -197,6 +262,9 @@ export interface UnifiedRunResult {
   error: string | null;
   images: { name: string; dataUrl: string }[];
   durationMs: number;
+  /** Pyodide 专属：结构化结果（DataFrame / Series 等） */
+  table?: TableData;
+  valueText?: string;
   /** Pyodide 专属：结构化结果（DataFrame 等） */
   result?: unknown;
   /** Pyodide 专属：matplotlib 图片 */
@@ -207,7 +275,7 @@ export async function runPythonSmart(
   code: string,
   options: { setupCode?: string; timeoutMs?: number; namespace?: string } = {},
 ): Promise<UnifiedRunResult> {
-  const kind = chooseRunner(code);
+  const kind = chooseRunner(`${options.setupCode ?? ''}\n${code}`);
 
   if (kind === 'pyodide') {
     // Pyodide 路径：setupCode 拼进代码前部（与判分器的语义一致）
@@ -229,6 +297,8 @@ export async function runPythonSmart(
         dataUrl: f.startsWith('data:') ? f : `data:image/png;base64,${f}`,
       })),
       durationMs: r.durationMs ?? 0,
+      table: r.table,
+      valueText: r.valueText,
       result: r.table ?? r.valueText,
       figures: r.images,
     };
@@ -242,6 +312,29 @@ export async function runPythonSmart(
     stderr: r.stderr,
     error: r.error,
     images: r.images,
+    durationMs: r.durationMs,
+  };
+}
+
+/** 供 UI 消费的 RunResult 映射（后端 stderr/错误/图片统一折算） */
+export function toRunResult(r: UnifiedRunResult): RunResult & { images?: string[] } {
+  const stderr = r.stderr.trim();
+  let stdout = r.stdout;
+  let error: string | undefined = r.error ?? undefined;
+  if (stderr) {
+    if (r.ok) stdout = [stdout, stderr].filter(Boolean).join('\n');
+    else error = [error, stderr].filter(Boolean).join('\n');
+  }
+  if (!r.ok && !error) error = '执行失败';
+  return {
+    ok: r.ok,
+    stdout,
+    error,
+    table: r.table,
+    valueText: r.valueText,
+    images: r.images.length
+      ? r.images.map((img) => img.dataUrl.replace(/^data:image\/[^;]+;base64,/, ''))
+      : r.figures,
     durationMs: r.durationMs,
   };
 }
