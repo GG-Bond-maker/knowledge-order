@@ -2804,7 +2804,7 @@ print("LN 按行: 每行均值", np.round(lnn.mean(1), 6)[:3], "(每样本归一
         relatedLessonId: 'deep-learning-c3-l1',
         type: 'code',
         difficulty: 2,
-        question: '请使用纯 NumPy 手写实现经典动量法（SGD with Momentum）的单步参数更新函数 `sgd_momentum_step(w, dw, v, lr=0.01, beta=0.9)`。\\n公式说明：\\n1. 速度更新：$v_{new} = \\beta v + lr \\cdot dw$；\\n2. 权重更新：$w_{new} = w - v_{new}$；\\n函数要求：返回二元组 `(w_new, v_new)`。',
+        question: "请使用纯 NumPy 手写实现经典动量法（SGD with Momentum）的单步参数更新函数 `sgd_momentum_step(w, dw, v, lr=0.01, beta=0.9)`。\\n公式说明：\n1. 速度更新：$v_{new} = \\beta v + lr \\cdot dw$；\n2. 权重更新：$w_{new} = w - v_{new}$；\\n函数要求：返回二元组 `(w_new, v_new)`。",
         starterCode: `import numpy as np
 
 def sgd_momentum_step(w: np.ndarray, dw: np.ndarray, v: np.ndarray, lr: float = 0.01, beta: float = 0.9):
@@ -2837,7 +2837,7 @@ sgd_momentum_step(np.array([1.0]), np.array([0.1]), np.array([0.0]))[0]`,
         relatedLessonId: 'deep-learning-c3-l2',
         type: 'code',
         difficulty: 2,
-        question: '请手写实现 Inverted Dropout 的前向与反向传播函数：\\n1. `dropout_forward(x, drop_prob, training=True, seed=None)`：若 `training=False` 直接返回 `(x, None)`；若处于训练模式，生成概率保留掩码（每个元素保留概率为 `1 - drop_prob`），并在保留激活值处除以 `(1 - drop_prob)`，返回 `(out, mask)`；\\n2. `dropout_backward(dout, mask)`：若 `mask is None` 直接返回 `dout`，否则返回 `dout * mask`。',
+        question: "请手写实现 Inverted Dropout 的前向与反向传播函数：\n1. `dropout_forward(x, drop_prob, training=True, seed=None)`：若 `training=False` 直接返回 `(x, None)`；若处于训练模式，生成概率保留掩码（每个元素保留概率为 `1 - drop_prob`），并在保留激活值处除以 `(1 - drop_prob)`，返回 `(out, mask)`；\n2. `dropout_backward(dout, mask)`：若 `mask is None` 直接返回 `dout`，否则返回 `dout * mask`。",
         starterCode: `import numpy as np
 
 def dropout_forward(x: np.ndarray, drop_prob: float = 0.5, training: bool = True, seed: int = None):
@@ -2884,7 +2884,7 @@ dropout_forward(np.ones((2, 2)), drop_prob=0.5, training=False)[0]`,
         relatedLessonId: 'deep-learning-c3-l1',
         type: 'code',
         difficulty: 3,
-        question: '请使用纯 NumPy 完整实现纯正工业级 Adam 优化器单步更新函数 `adam_step(w, dw, m, v, t, lr=0.001, beta1=0.9, beta2=0.999, eps=1e-8)`：\\n算法步骤：\\n1. 时间步自增 $t = t + 1$；\\n2. 更新一阶矩：$m = \\beta_1 m + (1 - \\beta_1) dw$；\\n3. 更新二阶矩：$v = \\beta_2 v + (1 - \\beta_2) dw^2$；\\n4. 偏差修正：$\\hat{m} = \\frac{m}{1 - \\beta_1^t}$，$\\hat{v} = \\frac{v}{1 - \\beta_2^t}$；\\n5. 权重参数更新：$w = w - \\frac{lr}{\\sqrt{\\hat{v}} + eps} \\cdot \\hat{m}$；\\n函数要求：返回四元组 `(w_new, m_new, v_new, t_new)`。',
+        question: "请使用纯 NumPy 完整实现纯正工业级 Adam 优化器单步更新函数 `adam_step(w, dw, m, v, t, lr=0.001, beta1=0.9, beta2=0.999, eps=1e-8)`：\\n算法步骤：\n1. 时间步自增 $t = t + 1$；\n2. 更新一阶矩：$m = \\beta_1 m + (1 - \\beta_1) dw$；\n3. 更新二阶矩：$v = \\beta_2 v + (1 - \\beta_2) dw^2$；\n4. 偏差修正：$\\hat{m} = \\frac{m}{1 - \\beta_1^t}$，$\\hat{v} = \\frac{v}{1 - \\beta_2^t}$；\n5. 权重参数更新：$w = w - \\frac{lr}{\\sqrt{\\hat{v}} + eps} \\cdot \\hat{m}$；\\n函数要求：返回四元组 `(w_new, m_new, v_new, t_new)`。",
         starterCode: `import numpy as np
 
 def adam_step(w, dw, m, v, t, lr=0.001, beta1=0.9, beta2=0.999, eps=1e-8):
@@ -2925,7 +2925,7 @@ adam_step(np.ones(2), np.ones(2), np.zeros(2), np.zeros(2), 0)[0]`,
         relatedLessonId: 'deep-learning-c3-l3',
         type: 'open',
         difficulty: 4,
-        question: '【大模型训练动力学与归一化演进深度论述题】\\n请结合大语言模型（如 GPT-4、LLaMA-3、DeepSeek-V3）的千卡大规模分布式训练工程实践，系统论述：\\n1. 为什么在大模型预训练中，必须采用 AdamW 而坚决不能采用带有 L2 正则化的标准 Adam？请从数学公式层面阐述自适应学习率 $\\\\sqrt{v_t}$ 对权重衰减项产生的不当耦合，以及这种耦合如何导致网络中重要参数欠正则化而长尾参数过正则化。\\n2. 为什么 Transformer 架构全面拥抱 LayerNorm / RMSNorm，而在计算机视觉中大获成功的 BatchNorm 却在大模型中彻底出局？请从动态文本序列、Batch Size 依赖以及千卡跨卡通信等三个维度进行深入剖析。',
+        question: "【大模型训练动力学与归一化演进深度论述题】\\n请结合大语言模型（如 GPT-4、LLaMA-3、DeepSeek-V3）的千卡大规模分布式训练工程实践，系统论述：\n1. 为什么在大模型预训练中，必须采用 AdamW 而坚决不能采用带有 L2 正则化的标准 Adam？请从数学公式层面阐述自适应学习率 $\\\\sqrt{v_t}$ 对权重衰减项产生的不当耦合，以及这种耦合如何导致网络中重要参数欠正则化而长尾参数过正则化。\n2. 为什么 Transformer 架构全面拥抱 LayerNorm / RMSNorm，而在计算机视觉中大获成功的 BatchNorm 却在大模型中彻底出局？请从动态文本序列、Batch Size 依赖以及千卡跨卡通信等三个维度进行深入剖析。",
         referenceAnswer: `1. AdamW 替代标准 Adam L2 正则化的数学本质与工程原因：
 (1) 耦合病灶分析：
 在标准 Adam 中施加传统 L2 正则化时，梯度修正为 g'_t = g_t + λθ_t。将其代入 Adam 更新公式时：
@@ -3729,7 +3729,7 @@ print("✓ 标准 ResNet 残差块前向计算与空间尺寸保真验证通过�
         relatedLessonId: 'deep-learning-c4-l1',
         type: 'code',
         difficulty: 2,
-        question: '请使用纯 NumPy 手写实现单通道 2D 卷积（互相关）计算函数 `conv2d_single_channel(x, kernel, stride=1, padding=0)`。\\n参数要求：\\n- `x`：2D 灰度图像矩阵，形状为 `(H, W)`；\\n- `kernel`：2D 卷积核，形状为 `(Kh, Kw)`；\\n- `stride`：步长，默认为 1；\\n- `padding`：四周填充 0 的圈数，默认为 0；\\n函数要求：返回 2D 卷积输出矩阵 `out`。',
+        question: "请使用纯 NumPy 手写实现单通道 2D 卷积（互相关）计算函数 `conv2d_single_channel(x, kernel, stride=1, padding=0)`。\\n参数要求：\n- `x`：2D 灰度图像矩阵，形状为 `(H, W)`；\n- `kernel`：2D 卷积核，形状为 `(Kh, Kw)`；\n- `stride`：步长，默认为 1；\n- `padding`：四周填充 0 的圈数，默认为 0；\\n函数要求：返回 2D 卷积输出矩阵 `out`。",
         starterCode: `import numpy as np
 
 def conv2d_single_channel(x: np.ndarray, kernel: np.ndarray, stride: int = 1, padding: int = 0) -> np.ndarray:
@@ -3775,7 +3775,7 @@ conv2d_single_channel(np.ones((3, 3)), np.ones((2, 2)))[0, 0]`,
         relatedLessonId: 'deep-learning-c4-l2',
         type: 'code',
         difficulty: 2,
-        question: '请手写实现 2D 最大池化前向函数 `max_pool2d(x, pool_size=2, stride=2)`。\\n参数要求：\\n- `x`：输入张量，形状为 `(B, C, H, W)`；\\n- `pool_size`：池化窗口大小（默认为 2）；\\n- `stride`：步长（默认为 2）；\\n函数要求：返回下采样后的池化特征图，形状为 `(B, C, H_out, W_out)`。',
+        question: "请手写实现 2D 最大池化前向函数 `max_pool2d(x, pool_size=2, stride=2)`。\\n参数要求：\n- `x`：输入张量，形状为 `(B, C, H, W)`；\n- `pool_size`：池化窗口大小（默认为 2）；\n- `stride`：步长（默认为 2）；\\n函数要求：返回下采样后的池化特征图，形状为 `(B, C, H_out, W_out)`。",
         starterCode: `import numpy as np
 
 def max_pool2d(x: np.ndarray, pool_size: int = 2, stride: int = 2) -> np.ndarray:
@@ -3815,7 +3815,7 @@ max_pool2d(np.ones((1, 1, 4, 4)))[0, 0, 0, 0]`,
         relatedLessonId: 'deep-learning-c4-l3',
         type: 'code',
         difficulty: 3,
-        question: '请手写实现简化版残差块前向计算函数 `residual_block_forward(x, w1, b1, w2, b2)`：\\n网络架构：\\n- 输入：`x` 形状为 `(B, C, H, W)`；\\n- 第一层卷积：`h1 = conv2d_same(x, w1, b1)`，接 `a1 = relu(h1)`；\\n- 第二层卷积：`h2 = conv2d_same(a1, w2, b2)`；\\n- 残差相加：`out = relu(h2 + x)`（要求输入直接通过跳跃连接与残差卷积输出按元素相加）；\\n为了便于测试，题目中假定已提供简易的 `conv2d_same(feat, w, b)` 辅助函数。',
+        question: "请手写实现简化版残差块前向计算函数 `residual_block_forward(x, w1, b1, w2, b2)`：\\n网络架构：\n- 输入：`x` 形状为 `(B, C, H, W)`；\n- 第一层卷积：`h1 = conv2d_same(x, w1, b1)`，接 `a1 = relu(h1)`；\n- 第二层卷积：`h2 = conv2d_same(a1, w2, b2)`；\n- 残差相加：`out = relu(h2 + x)`（要求输入直接通过跳跃连接与残差卷积输出按元素相加）；\\n为了便于测试，题目中假定已提供简易的 `conv2d_same(feat, w, b)` 辅助函数。",
         starterCode: `import numpy as np
 
 def conv2d_same(x: np.ndarray, w: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -3876,7 +3876,7 @@ residual_block_forward(np.ones((1, 1, 2, 2)), np.zeros((1, 1, 3, 3)), np.zeros(1
         relatedLessonId: 'deep-learning-c4-l1',
         type: 'open',
         difficulty: 4,
-        question: '【计算机视觉架构演进与归纳偏置深度论述题】\\n请结合从传统卷积神经网络（CNN，如 ResNet）到视觉大模型时代 Vision Transformer（ViT）的发展脉络，系统论述：\\n1. 严格写出 ResNet 反向传播梯度公式 $\\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial x_l} = \\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial x_L} \\\\left( 1 + \\\\frac{\\\\partial}{\\\\partial x_l} \\\\sum \\\\mathcal{F} \\\\right)$，从常数项 1 和连乘消除的数学机理，阐明其为什么能够彻底解决 2015 年前夕深度网络遭遇的“退化困境”；\\n2. 从“归纳偏置（Inductive Bias）”的强弱对比角度，系统分析：为什么在 ImageNet-1K 等中小型数据集上，自带局部连接与平移等变先验的 CNN 往往大幅碾压未经海量预训练的原始 ViT；而当训练数据扩大到谷歌 JFT-300M 等海量超大规模数据集时，缺乏局部归纳偏置的全局注意力 ViT 却反超 CNN 展现出无与伦比的性能天花板？',
+        question: "【计算机视觉架构演进与归纳偏置深度论述题】\\n请结合从传统卷积神经网络（CNN，如 ResNet）到视觉大模型时代 Vision Transformer（ViT）的发展脉络，系统论述：\n1. 严格写出 ResNet 反向传播梯度公式 $\\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial x_l} = \\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial x_L} \\\\left( 1 + \\\\frac{\\\\partial}{\\\\partial x_l} \\\\sum \\\\mathcal{F} \\\\right)$，从常数项 1 和连乘消除的数学机理，阐明其为什么能够彻底解决 2015 年前夕深度网络遭遇的“退化困境”；\n2. 从“归纳偏置（Inductive Bias）”的强弱对比角度，系统分析：为什么在 ImageNet-1K 等中小型数据集上，自带局部连接与平移等变先验的 CNN 往往大幅碾压未经海量预训练的原始 ViT；而当训练数据扩大到谷歌 JFT-300M 等海量超大规模数据集时，缺乏局部归纳偏置的全局注意力 ViT 却反超 CNN 展现出无与伦比的性能天花板？",
         referenceAnswer: `1. ResNet 反向传播数学公式推导与破解退化困境的机理：
 (1) 数学推导：
 设浅层特征为 x_l，经过 L-l 个残差块累加后得到深层特征 x_L = x_l + ∑_{i=l}^{L-1} F(x_i, W_i)。

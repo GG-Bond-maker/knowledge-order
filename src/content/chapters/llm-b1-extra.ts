@@ -365,16 +365,7 @@ chunk_by_chars("abcdefghijklmnopqrstuvwxyz", 10, 3)`,
         type: 'code',
         difficulty: 3,
         question: '实现按段落切分 `split_by_paragraphs(text, max_len)`：\n\n1. 用空行（`\\n\\n`）切分段落\n2. 依次累加段落，若加上下一段会超过 `max_len`，就把当前缓冲作为一个块\n3. 返回块列表（每块 strip 后非空）',
-        starterCode: `def split_by_paragraphs(text, max_len=50):
-    paras = [p.strip() for p in text.split("\\n\\n") if p.strip()]
-    chunks = []
-    buf = ""
-    ___
-    return chunks
-
-
-split_by_paragraphs("第一段内容。\n\\n第二段内容。\n\\n第三段内容。", 8)
-`,
+        starterCode: "def split_by_paragraphs(text, max_len=50):\n    paras = [p.strip() for p in text.split(\"\\n\\n\") if p.strip()]\n    chunks = []\n    buf = \"\"\n    ___\n    return chunks\n\n\nsplit_by_paragraphs(\"第一段内容。\\n\\n第二段内容。\\n\\n第三段内容。\", 8)\n",
         setupCode: '',
         expectedOutput: '3 块（每段约 6 字，两块会超过 8）',
         tests: `out = split_by_paragraphs("第一段内容。\\n\\n第二段内容。\\n\\n第三段内容。", 8)
@@ -386,24 +377,7 @@ assert len(out2) == 1, f"两段合计 13 字 < 20，应合并为 1 块，实际 
 out3 = split_by_paragraphs("", 20)
 assert out3 == [], "空文本应返回 []"
 `,
-        answer: `def split_by_paragraphs(text, max_len=50):
-    paras = [p.strip() for p in text.split("\\n\\n") if p.strip()]
-    chunks = []
-    buf = ""
-    for p in paras:
-        candidate = (buf + "\\n\\n" + p) if buf else p
-        if len(candidate) <= max_len:
-            buf = candidate
-        else:
-            if buf:
-                chunks.append(buf)
-            buf = p
-    if buf:
-        chunks.append(buf)
-    return chunks
-
-
-split_by_paragraphs("第一段内容。\n\\n第二段内容。\n\\n第三段内容。", 8)`,
+        answer: "def split_by_paragraphs(text, max_len=50):\n    paras = [p.strip() for p in text.split(\"\\n\\n\") if p.strip()]\n    chunks = []\n    buf = \"\"\n    for p in paras:\n        candidate = (buf + \"\\n\\n\" + p) if buf else p\n        if len(candidate) <= max_len:\n            buf = candidate\n        else:\n            if buf:\n                chunks.append(buf)\n            buf = p\n    if buf:\n        chunks.append(buf)\n    return chunks\n\n\nsplit_by_paragraphs(\"第一段内容。\\n\\n第二段内容。\\n\\n第三段内容。\", 8)",
         explanation:
           '```python\nfor p in paras:\n    candidate = (buf + "\\n\\n" + p) if buf else p\n    if len(candidate) <= max_len:\n        buf = candidate\n    else:\n        if buf:\n            chunks.append(buf)\n        buf = p\nif buf:\n    chunks.append(buf)\nreturn chunks\n```\n\n**关键**：先尝试合并，超长才落块。最后别忘了把剩余 buf 收尾。这是"贪心合并"思路，也是递归切分的底层逻辑。',
         tags: ['编程', '切分'],

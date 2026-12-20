@@ -81,6 +81,7 @@ for (const c of courses) {
     source: 'builtin',
     chapters: c.chapters.map((ch, i) => ({
       id: ch.id,
+      courseId: c.id,
       order: i + 1,
       title: ch.title,
       goal: ch.goal,
