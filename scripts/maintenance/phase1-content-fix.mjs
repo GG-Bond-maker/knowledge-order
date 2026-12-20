@@ -521,6 +521,23 @@ const CURRENCY_RULES = [
     old: '4. **总成本**（按输入 $1/M、输出 $3/M 计）：79.2K×$1/M + 1K×$3/M ≈ **$0.082**。',
     expected: 1,
   },
+  // excel 条件格式常见错误（excel.ts 后半部分 3 个知识点重复出现）
+  {
+    file: 'src/content/chapters/excel.ts',
+    old: '2. 对整列（A:A）套公式规则但引用没锁列（$A1 写成 A1），拖区后判断错位',
+    expected: 3,
+  },
+  // excel-extra 扩展包中重复的常见错误 / 引用四形态表格
+  {
+    file: 'src/content/chapters/excel-extra.ts',
+    old: '2. 混合引用的 $ 加错方向：$A2 与 A$1 拖拽方向不同',
+    expected: 1,
+  },
+  {
+    file: 'src/content/chapters/excel-extra.ts',
+    old: '| 引用四形态 | A1（全相对）、$A$1（全绝对）、A$1（锁行）、$A1（锁列），$ 贴在谁前面谁不动 |',
+    expected: 1,
+  },
 ];
 
 function stageCurrency() {
@@ -535,6 +552,12 @@ function stageCurrency() {
     let text = fs.readFileSync(file, 'utf8');
     for (const r of rules) {
       const count = text.split(r.old).length - 1;
+      const expectedEscaped = r.new ?? escapeDollarsRaw(r.old);
+      const alreadyEscaped = text.split(expectedEscaped).length - 1;
+      if (!count && alreadyEscaped >= r.expected) {
+        console.log(`  - ${file}: 已转义 ${alreadyEscaped} 处（跳过）`);
+        continue;
+      }
       if (count !== r.expected) {
         console.log(`  [WARN] ${file}: 期望匹配 ${r.expected} 处，实际 ${count} 处 | ${short(r.old, 60)}`);
         if (!count) continue;
