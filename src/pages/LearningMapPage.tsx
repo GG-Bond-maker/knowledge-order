@@ -16,6 +16,8 @@ import { Link, useParams } from 'react-router-dom';
 import { getCourses, useContent, type CatalogCourse } from '../store/contentStore';
 import { mineSeriesByDomain } from '../content/series';
 import { chapterProgress, useStudyState } from '../store/studyState';
+import { tracksForDomain } from '../data/tracks';
+import { TrackRail } from '../components/TrackRail';
 import './learning-map.css';
 
 interface LockedBy {
@@ -127,6 +129,8 @@ export function LearningMapPage() {
   };
 
   const courseMap = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
+  // 学科对应的主线路线（python-track → Python 主线；data → 数据分析主线；ai / ml → AI 主线；其余为空）
+  const tracks = useMemo(() => tracksForDomain(domainId), [domainId]);
   const domainCourses = useMemo(
     () => courses.filter((c) => (c.domainId ?? 'data') === domainId),
     [courses, domainId],
@@ -277,6 +281,24 @@ export function LearningMapPage() {
         <div className="map-notice" role="status">
           未找到「{requested}」对应的学科地图，已为你显示「{domainInfo?.title ?? '人工智能'}」学习地图。
         </div>
+      )}
+
+      {tracks.length > 0 && (
+        <section className="map-tracks" aria-label="学科主线">
+          <div className="map-tracks-head">
+            <h2 className="map-tracks-title">学科主线路线</h2>
+            <p className="map-tracks-sub">
+              {domainId === 'ai' || domainId === 'ml'
+                ? `AI 主线跨越「机器学习」与「人工智能」两个学科，按 ${tracks[0].steps.length} 站循序渐进；下方时间线是本学科的全部课程站点。`
+                : `按主线顺序走完全部 ${tracks[0].steps.length} 站，即可覆盖本学科的核心主干；下方时间线是本学科的全部课程站点。`}
+            </p>
+          </div>
+          <div className="map-tracks-grid">
+            {tracks.map((track) => (
+              <TrackRail key={track.id} track={track} courses={courses} variant="light" />
+            ))}
+          </div>
+        </section>
       )}
 
       {stations.length === 0 ? (

@@ -1,0 +1,308 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   三大主线学习路线（TrackRail，Phase 4 B2）
+   - 默认浅色主题（学习地图 .map-tracks 使用）
+   - 首页暗色仪表板通过 .dark-dashboard .track-rail--dark 覆盖（只读取 --db-* 变量，
+     不在本文件定义任何 --db-* token，避免泄漏到 :root）
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.track-rail {
+  --track-bg: #ffffff;
+  --track-border: var(--border, #e6eaf2);
+  --track-text: var(--text, #1f2733);
+  --track-muted: var(--text-2, #5b6779);
+  --track-soft: #eef2f8;
+  --track-step-bg: #fafbfe;
+  --track-step-hover: #f1f5ff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 16px 12px;
+  background: var(--track-bg);
+  border: 1px solid var(--track-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(16, 24, 40, 0.05));
+}
+
+/* ─────────── 暗色变体（首页 .dark-dashboard） ─────────── */
+
+.dark-dashboard .track-rail--dark {
+  --track-bg: rgba(20, 28, 48, 0.82);
+  --track-border: var(--db-border);
+  --track-text: var(--db-text-heading);
+  --track-muted: var(--db-text-muted);
+  --track-soft: rgba(255, 255, 255, 0.07);
+  --track-step-bg: rgba(255, 255, 255, 0.035);
+  --track-step-hover: rgba(99, 102, 241, 0.14);
+  box-shadow: none;
+}
+
+/* ─────────── 头部 ─────────── */
+
+.track-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.track-icon {
+  flex-shrink: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.track-head-main {
+  min-width: 0;
+}
+
+.track-title {
+  margin: 0;
+  color: var(--track-text);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.track-goal {
+  margin: 3px 0 0;
+  color: var(--track-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ─────────── 总进度 ─────────── */
+
+.track-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.track-progress-text {
+  flex-shrink: 0;
+  color: var(--track-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.track-progress-text strong {
+  color: var(--track-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.track-progress-bar {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track-soft);
+  overflow: hidden;
+}
+
+.track-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--track-accent, #6366f1);
+  transition: width 0.25s ease;
+}
+
+/* ─────────── 站点列表 ─────────── */
+
+.track-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-step-item {
+  min-width: 0;
+}
+
+.track-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--track-step-bg);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.track-step:hover {
+  background: var(--track-step-hover);
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.track-step:focus-visible {
+  outline: 2px solid var(--track-accent, #6366f1);
+  outline-offset: 1px;
+}
+
+.track-step.is-done {
+  border-color: rgba(34, 197, 94, 0.42);
+}
+
+.track-step.is-active {
+  border-color: var(--track-accent, #6366f1);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18);
+}
+
+.track-step-num {
+  flex-shrink: 0;
+  width: 22px;
+  padding-top: 3px;
+  color: var(--track-muted);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-step.is-done .track-step-num {
+  color: #16a34a;
+}
+
+.track-step-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.track-step-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-step-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.track-step-title {
+  color: var(--track-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.track-step-group {
+  padding: 0 6px;
+  color: var(--track-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--track-soft);
+  border-radius: 999px;
+}
+
+.track-role-badge {
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.track-role-badge.is-core {
+  color: #1d4ed8;
+  background: rgba(47, 107, 255, 0.14);
+}
+
+.track-role-badge.is-track {
+  color: #475569;
+  background: rgba(100, 116, 139, 0.16);
+}
+
+.track-role-badge.is-quick {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.16);
+}
+
+.dark-dashboard .track-role-badge.is-core {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.2);
+}
+
+.dark-dashboard .track-role-badge.is-track {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.dark-dashboard .track-role-badge.is-quick {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.track-step-pass {
+  color: #16a34a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dark-dashboard .track-step-pass {
+  color: #4ade80;
+}
+
+.track-step-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.track-step-bar {
+  flex: 0 0 84px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--track-soft);
+  border-radius: 999px;
+}
+
+.track-step-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.track-step-pct {
+  color: var(--track-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track-step-note {
+  color: var(--track-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-progress-bar > span,
+  .track-step-bar > i,
+  .track-step {
+    transition: none;
+  }
+}

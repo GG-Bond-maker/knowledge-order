@@ -31,6 +31,7 @@ try {
     stdin: {
       contents: `
 export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from './src/data/courseMeta.ts';
+export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
 `,
       resolveDir: root,
       loader: 'ts',
@@ -47,7 +48,7 @@ export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from '.
   });
 
   const m = await import(pathToFileURL(outFile).href);
-  const { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } = m;
+  const { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta, MAIN_TRACKS, tracksForDomain, findTrack } = m;
 
   let pass = 0;
   let fail = 0;
@@ -204,6 +205,60 @@ export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from '.
   check('toCatalogCourse：缺省元数据为 undefined（JSON 中不出现）', bare.role === undefined && bare.equivalentTo === undefined && bare.universityRef === undefined);
   check('COURSE_ROLE_META：三种角色均有 label / icon', validRoles.size === 3 && [...validRoles].every((r) => COURSE_ROLE_META[r]?.label && COURSE_ROLE_META[r]?.icon));
 
+  /* ─────────────────── B2：三大主线 ─────────────────── */
+
+  check(
+    'MAIN_TRACKS：3 条主线（python / data / ai）',
+    Array.isArray(MAIN_TRACKS) && MAIN_TRACKS.length === 3 && MAIN_TRACKS.map((t) => t.id).join(',') === 'python,data,ai',
+  );
+  check(
+    '主线站数：Python 4 / 数据分析 8 / AI 14',
+    MAIN_TRACKS[0].steps.length === 4 && MAIN_TRACKS[1].steps.length === 8 && MAIN_TRACKS[2].steps.length === 14,
+    MAIN_TRACKS.map((t) => t.steps.length).join(' / '),
+  );
+  const trackIssues = [];
+  for (const t of MAIN_TRACKS) {
+    const seen = new Set();
+    if (!t.title || !t.icon || !t.goal) trackIssues.push(`${t.id}: 缺少 title/icon/goal`);
+    for (const s of t.steps) {
+      if (seen.has(s.courseId)) trackIssues.push(`${t.id}: 重复 ${s.courseId}`);
+      seen.add(s.courseId);
+      const meta = COURSE_META[s.courseId];
+      if (!meta) trackIssues.push(`${t.id}: 课程不存在 ${s.courseId}`);
+      else if (meta.role !== 'core') trackIssues.push(`${t.id}: ${s.courseId} role=${meta.role}`);
+      if (!s.group) trackIssues.push(`${t.id}: ${s.courseId} 缺少 group`);
+    }
+  }
+  check(
+    '主线步骤：无重复、均存在于 COURSE_META、role === core、含分组',
+    trackIssues.length === 0,
+    trackIssues.slice(0, 5).join('; ') || 'OK',
+  );
+
+  const aiTrack = MAIN_TRACKS.find((t) => t.id === 'ai');
+  const aiIds = aiTrack.steps.map((s) => s.courseId);
+  check(
+    'AI 主线：deep-learning 位于 llm-a1 之前（真实前置）',
+    aiIds.indexOf('deep-learning') >= 0 && aiIds.indexOf('deep-learning') < aiIds.indexOf('llm-a1'),
+  );
+  const dlStep = aiTrack.steps.find((s) => s.courseId === 'deep-learning');
+  check(
+    'AI 主线 deep-learning 节点 note 写明「已学完 ml-deep-learning 可跳至第 6–7 章」（用户批注 1）',
+    Boolean(dlStep?.note && dlStep.note.includes('已学完 ml-deep-learning 可跳至第 6–7 章')),
+    dlStep?.note ?? '',
+  );
+
+  check(
+    'tracksForDomain：python-track→python，data→data，ai/ml→ai，其余→[]',
+    tracksForDomain('python-track').map((t) => t.id).join(',') === 'python' &&
+      tracksForDomain('data').map((t) => t.id).join(',') === 'data' &&
+      tracksForDomain('ai').map((t) => t.id).join(',') === 'ai' &&
+      tracksForDomain('ml').map((t) => t.id).join(',') === 'ai' &&
+      tracksForDomain('quant').length === 0 &&
+      tracksForDomain('not-a-domain').length === 0,
+  );
+  check('findTrack：按 id 查找', findTrack('data') === MAIN_TRACKS[1] && findTrack('nope') === undefined);
+
   /* ─────────────────── 静态断言：接线 ─────────────────── */
 
   const contentIndex = read('src/content/index.ts');
@@ -261,6 +316,22 @@ export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from '.
       typesSrc.includes('export interface CourseEquivalent') &&
       typesSrc.includes('export interface UniversityRef') &&
       typesSrc.includes('export type ExerciseHints = [string, string, string]'),
+  );
+
+  const homeSrc = read('src/pages/HomePage.tsx');
+  check(
+    'HomePage.tsx：渲染 .dash-tracks + 3 个 TrackRail，课程卡片带 .dash-role-badge',
+    homeSrc.includes('dash-tracks') && homeSrc.includes('<TrackRail') && homeSrc.includes('MAIN_TRACKS.map') && homeSrc.includes('dash-role-badge'),
+  );
+  const mapSrc = read('src/pages/LearningMapPage.tsx');
+  check(
+    'LearningMapPage.tsx：渲染 .map-tracks + TrackRail（tracksForDomain 驱动）',
+    mapSrc.includes('tracksForDomain(') && mapSrc.includes('map-tracks') && mapSrc.includes('<TrackRail'),
+  );
+  const tracksCss = read('src/styles/tracks.css');
+  check(
+    'tracks.css：不定义任何 --db-* token（只消费 .dark-dashboard 作用域内的变量）',
+    !/^\s*--db-[\w-]+\s*:/m.test(tracksCss) && tracksCss.includes('.dark-dashboard .track-rail--dark'),
   );
 
   const pkg = JSON.parse(read('package.json'));

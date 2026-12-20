@@ -5,6 +5,9 @@ import { chapterProgress, countMastered, effectiveStreak, recentDays, useStudySt
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
+import { TrackRail } from '../components/TrackRail';
+import { MAIN_TRACKS } from '../data/tracks';
+import { COURSE_ROLE_META, getCourseRole } from '../data/courseMeta';
 import { usePyodideStage } from '../hooks/usePyodideStage';
 import { latestReadingPosition } from '../utils/readingPosition';
 
@@ -357,6 +360,19 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* ─────────── 2.5 三大主线学习路线（Python / 数据分析 / AI） ─────────── */}
+      <section className="dash-tracks" aria-label="三大主线学习路线">
+        <div className="dash-tracks-head">
+          <h2 className="dash-tracks-title">三大主线学习路线</h2>
+          <span className="dash-tracks-sub">Python → 数据分析 → AI：按站推进，每站完成 60% 即视为过关并可继续下一站</span>
+        </div>
+        <div className="dash-tracks-grid">
+          {MAIN_TRACKS.map((track) => (
+            <TrackRail key={track.id} track={track} courses={courseList} variant="dark" />
+          ))}
+        </div>
+      </section>
+
       {/* ─────────── 3. 智能恢复卡片 (Resume Learning Hero) ─────────── */}
       <section className="dash-resume-card" aria-label="智能继续研习">
         <div className="dash-resume-left">
@@ -538,6 +554,9 @@ export function HomePage() {
                 <p className="dash-course-desc">{course.description}</p>
 
                 <div className="dash-course-tags">
+                  <span className={`dash-role-badge is-${getCourseRole(course.role)}`}>
+                    {COURSE_ROLE_META[getCourseRole(course.role)].icon} {COURSE_ROLE_META[getCourseRole(course.role)].label}
+                  </span>
                   <span className="dash-tag">
                     📚 {course.chapters.length} 章 · {s.lessons} 节
                   </span>

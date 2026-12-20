@@ -929,10 +929,75 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ─────────── 2.5 三大主线学习路线（Phase 4 B2） ─────────── */
+
+.dash-tracks {
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.dash-tracks-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.dash-tracks-title {
+  margin: 0;
+  color: var(--db-text-heading);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.dash-tracks-sub {
+  color: var(--db-text-muted);
+  font-size: 12.5px;
+}
+
+.dash-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+/* 课程卡片上的角色徽章（独立类名，不复用 .dash-tag） */
+.dash-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  border-radius: 20px;
+}
+
+.dash-role-badge.is-core {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.18);
+}
+
+.dash-role-badge.is-track {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.dash-role-badge.is-quick {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.16);
+}
+
 /* ─────────── 响应式断点 ─────────── */
 @media (max-width: 1100px) {
   .dark-dashboard .dash-kpi-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .dash-tracks-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .dash-bottom-grid {
     grid-template-columns: 1fr;
