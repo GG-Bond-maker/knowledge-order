@@ -16,6 +16,7 @@ import type {
   KnowledgeSource,
   LessonProgress,
   Note,
+  StateTombstones,
   StudyPlan,
 } from '../types';
 import { entryFromNote } from '../knowledge/model';
@@ -55,7 +56,8 @@ function emptyState(): AppState {
 }
 
 /** 当前存储键（知序学院） */
-const STORAGE_KEY = 'knowledge-order:state:v2';
+export const STATE_KEY = 'knowledge-order:state:v2';
+const STORAGE_KEY = STATE_KEY;
 
 /** 历史存储键（改名前的「数析学院」），用于一次性迁移 */
 const LEGACY_KEYS = {
@@ -63,35 +65,41 @@ const LEGACY_KEYS = {
   v1: 'data-academy:state:v1',
 } as const;
 
+/**
+ * 规范化外部读入的状态对象（localStorage / 其他标签页 / 服务端合并结果）：
+ * 补全缺失字段与默认 plan；version 不为 2 时返回 null。
+ */
+export function normalizeState(parsed: unknown): AppState | null {
+  if (!parsed || typeof parsed !== 'object') return null;
+  const p = parsed as Partial<AppState>;
+  if (p.version !== STATE_VERSION) return null;
+  return {
+    ...emptyState(),
+    ...p,
+    mastery: p.mastery && typeof p.mastery === 'object' ? p.mastery : {},
+    daily: p.daily && typeof p.daily === 'object' ? p.daily : {},
+    lessons: p.lessons && typeof p.lessons === 'object' ? p.lessons : {},
+    notes: p.notes ?? {},
+    knowledge: p.knowledge ?? {},
+    plan: { ...defaultPlan(), ...(p.plan ?? {}) },
+    version: STATE_VERSION,
+  };
+}
+
 function loadState(): AppState {
   try {
     // 1) 优先读新键
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as AppState;
-      if (parsed && parsed.version === STATE_VERSION) {
-        return {
-          ...emptyState(),
-          ...parsed,
-          notes: parsed.notes ?? {},
-          knowledge: parsed.knowledge ?? {},
-          plan: { ...defaultPlan(), ...(parsed.plan ?? {}) },
-        };
-      }
+      const parsed = normalizeState(JSON.parse(raw));
+      if (parsed) return parsed;
     }
 
     // 2) 从旧 v2 键迁移（仅改名，结构不变）
     const legacyV2 = localStorage.getItem(LEGACY_KEYS.v2);
     if (legacyV2) {
-      const old = JSON.parse(legacyV2) as AppState;
-      if (old && old.version === STATE_VERSION) {
-        const migrated = {
-          ...emptyState(),
-          ...old,
-          notes: old.notes ?? {},
-          knowledge: old.knowledge ?? {},
-          plan: { ...defaultPlan(), ...(old.plan ?? {}) },
-        };
+      const migrated = normalizeState(JSON.parse(legacyV2));
+      if (migrated) {
         // 写入新键并清理旧键，避免下次重复迁移
         localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
         localStorage.removeItem(LEGACY_KEYS.v2);
@@ -127,23 +135,107 @@ function loadState(): AppState {
 let state: AppState = loadState();
 const listeners = new Set<() => void>();
 
-function persist() {
+/** 本地状态变更钩子（由 persistence.ts 注册，用于触发防抖同步） */
+let changeHook: (() => void) | null = null;
+export function setStateChangeHook(fn: (() => void) | null): void {
+  changeHook = fn;
+}
+
+/* ─────────────────── 存储配额告警 ─────────────────── */
+
+let storageWarning = false;
+const warningListeners = new Set<() => void>();
+
+function emitWarning(): void {
+  warningListeners.forEach((fn) => fn());
+}
+
+export function getStorageWarning(): boolean {
+  return storageWarning;
+}
+
+export function subscribeStorageWarning(fn: () => void): () => void {
+  warningListeners.add(fn);
+  return () => {
+    warningListeners.delete(fn);
+  };
+}
+
+/** 关闭告警横幅（下一次写入失败会再次触发） */
+export function clearStorageWarning(): void {
+  if (!storageWarning) return;
+  storageWarning = false;
+  emitWarning();
+}
+
+function raiseStorageWarning(): void {
+  if (storageWarning) return;
+  storageWarning = true;
+  emitWarning();
+}
+
+/** 订阅「本地存储写入失败」告警（AppLayout 横幅用） */
+export function useStorageWarning(): boolean {
+  return useSyncExternalStore(subscribeStorageWarning, getStorageWarning, getStorageWarning);
+}
+
+/** 配额失败时的草稿清理钩子（由 draftStore 注册，避免与草稿模块循环依赖） */
+let quotaRecovery: (() => void) | null = null;
+export function setQuotaRecovery(fn: (() => void) | null): void {
+  quotaRecovery = fn;
+}
+
+function persist(): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (storageWarning) {
+      storageWarning = false;
+      emitWarning();
+    }
+    return true;
   } catch {
-    // 存储已满或被禁用：静默降级为内存态
+    // 存储已满：先尝试清理草稿后重试一次；仍失败则告警（内存态继续可用）
+    if (quotaRecovery) {
+      try {
+        quotaRecovery();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch {
+        /* fall through */
+      }
+    }
+    raiseStorageWarning();
+    return false;
   }
 }
 
-function commit(next: AppState) {
-  state = next;
-  persist();
+function emit(): void {
   listeners.forEach((fn) => fn());
+}
+
+function commit(next: AppState) {
+  state = { ...next, updatedAt: Date.now() };
+  persist();
+  emit();
+  changeHook?.();
+}
+
+/**
+ * 用外部状态（服务端合并结果 / 其他标签页写入）替换内存态。
+ * 默认同时镜像到 localStorage；storage 事件路径传 mirror=false 避免回写。
+ * 不触发变更钩子（不需要再把同一份数据推回服务端）。
+ */
+export function applyExternalState(next: AppState, options: { mirror?: boolean } = {}): void {
+  state = { ...next, version: STATE_VERSION };
+  if (options.mirror !== false) persist();
+  emit();
 }
 
 function subscribe(fn: () => void) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 }
 
 export function getState(): AppState {
@@ -315,6 +407,30 @@ export interface UpsertNoteArgs {
   color?: string;
 }
 
+/** 写入删除墓碑（删除笔记 / 知识库条目时调用，供同步合并识别删除） */
+function withTombstone(
+  tombstones: StateTombstones | undefined,
+  kind: 'notes' | 'knowledge',
+  id: string,
+  ts: number,
+): StateTombstones {
+  const prev = tombstones?.[kind] ?? {};
+  return { ...(tombstones ?? {}), [kind]: { ...prev, [id]: ts } };
+}
+
+/** 清除删除墓碑（重建 / 更新记录时调用） */
+function withoutTombstone(
+  tombstones: StateTombstones | undefined,
+  kind: 'notes' | 'knowledge',
+  id: string,
+): StateTombstones | undefined {
+  const map = tombstones?.[kind];
+  if (!map || map[id] === undefined) return tombstones;
+  const nextMap = { ...map };
+  delete nextMap[id];
+  return { ...(tombstones ?? {}), [kind]: nextMap };
+}
+
 /** 新建或更新笔记（同一 targetId 只保留一条） */
 export function upsertNote(args: UpsertNoteArgs): string {
   const now = Date.now();
@@ -328,14 +444,23 @@ export function upsertNote(args: UpsertNoteArgs): string {
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
-  commit({ ...state, notes: { ...state.notes, [id]: note } });
+  commit({
+    ...state,
+    notes: { ...state.notes, [id]: note },
+    tombstones: withoutTombstone(state.tombstones, 'notes', id),
+  });
   return id;
 }
 
 export function deleteNote(noteId: string): void {
   const next = { ...state.notes };
+  const existed = Boolean(next[noteId]);
   delete next[noteId];
-  commit({ ...state, notes: next });
+  commit({
+    ...state,
+    notes: next,
+    tombstones: existed ? withTombstone(state.tombstones, 'notes', noteId, Date.now()) : state.tombstones,
+  });
 }
 
 export function getNoteFor(targetType: Note['targetType'], targetId: string): Note | undefined {
@@ -365,7 +490,11 @@ export function createKnowledgeEntry(args: CreateKnowledgeEntryArgs): string {
     createdAt: now,
     updatedAt: now,
   };
-  commit({ ...state, knowledge: { ...state.knowledge, [id]: entry } });
+  commit({
+    ...state,
+    knowledge: { ...state.knowledge, [id]: entry },
+    tombstones: withoutTombstone(state.tombstones, 'knowledge', id),
+  });
   return id;
 }
 
@@ -383,18 +512,27 @@ export function updateKnowledgeEntry(
     links: (patch.links ?? prev.links).filter((link) => link !== id),
     updatedAt: Date.now(),
   };
-  commit({ ...state, knowledge: { ...state.knowledge, [id]: next } });
+  commit({
+    ...state,
+    knowledge: { ...state.knowledge, [id]: next },
+    tombstones: withoutTombstone(state.tombstones, 'knowledge', id),
+  });
 }
 
 export function deleteKnowledgeEntry(id: string): void {
   const next = { ...state.knowledge };
+  const existed = Boolean(next[id]);
   delete next[id];
   for (const [entryId, entry] of Object.entries(next)) {
     if (entry.links.includes(id)) {
       next[entryId] = { ...entry, links: entry.links.filter((link) => link !== id), updatedAt: Date.now() };
     }
   }
-  commit({ ...state, knowledge: next });
+  commit({
+    ...state,
+    knowledge: next,
+    tombstones: existed ? withTombstone(state.tombstones, 'knowledge', id, Date.now()) : state.tombstones,
+  });
 }
 
 export function knowledgeEntryForNote(noteId: string): KnowledgeEntry | undefined {
@@ -405,20 +543,26 @@ export function createKnowledgeFromNote(note: Note): string | undefined {
   const existing = knowledgeEntryForNote(note.id);
   if (existing) return existing.id;
   const entry = entryFromNote(note);
-  commit({ ...state, knowledge: { ...state.knowledge, [entry.id]: entry } });
+  commit({
+    ...state,
+    knowledge: { ...state.knowledge, [entry.id]: entry },
+    tombstones: withoutTombstone(state.tombstones, 'knowledge', entry.id),
+  });
   return entry.id;
 }
 
 export function importNotesToKnowledge(): number {
   const next = { ...state.knowledge };
+  let tombstones = state.tombstones;
   let added = 0;
   for (const note of Object.values(state.notes)) {
     if (Object.values(next).some((entry) => entry.originNoteId === note.id)) continue;
     const entry = entryFromNote(note);
     next[entry.id] = entry;
+    tombstones = withoutTombstone(tombstones, 'knowledge', entry.id);
     added += 1;
   }
-  if (added) commit({ ...state, knowledge: next });
+  if (added) commit({ ...state, knowledge: next, tombstones });
   return added;
 }
 

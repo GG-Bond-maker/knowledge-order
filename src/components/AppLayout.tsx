@@ -6,7 +6,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { getCourses, siteStats, useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
-import { chapterProgress, countMastered, useStudyState } from '../store/studyState';
+import { chapterProgress, clearStorageWarning, countMastered, useStorageWarning, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
@@ -18,6 +18,7 @@ const PyodideStatus = lazy(() => import('./PyodideStatus').then((m) => ({ defaul
 
 export function AppLayout() {
   const state = useStudyState();
+  const storageWarning = useStorageWarning();
   const location = useLocation();
   const navigate = useNavigate();
   const { courses, status, domains } = useContent();
@@ -408,6 +409,19 @@ export function AppLayout() {
         <main
           className={`content ${location.pathname === '/' || location.pathname === '/dashboard' ? 'content-wide' : ''}`}
         >
+          {storageWarning && (
+            <div className="storage-warning-banner" role="alert">
+              <span>本地存储空间不足，进度可能无法保存到浏览器；请连接本地后端或导出备份。</span>
+              <button
+                type="button"
+                className="storage-warning-close"
+                onClick={clearStorageWarning}
+                aria-label="关闭存储空间警告"
+              >
+                ✕
+              </button>
+            </div>
+          )}
           <StudyReminder />
           <Outlet />
         </main>

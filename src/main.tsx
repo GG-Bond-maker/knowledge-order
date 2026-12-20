@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { loadContent } from './store/contentStore';
+import { initPersistence } from './store/persistence';
 import './styles/reset.css';
 // katex 样式随 Markdown.tsx（懒加载 chunk）按需引入，不再打进首屏 CSS
 import './styles/global.css';
@@ -16,6 +17,8 @@ function Bootstrap() {
   useEffect(() => {
     // 应用启动时从后端加载内容（失败会自动回退内置内容）
     void loadContent();
+    // 学习状态同步：本地后端在线时自动同步，无后端时静默降级为 localStorage
+    initPersistence();
   }, []);
 
   return (

@@ -286,6 +286,8 @@ export interface DailyStat {
   minutes: number;
   /** 当日完成复习数 */
   reviews?: number;
+  /** 当日答对过的习题 id 集合（用于去重计数与同步合并） */
+  solvedIds?: string[];
 }
 
 /** 小节阅读状态 */
@@ -359,6 +361,18 @@ export interface PlanProgress {
   goalMet: boolean;
 }
 
+/** 同步合并用删除墓碑（均为毫秒时间戳） */
+export interface StateTombstones {
+  /** 已删除的笔记 id → 删除时间 */
+  notes?: Record<string, number>;
+  /** 已删除的知识库条目 id → 删除时间 */
+  knowledge?: Record<string, number>;
+  /** 已删除的题目掌握记录 id → 删除时间 */
+  mastery?: Record<string, number>;
+  /** resetProgress 的时间戳：早于该时间的 mastery / lessons / daily 记录在合并时视为已删除 */
+  resetAt?: number;
+}
+
 export interface AppState {
   version: number;
   mastery: Record<string, ExerciseMastery>;
@@ -372,6 +386,10 @@ export interface AppState {
   lastActiveDate?: string;
   streakDays: number;
   longestStreak: number;
+  /** 最近一次本地写入时间（同步合并时用于裁决 plan / streak 等整体字段） */
+  updatedAt?: number;
+  /** 删除墓碑（同步合并用，可选） */
+  tombstones?: StateTombstones;
 }
 
 export interface JudgeResult {
