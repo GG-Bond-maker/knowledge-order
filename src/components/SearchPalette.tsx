@@ -1,7 +1,9 @@
 /**
  * 全站搜索面板（Ctrl/Cmd+K）。
  *
- * - 纯前端内存索引（见 src/search/searchIndex.ts）；
+ * - 仅在打开且输入非空时搜索：在线走 GET /api/search，离线回退懒加载的
+ *   builtin/search-index.json（见 src/search/searchClient.ts）；
+ * - 120ms 防抖 + AbortController 取消过期请求；
  * - 输入框为 combobox，结果列表为 listbox，支持 ↑/↓/Enter/Esc；
  * - 打开时锁定背景滚动，关闭后还原焦点；
  * - 空查询展示快捷入口；命中文本用 React 节点高亮（不拼 HTML）。
@@ -9,10 +11,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCourses } from '../content';
 import { useContent } from '../store/contentStore';
 import { useStudyState } from '../store/studyState';
-import { resultHref, searchCourses, tokenize, TYPE_LABEL } from '../search/searchIndex';
+import { resultHref, tokenize, TYPE_LABEL, type SearchResult } from '../search/searchIndex';
+import { prefetchOfflineSearchIndex, searchRemote } from '../search/searchClient';
 import { latestReadingPosition } from '../utils/readingPosition';
 import './search-palette.css';
 
@@ -34,6 +36,8 @@ const TYPE_CLASS: Record<string, string> = {
   lesson: 'is-lesson',
   exercise: 'is-exercise',
 };
+
+const EMPTY_RESULTS: SearchResult[] = [];
 
 function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
   const parts = useMemo(() => {
@@ -65,18 +69,49 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
   const navigate = useNavigate();
   const state = useStudyState();
   const content = useContent();
-  const courses = useMemo(() => getCourses(), [content]);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [rawResults, setRawResults] = useState<SearchResult[]>([]);
+  /** 当前 rawResults 对应的查询词（与 query.trim() 不一致时视为加载中） */
+  const [resultQuery, setResultQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
+  const trimmedQuery = query.trim();
   const tokens = useMemo(() => tokenize(query), [query]);
-  const results = useMemo(
-    () => searchCourses(courses, query, content.domains),
-    [courses, content.domains, query],
-  );
+  const results = resultQuery === trimmedQuery ? rawResults : EMPTY_RESULTS;
+  const searching = tokens.length > 0 && resultQuery !== trimmedQuery;
+
+  // 打开时：离线模式预热全文索引（在线模式服务端检索无需预热）
+  useEffect(() => {
+    if (!open) return;
+    if (content.source !== 'api') prefetchOfflineSearchIndex();
+  }, [open, content.source]);
+
+  // 仅在打开且有查询词时搜索：120ms 防抖 + 取消过期请求
+  useEffect(() => {
+    if (!open || !trimmedQuery) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      searchRemote(trimmedQuery, { limit: 8, signal: controller.signal })
+        .then((list) => {
+          if (controller.signal.aborted) return;
+          setRawResults(list);
+          setResultQuery(trimmedQuery);
+        })
+        .catch((e: unknown) => {
+          if (controller.signal.aborted) return;
+          if (e && typeof e === 'object' && (e as { name?: string }).name === 'AbortError') return;
+          setRawResults([]);
+          setResultQuery(trimmedQuery);
+        });
+    }, 120);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, trimmedQuery]);
 
   const quickLinks = useMemo<QuickLink[]>(() => {
     const stored = latestReadingPosition();
@@ -112,6 +147,8 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
     restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setQuery('');
     setActive(0);
+    setRawResults(EMPTY_RESULTS);
+    setResultQuery('');
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     inputRef.current?.focus();
@@ -269,7 +306,16 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
             </>
           )}
 
-          {tokens.length > 0 && results.length === 0 && (
+          {searching && (
+            <div className="search-empty search-loading" role="status">
+              <div className="search-empty-icon" aria-hidden="true">
+                🔍
+              </div>
+              <div>正在搜索「{trimmedQuery}」…</div>
+            </div>
+          )}
+
+          {tokens.length > 0 && !searching && results.length === 0 && (
             <div className="search-empty">
               <div className="search-empty-icon" aria-hidden="true">
                 🔍

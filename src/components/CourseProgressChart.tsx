@@ -14,13 +14,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
-import type { Course, Domain, ExerciseMastery } from '../types';
+import type { Domain, ExerciseMastery } from '../types';
+import type { CatalogCourse } from '../store/contentStore';
 import { isMasteredRecord } from '../store/studyState';
 import { escapeHtml } from '../utils/markdownSafety';
 import './CourseProgressChart.css';
 
 export interface CourseProgressChartProps {
-  courses: Course[];
+  courses: CatalogCourse[];
   domains: Domain[];
   mastery: Record<string, ExerciseMastery>;
   theme?: 'dark' | 'light';

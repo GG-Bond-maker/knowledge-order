@@ -1,10 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useMemo, useState } from 'react';
-import { getCourses, courseStats, siteStats } from '../content';
-import { useContent } from '../store/contentStore';
+import { getCourses, courseStatsSync, siteStats, useContent } from '../store/contentStore';
 import { chapterProgress, countMastered, recentDays, useStudyState } from '../store/studyState';
 import { dueExerciseIds } from '../store/reviewScheduler';
-import { TYPE_META } from '../components/ExerciseRunner';
+import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
 import { usePyodideStage } from '../hooks/usePyodideStage';
 import { latestReadingPosition } from '../utils/readingPosition';
@@ -499,7 +498,7 @@ export function HomePage() {
         {/* Bento 课程卡片栅格 */}
         <div className="dash-courses-grid">
           {filteredCourses.map((course) => {
-            const s = courseStats(course);
+            const s = courseStatsSync(course);
             const done = course.chapters.reduce(
               (acc, ch) => acc + chapterProgress(ch).done,
               0,

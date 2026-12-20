@@ -4,9 +4,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { findChapter, findCourse } from '../content';
-import { useContent } from '../store/contentStore';
-import { ExerciseRunner, TYPE_META } from '../components/ExerciseRunner';
+import { useCourse } from '../store/contentStore';
+import { ExerciseRunner } from '../components/ExerciseRunner';
+import { TYPE_META } from '../components/exerciseMeta';
+import { PageLoading } from '../components/PageLoading';
 import { NotePanel } from '../components/NotePanel';
 import { recordAttempt, toggleBookmark, useStudyState } from '../store/studyState';
 import type { Exercise, JudgeResult } from '../types';
@@ -21,12 +22,11 @@ const FILTERS = [
 ] as const;
 
 export function PracticePage() {
-  useContent();
   const { courseId, chapterId } = useParams();
   const [searchParams] = useSearchParams();
   const exerciseParam = searchParams.get('exercise');
-  const course = findCourse(courseId);
-  const chapter = courseId && chapterId ? findChapter(courseId, chapterId) : undefined;
+  const { course, loading } = useCourse(courseId);
+  const chapter = course && chapterId ? course.chapters.find((c) => c.id === chapterId) : undefined;
   const state = useStudyState();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all');
   /** 难度档位：all = 不过滤；其余三档按难度筛选 */
@@ -138,6 +138,7 @@ export function PracticePage() {
     setCursor(Math.min(Math.max(nextCursor, 0), visible.length - 1));
   };
 
+  if (loading) return <PageLoading label="正在加载练习内容…" />;
   if (!course || !chapter) return <NotFoundPage />;
 
   const solved = chapter.exercises.filter((e) => state.mastery[e.id]?.lastCorrect).length;

@@ -13,11 +13,9 @@
 
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getCourses } from '../content';
+import { getCourses, useContent, type CatalogCourse } from '../store/contentStore';
 import { mineSeriesByDomain } from '../content/series';
-import { useContent } from '../store/contentStore';
 import { chapterProgress, useStudyState } from '../store/studyState';
-import type { Course } from '../types';
 import './learning-map.css';
 
 interface LockedBy {
@@ -27,7 +25,7 @@ interface LockedBy {
 
 interface Station {
   key: string;
-  course?: Course;
+  course?: CatalogCourse;
   title: string;
   icon: string;
   color: string;
@@ -93,7 +91,7 @@ const MAP_META: Record<string, MapMeta> = {
   },
 };
 
-function courseTotals(course: Course): { done: number; total: number; ratio: number } {
+function courseTotals(course: CatalogCourse): { done: number; total: number; ratio: number } {
   let done = 0;
   let total = 0;
   for (const ch of course.chapters) {
@@ -137,7 +135,7 @@ export function LearningMapPage() {
 
   const stations = useMemo<Station[]>(() => {
     const totalsByCourse = new Map<string, { done: number; total: number; ratio: number }>();
-    const getTotals = (course: Course) => {
+    const getTotals = (course: CatalogCourse) => {
       let t = totalsByCourse.get(course.id);
       if (!t) {
         t = courseTotals(course);
@@ -148,7 +146,7 @@ export function LearningMapPage() {
 
     interface Draft {
       key: string;
-      course?: Course;
+      course?: CatalogCourse;
       title: string;
       icon: string;
       color: string;
@@ -201,7 +199,7 @@ export function LearningMapPage() {
     return drafts.map((d, index) => {
       const totals = d.course ? getTotals(d.course) : { done: 0, total: 0, ratio: 0 };
       const prereqIds = Array.isArray(d.course?.prerequisites) ? d.course!.prerequisites.map(String) : [];
-      const prereqCourses = prereqIds.map((id) => courseMap.get(id)).filter((c): c is Course => Boolean(c));
+      const prereqCourses = prereqIds.map((id) => courseMap.get(id)).filter((c): c is CatalogCourse => Boolean(c));
       // 只展示可映射到中文课程名的前置，绝不输出原始 ID
       const prereqTitles = prereqIds.map((id) => courseMap.get(id)?.title).filter((t): t is string => Boolean(t));
       // 起点站不锁：系列地图 stage 1，课程地图第一站

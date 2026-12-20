@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Markdown } from '../components/Markdown';
 import { backlinksFor, filterKnowledgeEntries, knowledgeStats, normalizeTags } from '../knowledge/model';
-import { findCourseSync, useContent } from '../store/contentStore';
+import { findCourseSync, useContent, type CatalogCourse } from '../store/contentStore';
 import {
   createKnowledgeEntry,
   deleteKnowledgeEntry,
@@ -10,7 +10,7 @@ import {
   updateKnowledgeEntry,
   useStudyState,
 } from '../store/studyState';
-import type { Course, KnowledgeEntry, KnowledgeSource } from '../types';
+import type { KnowledgeEntry, KnowledgeSource } from '../types';
 import './knowledge.css';
 
 interface KnowledgeDraft {
@@ -42,7 +42,7 @@ function sourceHref(source: KnowledgeSource): string {
     : `/course/${source.courseId}/chapter/${source.chapterId}${target ? `?lesson=${target}` : ''}`;
 }
 
-function sourceLabel(source: KnowledgeSource, courses?: Course[]): string {
+function sourceLabel(source: KnowledgeSource, courses?: CatalogCourse[]): string {
   const course = courses?.find((item) => item.id === source.courseId) ?? findCourseSync(source.courseId);
   const chapter = course?.chapters.find((item) => item.id === source.chapterId);
   return `${course?.title ?? source.courseId} / ${chapter?.title ?? source.chapterId}`;
@@ -442,7 +442,7 @@ function KnowledgeEditor({
   draft: KnowledgeDraft;
   entry?: KnowledgeEntry;
   entries: KnowledgeEntry[];
-  courses: Course[];
+  courses: CatalogCourse[];
   onChange: (draft: KnowledgeDraft) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -595,7 +595,7 @@ function KnowledgeDetail({
   entry: KnowledgeEntry;
   outgoing: KnowledgeEntry[];
   backlinks: KnowledgeEntry[];
-  courses: Course[];
+  courses: CatalogCourse[];
   onEdit: () => void;
   onDelete: () => void;
   onSelect: (id: string) => void;

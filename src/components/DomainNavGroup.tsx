@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { findSeries } from '../content/series';
 import { chapterProgress } from '../store/studyState';
 import { isLearningMapActive, isNavTargetActive, matchCourseRoute } from '../utils/navMatch';
-import type { Course } from '../types';
+import type { CatalogCourse } from '../store/contentStore';
 import './llm-nav.css';
 
 export interface DomainNavGroupProps {
@@ -12,7 +12,7 @@ export interface DomainNavGroupProps {
   /** 分组图标 emoji */
   icon: string;
   /** 该分组下的课程 */
-  courses: Course[];
+  courses: CatalogCourse[];
   /** 当前路由 */
   pathname: string;
   /** 默认展开 */
@@ -25,7 +25,7 @@ export interface DomainNavGroupProps {
   /** 可选的额外顶部链接（如「学习地图」） */
   extraLink?: { to: string; label: string; tag?: string; color?: string };
   /** 匹配该分组内课程的路由前缀，用于判断整组高亮 */
-  activeMatch?: (pathname: string, course: Course) => boolean;
+  activeMatch?: (pathname: string, course: CatalogCourse) => boolean;
 }
 
 /**
@@ -55,7 +55,7 @@ export function DomainNavGroup({
     0,
   );
 
-  const isCourseActive = (c: Course) =>
+  const isCourseActive = (c: CatalogCourse) =>
     activeMatch ? activeMatch(pathname, c) : matchCourseRoute(pathname, c.id);
 
   // 学习地图链接：/learning-map 默认属于 ai 学科，其余按 /learning-map/:domain 精确判断
@@ -82,8 +82,8 @@ export function DomainNavGroup({
     if (!useSeriesSubgroups) return null;
     // 「入门」在最前（量化入门第 0 站）；其余按语义深浅排列
     const KNOWN_ORDER = ['入门', '地基', '基础', '进阶', '应用', '实战', '工具与协作', '组织级工程', '收官'];
-    const map = new Map<string, { course: Course; order: number; color?: string }[]>();
-    const ungrouped: Course[] = [];
+    const map = new Map<string, { course: CatalogCourse; order: number; color?: string }[]>();
+    const ungrouped: CatalogCourse[] = [];
     for (const c of courses) {
       const series = findSeries(c.seriesId);
       if (!series) {
@@ -107,7 +107,7 @@ export function DomainNavGroup({
     return result;
   }, [courses, useSeriesSubgroups]);
 
-  const renderCourse = (c: Course, color?: string) => {
+  const renderCourse = (c: CatalogCourse, color?: string) => {
     const done = c.chapters.reduce((s, ch) => s + chapterProgress(ch).done, 0);
     const all = c.chapters.reduce((s, ch) => s + ch.exercises.length, 0);
     return (

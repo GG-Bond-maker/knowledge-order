@@ -4,8 +4,7 @@
 
 import { useMemo, useRef } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { getCourses } from '../content';
-import { useContent, apiExportContent, apiImportContent } from '../store/contentStore';
+import { getCourses, useContent, apiExportContent, apiImportContent } from '../store/contentStore';
 import {
   countMastered,
   exportState,
@@ -16,7 +15,7 @@ import {
   useStudyState,
   todayStr,
 } from '../store/studyState';
-import { TYPE_META } from '../components/ExerciseRunner';
+import { TYPE_META } from '../components/exerciseMeta';
 import { CourseProgressChart } from '../components/CourseProgressChart';
 
 function lastNDays(n: number): string[] {

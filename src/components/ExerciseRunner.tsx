@@ -4,14 +4,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { findLesson } from '../content';
+import { findLessonSync } from '../store/contentStore';
 import { Markdown } from './Markdown';
 import { CodeEditor } from './CodeEditor';
 import { DataTable } from './OutputView';
 import type {
   CodeExercise,
   Exercise,
-  ExerciseType,
   FillExercise,
   JudgeResult,
   OpenExercise,
@@ -22,17 +21,11 @@ import { getBizPythonSetup } from '../engine/bizData';
 import { runSql } from '../engine/sqlRunner';
 import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { useLocalDraft } from '../store/studyState';
+import { TYPE_META } from './exerciseMeta';
 import './ExerciseRunner.css';
 
-export const TYPE_META: Record<ExerciseType, { label: string; icon: string; color: string }> = {
-  single: { label: '单选题', icon: '○', color: '#2f6bff' },
-  multiple: { label: '多选题', icon: '☑', color: '#7c3aed' },
-  judge: { label: '判断题', icon: '⚖', color: '#0891b2' },
-  fill: { label: '填空题', icon: '✎', color: '#d97706' },
-  code: { label: '编程题', icon: '</>', color: '#16a34a' },
-  sql: { label: 'SQL 题', icon: '▤', color: '#db2777' },
-  open: { label: '简答题', icon: '✍', color: '#4b5563' },
-};
+/** 兼容旧导入路径：题型元数据已抽离到 exerciseMeta.ts（避免首屏拉入整个作答器） */
+export { TYPE_META };
 
 export function DifficultyDots({ level }: { level: number }) {
   return (
@@ -771,7 +764,7 @@ function Feedback({ result, exercise }: { result: JudgeResult; exercise: Exercis
         </div>
       )}
       {exercise.relatedLessonId && (() => {
-        const found = findLesson(exercise.relatedLessonId);
+        const found = findLessonSync(exercise.relatedLessonId);
         if (!found) return null;
         return (
           <div

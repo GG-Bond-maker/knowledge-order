@@ -1,22 +1,24 @@
 import { Link, useParams } from 'react-router-dom';
-import { findCourse, courseStats } from '../content';
+import { findCourseSync, courseStatsSync, useContent } from '../store/contentStore';
 import { chapterDifficulty } from '../content/difficulty';
 import { chapterProgress, useStudyState } from '../store/studyState';
-import { useContent } from '../store/contentStore';
-import { TYPE_META } from '../components/ExerciseRunner';
+import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
+import { PageLoading } from '../components/PageLoading';
 import { NotFoundPage } from './NotFoundPage';
 import './guppy-project.css';
 
 export function CoursePage() {
-  useContent();
+  const content = useContent();
   const { courseId } = useParams();
-  const course = findCourse(courseId);
+  const course = findCourseSync(courseId);
   const state = useStudyState();
 
+  // 目录尚在加载时不要误判为 404
+  if (!course && content.status === 'loading') return <PageLoading label="正在加载课程目录…" />;
   if (!course) return <NotFoundPage />;
 
-  const stats = courseStats(course);
+  const stats = courseStatsSync(course);
   const totalDone = course.chapters.reduce((s, ch) => s + chapterProgress(ch).done, 0);
   const totalRead = course.chapters.reduce(
     (sum, ch) => sum + ch.lessons.filter((lesson) => state.lessons[lesson.id]?.read).length,
@@ -59,7 +61,7 @@ export function CoursePage() {
           <span className="badge">预计 {course.estimatedHours} 小时</span>
           {course.prerequisites.length > 0 && (
             <span className="badge badge-orange">
-              前置：{course.prerequisites.map((p) => findCourse(p)?.title ?? p).join('、')}
+              前置：{course.prerequisites.map((p) => findCourseSync(p)?.title ?? p).join('、')}
             </span>
           )}
         </div>
@@ -111,7 +113,7 @@ export function CoursePage() {
             {course.prerequisites.length > 0 ? (
               <div>
                 {course.prerequisites.map((prerequisiteId) => {
-                  const prerequisite = findCourse(prerequisiteId);
+                  const prerequisite = findCourseSync(prerequisiteId);
                   return prerequisite ? (
                     <Link key={prerequisiteId} to={`/course/${prerequisite.id}`}>
                       {prerequisite.title}

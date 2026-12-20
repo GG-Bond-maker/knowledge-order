@@ -9,8 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
-import { getCourses, siteStats } from '../content';
-import { useContent } from '../store/contentStore';
+import { getCourses, siteStats, useContent } from '../store/contentStore';
 import {
   isMasteredRecord,
   overallAccuracy,
@@ -18,7 +17,7 @@ import {
   todayStr,
   useStudyState,
 } from '../store/studyState';
-import { TYPE_META } from '../components/ExerciseRunner';
+import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
 import { CourseRoadmap } from '../components/CourseRoadmap';
 import { CourseProgressChart } from '../components/CourseProgressChart';

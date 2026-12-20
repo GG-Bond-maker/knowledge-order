@@ -2,9 +2,9 @@
  * 错题本与收藏：跨课程复习。
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { findExercise } from '../content';
+import { ensureCoursesLoaded, findExerciseSync, getLoadedExercise, useContent } from '../store/contentStore';
 import { ExerciseRunner } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
 import { recordAttempt, toggleBookmark, useStudyState } from '../store/studyState';
@@ -14,6 +14,8 @@ type Tab = 'wrong' | 'bookmarked';
 
 export function ReviewPage() {
   const state = useStudyState();
+  // 订阅内容层：完整课程按需加载完成后触发重渲染
+  const content = useContent();
   const [tab, setTab] = useState<Tab>('wrong');
   const [activeId, setActiveId] = useState<string | null>(null);
   /** 作答反馈期间快照当前题与列表顺序，直到用户显式切换下一题/上一题 */
@@ -24,18 +26,42 @@ export function ReviewPage() {
     mastery: ExerciseMastery;
   } | null>(null);
 
+  // 错题本 / 收藏涉及的所有课程：按需批量加载完整课程（题干、选项、测试）
+  useEffect(() => {
+    const ids: string[] = [];
+    for (const m of Object.values(state.mastery)) {
+      const meta = findExerciseSync(m.exerciseId);
+      if (meta) ids.push(meta.course.id);
+      else if (m.courseId) ids.push(m.courseId);
+    }
+    if (ids.length) void ensureCoursesLoaded(ids);
+  }, [state.mastery]);
+
+  const rawItems = useMemo(
+    () =>
+      Object.values(state.mastery).filter((m) =>
+        tab === 'wrong' ? m.everWrong && !m.lastCorrect : m.bookmarked,
+      ),
+    [state.mastery, tab],
+  );
+
   const list = useMemo(() => {
-    const items = Object.values(state.mastery).filter((m) =>
-      tab === 'wrong' ? m.everWrong && !m.lastCorrect : m.bookmarked,
-    );
-    return items
-      .map((m) => ({ m, found: findExercise(m.exerciseId) }))
-      .filter((x) => x.found)
+    return rawItems
+      .map((m) => ({ m, found: getLoadedExercise(m.exerciseId) }))
+      .filter(
+        (x): x is { m: ExerciseMastery; found: NonNullable<ReturnType<typeof getLoadedExercise>> } =>
+          Boolean(x.found),
+      )
       .sort((a, b) => b.m.lastAttemptAt - a.m.lastAttemptAt);
-  }, [state.mastery, tab]);
+    // content 作为依赖：完整课程加载完成后重新计算
+  }, [rawItems, content]);
+
+  const loadingItems =
+    list.length === 0 &&
+    rawItems.some((m) => Boolean(findExerciseSync(m.exerciseId)) && !getLoadedExercise(m.exerciseId));
 
   const liveActive = list.find((x) => x.m.exerciseId === activeId) ?? list[0];
-  const snapFound = snapshot ? findExercise(snapshot.itemId) : undefined;
+  const snapFound = snapshot ? getLoadedExercise(snapshot.itemId) : undefined;
   const snapMastery = snapshot ? state.mastery[snapshot.itemId] : undefined;
   const active =
     snapshot && snapFound
@@ -129,7 +155,11 @@ export function ReviewPage() {
         <div className="panel review-list">
           {list.length === 0 && (
             <div className="loading-block">
-              {tab === 'wrong' ? '🎉 没有待复习的错题，继续保持！' : '还没有收藏题目，做题时点"☆ 收藏本题"即可加入。'}
+              {loadingItems
+                ? '正在加载题目…'
+                : tab === 'wrong'
+                  ? '🎉 没有待复习的错题，继续保持！'
+                  : '还没有收藏题目，做题时点"☆ 收藏本题"即可加入。'}
             </div>
           )}
           {list.map(({ m, found }) => (

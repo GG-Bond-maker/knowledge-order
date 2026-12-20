@@ -2,9 +2,9 @@
  * 艾宾浩斯复习页：按遗忘曲线安排今日复习。
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { findExercise } from '../content';
+import { findExerciseSync, getLoadedExercise, loadCourse, useContent } from '../store/contentStore';
 import { ExerciseRunner } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
 import { recordAttempt, useStudyState } from '../store/studyState';
@@ -20,6 +20,8 @@ import type { JudgeResult } from '../types';
 
 export function SpacedReviewPage() {
   const state = useStudyState();
+  // 订阅内容层：当前题所属课程的完整内容按需加载完成后触发重渲染
+  const content = useContent();
   const [idx, setIdx] = useState(0);
   /** 本轮开始时钉住的队列快照：避免 recordAttempt 更新 dueIds 后把刚作答的题挤走 */
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -31,7 +33,14 @@ export function SpacedReviewPage() {
   const pending = baseQueue.filter((id) => !completed[id]);
   const safeIdx = Math.min(idx, Math.max(pending.length - 1, 0));
   const currentId = pending[safeIdx];
-  const current = currentId ? findExercise(currentId) : undefined;
+  const current = currentId ? getLoadedExercise(currentId) : undefined;
+
+  // 当前到期题所属课程按需加载
+  useEffect(() => {
+    if (!currentId || getLoadedExercise(currentId)) return;
+    const meta = findExerciseSync(currentId);
+    if (meta) void loadCourse(meta.course.id);
+  }, [currentId, content]);
 
   const stats = useMemo(() => todayReviewStats(state.mastery), [state.mastery]);
   const load = useMemo(() => upcomingLoad(state.mastery, 7), [state.mastery]);

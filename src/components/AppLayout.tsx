@@ -4,8 +4,7 @@
 
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getCourses, siteStats } from '../content';
-import { useContent } from '../store/contentStore';
+import { getCourses, siteStats, useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { chapterProgress, countMastered, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';

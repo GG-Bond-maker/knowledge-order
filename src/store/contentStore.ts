@@ -1,22 +1,89 @@
 /**
- * 内容加载层：优先从后端 API 拉取（支持后台录入），
- * 拉取失败时回退到内置的 TypeScript 内容，保证离线也能用。
+ * 内容加载层（Phase 3：轻目录 + Map 索引 + 按需课程加载）
  *
- * 使用方式：应用启动时调用 loadContent()，之后所有页面通过
- * useContent() 或同步的 COURSES/COURSE_MAP 访问。
+ *  - 启动只请求轻目录 `GET /api/catalog`（无后端时回退 Vite 插件提供的
+ *    `/builtin/catalog.json`，数据同源于 content-data/courses/*.json）；
+ *  - 目录到达后建立 Map 索引：courseMap / chapterMap / lessonMap / exerciseMap；
+ *  - 小节正文、题干、选项与测试脚本等完整内容通过 `loadCourse(id)` 按需加载，
+ *    页面用 `useCourse(courseId)` 订阅加载状态；
+ *  - 应用代码不再静态导入 `src/content`（避免把 20MB 课程内容打进首屏 JS）。
  */
 
-import { useSyncExternalStore } from 'react';
-import type { Course, CourseId, Chapter, Exercise, Lesson, Domain } from '../types';
-import { COURSES as BUILTIN_COURSES } from '../content';
+import { useEffect, useSyncExternalStore } from 'react';
+import type {
+  Course,
+  CourseId,
+  Chapter,
+  Exercise,
+  ExerciseType,
+  Difficulty,
+  Lesson,
+  Domain,
+} from '../types';
+
+/* ─────────────────── 目录（轻量元数据）类型 ─────────────────── */
+
+export interface CatalogLesson {
+  id: string;
+  title: string;
+}
+
+export interface CatalogExercise {
+  id: string;
+  type: ExerciseType;
+  difficulty: Difficulty;
+}
+
+export interface CatalogChapter {
+  id: string;
+  order: number;
+  title: string;
+  goal: string;
+  lessons: CatalogLesson[];
+  exercises: CatalogExercise[];
+}
+
+export interface CatalogStats {
+  lessons: number;
+  exercises: number;
+  byType: Record<string, number>;
+}
+
+export interface CatalogCourse {
+  id: CourseId;
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: string;
+  color: string;
+  domainId?: string;
+  seriesId?: string;
+  prerequisites: CourseId[];
+  targetAudience: string;
+  estimatedHours: number;
+  source?: 'builtin' | 'custom';
+  createdAt?: number;
+  updatedAt?: number;
+  stats: CatalogStats;
+  chapters: CatalogChapter[];
+}
+
+export interface Catalog {
+  version: number;
+  generatedAt: number;
+  domains: Domain[];
+  courses: CatalogCourse[];
+}
 
 export interface ContentState {
-  status: 'loading' | 'ready' | 'fallback';
+  status: 'loading' | 'ready' | 'fallback' | 'error';
   domains: Domain[];
-  courses: Course[];
+  courses: CatalogCourse[];
   error?: string;
   /** 内容来源说明，用于界面提示 */
   source: 'api' | 'builtin';
+  /** 完整课程缓存版本号：按需加载/失败时递增，驱动 useSyncExternalStore 订阅者重渲染 */
+  loadedRevision: number;
 }
 
 const DEFAULT_DOMAINS: Domain[] = [
@@ -97,17 +164,29 @@ const DEFAULT_DOMAINS: Domain[] = [
   },
 ];
 
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const ASSET_BASE = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
+const COURSE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,99}$/i;
+
 let state: ContentState = {
   status: 'loading',
   domains: DEFAULT_DOMAINS,
   courses: [],
   source: 'builtin',
+  loadedRevision: 0,
 };
 
 const listeners = new Set<() => void>();
 
 function emit() {
   listeners.forEach((fn) => fn());
+}
+
+/** 完整课程缓存变化：生成新的 state 引用并通知订阅者 */
+function touchLoaded() {
+  state = { ...state, loadedRevision: state.loadedRevision + 1 };
+  emit();
 }
 
 function subscribe(fn: () => void) {
@@ -128,103 +207,286 @@ export function getContent(): ContentState {
   return state;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+/* ─────────────────── Map 索引（目录 + 完整课程） ─────────────────── */
 
-/** 从后端加载内容；失败则回退内置 */
-export async function loadContent(force = false): Promise<ContentState> {
-  if (!force && state.status === 'ready') return state;
-  try {
-    const [domainsRes, listRes] = await Promise.all([
-      fetch(`${API_BASE}/domains`),
-      fetch(`${API_BASE}/courses`),
-    ]);
-    if (!domainsRes.ok || !listRes.ok) throw new Error(`API ${domainsRes.status}/${listRes.status}`);
-    const domains = (await domainsRes.json()) as Domain[];
-    const list = (await listRes.json()) as { id: string; broken?: boolean }[];
-    const ids = list.filter((c) => !c.broken).map((c) => c.id);
-    // 并行拉取每门课程的完整内容
-    const courses = (
-      await Promise.all(
-        ids.map(async (id) => {
-          const r = await fetch(`${API_BASE}/courses/${id}`);
-          if (!r.ok) return null;
-          return (await r.json()) as Course;
-        }),
-      )
-    ).filter(Boolean) as Course[];
+let courseMap = new Map<string, CatalogCourse>();
+let chapterMap = new Map<string, { course: CatalogCourse; chapter: CatalogChapter }>();
+let lessonMap = new Map<string, { course: CatalogCourse; chapter: CatalogChapter; lesson: CatalogLesson }>();
+let exerciseMap = new Map<string, { course: CatalogCourse; chapter: CatalogChapter; exercise: CatalogExercise }>();
 
-    if (!courses.length) throw new Error('后端没有可用课程');
-
-    state = {
-      status: 'ready',
-      domains: domains.length ? domains.sort((a, b) => a.order - b.order) : DEFAULT_DOMAINS,
-      courses: courses.sort((a, b) => {
-        const da = state.domains.findIndex((d) => d.id === (a.domainId ?? 'data'));
-        const db = state.domains.findIndex((d) => d.id === (b.domainId ?? 'data'));
-        return da - db;
-      }),
-      source: 'api',
-    };
-    emit();
-    return state;
-  } catch (e) {
-    console.warn('[content] 后端未就绪，使用内置内容：', e instanceof Error ? e.message : e);
-    state = {
-      status: 'fallback',
-      domains: DEFAULT_DOMAINS,
-      courses: BUILTIN_COURSES,
-      error: e instanceof Error ? e.message : String(e),
-      source: 'builtin',
-    };
-    emit();
-    return state;
+function rebuildIndexes(courses: CatalogCourse[]) {
+  courseMap = new Map();
+  chapterMap = new Map();
+  lessonMap = new Map();
+  exerciseMap = new Map();
+  for (const course of courses) {
+    courseMap.set(course.id, course);
+    for (const chapter of course.chapters) {
+      chapterMap.set(chapter.id, { course, chapter });
+      for (const lesson of chapter.lessons) {
+        lessonMap.set(lesson.id, { course, chapter, lesson });
+      }
+      for (const exercise of chapter.exercises) {
+        exerciseMap.set(exercise.id, { course, chapter, exercise });
+      }
+    }
   }
 }
 
-/** 重新加载（后台保存内容后调用） */
+const fullCourses = new Map<string, Course>();
+const fullCoursePromises = new Map<string, Promise<Course | null>>();
+const failedCourses = new Set<string>();
+const fullLessonMap = new Map<string, { course: Course; chapter: Chapter; lesson: Lesson }>();
+const fullExerciseMap = new Map<string, { course: Course; chapter: Chapter; exercise: Exercise }>();
+
+function registerFullCourse(course: Course) {
+  fullCourses.set(course.id, course);
+  failedCourses.delete(course.id);
+  for (const chapter of course.chapters ?? []) {
+    for (const lesson of chapter.lessons ?? []) {
+      fullLessonMap.set(lesson.id, { course, chapter, lesson });
+    }
+    for (const exercise of chapter.exercises ?? []) {
+      fullExerciseMap.set(exercise.id, { course, chapter, exercise });
+    }
+  }
+}
+
+function clearFullCourses() {
+  fullCourses.clear();
+  fullCoursePromises.clear();
+  failedCourses.clear();
+  fullLessonMap.clear();
+  fullExerciseMap.clear();
+}
+
+/* ─────────────────── 目录加载 ─────────────────── */
+
+function isCatalog(value: unknown): value is Catalog {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Partial<Catalog>;
+  return Array.isArray(v.courses) && Array.isArray(v.domains);
+}
+
+function applyCatalog(catalog: Catalog, source: 'api' | 'builtin'): ContentState {
+  const rawDomains = catalog.domains.length ? catalog.domains : DEFAULT_DOMAINS;
+  const domains = rawDomains.slice().sort((a, b) => a.order - b.order);
+  const domainIndex = new Map(domains.map((d, i) => [d.id, i]));
+  const courses = catalog.courses.slice().sort((a, b) => {
+    const da = domainIndex.get(a.domainId ?? 'data') ?? -1;
+    const db = domainIndex.get(b.domainId ?? 'data') ?? -1;
+    return da - db;
+  });
+  rebuildIndexes(courses);
+  state = {
+    status: source === 'api' ? 'ready' : 'fallback',
+    domains,
+    courses,
+    source,
+    loadedRevision: state.loadedRevision + 1,
+  };
+  emit();
+  return state;
+}
+
+let inflight: Promise<ContentState> | null = null;
+
+/** 从后端加载轻目录；失败则回退 builtin 静态目录（无后端 / 离线） */
+export function loadContent(force = false): Promise<ContentState> {
+  if (!force && state.status !== 'loading') return Promise.resolve(state);
+  if (inflight && !force) return inflight;
+
+  const run = (async (): Promise<ContentState> => {
+    let apiError = '';
+    try {
+      const res = await fetch(`${API_BASE}/catalog`);
+      if (!res.ok) throw new Error(`API ${res.status}`);
+      const data: unknown = await res.json();
+      if (!isCatalog(data)) throw new Error('目录格式错误');
+      return applyCatalog(data, 'api');
+    } catch (e) {
+      apiError = e instanceof Error ? e.message : String(e);
+      console.warn('[content] 后端目录不可用，尝试内置目录：', apiError);
+    }
+    try {
+      const res = await fetch(`${ASSET_BASE}builtin/catalog.json`);
+      if (!res.ok) throw new Error(`builtin ${res.status}`);
+      const data: unknown = await res.json();
+      if (!isCatalog(data)) throw new Error('内置目录格式错误');
+      return applyCatalog(data, 'builtin');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      state = {
+        status: 'error',
+        domains: DEFAULT_DOMAINS,
+        courses: [],
+        source: 'builtin',
+        error: `${apiError}; ${msg}`,
+        loadedRevision: state.loadedRevision + 1,
+      };
+      emit();
+      return state;
+    }
+  })();
+
+  inflight = run;
+  run.finally(() => {
+    if (inflight === run) inflight = null;
+  });
+  return run;
+}
+
+/** 重新加载目录（后台保存内容后调用）：只重拉轻目录并清空完整课程缓存 */
 export function reloadContent(): Promise<ContentState> {
+  clearFullCourses();
   return loadContent(true);
 }
 
-/* ─────────────────── 同步查询工具 ─────────────────── */
+/* ─────────────────── 完整课程按需加载 ─────────────────── */
 
-export function getCourses(): Course[] {
+async function fetchCourseJson(courseId: string): Promise<unknown | null> {
+  if (!COURSE_ID_RE.test(courseId)) return null;
+  const encoded = encodeURIComponent(courseId);
+  if (state.source === 'api') {
+    try {
+      const res = await fetch(`${API_BASE}/courses/${encoded}`);
+      if (res.ok) return await res.json();
+    } catch {
+      /* 后端不可用 → 回退 builtin */
+    }
+  }
+  try {
+    const res = await fetch(`${ASSET_BASE}builtin/courses/${encoded}.json`);
+    if (res.ok) return await res.json();
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+/** 加载一门完整课程（小节正文、题干、选项、测试）；结果按课程 id 缓存并去重 */
+export function loadCourse(courseId: string | undefined | null): Promise<Course | null> {
+  if (!courseId) return Promise.resolve(null);
+  const cached = fullCourses.get(courseId);
+  if (cached) return Promise.resolve(cached);
+  if (failedCourses.has(courseId)) return Promise.resolve(null);
+  const pending = fullCoursePromises.get(courseId);
+  if (pending) return pending;
+
+  const task = (async (): Promise<Course | null> => {
+    // 目录尚未就绪时先等目录（决定数据来源：后端 API 或 builtin 静态资产）
+    if (state.status === 'loading') {
+      try {
+        await loadContent();
+      } catch {
+        /* ignore */
+      }
+    }
+    const data = await fetchCourseJson(courseId);
+    if (!data || typeof data !== 'object' || !Array.isArray((data as Course).chapters)) {
+      failedCourses.add(courseId);
+      touchLoaded();
+      return null;
+    }
+    const course = data as Course;
+    registerFullCourse(course);
+    touchLoaded();
+    return course;
+  })()
+    .catch(() => {
+      failedCourses.add(courseId);
+      touchLoaded();
+      return null;
+    })
+    .finally(() => {
+      if (fullCoursePromises.get(courseId) === task) fullCoursePromises.delete(courseId);
+    });
+
+  fullCoursePromises.set(courseId, task);
+  return task;
+}
+
+/** 批量确保课程已加载（如错题本按 mastery.courseId 预取） */
+export async function ensureCoursesLoaded(courseIds: string[]): Promise<void> {
+  const unique = Array.from(new Set(courseIds.filter(Boolean)));
+  await Promise.all(unique.map((id) => loadCourse(id)));
+}
+
+export function getLoadedCourse(courseId: string | undefined): Course | undefined {
+  return courseId ? fullCourses.get(courseId) : undefined;
+}
+
+/** 已加载完整课程中的习题（未加载返回 undefined） */
+export function getLoadedExercise(
+  exerciseId: string,
+): { course: Course; chapter: Chapter; exercise: Exercise } | undefined {
+  return fullExerciseMap.get(exerciseId);
+}
+
+/** 已加载完整课程中的小节（未加载返回 undefined） */
+export function getLoadedLesson(
+  lessonId: string,
+): { course: Course; chapter: Chapter; lesson: Lesson } | undefined {
+  return fullLessonMap.get(lessonId);
+}
+
+export interface CourseLoadResult {
+  course: Course | null;
+  meta: CatalogCourse | undefined;
+  loading: boolean;
+  error: boolean;
+}
+
+/**
+ * 订阅并触发单门完整课程的按需加载。
+ * - 目录尚在加载：loading=true（避免把「还没加载」误判为 404）
+ * - 目录中不存在该课程：meta=undefined、loading=false（调用方渲染 NotFound）
+ */
+export function useCourse(courseId: string | undefined): CourseLoadResult {
+  const content = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const meta = courseId ? courseMap.get(courseId) : undefined;
+  const course = courseId ? fullCourses.get(courseId) ?? null : null;
+
+  useEffect(() => {
+    if (!courseId || fullCourses.has(courseId) || failedCourses.has(courseId)) return;
+    void loadCourse(courseId);
+  }, [courseId, content]);
+
+  const error = Boolean(courseId && failedCourses.has(courseId));
+  const loading = !course && !error && (content.status === 'loading' || Boolean(meta));
+  return { course, meta, loading, error };
+}
+
+/* ─────────────────── 同步查询工具（目录 Map 索引） ─────────────────── */
+
+export function getCourses(): CatalogCourse[] {
   return state.courses;
 }
 
-export function findCourseSync(id: string | undefined): Course | undefined {
-  return id ? state.courses.find((c) => c.id === id) : undefined;
+export function findCourseSync(id: string | undefined): CatalogCourse | undefined {
+  return id ? courseMap.get(id) : undefined;
 }
 
-export function findChapterSync(courseId: string, chapterId: string): Chapter | undefined {
-  return findCourseSync(courseId)?.chapters.find((c) => c.id === chapterId);
+export function findChapterSync(courseId: string, chapterId: string): CatalogChapter | undefined {
+  const entry = chapterMap.get(chapterId);
+  if (entry && entry.course.id === courseId) return entry.chapter;
+  return courseMap.get(courseId)?.chapters.find((c) => c.id === chapterId);
 }
 
-export function findLessonSync(lessonId: string):
-  | { course: Course; chapter: Chapter; lesson: Lesson }
-  | undefined {
-  for (const course of state.courses) {
-    for (const chapter of course.chapters) {
-      const lesson = chapter.lessons.find((l) => l.id === lessonId);
-      if (lesson) return { course, chapter, lesson };
-    }
-  }
-  return undefined;
+export function findLessonSync(
+  lessonId: string,
+): { course: CatalogCourse; chapter: CatalogChapter; lesson: CatalogLesson } | undefined {
+  return lessonMap.get(lessonId);
 }
 
-export function findExerciseSync(exerciseId: string):
-  | { course: Course; chapter: Chapter; exercise: Exercise }
-  | undefined {
-  for (const course of state.courses) {
-    for (const chapter of course.chapters) {
-      const exercise = chapter.exercises.find((e) => e.id === exerciseId);
-      if (exercise) return { course, chapter, exercise };
-    }
-  }
-  return undefined;
+export function findExerciseSync(
+  exerciseId: string,
+): { course: CatalogCourse; chapter: CatalogChapter; exercise: CatalogExercise } | undefined {
+  return exerciseMap.get(exerciseId);
 }
 
-export function courseStatsSync(course: Course) {
+export function courseStatsSync(course: CatalogCourse | Course): CatalogStats {
+  if ('stats' in course && course.stats) return course.stats;
   const byType: Record<string, number> = {};
   let lessons = 0;
   let exercises = 0;
@@ -234,6 +496,29 @@ export function courseStatsSync(course: Course) {
     for (const ex of ch.exercises) byType[ex.type] = (byType[ex.type] ?? 0) + 1;
   }
   return { lessons, exercises, byType };
+}
+
+export interface SiteStats {
+  lessons: number;
+  exercises: number;
+  chapters: number;
+  byType: Record<string, number>;
+}
+
+let siteStatsCache: { courses: CatalogCourse[]; value: SiteStats } | null = null;
+
+export function siteStats(): SiteStats {
+  if (siteStatsCache && siteStatsCache.courses === state.courses) return siteStatsCache.value;
+  const acc: SiteStats = { lessons: 0, exercises: 0, chapters: 0, byType: {} };
+  for (const c of state.courses) {
+    const s = courseStatsSync(c);
+    acc.lessons += s.lessons;
+    acc.exercises += s.exercises;
+    acc.chapters += c.chapters.length;
+    for (const [k, v] of Object.entries(s.byType)) acc.byType[k] = (acc.byType[k] ?? 0) + v;
+  }
+  siteStatsCache = { courses: state.courses, value: acc };
+  return acc;
 }
 
 /* ─────────────────── 后台写入 API ─────────────────── */
@@ -256,11 +541,11 @@ export async function apiListCourses() {
 }
 
 export async function apiGetCourse(id: string): Promise<Course> {
-  return jsonFetch(`${API_BASE}/courses/${id}`);
+  return jsonFetch(`${API_BASE}/courses/${encodeURIComponent(id)}`);
 }
 
 export async function apiSaveCourse(course: Course): Promise<Course> {
-  const data = await jsonFetch(`${API_BASE}/courses/${course.id}`, {
+  const data = await jsonFetch(`${API_BASE}/courses/${encodeURIComponent(course.id)}`, {
     method: 'PUT',
     body: JSON.stringify(course),
   });
@@ -278,7 +563,7 @@ export async function apiCreateCourse(course: Course): Promise<Course> {
 }
 
 export async function apiDeleteCourse(id: string): Promise<void> {
-  await jsonFetch(`${API_BASE}/courses/${id}`, { method: 'DELETE' });
+  await jsonFetch(`${API_BASE}/courses/${encodeURIComponent(id)}`, { method: 'DELETE' });
   await reloadContent();
 }
 

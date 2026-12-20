@@ -12,8 +12,6 @@
  *     用户可按档位筛选，也可以走"难度递进"模式（先易后难，做完一档自动进入下一档）。
  */
 
-import type { Chapter, Exercise } from '../types';
-
 export type TierKey = 'basic' | 'advanced' | 'challenge';
 
 export interface Tier {
@@ -53,10 +51,17 @@ export const TIERS: Tier[] = [
   },
 ];
 
-export function tierOf(e: Exercise): TierKey {
+/** 仅依赖 difficulty 字段，完整习题与目录习题（CatalogExercise）均可直接传入 */
+export function tierOf(e: { difficulty: number }): TierKey {
   if (e.difficulty <= 2) return 'basic';
   if (e.difficulty === 3) return 'advanced';
   return 'challenge';
+}
+
+/** 章节难度画像所需的最小结构（完整 Chapter 与目录 CatalogChapter 均满足） */
+export interface ChapterLike {
+  lessons: readonly unknown[];
+  exercises: readonly { difficulty: number }[];
 }
 
 export interface ChapterDifficulty {
@@ -78,7 +83,7 @@ export interface ChapterDifficulty {
  *
  * 综合评分 = 题目难度均值（70%）+ 知识点广度加成（20%）+ 高阶题占比加成（10%）
  */
-export function chapterDifficulty(chapter: Chapter): ChapterDifficulty {
+export function chapterDifficulty(chapter: ChapterLike): ChapterDifficulty {
   const exs = chapter.exercises;
   const total = exs.length;
   const counts: Record<TierKey, number> = { basic: 0, advanced: 0, challenge: 0 };
@@ -116,7 +121,7 @@ export function chapterDifficulty(chapter: Chapter): ChapterDifficulty {
  * 难度递进排序：档位优先（基础 → 进阶 → 挑战），档位内按 difficulty 升序，
  * 同难度保持原始顺序（稳定）。
  */
-export function orderByTier(exercises: Exercise[]): Exercise[] {
+export function orderByTier<T extends { difficulty: number }>(exercises: T[]): T[] {
   const weight: Record<TierKey, number> = { basic: 0, advanced: 1, challenge: 2 };
   return exercises
     .map((e, i) => ({ e, i }))

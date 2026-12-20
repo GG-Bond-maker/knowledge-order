@@ -9,11 +9,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { findChapter, findCourse } from '../content';
 import { Markdown } from '../components/Markdown';
 import { DemoBox, TipBox } from '../components/LessonView';
 import { NotePanel } from '../components/NotePanel';
-import { useContent } from '../store/contentStore';
+import { PageLoading } from '../components/PageLoading';
+import { useCourse } from '../store/contentStore';
 import { chapterProgress, markLessonRead, markChapterLessonsRead, useStudyState } from '../store/studyState';
 import { getReadingPosition, saveReadingPosition } from '../utils/readingPosition';
 import { NotFoundPage } from './NotFoundPage';
@@ -32,10 +32,9 @@ function scrollToLessonEl(id: string, behavior: ScrollBehavior = 'smooth'): void
 }
 
 export function ChapterPage() {
-  useContent();
   const { courseId, chapterId } = useParams();
-  const course = findCourse(courseId);
-  const chapter = courseId && chapterId ? findChapter(courseId, chapterId) : undefined;
+  const { course, loading } = useCourse(courseId);
+  const chapter = course && chapterId ? course.chapters.find((c) => c.id === chapterId) : undefined;
   const state = useStudyState();
   const [searchParams, setSearchParams] = useSearchParams();
   const lessonParam = searchParams.get('lesson');
@@ -326,6 +325,7 @@ export function ChapterPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [chapter]);
 
+  if (loading) return <PageLoading label="正在加载章节内容…" />;
   if (!course || !chapter || !active) return <NotFoundPage />;
 
   const idx = course.chapters.findIndex((c) => c.id === chapter.id);

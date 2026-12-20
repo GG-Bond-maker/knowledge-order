@@ -1,12 +1,12 @@
 /**
- * 课程内容访问入口（兼容层）。
+ * 课程内容访问入口（内置 TS 内容，供 Node 校验 / 同步脚本使用）。
  *
- * 设计：优先使用后端 API 加载的内容（支持后台随时录入），
- * 若尚未加载或后端不可用，则回退到内置 TypeScript 内容。
- * 页面组件通过这里的函数读取内容，无需关心来源。
+ * 注意（Phase 3）：应用运行时已改为 `src/store/contentStore.ts` 的轻目录 +
+ * 按需加载完整课程（数据源为 content-data JSON），应用代码不再导入本文件，
+ * 以免把 ~20MB 课程内容打进首屏 JS。
  */
 
-import type { Course, CourseId, Chapter, Exercise, Lesson } from '../types';
+import type { Course, CourseId, Chapter, Domain, Exercise, Lesson } from '../types';
 import {
   pythonCourse,
   pandasCourse,
@@ -24,8 +24,8 @@ import {
   CS146S_COURSES,
   webCrawlingCourse,
 } from './courses';
-import { getContent, findCourseSync } from '../store/contentStore';
 import statsFoundationsJson from '../../content-data/courses/stats-foundations.json';
+import domainsJson from '../../content-data/domains.json';
 import causalInferenceJson from '../../content-data/courses/causal-inference.json';
 import financialStatementsJson from '../../content-data/courses/financial-statements.json';
 import dbtAnalyticsEngineeringJson from '../../content-data/courses/dbt-analytics-engineering.json';
@@ -83,10 +83,9 @@ export const COURSES: Course[] = [
   webCrawlingCourse,
 ];
 
-/** 全部课程（动态：优先 API，回退内置） */
+/** 全部课程（内置 TS 内容） */
 export function getCourses(): Course[] {
-  const c = getContent();
-  return c.courses.length ? c.courses : COURSES;
+  return COURSES;
 }
 
 export function getCourseMap(): Record<CourseId, Course> {
@@ -100,8 +99,6 @@ export function getCourseMap(): Record<CourseId, Course> {
 }
 
 export function findCourse(id: string | undefined): Course | undefined {
-  const dynamic = findCourseSync(id);
-  if (dynamic) return dynamic;
   return id ? COURSES.find((c) => c.id === id) : undefined;
 }
 
@@ -163,7 +160,7 @@ export function siteStats() {
 
 /** 按学科对课程分组 */
 export function coursesByDomain(): { domainId: string; courses: Course[] }[] {
-  const { domains } = getContent();
+  const domains = domainsJson as unknown as Domain[];
   const map = new Map<string, Course[]>();
   for (const c of getCourses()) {
     const d = c.domainId ?? 'data';

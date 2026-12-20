@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Course, Domain } from '../types';
+import type { Domain } from '../types';
+import type { CatalogCourse } from '../store/contentStore';
 import { CourseIcon } from './CourseIcon';
 
 interface CourseRoadmapProps {
-  courses: Course[];
+  courses: CatalogCourse[];
   domains: Domain[];
 }
 
 interface RoadmapNode {
-  course: Course;
+  course: CatalogCourse;
   depth: number;
-  prerequisiteCourses: Course[];
+  prerequisiteCourses: CatalogCourse[];
   textPrerequisites: string[];
-  dependents: Course[];
+  dependents: CatalogCourse[];
 }
 
 interface DomainRoute {
@@ -22,12 +23,12 @@ interface DomainRoute {
   rootCount: number;
 }
 
-function prerequisiteIds(course: Course): string[] {
+function prerequisiteIds(course: CatalogCourse): string[] {
   if (!Array.isArray(course.prerequisites)) return [];
   return Array.from(new Set(course.prerequisites.map((id) => String(id).trim()).filter(Boolean)));
 }
 
-function courseNames(courses: Course[]): string {
+function courseNames(courses: CatalogCourse[]): string {
   return courses.map((course) => course.title).join('、');
 }
 

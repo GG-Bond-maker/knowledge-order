@@ -7,9 +7,17 @@ import { clickableProps } from '../utils/a11y';
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useContent, apiSaveCourse, apiCreateCourse, apiDeleteCourse, reloadContent } from '../store/contentStore';
-import { getCourses } from '../content';
-import { TYPE_META } from '../components/ExerciseRunner';
+import {
+  useContent,
+  getCourses,
+  loadCourse,
+  apiGetCourse,
+  apiSaveCourse,
+  apiCreateCourse,
+  apiDeleteCourse,
+  reloadContent,
+} from '../store/contentStore';
+import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
 import type { Chapter, Course, Exercise, ExerciseType, Lesson } from '../types';
 
@@ -117,12 +125,35 @@ export function AdminPage() {
     if (!selectedId && courses.length) setSelectedId(courses[0].id);
   }, [courses, selectedId]);
 
+  // 完整课程（含小节正文 / 习题）按需加载：后端模式走 /api/courses/:id，离线回退 builtin 课程 JSON
   useEffect(() => {
-    const c = courses.find((x) => x.id === selectedId);
-    const next = c ? structuredClone(c) : null;
-    setDraft(next);
-    setJsonText(next ? JSON.stringify(next, null, 2) : '');
-    setJsonError(null);
+    if (!selectedId) {
+      setDraft(null);
+      setJsonText('');
+      setJsonError(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      let full: Course | null = null;
+      if (content.source === 'api') {
+        try {
+          full = await apiGetCourse(selectedId);
+        } catch {
+          full = await loadCourse(selectedId);
+        }
+      } else {
+        full = await loadCourse(selectedId);
+      }
+      if (cancelled) return;
+      const next = full ? structuredClone(full) : null;
+      setDraft(next);
+      setJsonText(next ? JSON.stringify(next, null, 2) : '');
+      setJsonError(null);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedId, content]);
 
   const flash = (type: 'ok' | 'err', text: string) => {
