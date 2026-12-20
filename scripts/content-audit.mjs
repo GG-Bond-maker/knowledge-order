@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runPhase1Checks } from './phase1-content-checks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.tmp-audit');
@@ -13,7 +14,15 @@ mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, 'content.mjs');
 
 await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
+  stdin: {
+    contents: `
+export { COURSES, validateContent } from './src/content/index.ts';
+export { RETAIL_DATASET } from './src/engine/datasets.ts';
+export { BIZ_DATASET } from './src/engine/bizData.ts';
+`,
+    resolveDir: root,
+    loader: 'ts',
+  },
   bundle: true,
   format: 'esm',
   platform: 'node',
@@ -24,7 +33,7 @@ await build({
 });
 
 const mod = await import(pathToFileURL(outFile).href);
-const { COURSES, validateContent } = mod;
+const { COURSES, validateContent, RETAIL_DATASET, BIZ_DATASET } = mod;
 
 const TYPE_LABEL = {
   single: '单选',
@@ -119,5 +128,9 @@ if (issues.length) {
 } else {
   console.log('✓ 题目体检通过（解析齐全、答案合法）');
 }
+
+console.log('\nPhase 1 防回归检查');
+console.log('─'.repeat(96));
+await runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATASET });
 
 rmSync(outDir, { recursive: true, force: true });
