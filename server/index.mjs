@@ -38,6 +38,8 @@ import {
   scoreText as modelScoreText,
   preloadModel,
 } from './modelService.mjs';
+import { buildCatalog } from './catalog.mjs';
+import { buildSearchDocs, searchDocs } from './search.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -142,6 +144,7 @@ function writeCourse(course) {
   course.updatedAt = Date.now();
   if (!course.createdAt) course.createdAt = course.updatedAt;
   atomicWrite(courseFilePath(course.id), JSON.stringify(course, null, 2));
+  invalidateContentCaches();
   return course;
 }
 
@@ -152,7 +155,41 @@ function deleteCourse(id) {
   mkdirSync(BACKUP_DIR, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   renameSync(file, join(BACKUP_DIR, `${id}-deleted-${stamp}.json`));
+  invalidateContentCaches();
   return true;
+}
+
+/* ─────────────────── 轻目录 / 搜索索引缓存 ─────────────────── */
+
+let catalogCache = null;
+let searchDocsCache = null;
+
+/** 课程 / 学科写入后失效（下一次请求重建） */
+function invalidateContentCaches() {
+  catalogCache = null;
+  searchDocsCache = null;
+}
+
+function getCatalog() {
+  if (!catalogCache) {
+    catalogCache = buildCatalog({ coursesDir: COURSES_DIR, domainsFile: join(DATA_DIR, 'domains.json') });
+  }
+  return catalogCache;
+}
+
+function getSearchDocs() {
+  if (!searchDocsCache) {
+    const courses = [];
+    for (const f of listCourseFiles()) {
+      try {
+        courses.push(JSON.parse(readFileSync(join(COURSES_DIR, f), 'utf8')));
+      } catch (e) {
+        console.error(`搜索索引：课程文件解析失败：${f}`, e instanceof Error ? e.message : e);
+      }
+    }
+    searchDocsCache = buildSearchDocs(courses, getCatalog().domains);
+  }
+  return searchDocsCache;
 }
 
 /* ─────────────────── 内容校验 ─────────────────── */
@@ -358,7 +395,24 @@ app.get('/api/domains', (_req, res) => {
 app.put('/api/domains', (req, res) => {
   if (!Array.isArray(req.body)) return res.status(400).json({ error: '需要数组' });
   atomicWrite(join(DATA_DIR, 'domains.json'), JSON.stringify(req.body, null, 2));
+  invalidateContentCaches();
   return res.json({ ok: true });
+});
+
+/* ── 轻目录：首屏一次请求拿到全部学科 / 课程 / 章节 / 小节 / 习题元数据 ── */
+app.get('/api/catalog', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getCatalog());
+});
+
+/* ── 全站搜索：服务端内存索引（与离线 builtin/search-index.json 同构） ── */
+app.get('/api/search', (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  if (q.length > 200) return res.status(400).json({ error: '查询过长（上限 200 字符）' });
+  const limitRaw = Number.parseInt(String(req.query.limit ?? ''), 10);
+  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 8;
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ query: q, results: q.trim() ? searchDocs(getSearchDocs(), q, limit) : [] });
 });
 
 /* ── 课程列表（轻量：不含章节明细） ── */
@@ -476,6 +530,7 @@ app.post('/api/import', (req, res) => {
       failed.push({ id: c.id, errors: [e instanceof Error ? e.message : String(e)] });
     }
   }
+  invalidateContentCaches();
   return res.json({ ok: true, imported: courses.length - failed.length, failed });
 });
 

@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { builtinContentPlugin } from './scripts/vite-plugin-builtin-content.mjs';
 
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = fileURLToPath(new URL('./src', import.meta.url));
 const publicDir = fileURLToPath(new URL('./public', import.meta.url));
 
@@ -41,7 +43,7 @@ function runtimeStaticPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), runtimeStaticPlugin()],
+  plugins: [react(), runtimeStaticPlugin(), builtinContentPlugin({ root: rootDir })],
   resolve: {
     alias: {
       '@': srcDir,
