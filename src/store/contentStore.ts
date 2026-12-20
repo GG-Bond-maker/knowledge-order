@@ -19,6 +19,9 @@ import type {
   Difficulty,
   Lesson,
   Domain,
+  CourseRole,
+  CourseEquivalent,
+  UniversityRef,
 } from '../types';
 
 /* ─────────────────── 目录（轻量元数据）类型 ─────────────────── */
@@ -61,6 +64,9 @@ export interface CatalogCourse {
   prerequisites: CourseId[];
   targetAudience: string;
   estimatedHours: number;
+  role?: CourseRole;
+  equivalentTo?: CourseEquivalent[];
+  universityRef?: UniversityRef;
   source?: 'builtin' | 'custom';
   createdAt?: number;
   updatedAt?: number;

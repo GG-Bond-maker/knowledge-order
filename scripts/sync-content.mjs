@@ -78,6 +78,9 @@ for (const c of courses) {
     prerequisites: c.prerequisites ?? [],
     targetAudience: c.targetAudience,
     estimatedHours: c.estimatedHours,
+    role: c.role,
+    equivalentTo: c.equivalentTo,
+    universityRef: c.universityRef,
     source: 'builtin',
     chapters: c.chapters.map((ch, i) => ({
       id: ch.id,

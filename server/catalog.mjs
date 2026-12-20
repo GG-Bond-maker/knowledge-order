@@ -15,7 +15,7 @@ import { join } from 'node:path';
 /** 课程 id 只允许安全字符（与 server/index.mjs 保持一致） */
 export const COURSE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,99}$/i;
 
-export const CATALOG_VERSION = 1;
+export const CATALOG_VERSION = 2;
 
 /** 读取学科列表；文件缺失或损坏时返回空数组 */
 export function readDomains(domainsFile) {
@@ -63,6 +63,9 @@ export function toCatalogCourse(c) {
     prerequisites: Array.isArray(c.prerequisites) ? c.prerequisites : [],
     targetAudience: c.targetAudience ?? '',
     estimatedHours: c.estimatedHours ?? 0,
+    role: c.role,
+    equivalentTo: Array.isArray(c.equivalentTo) ? c.equivalentTo : undefined,
+    universityRef: c.universityRef && typeof c.universityRef === 'object' ? c.universityRef : undefined,
     source: c.source,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,

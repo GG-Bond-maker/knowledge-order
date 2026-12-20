@@ -62,6 +62,9 @@ function compareCourse(ts, json) {
     'prerequisites',
     'targetAudience',
     'estimatedHours',
+    'role',
+    'equivalentTo',
+    'universityRef',
   ];
   for (const k of courseFields) {
     if (JSON.stringify(ts[k]) !== JSON.stringify(json[k])) {
@@ -155,7 +158,8 @@ function proseLines(text) {
   return out;
 }
 
-function findCurrencyDollarIssues(text) {
+/** 导出供 scripts/phase4-guards.mjs 扫描速查卡等外部 Markdown（与课程正文同一口径） */
+export function findCurrencyDollarIssues(text) {
   const issues = [];
   for (const raw of proseLines(text)) {
     // 已转义的 \$ 在 Markdown 中按字面量处理，用占位符屏蔽后再模拟行内数学配对
@@ -292,6 +296,14 @@ export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATAS
             b7DollarIssues.push(`${e.id}.explanation: ${issue}`);
           }
         }
+        if (Array.isArray(e.hints)) {
+          e.hints.forEach((h, hi) => {
+            if (typeof h !== 'string') return;
+            for (const issue of findCurrencyDollarIssues(h)) {
+              b7DollarIssues.push(`${e.id}.hints[${hi}]: ${issue}`);
+            }
+          });
+        }
       }
     }
   }
@@ -339,6 +351,87 @@ export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATAS
     }
   }
   reportRule(`✓ B11 prerequisites 检查通过（${COURSES.length} 门课程前置均为有效课程 id）`, b11Issues);
+
+  // ── B12 课程元数据（role / equivalentTo / universityRef） ──
+  const b12Issues = [];
+  const validRoles = new Set(['core', 'track', 'quick']);
+  let equivCount = 0;
+  let uniRefCount = 0;
+  for (const c of COURSES) {
+    if (typeof c.role !== 'string' || !validRoles.has(c.role)) {
+      b12Issues.push(`${c.id}.role 缺失或非法：${short(c.role)}`);
+    }
+    if (c.equivalentTo !== undefined) {
+      if (!Array.isArray(c.equivalentTo) || c.equivalentTo.length === 0) {
+        b12Issues.push(`${c.id}.equivalentTo 必须是非空数组`);
+      } else {
+        const seen = new Set();
+        for (const eq of c.equivalentTo) {
+          if (!eq || typeof eq !== 'object' || Array.isArray(eq)) {
+            b12Issues.push(`${c.id}.equivalentTo 含非对象项：${short(eq)}`);
+            continue;
+          }
+          equivCount += 1;
+          if (typeof eq.courseId !== 'string' || !courseIds.has(eq.courseId)) {
+            b12Issues.push(`${c.id}.equivalentTo 指向不存在的课程：${short(eq.courseId)}`);
+          } else if (eq.courseId === c.id) {
+            b12Issues.push(`${c.id}.equivalentTo 不能指向自身`);
+          } else if (seen.has(eq.courseId)) {
+            b12Issues.push(`${c.id}.equivalentTo 重复：${eq.courseId}`);
+          }
+          if (typeof eq.courseId === 'string') seen.add(eq.courseId);
+          if (eq.reason !== undefined && (typeof eq.reason !== 'string' || !eq.reason.trim())) {
+            b12Issues.push(`${c.id}.equivalentTo.reason 必须是非空字符串`);
+          }
+        }
+      }
+    }
+    if (c.universityRef !== undefined) {
+      uniRefCount += 1;
+      const ref = c.universityRef;
+      if (!ref || typeof ref !== 'object' || Array.isArray(ref)) {
+        b12Issues.push(`${c.id}.universityRef 必须是对象`);
+      } else {
+        if (typeof ref.university !== 'string' || !ref.university.trim()) {
+          b12Issues.push(`${c.id}.universityRef.university 不能为空`);
+        }
+        if (typeof ref.course !== 'string' || !ref.course.trim()) {
+          b12Issues.push(`${c.id}.universityRef.course 不能为空`);
+        }
+        if (ref.textbook !== undefined && (typeof ref.textbook !== 'string' || !ref.textbook.trim())) {
+          b12Issues.push(`${c.id}.universityRef.textbook 必须是非空字符串`);
+        }
+        if (ref.url !== undefined && (typeof ref.url !== 'string' || !/^https:\/\//.test(ref.url))) {
+          b12Issues.push(`${c.id}.universityRef.url 必须以 https:// 开头：${short(ref.url)}`);
+        }
+      }
+    }
+  }
+  reportRule(
+    `✓ B12 课程元数据检查通过（${COURSES.length} 门课程 role 合法，${equivCount} 条等价跳过，${uniRefCount} 门对标高校课程）`,
+    b12Issues,
+  );
+
+  // ── B13 三级提示（显式 hints 可选；出现时必须是 3 条非空且不超过 2000 字的提示） ──
+  const b13Issues = [];
+  let hintsCount = 0;
+  for (const c of COURSES) {
+    for (const ch of c.chapters) {
+      for (const e of ch.exercises) {
+        if (e.hints === undefined) continue;
+        hintsCount += 1;
+        if (!Array.isArray(e.hints) || e.hints.length !== 3) {
+          b13Issues.push(`${e.id}.hints 必须是长度为 3 的数组`);
+          continue;
+        }
+        e.hints.forEach((h, i) => {
+          if (typeof h !== 'string' || !h.trim()) b13Issues.push(`${e.id}.hints[${i}] 不能为空`);
+          else if (h.length > 2000) b13Issues.push(`${e.id}.hints[${i}] 超过 2000 字（${h.length}）`);
+        });
+      }
+    }
+  }
+  reportRule(`✓ B13 三级提示检查通过（${hintsCount} 道题含显式 hints，其余走前端确定性兜底）`, b13Issues);
 
   // ── B10 填空正则 ──
   const b10Issues = [];

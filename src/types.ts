@@ -46,6 +46,31 @@ export interface CourseSeries {
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
+/** 课程角色：主线（必经主干）/ 专题（按需选修）/ 速通（可凭等价课跳过） */
+export type CourseRole = 'core' | 'track' | 'quick';
+
+/** 等价主干课：学完对方即可跳过本课（或只做薄弱章节） */
+export interface CourseEquivalent {
+  courseId: CourseId;
+  /** 一句话跳过建议（纯文本） */
+  reason?: string;
+}
+
+/** 对标高校课程参考（单一最贴近的公开课程） */
+export interface UniversityRef {
+  /** 必填，非空（大学 / 机构名） */
+  university: string;
+  /** 必填，非空（课程名 / 课程编号） */
+  course: string;
+  /** 可选参考教材 */
+  textbook?: string;
+  /** 可选课程主页，必须 https:// */
+  url?: string;
+}
+
+/** 三级渐进提示：[L1 思路, L2 关键步骤, L3 参考答案 / 解析要点] */
+export type ExerciseHints = [string, string, string];
+
 export interface Course {
   id: CourseId;
   title: string;
@@ -63,6 +88,12 @@ export interface Course {
   prerequisites: CourseId[];
   targetAudience: string;
   estimatedHours: number;
+  /** 课程角色：主线 / 专题 / 速通（缺省按专题展示） */
+  role?: CourseRole;
+  /** 等价主干课：学完对方即可跳过本课 */
+  equivalentTo?: CourseEquivalent[];
+  /** 对标高校课程参考 */
+  universityRef?: UniversityRef;
   chapters: Chapter[];
   /** 内容来源：内置代码 / 后台创建 */
   source?: 'builtin' | 'custom';
@@ -132,6 +163,8 @@ interface ExerciseBase {
   relatedLessonId?: string;
   /** 标签，用于按知识点筛选练习 */
   tags?: string[];
+  /** 三级渐进提示（L1 思路 / L2 关键步骤 / L3 参考答案）；缺省时由前端确定性兜底生成 */
+  hints?: ExerciseHints;
 }
 
 /** 单选 */

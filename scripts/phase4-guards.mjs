@@ -1,0 +1,273 @@
+/**
+ * Phase 4 回归守卫（子阶段 ① 基础设施）
+ *
+ * 用法：node scripts/phase4-guards.mjs
+ *
+ * B1 覆盖：
+ *   - 课程元数据：COURSE_META 覆盖全部 74 份 JSON 课程；role / equivalentTo / universityRef 合法；
+ *     apply-course-meta.mjs --check 无漂移；applyCourseMeta / getCourseRole 行为正确
+ *   - 目录透传：server/catalog.mjs CATALOG_VERSION === 2，toCatalogCourse 透传三个元数据字段
+ *   - 静态断言：content/index.ts、sync-content.mjs、phase1-content-checks.mjs、contentStore.ts、
+ *     CoursePage.tsx、package.json 中与元数据相关的接线存在
+ *   - llm-a1.json 仍为 16 章 / 44 节 / 313 题（元数据补丁不得触碰章节）
+ */
+import { execFileSync } from 'node:child_process';
+import { build } from 'esbuild';
+import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CATALOG_VERSION, toCatalogCourse } from '../server/catalog.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, '.tmp-phase4-guards');
+mkdirSync(outDir, { recursive: true });
+const outFile = join(outDir, 'guards.mjs');
+
+const read = (rel) => readFileSync(join(root, rel), 'utf8');
+const readJson = (rel) => JSON.parse(read(rel));
+
+try {
+  await build({
+    stdin: {
+      contents: `
+export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from './src/data/courseMeta.ts';
+`,
+      resolveDir: root,
+      loader: 'ts',
+    },
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    outfile: outFile,
+    logLevel: 'error',
+    jsx: 'automatic',
+    loader: { '.css': 'empty' },
+    define: { 'import.meta.env': JSON.stringify({ BASE_URL: '/', VITE_API_BASE: '/api' }) },
+    external: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom'],
+  });
+
+  const m = await import(pathToFileURL(outFile).href);
+  const { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } = m;
+
+  let pass = 0;
+  let fail = 0;
+  const check = (name, cond, detail = '') => {
+    if (cond) {
+      pass += 1;
+      console.log(`✓ ${name}${detail ? ` — ${detail}` : ''}`);
+    } else {
+      fail += 1;
+      console.log(`✗ ${name}${detail ? ` — ${detail}` : ''}`);
+    }
+  };
+
+  /* ─────────────────── B1：课程元数据 ─────────────────── */
+
+  const coursesDir = join(root, 'content-data', 'courses');
+  const jsonIds = readdirSync(coursesDir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => f.replace(/\.json$/, ''))
+    .sort();
+  const metaIds = Object.keys(COURSE_META).sort();
+  check(
+    'COURSE_META 覆盖全部 JSON 课程（74 门，id 集合一致）',
+    jsonIds.length === 74 && jsonIds.length === metaIds.length && jsonIds.every((id, i) => id === metaIds[i]),
+    `JSON ${jsonIds.length} / meta ${metaIds.length}`,
+  );
+
+  const validRoles = new Set(['core', 'track', 'quick']);
+  const badRoles = metaIds.filter((id) => !validRoles.has(COURSE_META[id]?.role));
+  check('COURSE_META：每门课程 role ∈ core / track / quick', badRoles.length === 0, badRoles.join(',') || '74/74 合法');
+
+  const roleCounts = { core: 0, track: 0, quick: 0 };
+  for (const id of metaIds) roleCounts[COURSE_META[id].role] += 1;
+  check(
+    '角色分布：core 26 / track 36 / quick 12',
+    roleCounts.core === 26 && roleCounts.track === 36 && roleCounts.quick === 12,
+    JSON.stringify(roleCounts),
+  );
+
+  const badEquiv = [];
+  for (const id of metaIds) {
+    const eqs = COURSE_META[id].equivalentTo;
+    if (eqs === undefined) continue;
+    if (!Array.isArray(eqs) || eqs.length === 0) {
+      badEquiv.push(`${id}: 非数组或为空`);
+      continue;
+    }
+    const seen = new Set();
+    for (const eq of eqs) {
+      if (!eq || typeof eq !== 'object' || typeof eq.courseId !== 'string') {
+        badEquiv.push(`${id}: 条目结构非法`);
+        continue;
+      }
+      if (!COURSE_META[eq.courseId]) badEquiv.push(`${id} → ${eq.courseId}: 目标课程不存在`);
+      if (eq.courseId === id) badEquiv.push(`${id}: 指向自身`);
+      if (seen.has(eq.courseId)) badEquiv.push(`${id} → ${eq.courseId}: 重复`);
+      seen.add(eq.courseId);
+      if (eq.reason !== undefined && (typeof eq.reason !== 'string' || !eq.reason.trim())) {
+        badEquiv.push(`${id} → ${eq.courseId}: reason 为空`);
+      }
+    }
+  }
+  check('equivalentTo：目标存在、不等于自身、无重复、reason 非空', badEquiv.length === 0, badEquiv.slice(0, 5).join('; ') || 'OK');
+  check(
+    'ml-python-data 也指向 python-foundations-data（用户批注 1）',
+    (COURSE_META['ml-python-data']?.equivalentTo ?? []).some((eq) => eq.courseId === 'python-foundations-data'),
+  );
+
+  const badUni = [];
+  let uniCount = 0;
+  for (const id of metaIds) {
+    const ref = COURSE_META[id].universityRef;
+    if (!ref) {
+      badUni.push(`${id}: 缺少 universityRef`);
+      continue;
+    }
+    uniCount += 1;
+    if (typeof ref.university !== 'string' || !ref.university.trim()) badUni.push(`${id}: university 为空`);
+    if (typeof ref.course !== 'string' || !ref.course.trim()) badUni.push(`${id}: course 为空`);
+    if (ref.textbook !== undefined && (typeof ref.textbook !== 'string' || !ref.textbook.trim())) {
+      badUni.push(`${id}: textbook 为空`);
+    }
+    if (ref.url !== undefined && !/^https:\/\//.test(String(ref.url))) badUni.push(`${id}: url 非 https`);
+  }
+  check('universityRef：74 门全部填写且字段合法（url 若存在必须 https://）', badUni.length === 0, badUni.slice(0, 5).join('; ') || `${uniCount}/74`);
+
+  let checkOk = false;
+  let checkOut = '';
+  try {
+    checkOut = execFileSync(process.execPath, [join(root, 'scripts', 'apply-course-meta.mjs'), '--check'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    checkOk = true;
+  } catch (e) {
+    checkOut = `${e?.stdout ?? ''}${e?.stderr ?? ''}`.trim() || String(e);
+  }
+  check('apply-course-meta.mjs --check：JSON 三键与 COURSE_META 无漂移', checkOk, checkOut.split('\n').slice(-1)[0] || '');
+
+  check(
+    'getCourseRole：缺省 / 非法值回退为 track，合法值原样返回',
+    getCourseRole(undefined) === 'track' && getCourseRole('bogus') === 'track' && getCourseRole('core') === 'core' && getCourseRole('quick') === 'quick',
+  );
+
+  const merged = applyCourseMeta({ id: 'ml-classical-algorithms', title: 't', chapters: [] });
+  check(
+    'applyCourseMeta：合并 role / universityRef，未提供 equivalentTo 时不注入该键',
+    merged.role === 'core' &&
+      merged.universityRef?.university === 'Stanford University' &&
+      merged.universityRef?.course === 'CS229: Machine Learning' &&
+      !('equivalentTo' in merged),
+  );
+  const deep = applyCourseMeta({ id: 'deep-learning', title: 't', chapters: [] });
+  check(
+    'applyCourseMeta：deep-learning 带 equivalentTo → ml-deep-learning',
+    deep.role === 'core' && deep.equivalentTo?.[0]?.courseId === 'ml-deep-learning',
+  );
+  const custom = applyCourseMeta({ id: 'my-custom-course', title: 't', chapters: [] });
+  check('applyCourseMeta：未登记的自定义课程原样返回（无 role 注入）', custom.role === undefined && custom.equivalentTo === undefined);
+
+  const llmA1 = readJson('content-data/courses/llm-a1.json');
+  const llmA1Lessons = llmA1.chapters.reduce((s, ch) => s + ch.lessons.length, 0);
+  const llmA1Ex = llmA1.chapters.reduce((s, ch) => s + ch.exercises.length, 0);
+  check(
+    'llm-a1.json 保持 16 章 / 44 节 / 313 题（元数据补丁只动 3 个顶层键）',
+    llmA1.chapters.length === 16 && llmA1Lessons === 44 && llmA1Ex === 313 && llmA1.role === 'core',
+    `${llmA1.chapters.length}/${llmA1Lessons}/${llmA1Ex}`,
+  );
+
+  /* ─────────────────── 目录透传 ─────────────────── */
+
+  check('server/catalog.mjs：CATALOG_VERSION === 2', CATALOG_VERSION === 2, String(CATALOG_VERSION));
+  const sample = toCatalogCourse({
+    id: 'sample',
+    title: 'S',
+    icon: '📘',
+    color: '#123456',
+    prerequisites: [],
+    targetAudience: '',
+    estimatedHours: 1,
+    role: 'quick',
+    equivalentTo: [{ courseId: 'x', reason: 'r' }],
+    universityRef: { university: 'MIT', course: '6.006' },
+    chapters: [],
+  });
+  check(
+    'toCatalogCourse：透传 role / equivalentTo / universityRef',
+    sample.role === 'quick' &&
+      sample.equivalentTo?.[0]?.courseId === 'x' &&
+      sample.universityRef?.course === '6.006',
+  );
+  const bare = toCatalogCourse({ id: 'b', title: 'B', icon: '', color: '', prerequisites: [], targetAudience: '', estimatedHours: 0, chapters: [] });
+  check('toCatalogCourse：缺省元数据为 undefined（JSON 中不出现）', bare.role === undefined && bare.equivalentTo === undefined && bare.universityRef === undefined);
+  check('COURSE_ROLE_META：三种角色均有 label / icon', validRoles.size === 3 && [...validRoles].every((r) => COURSE_ROLE_META[r]?.label && COURSE_ROLE_META[r]?.icon));
+
+  /* ─────────────────── 静态断言：接线 ─────────────────── */
+
+  const contentIndex = read('src/content/index.ts');
+  check(
+    'content/index.ts：RAW_COURSES 统一经 applyCourseMeta 合并元数据',
+    contentIndex.includes("from '../data/courseMeta'") && contentIndex.includes('RAW_COURSES.map(applyCourseMeta)'),
+  );
+  check(
+    'content/index.ts：validateContent 校验 role / equivalentTo / universityRef / hints',
+    ['role', 'equivalentTo', 'universityRef', 'hints'].every((k) => contentIndex.includes(k)) &&
+      contentIndex.includes('https://'),
+  );
+
+  const syncSrc = read('scripts/sync-content.mjs');
+  check(
+    'sync-content.mjs：课程白名单保留 role / equivalentTo / universityRef',
+    syncSrc.includes('role: c.role') && syncSrc.includes('equivalentTo: c.equivalentTo') && syncSrc.includes('universityRef: c.universityRef'),
+  );
+
+  const p1 = read('scripts/phase1-content-checks.mjs');
+  check(
+    'phase1-content-checks：B5 比较元数据字段、导出 findCurrencyDollarIssues、新增 B12 / B13',
+    p1.includes("'role'") &&
+      p1.includes("'equivalentTo'") &&
+      p1.includes("'universityRef'") &&
+      p1.includes('export function findCurrencyDollarIssues') &&
+      p1.includes('B12 课程元数据') &&
+      p1.includes('B13 三级提示') &&
+      p1.includes('e.hints'),
+  );
+
+  const storeSrc = read('src/store/contentStore.ts');
+  check(
+    'contentStore.ts：CatalogCourse 镜像 role / equivalentTo / universityRef',
+    storeSrc.includes('role?: CourseRole') &&
+      storeSrc.includes('equivalentTo?: CourseEquivalent[]') &&
+      storeSrc.includes('universityRef?: UniversityRef'),
+  );
+
+  const coursePage = read('src/pages/CoursePage.tsx');
+  check(
+    'CoursePage.tsx：角色徽章、对标徽章、等价课程面板、sanitizeHref',
+    coursePage.includes('course-role-badge') &&
+      coursePage.includes('course-uni-badge') &&
+      coursePage.includes('course-equivalent') &&
+      coursePage.includes('COURSE_ROLE_META') &&
+      coursePage.includes('sanitizeHref(') &&
+      coursePage.includes("'./course-meta.css'"),
+  );
+
+  const typesSrc = read('src/types.ts');
+  check(
+    'types.ts：CourseRole / CourseEquivalent / UniversityRef / ExerciseHints 契约齐全',
+    typesSrc.includes("export type CourseRole = 'core' | 'track' | 'quick'") &&
+      typesSrc.includes('export interface CourseEquivalent') &&
+      typesSrc.includes('export interface UniversityRef') &&
+      typesSrc.includes('export type ExerciseHints = [string, string, string]'),
+  );
+
+  const pkg = JSON.parse(read('package.json'));
+  check('package.json：audit 纳入 phase4-guards，提供 meta:apply', String(pkg.scripts.audit).includes('phase4-guards') && Boolean(pkg.scripts['meta:apply']));
+
+  console.log(`\nPhase 4 守卫：${pass} 通过，${fail} 失败`);
+  process.exitCode = fail === 0 ? 0 : 1;
+} finally {
+  rmSync(outDir, { recursive: true, force: true });
+}

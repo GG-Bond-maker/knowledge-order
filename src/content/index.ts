@@ -7,6 +7,7 @@
  */
 
 import type { Course, CourseId, Chapter, Domain, Exercise, Lesson } from '../types';
+import { applyCourseMeta } from '../data/courseMeta';
 import {
   pythonCourse,
   pandasCourse,
@@ -63,8 +64,8 @@ const FOUNDATION_COURSES: Course[] = [
   mlLlmApplicationsJson as unknown as Course,
 ];
 
-/** 内置课程（离线回退与校验脚本使用） */
-export const COURSES: Course[] = [
+/** 组装阶段的内置课程（尚未合并课程元数据） */
+const RAW_COURSES: Course[] = [
   pythonCourse,
   pandasCourse,
   sqlCourse,
@@ -82,6 +83,9 @@ export const COURSES: Course[] = [
   ...CS146S_COURSES,
   webCrawlingCourse,
 ];
+
+/** 内置课程（离线回退与校验脚本使用）：统一合并 src/data/courseMeta.ts 的 role / equivalentTo / universityRef */
+export const COURSES: Course[] = RAW_COURSES.map(applyCourseMeta);
 
 /** 全部课程（内置 TS 内容） */
 export function getCourses(): Course[] {
@@ -180,8 +184,54 @@ export function validateContent(courses: Course[] = getCourses()): string[] {
     if (ids.has(id)) errors.push(`${label} id 重复：${id}`);
     ids.add(id);
   };
+  const courseIds = new Set(courses.map((c) => c.id));
+  const validRoles = new Set(['core', 'track', 'quick']);
   for (const course of courses) {
     add(course.id, '课程');
+    // 课程元数据（可选字段；出现时必须合法）
+    if (course.role !== undefined && !validRoles.has(course.role)) {
+      errors.push(`课程 role 非法：${course.id}（${String(course.role)}）`);
+    }
+    if (course.equivalentTo !== undefined) {
+      if (!Array.isArray(course.equivalentTo) || course.equivalentTo.length === 0) {
+        errors.push(`课程 equivalentTo 必须是非空数组：${course.id}`);
+      } else {
+        const seen = new Set<string>();
+        for (const eq of course.equivalentTo) {
+          const target = eq?.courseId;
+          if (typeof target !== 'string' || !courseIds.has(target)) {
+            errors.push(`课程 ${course.id}.equivalentTo 指向不存在的课程：${String(target)}`);
+          } else if (target === course.id) {
+            errors.push(`课程 ${course.id}.equivalentTo 不能指向自身`);
+          } else if (seen.has(target)) {
+            errors.push(`课程 ${course.id}.equivalentTo 重复：${target}`);
+          }
+          if (typeof target === 'string') seen.add(target);
+          if (eq?.reason !== undefined && (typeof eq.reason !== 'string' || !eq.reason.trim())) {
+            errors.push(`课程 ${course.id}.equivalentTo 的 reason 必须是非空字符串`);
+          }
+        }
+      }
+    }
+    if (course.universityRef !== undefined) {
+      const ref = course.universityRef;
+      if (!ref || typeof ref !== 'object' || Array.isArray(ref)) {
+        errors.push(`课程 universityRef 必须是对象：${course.id}`);
+      } else {
+        if (typeof ref.university !== 'string' || !ref.university.trim()) {
+          errors.push(`课程 ${course.id}.universityRef.university 不能为空`);
+        }
+        if (typeof ref.course !== 'string' || !ref.course.trim()) {
+          errors.push(`课程 ${course.id}.universityRef.course 不能为空`);
+        }
+        if (ref.textbook !== undefined && (typeof ref.textbook !== 'string' || !ref.textbook.trim())) {
+          errors.push(`课程 ${course.id}.universityRef.textbook 必须是非空字符串`);
+        }
+        if (ref.url !== undefined && (typeof ref.url !== 'string' || !/^https:\/\//.test(ref.url))) {
+          errors.push(`课程 ${course.id}.universityRef.url 必须以 https:// 开头`);
+        }
+      }
+    }
     course.chapters.forEach((ch) => {
       add(ch.id, '章节');
       ch.lessons.forEach((l) => add(l.id, '小节'));
@@ -191,6 +241,14 @@ export function validateContent(courses: Course[] = getCourses()): string[] {
         if (e.type === 'code' && !e.tests) errors.push(`编程题缺少测试：${e.id}`);
         if (e.type === 'sql' && !e.referenceSql) errors.push(`SQL 题缺少参考查询：${e.id}`);
         if ((e.type === 'single' || e.type === 'multiple') && !e.options?.length) errors.push(`选择题缺少选项：${e.id}`);
+        if (
+          e.hints !== undefined &&
+          (!Array.isArray(e.hints) ||
+            e.hints.length !== 3 ||
+            e.hints.some((h) => typeof h !== 'string' || !h.trim() || h.length > 2000))
+        ) {
+          errors.push(`习题 hints 必须是 3 条非空且不超过 2000 字的提示：${e.id}`);
+        }
       });
     });
   }

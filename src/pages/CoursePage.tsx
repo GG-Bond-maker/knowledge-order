@@ -2,11 +2,14 @@ import { Link, useParams } from 'react-router-dom';
 import { findCourseSync, courseStatsSync, useContent } from '../store/contentStore';
 import { chapterDifficulty } from '../content/difficulty';
 import { chapterProgress, useStudyState } from '../store/studyState';
+import { COURSE_ROLE_META, getCourseRole } from '../data/courseMeta';
+import { sanitizeHref } from '../utils/markdownSafety';
 import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
 import { PageLoading } from '../components/PageLoading';
 import { NotFoundPage } from './NotFoundPage';
 import './guppy-project.css';
+import './course-meta.css';
 
 export function CoursePage() {
   const content = useContent();
@@ -36,6 +39,15 @@ export function CoursePage() {
   const nextChapterProgress = chapterProgress(nextChapter);
   const autoGradedCount = stats.exercises - (stats.byType.open ?? 0);
   const runnableCount = (stats.byType.code ?? 0) + (stats.byType.sql ?? 0);
+  const role = getCourseRole(course.role);
+  const roleMeta = COURSE_ROLE_META[role];
+  const uni = course.universityRef && typeof course.universityRef === 'object' ? course.universityRef : undefined;
+  const uniHref = uni?.url ? sanitizeHref(uni.url) : null;
+  // 等价课程：目录里查不到的目标课程静默跳过
+  const equivalents = (course.equivalentTo ?? []).flatMap((eq) => {
+    const target = findCourseSync(eq.courseId);
+    return target ? [{ eq, target }] : [];
+  });
 
   return (
     <div>
@@ -51,6 +63,9 @@ export function CoursePage() {
         </div>
         <p className="course-intro">{course.description}</p>
         <div className="row-wrap" style={{ gap: 10 }}>
+          <span className={`badge course-role-badge is-${role}`} title={roleMeta.hint}>
+            {roleMeta.icon} {roleMeta.label}
+          </span>
           <span className="badge badge-blue">
             {course.chapters.length} 章 · {stats.lessons} 个知识点
           </span>
@@ -64,6 +79,21 @@ export function CoursePage() {
               前置：{course.prerequisites.map((p) => findCourseSync(p)?.title ?? p).join('、')}
             </span>
           )}
+          {uni && (
+            <span className="badge course-uni-badge" title={uni.textbook ? `参考教材：${uni.textbook}` : undefined}>
+              🎓 对标：{uni.university} · {uni.course}
+              {uniHref ? (
+                <a href={uniHref} target="_blank" rel="noopener noreferrer" className="course-uni-link">
+                  课程主页 ↗
+                </a>
+              ) : null}
+            </span>
+          )}
+          {uni?.textbook && (
+            <span className="badge course-uni-textbook" title={uni.textbook}>
+              📚 {uni.textbook}
+            </span>
+          )}
         </div>
         <div className="progress-outer" style={{ marginTop: 16 }}>
           <div className="progress-inner" style={{ width: `${(totalDone / Math.max(stats.exercises, 1)) * 100}%`, background: course.color }} />
@@ -72,6 +102,58 @@ export function CoursePage() {
           课程进度：{totalDone} / {stats.exercises} 题已答对（{Math.round((totalDone / Math.max(stats.exercises, 1)) * 100)}%）
         </div>
       </div>
+
+      {equivalents.length > 0 && (
+        <section className="course-equivalent" aria-label="等价课程与跳过建议">
+          <div className="course-equivalent-head">
+            <span className="course-equivalent-icon" aria-hidden="true">
+              ⏭️
+            </span>
+            <div>
+              <h2>等价课程与跳过建议</h2>
+              <p>如果你已经系统学完下列课程，可以跳过本课；未学完也可以先看看重叠范围再决定。</p>
+            </div>
+          </div>
+          <ul className="course-equivalent-list">
+            {equivalents.map(({ eq, target }) => {
+              const done = target.chapters.reduce((s, ch) => s + chapterProgress(ch).done, 0);
+              const total = target.stats.exercises;
+              const ratio = total > 0 ? done / total : 0;
+              const pct = Math.round(ratio * 100);
+              const enough = ratio >= 0.6;
+              return (
+                <li key={eq.courseId} className={`course-equivalent-item${enough ? ' is-done' : ''}`}>
+                  <div className="course-equivalent-main">
+                    <div className="course-equivalent-title">
+                      <Link to={`/course/${target.id}`} className="course-equivalent-link">
+                        《{target.title}》
+                      </Link>
+                      <span className="course-equivalent-pct">
+                        已完成 {done}/{total} 题（{pct}%）
+                      </span>
+                    </div>
+                    {eq.reason && <p className="course-equivalent-reason">{eq.reason}</p>}
+                    <div className="progress-outer course-equivalent-bar">
+                      <div
+                        className="progress-inner"
+                        style={{ width: `${pct}%`, background: enough ? '#16a34a' : target.color }}
+                      />
+                    </div>
+                    <div className="course-equivalent-verdict">
+                      {enough
+                        ? `你已完成《${target.title}》${pct}%，可跳过本课或只做薄弱练习`
+                        : `等价 / 重叠课程：《${target.title}》（当前进度 ${pct}%）`}
+                    </div>
+                  </div>
+                  <Link to={`/course/${target.id}`} className="btn btn-sm course-equivalent-go">
+                    {enough ? '查看已完成课程' : '查看等价课程'}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section
         className="course-next-step"
