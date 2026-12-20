@@ -455,7 +455,7 @@ export function DashboardPage() {
       {/* 顶部标题栏 */}
       <header className="dash-header">
         <div className="dash-title-wrap">
-          <div className="dash-logo">DA</div>
+          <div className="dash-logo">ZX</div>
           <div>
             <h1 className="dash-title">知序学院 · 学习数据大屏</h1>
             <div className="dash-subtitle">KNOWLEDGE ORDER · LEARNING ANALYTICS DASHBOARD</div>

@@ -6,7 +6,7 @@
    - 交互：支持全键盘焦点可见状态、Reduced Motion 优雅降级与极速响应
    ══════════════════════════════════════════════════════════════════════════ */
 
-:root {
+.dark-dashboard {
   --db-bg: #090d16;
   --db-bg-elevated: #0f1626;
   --db-surface: #121a2d;
@@ -223,14 +223,14 @@
 }
 
 /* ─────────── 核心指标看板 (Bento KPI Grid) ─────────── */
-.dash-kpi-grid {
+.dark-dashboard .dash-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
 
-.dash-kpi-card {
+.dark-dashboard .dash-kpi-card {
   background: var(--db-card);
   border: 1px solid var(--db-border);
   border-radius: var(--db-radius-lg);
@@ -243,13 +243,13 @@
   flex-direction: column;
 }
 
-.dash-kpi-card:hover {
+.dark-dashboard .dash-kpi-card:hover {
   border-color: rgba(99, 102, 241, 0.35);
   box-shadow: var(--db-shadow-glow), var(--db-shadow);
   transform: translateY(-2px);
 }
 
-.dash-kpi-card::after {
+.dark-dashboard .dash-kpi-card::after {
   content: '';
   position: absolute;
   top: 0;
@@ -260,14 +260,14 @@
   opacity: 0.8;
 }
 
-.dash-kpi-head {
+.dark-dashboard .dash-kpi-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
 }
 
-.dash-kpi-title {
+.dark-dashboard .dash-kpi-title {
   font-size: 13px;
   font-weight: 600;
   color: var(--db-text-muted);
@@ -275,7 +275,7 @@
   letter-spacing: 0.5px;
 }
 
-.dash-kpi-icon {
+.dark-dashboard .dash-kpi-icon {
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -286,14 +286,14 @@
   font-size: 16px;
 }
 
-.dash-kpi-value-row {
+.dark-dashboard .dash-kpi-value-row {
   display: flex;
   align-items: baseline;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.dash-kpi-value {
+.dark-dashboard .dash-kpi-value {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -1px;
@@ -302,13 +302,13 @@
   line-height: 1;
 }
 
-.dash-kpi-unit {
+.dark-dashboard .dash-kpi-unit {
   font-size: 13px;
   font-weight: 500;
   color: var(--db-text-muted);
 }
 
-.dash-kpi-progress {
+.dark-dashboard .dash-kpi-progress {
   height: 6px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.08);
@@ -316,14 +316,14 @@
   margin: 6px 0 10px;
 }
 
-.dash-kpi-progress-bar {
+.dark-dashboard .dash-kpi-progress-bar {
   height: 100%;
   border-radius: 9999px;
   background: var(--kpi-accent, #6366f1);
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dash-kpi-footer {
+.dark-dashboard .dash-kpi-footer {
   font-size: 12px;
   color: var(--db-text-muted);
   display: flex;
@@ -872,7 +872,7 @@
 
 /* ─────────── 响应式断点 ─────────── */
 @media (max-width: 1100px) {
-  .dash-kpi-grid {
+  .dark-dashboard .dash-kpi-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .dash-bottom-grid {
@@ -880,11 +880,19 @@
   }
 }
 
+@media (max-width: 820px) {
+  /* 与 .content 在 <=820px 的 padding（16px 14px 64px）保持一致，避免负 margin 溢出 */
+  .dark-dashboard {
+    margin: -16px -14px -64px;
+    padding: 24px 18px 48px;
+  }
+}
+
 @media (max-width: 680px) {
   .dark-dashboard {
     padding: 20px 16px 40px;
   }
-  .dash-kpi-grid {
+  .dark-dashboard .dash-kpi-grid {
     grid-template-columns: 1fr;
   }
   .dash-courses-grid {
@@ -908,10 +916,10 @@
 /* ─────────── Reduced Motion 减弱动效 ─────────── */
 @media (prefers-reduced-motion: reduce) {
   .dark-dashboard *,
-  .dash-kpi-card,
+  .dark-dashboard .dash-kpi-card,
   .dash-course-card,
   .dash-chip-live .live-dot,
-  .dash-kpi-progress-bar,
+  .dark-dashboard .dash-kpi-progress-bar,
   .dash-course-progress-fill {
     animation: none !important;
     transition: none !important;

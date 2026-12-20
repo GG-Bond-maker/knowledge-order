@@ -304,22 +304,8 @@
   overflow-x: auto;
 }
 
-/* 暗色主题适配（如果后续加入） */
-@media (prefers-color-scheme: dark) {
-  .diagram-block {
-    background: linear-gradient(180deg, #131a26 0%, #0f1520 100%);
-    border-color: #263247;
-  }
-
-  .slider-output {
-    background: #18202e;
-    border-color: #263247;
-  }
-
-  .tensor-chip {
-    background: #18202e;
-  }
-}
+/* 说明：全站阅读主题固定为浅色，交互图示的文字变量（--text 等）不随系统深色模式变化，
+   因此这里不再单独按 prefers-color-scheme: dark 改写背景，避免出现「深字配黑底」。 */
 
 @media (max-width: 640px) {
   .slider-bar-row {
