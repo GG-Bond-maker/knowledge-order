@@ -16,16 +16,20 @@ import type {
   OpenExercise,
   SqlExercise,
 } from '../types';
-import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS, parseRegexBlank } from '../engine/judge';
+import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS } from '../engine/judge';
 import { getBizPythonSetup } from '../engine/bizData';
 import { runSql } from '../engine/sqlRunner';
 import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { useLocalDraft } from '../store/studyState';
 import { TYPE_META } from './exerciseMeta';
+import { HintLadder } from './HintLadder';
+import { answerText } from '../utils/hints';
 import './ExerciseRunner.css';
 
 /** 兼容旧导入路径：题型元数据已抽离到 exerciseMeta.ts（避免首屏拉入整个作答器） */
 export { TYPE_META };
+/** 兼容旧导入路径：参考答案文本已迁至 utils/hints.ts（Hint Ladder 与查看答案共用） */
+export { answerText };
 
 export function DifficultyDots({ level }: { level: number }) {
   return (
@@ -35,42 +39,6 @@ export function DifficultyDots({ level }: { level: number }) {
       ))}
     </span>
   );
-}
-
-/** 统一的参考答案文本（用于"查看答案"） */
-export function answerText(ex: Exercise): string {
-  switch (ex.type) {
-    case 'single': {
-      const o = ex.options.find((x) => x.value === ex.answer);
-      return `${ex.answer}. ${o?.text ?? ''}`;
-    }
-    case 'multiple': {
-      const list: string[] = ex.answer;
-      return list
-        .map((v) => {
-          const o = ex.options.find((x) => x.value === v);
-          return `${v}. ${o?.text ?? ''}`;
-        })
-        .join('\n');
-    }
-    case 'judge':
-      return ex.answer ? '正确' : '错误';
-    case 'fill':
-      return ex.blanks
-        .map((b, i) => {
-          const literals = b.filter((x) => !parseRegexBlank(x));
-          return `空 ${i + 1}：${literals.length ? literals.join(' 或 ') : '见解析'}`;
-        })
-        .join('\n');
-    case 'code':
-      return ex.answer ?? (ex.starterCode.includes('___') ? '（见解析中的完整代码）' : ex.starterCode);
-    case 'sql':
-      return ex.answer ?? ex.referenceSql;
-    case 'open':
-      return ex.answer ?? ex.referenceAnswer;
-    default:
-      return '';
-  }
 }
 
 interface RunnerProps {
@@ -157,6 +125,8 @@ export function ExerciseRunner({
         <Markdown text={exercise.question} />
       </div>
 
+      <HintLadder exercise={exercise} />
+
       <AnswerArea
         key={`${exercise.id}-${attemptKey}`}
         exercise={exercise}
@@ -167,7 +137,7 @@ export function ExerciseRunner({
 
       {result && <Feedback result={result} exercise={exercise} />}
 
-      {showAnswer && !result && (
+      {showAnswer && !result?.correct && (
         <div className="answer-peek">
           <div className="out-value-label">参考答案（看完请记得自己再做一遍）</div>
           <pre className="console value">{answerText(exercise)}</pre>
@@ -175,8 +145,8 @@ export function ExerciseRunner({
       )}
 
       <div className="ex-foot">
-        <button className="btn btn-ghost btn-sm" onClick={() => setShowAnswer((s) => !s)} disabled={Boolean(result)}>
-          {showAnswer ? '隐藏答案' : '👀 查看答案'}
+        <button className="btn btn-ghost btn-sm" onClick={() => setShowAnswer((s) => !s)} disabled={Boolean(result?.correct)}>
+          {showAnswer && !result?.correct ? '隐藏答案' : '👀 查看答案'}
         </button>
         <div className="spacer" />
         {result && !result.correct && (

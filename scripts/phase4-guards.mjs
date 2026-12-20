@@ -32,6 +32,7 @@ try {
       contents: `
 export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from './src/data/courseMeta.ts';
 export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
+export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, stripSpoilerPrefixes, explanationClue, isValidHints } from './src/utils/hints.ts';
 `,
       resolveDir: root,
       loader: 'ts',
@@ -48,7 +49,22 @@ export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
   });
 
   const m = await import(pathToFileURL(outFile).href);
-  const { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta, MAIN_TRACKS, tracksForDomain, findTrack } = m;
+  const {
+    COURSE_META,
+    COURSE_ROLE_META,
+    getCourseRole,
+    applyCourseMeta,
+    MAIN_TRACKS,
+    tracksForDomain,
+    findTrack,
+    answerText,
+    getRelatedLessonId,
+    buildFallbackHints,
+    resolveHints,
+    stripSpoilerPrefixes,
+    explanationClue,
+    isValidHints,
+  } = m;
 
   let pass = 0;
   let fail = 0;
@@ -259,6 +275,194 @@ export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
   );
   check('findTrack：按 id 查找', findTrack('data') === MAIN_TRACKS[1] && findTrack('nope') === undefined);
 
+  /* ─────────────────── B3：三级提示阶梯（Hint Ladder） ─────────────────── */
+
+  const base = { difficulty: 2, question: '题干？' };
+  const hintFixtures = {
+    single: {
+      ...base,
+      id: 'f-single',
+      type: 'single',
+      answer: 'B',
+      options: [
+        { value: 'A', text: '甲' },
+        { value: 'B', text: '乙' },
+      ],
+      explanation: '正确答案是 B。因为乙最贴合定义。',
+      relatedLessonId: 'lesson-1',
+    },
+    multiple: {
+      ...base,
+      id: 'f-multiple',
+      type: 'multiple',
+      answer: ['A', 'C'],
+      options: [
+        { value: 'A', text: '甲' },
+        { value: 'B', text: '乙' },
+        { value: 'C', text: '丙' },
+      ],
+      explanation: 'A、C 正确。B 与定义矛盾。',
+      related_lesson_id: 'lesson-2',
+    },
+    judge: {
+      ...base,
+      id: 'f-judge',
+      type: 'judge',
+      answer: false,
+      explanation: '错误。`dropna()` 会静默删除含缺失值的行。',
+    },
+    fill: {
+      ...base,
+      id: 'f-fill',
+      type: 'fill',
+      blanks: [['/^dropna$/i'], ['axis=0']],
+      explanation: '正确做法是把缺失值按行删除。',
+    },
+    code: {
+      ...base,
+      id: 'f-code',
+      type: 'code',
+      starterCode: 'def f(x):\n    return ___',
+      expectedOutput: '1',
+      tests: 'assert out == 1',
+      answer: 'def f(x):\n    return x',
+      explanation: '**维护成本是隐形杀手**：先保持函数纯粹。',
+    },
+    sql: {
+      ...base,
+      id: 'f-sql',
+      type: 'sql',
+      referenceSql: 'SELECT 1',
+      explanation: '先过滤再聚合，注意 LEFT JOIN 与 NULL。',
+    },
+    open: {
+      ...base,
+      id: 'f-open',
+      type: 'open',
+      referenceAnswer: '参考要点：偏差、方差与噪声。',
+      rubric: [{ point: '覆盖三要素', score: 1 }],
+      explanation: '这道题的核心是讲清偏差与方差。',
+    },
+  };
+
+  const hintTypes = ['single', 'multiple', 'judge', 'fill', 'code', 'sql', 'open'];
+  const hintProblems = [];
+  for (const t of hintTypes) {
+    const ex = hintFixtures[t];
+    const r = resolveHints(ex, { lessonTitle: '梯度下降' });
+    if (r.source !== 'fallback') hintProblems.push(`${t}: source=${r.source}`);
+    if (r.levels.length !== 3) hintProblems.push(`${t}: levels=${r.levels.length}`);
+    const keys = r.levels.map((l) => l.key).join(',');
+    if (keys !== 'l1,l2,l3') hintProblems.push(`${t}: keys=${keys}`);
+    const labels = r.levels.map((l) => l.label).join('|');
+    if (labels !== 'L1 思路|L2 关键步骤|L3 参考答案') hintProblems.push(`${t}: labels=${labels}`);
+    for (const lv of r.levels) {
+      if (typeof lv.text !== 'string' || !lv.text.trim()) hintProblems.push(`${t}: ${lv.key} 为空`);
+    }
+    if (!r.levels[0].text.includes('先回想知识点「梯度下降」：')) hintProblems.push(`${t}: L1 缺 lessonTitle`);
+    if (r.answer !== answerText(ex)) hintProblems.push(`${t}: answer ≠ answerText`);
+    const again = resolveHints(ex, { lessonTitle: '梯度下降' });
+    if (JSON.stringify(again) !== JSON.stringify(r)) hintProblems.push(`${t}: 非确定性`);
+  }
+  check(
+    'resolveHints：7 种题型兜底均得 3 级非空提示（label / key 正确、L1 含 lessonTitle、answer === answerText、确定性）',
+    hintProblems.length === 0,
+    hintProblems.slice(0, 5).join('; ') || '7/7 OK',
+  );
+
+  const authoredEx = {
+    ...hintFixtures.single,
+    hints: ['先看定义域', '排除 A 与 D 后只剩两个', '答案是 B：乙'],
+  };
+  const authored = resolveHints(authoredEx);
+  check(
+    'resolveHints：合法 hints 逐字采用（source=authored）',
+    authored.source === 'authored' &&
+      authored.levels.every((l) => l.source === 'authored') &&
+      authored.levels[0].text === '先看定义域' &&
+      authored.levels[1].text === '排除 A 与 D 后只剩两个' &&
+      authored.levels[2].text === '答案是 B：乙',
+  );
+
+  const badHintsFixtures = [
+    { ...hintFixtures.judge, hints: ['只有一条'] },
+    { ...hintFixtures.judge, hints: ['a', '', 'c'] },
+    { ...hintFixtures.judge, hints: ['a', 'b', 'c', 'd'] },
+    { ...hintFixtures.judge, hints: ['a', '   ', 'c'] },
+    { ...hintFixtures.judge, hints: 'not-an-array' },
+  ];
+  check(
+    'resolveHints：非法 hints（长度≠3 / 空串 / 空白 / 非数组）整体回退 fallback',
+    badHintsFixtures.every((ex) => resolveHints(ex).source === 'fallback') &&
+      !isValidHints(['a']) &&
+      isValidHints(['a', 'b', 'c']),
+  );
+
+  const snake = { hints: undefined, related_lesson_id: ' ml-algo-l1-1 ' };
+  check(
+    'getRelatedLessonId：蛇形键 related_lesson_id 归一化、trim、空白视为缺失、camelCase 优先',
+    getRelatedLessonId(snake) === 'ml-algo-l1-1' &&
+      getRelatedLessonId({ relatedLessonId: ' a ', related_lesson_id: 'b' }) === 'a' &&
+      getRelatedLessonId({ relatedLessonId: '   ', related_lesson_id: 'b' }) === 'b' &&
+      getRelatedLessonId({ relatedLessonId: '  ' }) === undefined &&
+      getRelatedLessonId({}) === undefined,
+  );
+
+  const stripCases = [
+    ['错误。dropna() 会静默删除含缺失值的行。', 'dropna() 会静默删除含缺失值的行。'],
+    ['正确答案是 B。因为乙最贴合定义。', '因为乙最贴合定义。'],
+    ['答案：C', ''],
+    ['故选 A，因为方差更小。', '因为方差更小。'],
+    ['正确答案为 42。由公式可得。', '由公式可得。'],
+    ['恰恰相反。L1 不是 L2 的子集。', 'L1 不是 L2 的子集。'],
+    ['恰恰相反——输出维度等于输入序列长度。', '输出维度等于输入序列长度。'],
+    ['全选。', ''],
+    ['正确做法是把税率单元格锁定为绝对引用。', '正确做法是把税率单元格锁定为绝对引用。'],
+    ['正确实现是 22.55%。', '正确实现是 22.55%。'],
+    ['答案不在任何单个段落里，需要跨全库综合。', '答案不在任何单个段落里，需要跨全库综合。'],
+    ['正确性奖励是主奖励。', '正确性奖励是主奖励。'],
+    ['A、B、C 正确。D 错误，因为条件缺失。', 'A、B、C 正确。D 错误，因为条件缺失。'],
+  ];
+  const stripBad = stripCases.filter(([input, expected]) => stripSpoilerPrefixes(input) !== expected);
+  check(
+    'stripSpoilerPrefixes：剥离句首结论/答案剧透词，且不误伤「正确做法是…」「正确实现是…」「答案不在…」「A、B、C 正确。」',
+    stripBad.length === 0,
+    stripBad.map(([i, e]) => `「${i}」→「${stripSpoilerPrefixes(i)}」(期望「${e}」)`).slice(0, 3).join('; ') || `${stripCases.length}/${stripCases.length}`,
+  );
+
+  const clueJudge = explanationClue(hintFixtures.judge.explanation);
+  const longClue = explanationClue('这是一个非常长的解析句子，'.repeat(20));
+  check(
+    'explanationClue：去剧透 + 去 Markdown + 约 90 字截断（优先句读处收尾）',
+    clueJudge.startsWith('dropna() 会静默删除') &&
+      !clueJudge.includes('错误。') &&
+      longClue.length <= 91 &&
+      longClue.endsWith('…') &&
+      explanationClue(hintFixtures.fill.explanation).startsWith('正确做法是把缺失值按行删除'),
+    clueJudge.slice(0, 24),
+  );
+
+  const judgeHints = buildFallbackHints(hintFixtures.judge);
+  const fillHints = buildFallbackHints(hintFixtures.fill);
+  check(
+    'buildFallbackHints：L2 含步骤 + 去剧透线索；L3 为固定核对引导语',
+    judgeHints[1].includes('关键步骤：') &&
+      judgeHints[1].includes('解析线索：dropna()') &&
+      judgeHints[2] === '对照下方参考答案与完整解析逐条核对：先确认答案，再看解析中的关键推理。' &&
+      fillHints[1].startsWith('关键步骤：') &&
+      buildFallbackHints({ ...hintFixtures.judge, explanation: '错误。' })[1] === '关键步骤：① 拆出题干的主语、条件与结论；② 检查条件是否缺失、是否存在反例；③ 再判断命题真假。',
+  );
+  check(
+    'answerText：7 种题型参考答案文本（fill 正则空 → 见解析）',
+    answerText(hintFixtures.single) === 'B. 乙' &&
+      answerText(hintFixtures.multiple) === 'A. 甲\nC. 丙' &&
+      answerText(hintFixtures.judge) === '错误' &&
+      answerText(hintFixtures.fill) === '空 1：见解析\n空 2：axis=0' &&
+      answerText(hintFixtures.code) === 'def f(x):\n    return x' &&
+      answerText(hintFixtures.sql) === 'SELECT 1' &&
+      answerText(hintFixtures.open) === '参考要点：偏差、方差与噪声。',
+  );
+
   /* ─────────────────── 静态断言：接线 ─────────────────── */
 
   const contentIndex = read('src/content/index.ts');
@@ -332,6 +536,48 @@ export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
   check(
     'tracks.css：不定义任何 --db-* token（只消费 .dark-dashboard 作用域内的变量）',
     !/^\s*--db-[\w-]+\s*:/m.test(tracksCss) && tracksCss.includes('.dark-dashboard .track-rail--dark'),
+  );
+
+  const runnerSrc = read('src/components/ExerciseRunner.tsx');
+  check(
+    'ExerciseRunner.tsx：接入 <HintLadder>，查看答案仅在答对后禁用/隐藏（不再被答错永久锁死）',
+    runnerSrc.includes('<HintLadder exercise={exercise} />') &&
+      runnerSrc.includes("from '../utils/hints'") &&
+      runnerSrc.includes('export { answerText }') &&
+      runnerSrc.includes('disabled={Boolean(result?.correct)}') &&
+      runnerSrc.includes('!result?.correct &&') &&
+      !runnerSrc.includes('disabled={Boolean(result)}') &&
+      !runnerSrc.includes('parseRegexBlank'),
+  );
+  check(
+    'ExerciseRunner.tsx：保留既有字面量（allowedModules / 查看答案 / answer-peek / .feedback）',
+    runnerSrc.includes('allowedModules: exercise.allowedModules') &&
+      runnerSrc.includes('查看答案') &&
+      runnerSrc.includes('answer-peek') &&
+      runnerSrc.includes('feedback'),
+  );
+
+  const hintLadderSrc = read('src/components/HintLadder.tsx');
+  check(
+    'HintLadder.tsx：resolveHints + findLessonSync 取小节标题、顺序解锁、L3 才渲染参考答案、标注「自动生成」',
+    hintLadderSrc.includes('resolveHints(exercise') &&
+      hintLadderSrc.includes('findLessonSync(') &&
+      hintLadderSrc.includes('role="region"') &&
+      hintLadderSrc.includes('aria-label="渐进提示"') &&
+      hintLadderSrc.includes('<pre className="console value">{resolved.answer}</pre>') &&
+      hintLadderSrc.includes('自动生成') &&
+      hintLadderSrc.includes('data-hint-btn') &&
+      hintLadderSrc.includes("import './HintLadder.css'"),
+  );
+
+  const hintsSrc = read('src/utils/hints.ts');
+  check(
+    'utils/hints.ts：纯函数（不 import judge / store / React），导出契约完整',
+    !/from\s+['"][^'"]*(engine\/judge|store\/|react)/.test(hintsSrc) &&
+      !/from\s+['"]\.\.\/engine/.test(hintsSrc) &&
+      ['export function answerText', 'export function getRelatedLessonId', 'export function buildFallbackHints', 'export function resolveHints', 'export function stripSpoilerPrefixes'].every((s) =>
+        hintsSrc.includes(s),
+      ),
   );
 
   const pkg = JSON.parse(read('package.json'));
