@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 数据分析课程专用图示组件（SVG + CSS，零依赖）
  */
@@ -475,7 +476,7 @@ export function ChartTypeDemo() {
       <div className="ct-table">
         <div className="ct-thead"><span>目的</span><span>推荐</span></div>
         {CHART_GUIDE.map((g, i) => (
-          <div key={g.purpose} className={`ct-trow ${i === sel ? 'active' : ''}`} onClick={() => setSel(i)}>
+          <div key={g.purpose} className={`ct-trow ${i === sel ? 'active' : ''}`} {...clickableProps(() => setSel(i))}>
             <span style={{ color: g.color, fontWeight: 700 }}>{g.purpose}</span>
             <span>{g.charts.join('、')}</span>
           </div>
@@ -746,7 +747,7 @@ export function MetricTreeDemo() {
           <div
             className={`mt-node l0 ${sel === METRIC_TREE.name ? 'active' : ''}`}
             style={{ borderColor: METRIC_TREE.color, background: `${METRIC_TREE.color}15` }}
-            onClick={() => setSel(METRIC_TREE.name)}
+            {...clickableProps(() => setSel(METRIC_TREE.name))}
           >
             <div className="mt-name" style={{ color: METRIC_TREE.color }}>{METRIC_TREE.name}</div>
             <div className="mt-value">{METRIC_TREE.value}</div>
@@ -762,7 +763,7 @@ export function MetricTreeDemo() {
               key={c.name}
               className={`mt-node l1 ${sel === c.name ? 'active' : ''}`}
               style={{ borderColor: c.color, background: `${c.color}12` }}
-              onClick={() => setSel(c.name)}
+              {...clickableProps(() => setSel(c.name))}
             >
               <div className="mt-name" style={{ color: c.color }}>{c.name}</div>
               <div className="mt-value">{c.value}</div>
@@ -780,7 +781,7 @@ export function MetricTreeDemo() {
                 key={g.name}
                 className={`mt-node l2 ${sel === g.name ? 'active' : ''}`}
                 style={{ borderColor: g.color }}
-                onClick={() => setSel(g.name)}
+                {...clickableProps(() => setSel(g.name))}
               >
                 <div className="mt-name" style={{ color: g.color }}>{g.name}</div>
                 <div className="mt-value">{g.value}</div>

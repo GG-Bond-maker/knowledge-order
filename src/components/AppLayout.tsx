@@ -13,6 +13,7 @@ import { PyodideStatus } from './PyodideStatus';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
 import { SearchPalette } from './SearchPalette';
+import { StudyReminder } from './StudyReminder';
 
 export function AppLayout() {
   const state = useStudyState();
@@ -404,6 +405,7 @@ export function AppLayout() {
         <main
           className={`content ${location.pathname === '/' || location.pathname === '/dashboard' ? 'content-wide' : ''}`}
         >
+          <StudyReminder />
           <Outlet />
         </main>
       </div>

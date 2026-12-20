@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 大模型课程专用图示组件（SVG + CSS，零依赖）
  */
@@ -32,7 +33,7 @@ export function RAGPipelineDemo() {
             key={i}
             className={`rag-step ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}
             style={{ '--rag-color': s.color } as React.CSSProperties}
-            onClick={() => setStep(i)}
+            {...clickableProps(() => setStep(i))}
           >
             <span className="rag-num">{i + 1}</span>
             <span className="rag-name">{s.name}</span>

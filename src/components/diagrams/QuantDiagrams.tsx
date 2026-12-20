@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 量化课程专用图示组件（SVG + CSS，零依赖）
  *
@@ -44,7 +45,7 @@ export function OrderBookDepth() {
             <div
               key={b.price}
               className={`ob-row ${i === sel ? 'active' : ''}`}
-              onClick={() => setSel(i)}
+              {...clickableProps(() => setSel(i))}
             >
               <div className="ob-bar" style={{ width: `${(b.qty / maxQty) * 100}%`, background: 'rgba(34,197,94,0.25)' }} />
               <span className="ob-price" style={{ color: '#22c55e' }}>{b.price.toFixed(1)}</span>
@@ -68,7 +69,7 @@ export function OrderBookDepth() {
             <div
               key={a.price}
               className={`ob-row ${i === sel ? 'active' : ''}`}
-              onClick={() => setSel(i)}
+              {...clickableProps(() => setSel(i))}
             >
               <div className="ob-bar" style={{ width: `${(a.qty / maxQty) * 100}%`, background: 'rgba(239,68,68,0.25)' }} />
               <span className="ob-price" style={{ color: '#ef4444' }}>{a.price.toFixed(1)}</span>
@@ -196,7 +197,7 @@ export function TradeMatchingFlow() {
           <div
             key={i}
             className={`tm-step ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}
-            onClick={() => setStep(i)}
+            {...clickableProps(() => setStep(i))}
           >
             <span className="tm-num">{i + 1}</span>
             <span className="tm-name">{s.name}</span>

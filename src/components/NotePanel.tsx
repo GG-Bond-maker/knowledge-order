@@ -2,7 +2,7 @@
  * 笔记面板：挂在知识点或习题旁边，支持展开编辑与历史笔记列表。
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   createKnowledgeFromNote,
@@ -29,6 +29,7 @@ export function NotePanel({ targetType, targetId, courseId, chapterId, targetTit
   const [open, setOpen] = useState(Boolean(existing?.content));
   const [text, setText] = useState(existing?.content ?? '');
   const [saved, setSaved] = useState(false);
+  const bodyId = useId();
 
   useEffect(() => {
     const n = Object.values(state.notes).find((x) => x.targetType === targetType && x.targetId === targetId);
@@ -53,17 +54,25 @@ export function NotePanel({ targetType, targetId, courseId, chapterId, targetTit
 
   return (
     <div className="note-panel">
-      <div className="note-head" onClick={() => setOpen((v) => !v)}>
-        <span style={{ fontSize: 15 }}>📝</span>
+      <button
+        type="button"
+        className="note-head"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={bodyId}
+      >
+        <span style={{ fontSize: 15 }} aria-hidden="true">
+          📝
+        </span>
         <span className="note-title">我的笔记</span>
         {existing?.content && <span className="note-count">（已有内容）</span>}
         {relatedNotes.length > 0 && <span className="note-count">· 本章其它笔记 {relatedNotes.length} 条</span>}
-        <div className="spacer" />
+        <span className="spacer" />
         <span className="muted">{open ? '收起 ▾' : '展开 ▸'}</span>
-      </div>
+      </button>
 
       {open && (
-        <div className="note-body">
+        <div className="note-body" id={bodyId}>
           <textarea
             className="note-textarea"
             value={text}

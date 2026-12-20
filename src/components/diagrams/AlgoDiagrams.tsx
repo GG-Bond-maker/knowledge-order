@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 算法课程专用图示组件（SVG + CSS，零依赖）
  */
@@ -98,7 +99,7 @@ export function ComplexityGrowthDemo() {
         {COMPLEXITIES.map((c, i) => {
           const v = c.fn(n);
           return (
-            <div key={c.name} className={`cx-row ${i === sel ? 'active' : ''}`} onClick={() => setSel(i)}>
+            <div key={c.name} className={`cx-row ${i === sel ? 'active' : ''}`} {...clickableProps(() => setSel(i))}>
               <span style={{ color: c.color, fontWeight: 700 }}>{c.name}</span>
               <span>{c.label}</span>
               <span style={{ fontFamily: 'var(--font-mono)' }}>

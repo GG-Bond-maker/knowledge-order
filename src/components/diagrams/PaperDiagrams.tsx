@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 论文导读专用图示组件（SVG + CSS，零依赖）
  *
@@ -60,7 +61,7 @@ export function SelfAttentionDemo() {
                 className={`attn-row ${i === activeRow ? 'active' : ''}`}
                 onMouseEnter={() => setHoverRow(i)}
                 onMouseLeave={() => setHoverRow(null)}
-                onClick={() => setSelectedRow(i)}
+                {...clickableProps(() => setSelectedRow(i))}
               >
                 <div className="attn-row-label">{WORDS[i]}</div>
                 {row.map((v, j) => (
@@ -188,7 +189,7 @@ export function AttentionMathDemo() {
             key={i}
             className={`attn-step ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}
             style={{ '--step-color': s.color } as React.CSSProperties}
-            onClick={() => { setStep(i); setPlaying(false); }}
+            {...clickableProps(() => { setStep(i); setPlaying(false); })}
           >
             <span className="attn-step-name">{s.name}</span>
             <span className="attn-step-shape">{s.shape}</span>
@@ -604,7 +605,7 @@ export function AlexNetArchDemo() {
             key={l.name}
             className={`alex-layer ${i === sel ? 'active' : ''}`}
             style={{ '--alex-color': l.color } as React.CSSProperties}
-            onClick={() => setSel(i)}
+            {...clickableProps(() => setSel(i))}
           >
             <div className="alex-box" style={{ borderColor: l.color, background: `${l.color}12` }}>
               <div className="alex-name" style={{ color: l.color }}>{l.name}</div>
@@ -723,7 +724,7 @@ export function MDLTradeoffDemo() {
             <div
               key={m.degree}
               className={`mdl-row ${i === sel ? 'active' : ''} ${isBest ? 'best' : ''}`}
-              onClick={() => setSel(i)}
+              {...clickableProps(() => setSel(i))}
             >
               <div className="mdl-name">
                 {m.name}
@@ -1208,7 +1209,7 @@ export function CharRNNTextDemo() {
             key={i}
             className={`crnn-stage ${i === tab ? 'active' : ''}`}
             style={{ '--stage-c': s.color } as React.CSSProperties}
-            onClick={() => setTab(i)}
+            {...clickableProps(() => setTab(i))}
           >
             <div className="crnn-stage-head">
               <span className="crnn-epoch">epoch {s.epoch}</span>
@@ -2546,7 +2547,7 @@ export function DegradationDemo() {
           <div
             key={d.depth}
             className={`degr-col ${i === sel ? 'active' : ''}`}
-            onClick={() => setSel(i)}
+            {...clickableProps(() => setSel(i))}
           >
             <div className="degr-bars">
               <div
@@ -2887,7 +2888,7 @@ export function ShortcutTransformDemo() {
           <div
             key={v.name}
             className={`sc-row ${i === sel ? 'active' : ''}`}
-            onClick={() => setSel(i)}
+            {...clickableProps(() => setSel(i))}
           >
             <span className="sc-name">{v.name}</span>
             <div className="sc-track">
@@ -3411,7 +3412,7 @@ export function FixedVectorBottleneckDemo() {
           <div
             key={d.len}
             className={`bv-col ${i === sel ? 'active' : ''}`}
-            onClick={() => setSel(i)}
+            {...clickableProps(() => setSel(i))}
           >
             <div className="bv-bar-wrap">
               <div className="bv-bar" style={{ height: `${(d.bleu / maxBleu) * 100}%`, background: d.color }} />
@@ -6976,7 +6977,7 @@ export function DeepSpeechArchDemo() {
             key={i}
             className={`ds2-stage ${i === stage ? 'active' : ''}`}
             style={{ borderColor: i === stage ? s.color : 'var(--border)' }}
-            onClick={() => setStage(i)}
+            {...clickableProps(() => setStage(i))}
           >
             <span className="ds2-num" style={{ background: i === stage ? s.color : 'var(--border)' }}>
               {i + 1}
@@ -7379,7 +7380,7 @@ export function RLHFArchDemo() {
             key={i}
             className={`rhf-stage ${i === stage ? 'active' : ''}`}
             style={{ borderColor: i === stage ? s.color : 'var(--border)' }}
-            onClick={() => setStage(i)}
+            {...clickableProps(() => setStage(i))}
           >
             <div className="rhf-name" style={{ color: i === stage ? s.color : 'var(--text-3)' }}>
               {s.name}
@@ -7695,7 +7696,7 @@ export function ReadProcessWriteDemo() {
             key={i}
             className={`rpw-stage ${i === stage ? 'active' : ''}`}
             style={{ borderColor: i === stage ? s.color : 'var(--border)' }}
-            onClick={() => setStage(i)}
+            {...clickableProps(() => setStage(i))}
           >
             <div className="rpw-name" style={{ color: i === stage ? s.color : 'var(--text-3)' }}>
               {s.name}
@@ -8563,7 +8564,7 @@ export function ResNetArchDemo() {
           <div
             key={i}
             className={`ra-stage ${i === sel ? 'active' : ''}`}
-            onClick={() => setSel(i)}
+            {...clickableProps(() => setSel(i))}
           >
             <div className="ra-name">{s.name}</div>
             <div className="ra-out">{s.out}</div>

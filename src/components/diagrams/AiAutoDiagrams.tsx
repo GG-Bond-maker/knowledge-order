@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * AI 自动化专用图示组件（SVG + CSS 动画，零依赖）
  *
@@ -133,10 +134,10 @@ export function ReactLoopDemo() {
             <div
               key={i}
               className={`react-step ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}
-              onClick={() => {
+              {...clickableProps(() => {
                 setStep(i);
                 setPlaying(false);
-              }}
+              })}
             >
               <span className="react-step-phase" style={{ color: s.color }}>
                 {s.phase}

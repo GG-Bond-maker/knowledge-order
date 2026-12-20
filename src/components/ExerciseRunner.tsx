@@ -274,7 +274,11 @@ function ChoiceAnswer({
 
   return (
     <div>
-      <div className="choice-list">
+      <div
+        className="choice-list"
+        role={isMultiple ? 'group' : 'radiogroup'}
+        aria-label={isMultiple ? '多选题选项（可多选）' : '单选题选项'}
+      >
         {options.map((o) => {
           const isSel = selected.includes(o.value);
           const isRight = correctSet.includes(o.value);
@@ -285,16 +289,25 @@ function ChoiceAnswer({
             else if (isSel) cls += ' wrong';
           }
           return (
-            <div key={o.value} className={cls} onClick={() => pick(o.value)}>
+            <button
+              key={o.value}
+              type="button"
+              className={cls}
+              onClick={() => pick(o.value)}
+              disabled={locked}
+              role={isMultiple ? 'checkbox' : 'radio'}
+              aria-checked={isSel}
+              data-choice={o.value}
+            >
               <span className="choice-key">
                 {exercise.type === 'judge' ? (o.value === 'true' ? '√' : '×') : o.value.toUpperCase()}
               </span>
-              <div className="choice-text">
+              <span className="choice-text">
                 <Markdown text={o.text} />
-              </div>
+              </span>
               {locked && isRight && <span className="choice-mark ok">✓</span>}
               {locked && isSel && !isRight && <span className="choice-mark no">✗</span>}
-            </div>
+            </button>
           );
         })}
       </div>

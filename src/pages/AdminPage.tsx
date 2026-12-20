@@ -1,3 +1,4 @@
+import { clickableProps } from '../utils/a11y';
 /**
  * 内容管理后台：可视化录入课程 / 章节 / 知识点 / 习题。
  *
@@ -315,7 +316,7 @@ export function AdminPage() {
               <div
                 key={c.id}
                 className={`admin-course-item ${c.id === selectedId ? 'active' : ''}`}
-                onClick={() => setSelectedId(c.id)}
+                {...clickableProps(() => setSelectedId(c.id))}
               >
                 <span style={{ fontSize: 16, display: 'inline-flex', alignItems: 'center' }}>
                   <CourseIcon icon={c.icon} courseId={c.id} color={c.color} size={16} />
@@ -442,7 +443,7 @@ export function AdminPage() {
                     <div key={ch.id} className="chapter-accordion">
                       <div
                         className={`chapter-acc-head ${openChapter === ch.id ? 'open' : ''}`}
-                        onClick={() => setOpenChapter(openChapter === ch.id ? null : ch.id)}
+                        {...clickableProps(() => setOpenChapter(openChapter === ch.id ? null : ch.id))}
                       >
                         <span className="badge">{ci + 1}</span>
                         <b style={{ fontSize: 13.5 }}>{ch.title}</b>

@@ -2,7 +2,7 @@
  * 练习页：习题导航 + 作答 + 进度保存。
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { findChapter, findCourse } from '../content';
 import { useContent } from '../store/contentStore';
@@ -70,9 +70,14 @@ export function PracticePage() {
     setFinished(false);
     setStartTime(Date.now());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courseId, chapterId, exerciseParam]);
+  }, [courseId, chapterId, exerciseParam, chapter?.id]);
 
+  const prevFiltersRef = useRef({ filter, tier, ladder });
   useEffect(() => {
+    // 仅在筛选/难度档位真正变化时回到第一题（首次挂载不重置，避免覆盖 ?exercise= 深链定位）
+    const prev = prevFiltersRef.current;
+    prevFiltersRef.current = { filter, tier, ladder };
+    if (prev.filter === filter && prev.tier === tier && prev.ladder === ladder) return;
     setCursor(0);
     setFrozenList(null);
   }, [filter, tier, ladder]);

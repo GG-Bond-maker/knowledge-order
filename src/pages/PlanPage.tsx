@@ -91,6 +91,9 @@ export function PlanPage() {
               <span className="muted">页面内提示</span>
             </label>
           </div>
+          <div className="muted" style={{ marginTop: 4, fontSize: 12 }}>
+            到点后会在页面顶部显示可关闭的提醒横幅（无需浏览器通知权限）；当天关闭后不再提示。
+          </div>
         </div>
 
         <div className="plan-card">

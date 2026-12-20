@@ -1,3 +1,4 @@
+import { clickableProps } from '../../utils/a11y';
 /**
  * 深度学习核心交互式教学图解组件
  *
@@ -1755,7 +1756,7 @@ export function ConvKernelVisualizer() {
                   <div
                     key={`out-${r}-${c}`}
                     onMouseEnter={() => setSelectedCell({ r, c })}
-                    onClick={() => setSelectedCell({ r, c })}
+                    {...clickableProps(() => setSelectedCell({ r, c }))}
                     style={{
                       background: isSelected ? '#10b981' : '#ffffff',
                       color: isSelected ? '#ffffff' : Math.abs(val) > 100 ? '#047857' : '#334155',
@@ -3306,7 +3307,7 @@ export function AttentionHeatmapVisualizer() {
                 return (
                   <div
                     key={`cell-${r}-${c}`}
-                    onClick={() => !isMasked && setSelectedCell({ r, c })}
+                    {...clickableProps(() => !isMasked && setSelectedCell({ r, c }))}
                     style={{
                       height: '42px',
                       background: isMasked
