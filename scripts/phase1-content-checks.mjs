@@ -8,6 +8,7 @@
  *   - B11 prerequisites 均为存在的课程 id
  *   - B6  SQL 参考查询可执行，非 allowEmpty 题结果集非空
  *   - B10 填空 /pattern/flags 候选均为合法正则（// 作为字面量放行）
+ *   - B14 课程/小节/习题投影字段与 src/types.ts 结构一致（选项 text、评分 rubric、代码题 starterCode/expectedOutput、tips.kind）
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -432,6 +433,57 @@ export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATAS
     }
   }
   reportRule(`✓ B13 三级提示检查通过（${hintsCount} 道题含显式 hints，其余走前端确定性兜底）`, b13Issues);
+
+  // ── B14 结构字段（JSON 课程以 as Course 方式导入，需防字段名漂移导致运行时崩溃） ──
+  const b14Issues = [];
+  const TIP_KINDS = new Set(['pitfall', 'leak', 'interview', 'performance', 'note']);
+  for (const c of COURSES) {
+    if (typeof c.subtitle !== 'string' || !c.subtitle.trim()) b14Issues.push(`${c.id} 缺少 subtitle`);
+    if (typeof c.targetAudience !== 'string' || !c.targetAudience.trim()) b14Issues.push(`${c.id} 缺少 targetAudience`);
+    for (const ch of c.chapters) {
+      for (const l of ch.lessons) {
+        for (const [i, t] of (l.tips ?? []).entries()) {
+          if (!t || !TIP_KINDS.has(t.kind) || typeof t.text !== 'string' || !t.text.trim()) {
+            b14Issues.push(`${l.id}.tips[${i}] 非法：${short(t)}`);
+          }
+        }
+      }
+      for (const e of ch.exercises) {
+        if (e.type === 'single' || e.type === 'multiple') {
+          if (!Array.isArray(e.options) || e.options.length === 0) {
+            b14Issues.push(`${e.id} 缺少选项`);
+          } else {
+            for (const o of e.options) {
+              if (!o || typeof o.value !== 'string' || typeof o.text !== 'string' || !o.text.trim()) {
+                b14Issues.push(`${e.id} 选项缺少 text/value：${short(o)}`);
+              }
+            }
+            if (e.type === 'single' && typeof e.answer !== 'string') b14Issues.push(`${e.id} 单选 answer 应为字符串`);
+          }
+        } else if (e.type === 'judge') {
+          if (typeof e.answer !== 'boolean') b14Issues.push(`${e.id} 判断题 answer 应为布尔值`);
+        } else if (e.type === 'code') {
+          if (typeof e.starterCode !== 'string' || !e.starterCode.trim()) b14Issues.push(`${e.id} 代码题缺少 starterCode`);
+          if (typeof e.expectedOutput !== 'string' || !e.expectedOutput.trim()) b14Issues.push(`${e.id} 代码题缺少 expectedOutput`);
+          if (typeof e.tests !== 'string' || !e.tests.trim()) b14Issues.push(`${e.id} 代码题缺少 tests`);
+        } else if (e.type === 'sql') {
+          if (typeof e.referenceSql !== 'string' || !e.referenceSql.trim()) b14Issues.push(`${e.id} SQL 题缺少 referenceSql`);
+        } else if (e.type === 'open') {
+          if (typeof e.referenceAnswer !== 'string' || !e.referenceAnswer.trim()) b14Issues.push(`${e.id} 开放题缺少 referenceAnswer`);
+          if (!Array.isArray(e.rubric) || e.rubric.length === 0) {
+            b14Issues.push(`${e.id} 开放题缺少 rubric`);
+          } else {
+            for (const [i, r] of e.rubric.entries()) {
+              if (!r || typeof r.point !== 'string' || !r.point.trim() || typeof r.score !== 'number' || !(r.score > 0)) {
+                b14Issues.push(`${e.id}.rubric[${i}] 应为 {point, score}：${short(r)}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  reportRule(`✓ B14 结构字段检查通过（${COURSES.length} 门课程选项/评分/代码题/tips 字段与类型一致）`, b14Issues);
 
   // ── B10 填空正则 ──
   const b10Issues = [];

@@ -1,12 +1,14 @@
 {
   "id": "ml-transformer-llm",
   "title": "Transformer 与大语言模型基础：从注意力机制到预训练架构",
+  "subtitle": "Tokenizer、自注意力数学推导、Transformer 架构、RoPE/SwiGLU/RMSNorm、Causal LM 预训练与 Scaling Laws",
   "description": "从 Tokenization、自注意力机制数学推导，到 Transformer 编码器-解码器架构、RoPE 旋转位置编码、SwiGLU/RMSNorm 现代变体，以及 Causal LM 预训练、Scaling Laws 与对齐全景。",
   "icon": "✨",
   "color": "#ec4899",
   "domainId": "ml",
   "prerequisites": [],
   "estimatedHours": 32,
+  "targetAudience": "希望透彻理解 Transformer 架构与大模型预训练原理、为微调与推理打好基础的机器学习学习者",
   "source": "builtin",
   "chapters": [
     {
@@ -224,12 +226,12 @@
           "explanation": "Attention Mask 是隔离硬件规整批计算与真实变长逻辑语义的关键防护堤。",
           "rubric": [
             {
-              "points": 5,
-              "description": "说明变长批处理填充 <pad> 的硬件对齐背景"
+              "point": "说明变长批处理填充 <pad> 的硬件对齐背景",
+              "score": 5
             },
             {
-              "points": 5,
-              "description": "指出缺少 mask 会导致注意力权重被 <pad> 稀释破坏语义"
+              "point": "指出缺少 mask 会导致注意力权重被 <pad> 稀释破坏语义",
+              "score": 5
             }
           ],
           "exemplar": "原因与危害：\n1. 变长序列为了在 GPU 上进行批矩阵运算，必须通过 <pad> 填充到相同长度；\n2. 若没有 Attention Mask，Softmax 注意力机制会将 <pad> 视作有效的上下文语义 Token 分配注意力权重；\n3. 这会导致真实有效词的注意力分布被无意义的填充占位符稀释，严重破坏语义表示，甚至在自回归生成时导致模型不断生成乱码与死循环。",
@@ -441,12 +443,12 @@
           "explanation": "因果掩码是实现“训练极速并行”与“逻辑严格单向自回归”完美统一的关键结构。",
           "rubric": [
             {
-              "points": 5,
-              "description": "阐明预训练阶段全序列并行与因果掩码防作弊机制"
+              "point": "阐明预训练阶段全序列并行与因果掩码防作弊机制",
+              "score": 5
             },
             {
-              "points": 5,
-              "description": "阐明推理阶段逐步自回归生成的单向历史关注机制"
+              "point": "阐明推理阶段逐步自回归生成的单向历史关注机制",
+              "score": 5
             }
           ],
           "exemplar": "角色与机制：\n1. 预训练阶段：全序列所有 Token 一次性并行输入 GPU 进行训练（Teacher Forcing）。因果掩码通过将未来时间步的注意力权重置零，防止模型提前“偷看”待预测的下一个词，在保证全序列极速并行计算的同时杜绝了信息泄漏；\n2. 推理生成阶段：模型以自回归方式逐个 Token 预测。因果掩码确保每次生成的最新 Token 只能关注已生成的历史 Token，保持时间方向上的单向因果一致性。",
@@ -654,12 +656,12 @@
           "explanation": "正交旋转算子的结合律与正交性保证了内积下的相对性涌现。",
           "rubric": [
             {
-              "points": 5,
-              "description": "利用正交矩阵转置等于逆矩阵写出内积化简式"
+              "point": "利用正交矩阵转置等于逆矩阵写出内积化简式",
+              "score": 5
             },
             {
-              "points": 5,
-              "description": "说明旋转角度相加相减使得绝对位置消去留下纯相对距离 n-m"
+              "point": "说明旋转角度相加相减使得绝对位置消去留下纯相对距离 n-m",
+              "score": 5
             }
           ],
           "exemplar": "数学原理：\n1. 设 Query 位于位置 m，经旋转后为 R_m q；Key 位于位置 n，经旋转后为 R_n k；\n2. 二者的内积为 (R_m q)^T (R_n k) = q^T (R_m^T R_n) k；\n3. 由于 R 是正交旋转矩阵，R_m^T 对应于逆旋转矩阵 R_{-m}；\n4. 旋转算子相乘在复平面对应角度相加：R_{-m} R_n = R_{n-m}；\n5. 最终内积为 q^T R_{n-m} k，绝对位置参数 m 和 n 被完美相消，只留下相对位置差值 n-m。",
@@ -867,12 +869,12 @@
           "explanation": "恒等残差项提供了零阻碍的梯度高速通道。",
           "rubric": [
             {
-              "points": 5,
-              "description": "写出递推展开式并推导求导后出现的单位阵 I"
+              "point": "写出递推展开式并推导求导后出现的单位阵 I",
+              "score": 5
             },
             {
-              "points": 5,
-              "description": "说明该单位阵保证了顶层梯度直接无损回传至底层"
+              "point": "说明该单位阵保证了顶层梯度直接无损回传至底层",
+              "score": 5
             }
           ],
           "exemplar": "推导过程：\n1. Pre-LN 的前向递推为 x_L = x_l + \\sum_{i=l}^{L-1} F_i(LN(x_i))；\n2. 计算损失 \\mathcal{L} 对底层输入 x_l 的偏导数：\\frac{\\partial \\mathcal{L}}{\\partial x_l} = \\frac{\\partial \\mathcal{L}}{\\partial x_L} \\cdot \\frac{\\partial x_L}{\\partial x_l}；\n3. 展开 \\frac{\\partial x_L}{\\partial x_l} 可得：\\mathbf{I} + \\sum_{i=l}^{L-1} \\frac{\\partial F_i}{\\partial x_l}；\n4. 括号内的单位阵 \\mathbf{I} 使得梯度公式中出现了一项独立的 \\frac{\\partial \\mathcal{L}}{\\partial x_L} · \\mathbf{I} = \\frac{\\partial \\mathcal{L}}{\\partial x_L}；\n5. 这保证了顶层梯度无论跨越多少层，都能以常数 1 的无损强度直接回传到底层，杜绝了梯度弥散。",
@@ -1081,12 +1083,12 @@
           "explanation": "预训练算力的微弱次优换取了工业推理全生命周期的高效低成本。",
           "rubric": [
             {
-              "points": 5,
-              "description": "阐述预训练一次性成本与长期推理部署成本的差异"
+              "point": "阐述预训练一次性成本与长期推理部署成本的差异",
+              "score": 5
             },
             {
-              "points": 5,
-              "description": "说明小模型在推理显存和吞吐上的巨大成本优势"
+              "point": "说明小模型在推理显存和吞吐上的巨大成本优势",
+              "score": 5
             }
           ],
           "exemplar": "工业经济学考量：\n1. 预训练阶段虽然只占一次性算力成本，但模型发布后的在线推理服务需要长年累月处理数十亿次用户请求；\n2. 推理时的显存带宽与算力开销直接正比于模型参数量（8B 的单次推理显存开销仅为 70B 的近十分之一）；\n3. 通过在预训练期多花算力“超额训练”小模型，把小模型的潜力压榨到极致，能够在长远部署中节省数以千万美元计的线上服务器推理成本，达到全生命周期综合成本最低。",

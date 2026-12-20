@@ -946,6 +946,7 @@
           "starterCode": "import numpy as np\n\ndef simulate_lln(n_samples: int, seed: int = 42) -> float:\n    # 请在此编写你的代码\n    pass\n",
           "answer": "import numpy as np\n\ndef simulate_lln(n_samples: int, seed: int = 42) -> float:\n    rng = np.random.default_rng(seed)\n    rolls = rng.integers(1, 7, size=n_samples)\n    return float(np.mean(rolls))\n",
           "tests": "assert abs(simulate_lln(100000, seed=42) - 3.5) < 0.02\nassert abs(simulate_lln(1000, seed=123) - 3.5) < 0.15\nassert isinstance(simulate_lln(100), float)\n",
+          "expectedOutput": "返回样本均值浮点数（n_samples 越大越接近理论期望 3.5）",
           "explanation": "【大数定律核心直觉】辛钦大数定律（Khinchin's LLN）保证：当独立同分布（i.i.d.）样本量 n 趋向无穷大时，样本均值依概率收敛于总体期望 $\\mu=3.5$。在有限样本下，均值存在抽样误差，且误差标准差以 $O(1/\\sqrt{n})$ 速度衰减。"
         }
       ]
@@ -1439,6 +1440,7 @@
           "starterCode": "import numpy as np\n\ndef simulate_clt(dist_type: str, sample_size: int, n_simulations: int, seed: int = 42) -> tuple:\n    # 请在此编写你的代码\n    pass\n",
           "answer": "import numpy as np\n\ndef simulate_clt(dist_type: str, sample_size: int, n_simulations: int, seed: int = 42) -> tuple:\n    rng = np.random.default_rng(seed)\n    if dist_type == 'uniform':\n        data = rng.uniform(0, 1, size=(n_simulations, sample_size))\n    else:\n        data = rng.exponential(scale=2.0, size=(n_simulations, sample_size))\n    means = np.mean(data, axis=1)\n    return float(np.mean(means)), float(np.std(means, ddof=1))\n",
           "tests": "m_u, s_u = simulate_clt('uniform', 30, 5000, seed=42)\nassert abs(m_u - 0.5) < 0.02\nexpected_s_u = (1.0 / 12.0 / 30) ** 0.5\nassert abs(s_u - expected_s_u) < 0.01\nm_e, s_e = simulate_clt('exponential', 40, 5000, seed=42)\nassert abs(m_e - 2.0) < 0.05\n",
+          "expectedOutput": "返回 (sample_means_mean, sample_means_std) 二元组",
           "explanation": "【中心极限定理数学本质】无论总体分布形态如何（即使偏斜如指数分布），只要总体存在有限方差 $\\sigma^2$，样本均值 $\\bar{X}_n$ 的分布在 $n$ 充分大时都渐进服从正态分布 $\\mathcal{N}(\\mu, \\sigma^2/n)$。标准误（Standard Error）为 $\\sigma/\\sqrt{n}$。"
         }
       ]
@@ -5156,6 +5158,7 @@
           "starterCode": "import numpy as np\n\ndef simulate_ci_coverage(true_mu: float, true_sigma: float, n: int, n_sims: int, alpha: float = 0.05, seed: int = 42) -> float:\n    # 请在此编写你的代码\n    pass\n",
           "answer": "import numpy as np\n\ndef simulate_ci_coverage(true_mu: float, true_sigma: float, n: int, n_sims: int, alpha: float = 0.05, seed: int = 42) -> float:\n    rng = np.random.default_rng(seed)\n    samples = rng.normal(true_mu, true_sigma, size=(n_sims, n))\n    sample_means = np.mean(samples, axis=1)\n    se = true_sigma / np.sqrt(n)\n    z_val = 1.95996\n    ci_lower = sample_means - z_val * se\n    ci_upper = sample_means + z_val * se\n    covered = (ci_lower <= true_mu) & (true_mu <= ci_upper)\n    return float(np.mean(covered))\n",
           "tests": "cov = simulate_ci_coverage(10.0, 2.0, 25, 2000, alpha=0.05, seed=42)\nassert abs(cov - 0.95) < 0.02\n",
+          "expectedOutput": "返回真实均值落入置信区间的经验覆盖率（约等于 1 - alpha）",
           "explanation": "【频率学派置信区间真谛】「95% 置信区间」的含义是：若重复进行 100 次相同的抽样实验并各自构造区间，平均有 95 个区间会罩住真实的固定未知参数 $\\mu$。参数是固定的，随机变动的是区间上下界。"
         }
       ]
@@ -5612,6 +5615,7 @@
           "starterCode": "import numpy as np\n\ndef one_way_anova_f(groups: list) -> float:\n    # 请在此编写你的代码\n    pass\n",
           "answer": "import numpy as np\n\ndef one_way_anova_f(groups: list) -> float:\n    k = len(groups)\n    all_data = np.concatenate(groups)\n    N = len(all_data)\n    grand_mean = np.mean(all_data)\n    ssb = sum(len(g) * (np.mean(g) - grand_mean)**2 for g in groups)\n    df_b = k - 1\n    msb = ssb / df_b\n    ssw = sum(np.sum((np.array(g) - np.mean(g))**2) for g in groups)\n    df_w = N - k\n    msw = ssw / df_w\n    return float(msb / msw)\n",
           "tests": "g1 = [82, 85, 87, 86]\ng2 = [90, 88, 92, 91]\ng3 = [75, 78, 77, 80]\nf_val = one_way_anova_f([g1, g2, g3])\nassert abs(f_val - 41.35) < 0.1\n",
+          "expectedOutput": "返回单因素方差分析 F 统计量浮点数",
           "explanation": "【方差分析核心推导】ANOVA 通过分解总变异 $SST = SSB + SSW$ 检验多个总体均值是否相等。若原假设成立，组间差异纯由抽样随机误差引起，则 $MSB/MSW$ 服从自由度为 $(k-1, N-k)$ 的 F 分布。"
         }
       ]
@@ -7030,7 +7034,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "当 α0=1, β0=1 时，Beta(1, 1) 即为 [0, 1] 上的均匀分布 Uniform(0, 1)，表示完全无信息的扁平先验（Flat Prior）。"
             }
           ]
@@ -7066,7 +7070,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "90% 的业务方在汇报中把置信区间解释成可信区间。如果你用贝叶斯方法，这种解释就是严格正确的！"
             }
           ]
@@ -7078,7 +7082,7 @@
           "difficulty": 3,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "贝叶斯 A/B 测试允许随时查看结果（Continuous Monitoring）并根据后验概率动态止损，无需严格的 Bonferroni 检验次数惩罚。"
             }
           ]
@@ -7104,19 +7108,19 @@
           "question": "关于贝叶斯学派与频率学派核心世界观差异的表述，正确的是：",
           "options": [
             {
-              "label": "频率学派认为总体未知参数是具有概率分布的随机变量",
+              "text": "频率学派认为总体未知参数是具有概率分布的随机变量",
               "value": "A"
             },
             {
-              "label": "贝叶斯学派认为总体未知参数是一个固定不变的确定性物理常数",
+              "text": "贝叶斯学派认为总体未知参数是一个固定不变的确定性物理常数",
               "value": "B"
             },
             {
-              "label": "贝叶斯学派认为概率度量的是对未知事件的主观信念度，参数本身被视作随机变量",
+              "text": "贝叶斯学派认为概率度量的是对未知事件的主观信念度，参数本身被视作随机变量",
               "value": "C"
             },
             {
-              "label": "两派在样本量无限大时估计结果会产生根本性不可调和的矛盾",
+              "text": "两派在样本量无限大时估计结果会产生根本性不可调和的矛盾",
               "value": "D"
             }
           ],
@@ -7136,19 +7140,19 @@
           "question": "在连续参数贝叶斯定理 $P(\\theta | D) = \\frac{P(D | \\theta) P(\\theta)}{\\int P(D | \\theta') P(\\theta') d\\theta'}$ 中，分母积分 $\\int P(D | \\theta') P(\\theta') d\\theta'$ 的作用是：",
           "options": [
             {
-              "label": "决定后验分布众数（MAP）的具体取值位置",
+              "text": "决定后验分布众数（MAP）的具体取值位置",
               "value": "A"
             },
             {
-              "label": "充当与 θ 无关的归一化常数，确保后验概率密度在全定义域上积分为 1",
+              "text": "充当与 θ 无关的归一化常数，确保后验概率密度在全定义域上积分为 1",
               "value": "B"
             },
             {
-              "label": "作为先验方差的无偏估计量",
+              "text": "作为先验方差的无偏估计量",
               "value": "C"
             },
             {
-              "label": "度量数据残差的平方和",
+              "text": "度量数据残差的平方和",
               "value": "D"
             }
           ],
@@ -7168,19 +7172,19 @@
           "question": "设用户点击率先验服从 $\\text{Beta}(\\alpha = 2, \\beta = 8)$。在小流量实验中曝光了 100 次，共获得 10 次点击。则该点击率的后验分布为：",
           "options": [
             {
-              "label": "Beta(10, 100)",
+              "text": "Beta(10, 100)",
               "value": "A"
             },
             {
-              "label": "Beta(12, 98)",
+              "text": "Beta(12, 98)",
               "value": "B"
             },
             {
-              "label": "Beta(12, 108)",
+              "text": "Beta(12, 108)",
               "value": "C"
             },
             {
-              "label": "Beta(20, 80)",
+              "text": "Beta(20, 80)",
               "value": "D"
             }
           ],
@@ -7200,19 +7204,19 @@
           "question": "在正态-正态共轭模型中，若先验均值为 $\\mu_0 = 100$，先验方差 $\\sigma_0^2 = 25$（先验精度 $\\tau_0 = 1/25 = 0.04$）；观测到样本量 $n=16$，样本均值 $\\bar{x} = 120$，已知数据测量方差 $\\sigma^2 = 100$（数据均值精度 $\\tau_D = n/\\sigma^2 = 16/100 = 0.16$）。则均值 $\\mu$ 的后验均值 $\\mu_n$ 为：",
           "options": [
             {
-              "label": "110",
+              "text": "110",
               "value": "A"
             },
             {
-              "label": "116",
+              "text": "116",
               "value": "B"
             },
             {
-              "label": "118",
+              "text": "118",
               "value": "C"
             },
             {
-              "label": "104",
+              "text": "104",
               "value": "D"
             }
           ],
@@ -7232,19 +7236,19 @@
           "question": "频率学派的 95% 置信区间与贝叶斯学派的 95% 可信区间（Credible Interval / HDI）在语义解释上的根本区别是：",
           "options": [
             {
-              "label": "置信区间只能用于正态分布，可信区间只能用于离散分布",
+              "text": "置信区间只能用于正态分布，可信区间只能用于离散分布",
               "value": "A"
             },
             {
-              "label": "计算出的具体置信区间可以直接说参数落入其中的概率是 95%；可信区间则不行",
+              "text": "计算出的具体置信区间可以直接说参数落入其中的概率是 95%；可信区间则不行",
               "value": "B"
             },
             {
-              "label": "可信区间允许明确断言'参数落在该具体区间内的后验概率为 95%'；而计算出的置信区间只能表述为'该方法长期重复抽样包含参数的成功率为 95%'",
+              "text": "可信区间允许明确断言'参数落在该具体区间内的后验概率为 95%'；而计算出的置信区间只能表述为'该方法长期重复抽样包含参数的成功率为 95%'",
               "value": "C"
             },
             {
-              "label": "可信区间的宽度必定恒大于置信区间",
+              "text": "可信区间的宽度必定恒大于置信区间",
               "value": "D"
             }
           ],
@@ -7264,19 +7268,19 @@
           "question": "关于贝叶斯点估计量与其对应的决策损失函数匹配关系，下列说法正确的有：",
           "options": [
             {
-              "label": "在均方误差损失（L2 损失，(θ - θ̂)²）下，最优贝叶斯点估计是后验均值（Posterior Mean）",
+              "text": "在均方误差损失（L2 损失，(θ - θ̂)²）下，最优贝叶斯点估计是后验均值（Posterior Mean）",
               "value": "A"
             },
             {
-              "label": "在绝对误差损失（L1 损失，|θ - θ̂|）下，最优贝叶斯点估计是后验中位数（Posterior Median）",
+              "text": "在绝对误差损失（L1 损失，|θ - θ̂|）下，最优贝叶斯点估计是后验中位数（Posterior Median）",
               "value": "B"
             },
             {
-              "label": "最大后验估计（MAP）对应于 0-1 损失函数下的最优解，对应后验概率密度的峰值（Mode）",
+              "text": "最大后验估计（MAP）对应于 0-1 损失函数下的最优解，对应后验概率密度的峰值（Mode）",
               "value": "C"
             },
             {
-              "label": "最大后验估计（MAP）在采用均匀平坦先验时，在数值上退化等于极大似然估计（MLE）",
+              "text": "最大后验估计（MAP）在采用均匀平坦先验时，在数值上退化等于极大似然估计（MLE）",
               "value": "D"
             }
           ],
@@ -7302,19 +7306,19 @@
           "question": "在贝叶斯统计中，下列似然分布与先验分布构成经典共轭（Conjugate）配对的有：",
           "options": [
             {
-              "label": "二项分布似然（Binomial） ── Beta 先验",
+              "text": "二项分布似然（Binomial） ── Beta 先验",
               "value": "A"
             },
             {
-              "label": "多项分布似然（Multinomial） ── 狄利克雷分布先验（Dirichlet）",
+              "text": "多项分布似然（Multinomial） ── 狄利克雷分布先验（Dirichlet）",
               "value": "B"
             },
             {
-              "label": "泊松分布似然（Poisson） ── Gamma 分布先验",
+              "text": "泊松分布似然（Poisson） ── Gamma 分布先验",
               "value": "C"
             },
             {
-              "label": "已知方差的正态分布均值似然（Normal） ── 正态分布先验（Normal）",
+              "text": "已知方差的正态分布均值似然（Normal） ── 正态分布先验（Normal）",
               "value": "D"
             }
           ],
@@ -7515,7 +7519,7 @@
           "difficulty": 3,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "Optimizely、Google Optimize 等现代实验平台后台均内置了基于 False Discovery Rate 或 mSPRT 的连续监控校正机制。"
             }
           ]
@@ -7551,7 +7555,7 @@
           "difficulty": 3,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "Switchback 实验切分时间片时必须保留缓冲期（Washout Period），以消除上一时间片订单未结清的结转延迟滞后效应。"
             }
           ]
@@ -7563,7 +7567,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "quote",
+              "kind": "note",
               "text": "永远牢记：好实验不是为了证明自己是对的，而是为了在被现实打脸时能尽早以最低代价止损。"
             }
           ]
@@ -7577,19 +7581,19 @@
           "question": "在现代因果推断与数据科学中，随机对照试验（RCT）之所以被誉为推断干预因果效应的'黄金标准'，其最本质的统计学机制是：",
           "options": [
             {
-              "label": "随机化彻底消除了观测过程中的所有随机抽样误差",
+              "text": "随机化彻底消除了观测过程中的所有随机抽样误差",
               "value": "A"
             },
             {
-              "label": "随机分配打破了混杂变量对处理分配的后门影响，在期望上平衡了所有已知和未知的协变量",
+              "text": "随机分配打破了混杂变量对处理分配的后门影响，在期望上平衡了所有已知和未知的协变量",
               "value": "B"
             },
             {
-              "label": "随机化能够保证样本量无论多小都服从标准正态分布",
+              "text": "随机化能够保证样本量无论多小都服从标准正态分布",
               "value": "C"
             },
             {
-              "label": "随机化自动使决定系数 R² 达到 1.0",
+              "text": "随机化自动使决定系数 R² 达到 1.0",
               "value": "D"
             }
           ],
@@ -7609,19 +7613,19 @@
           "question": "某业务线进行 A/B 测试样本量估算，原定最小可检测效应（MDE）为 $\\delta = 2\\%$。若管理层要求提升探测精度，将 MDE 压缩一半降为 $\\delta = 1\\%$（保持显著性水平 $\\alpha$ 和统计功效 $1-\\beta$ 不变），则所需样本量应变为原来的：",
           "options": [
             {
-              "label": "2 倍",
+              "text": "2 倍",
               "value": "A"
             },
             {
-              "label": "4 倍",
+              "text": "4 倍",
               "value": "B"
             },
             {
-              "label": "8 倍",
+              "text": "8 倍",
               "value": "C"
             },
             {
-              "label": "1.414 倍",
+              "text": "1.414 倍",
               "value": "D"
             }
           ],
@@ -7641,19 +7645,19 @@
           "question": "某电商 App 对新版结算页进行 50:50 分流的 A/B 测试。实验运行 7 天后，对照组统计到 100,500 人，实验组统计到 95,200 人。卡方拟合优度检验计算出 SRM 的 p 值为 0.000002。作为主导数据分析师，最正确的决策是：",
           "options": [
             {
-              "label": "认为样本量依然非常大，继续对比两组的客单价与转化率显著性",
+              "text": "认为样本量依然非常大，继续对比两组的客单价与转化率显著性",
               "value": "A"
             },
             {
-              "label": "实验组转化率如果显著高于对照组，说明新版本体验好，可以直接推全",
+              "text": "实验组转化率如果显著高于对照组，说明新版本体验好，可以直接推全",
               "value": "B"
             },
             {
-              "label": "立即判定发生严重样本比率偏差（SRM），说明实验组存在严重 Bug（如闪退、漏埋点或加载崩溃），后续指标全部失真，严禁上线并立即排查原因",
+              "text": "立即判定发生严重样本比率偏差（SRM），说明实验组存在严重 Bug（如闪退、漏埋点或加载崩溃），后续指标全部失真，严禁上线并立即排查原因",
               "value": "C"
             },
             {
-              "label": "随机从对照组中剔除 5,300 人使两组人数相等，然后继续分析",
+              "text": "随机从对照组中剔除 5,300 人使两组人数相等，然后继续分析",
               "value": "D"
             }
           ],
@@ -7674,19 +7678,19 @@
           "question": "在 A/B 测试中，如果产品经理预设实验运行 14 天，但在实验进行过程中每天每小时连续刷新后台面板查看 p 值，一旦发现 p < 0.05 就立刻提前停止实验宣布成功。这种“偷窥问题（Peeking Problem）”会导致的最直接后果是：",
           "options": [
             {
-              "label": "统计功效（Power）被严重压缩为 0",
+              "text": "统计功效（Power）被严重压缩为 0",
               "value": "A"
             },
             {
-              "label": "实际的第一类错误率（假阳性率）远超预设的 5%，往往飙升至 20%~40%，大量将纯粹随机波动误判为显著有效",
+              "text": "实际的第一类错误率（假阳性率）远超预设的 5%，往往飙升至 20%~40%，大量将纯粹随机波动误判为显著有效",
               "value": "B"
             },
             {
-              "label": "方差缩减比例达到 1 - ρ²",
+              "text": "方差缩减比例达到 1 - ρ²",
               "value": "C"
             },
             {
-              "label": "计算出的估计效应量被系统性低估",
+              "text": "计算出的估计效应量被系统性低估",
               "value": "D"
             }
           ],
@@ -7706,19 +7710,19 @@
           "question": "工业界著名的方差缩减技术 CUPED 使用实验前的历史行为变量 X 对实验期观测指标 Y 进行校正：$Y_{\\text{cuped}} = Y - \\theta^* (X - E[X])$。若历史指标与实验指标的皮尔逊相关系数为 $\\rho = 0.6$，则该技术可将指标的方差降低：",
           "options": [
             {
-              "label": "60%",
+              "text": "60%",
               "value": "A"
             },
             {
-              "label": "40%",
+              "text": "40%",
               "value": "B"
             },
             {
-              "label": "36%",
+              "text": "36%",
               "value": "C"
             },
             {
-              "label": "16%",
+              "text": "16%",
               "value": "D"
             }
           ],
@@ -7738,19 +7742,19 @@
           "question": "在现代互联网 A/B 测试中，下列属于威胁实验内部有效性（Internal Validity）和因果结论的常见陷阱有：",
           "options": [
             {
-              "label": "新奇效应（Novelty Effect）：用户因界面变化产生短期尝鲜点击，随时间推移效应迅速衰退",
+              "text": "新奇效应（Novelty Effect）：用户因界面变化产生短期尝鲜点击，随时间推移效应迅速衰退",
               "value": "A"
             },
             {
-              "label": "网络溢出效应（Network Spillover）：实验组用户的行为通过社交裂变或运力竞争直接干扰对照组",
+              "text": "网络溢出效应（Network Spillover）：实验组用户的行为通过社交裂变或运力竞争直接干扰对照组",
               "value": "B"
             },
             {
-              "label": "周中周末周期性偏差：仅在周末跑 2 天实验并直接外推全周表现",
+              "text": "周中周末周期性偏差：仅在周末跑 2 天实验并直接外推全周表现",
               "value": "C"
             },
             {
-              "label": "触发偏差（Triggering Bias）：对照组与实验组曝光埋点的触发时机和漏斗前置条件不一致",
+              "text": "触发偏差（Triggering Bias）：对照组与实验组曝光埋点的触发时机和漏斗前置条件不一致",
               "value": "D"
             }
           ],
@@ -7776,19 +7780,19 @@
           "question": "关于多重假设检验校正方法 Bonferroni 与 Benjamini-Hochberg (BH) 的对比，下列说法正确的有：",
           "options": [
             {
-              "label": "Bonferroni 校正控制的是全局第一类错误率（FWER），要求所有检验中哪怕出现 1 个假阳性的概率都不超过 α",
+              "text": "Bonferroni 校正控制的是全局第一类错误率（FWER），要求所有检验中哪怕出现 1 个假阳性的概率都不超过 α",
               "value": "A"
             },
             {
-              "label": "Benjamini-Hochberg (BH) 校正控制的是错误发现率（FDR），即在所有拒绝原假设的发现中错误发现所占的期望比例",
+              "text": "Benjamini-Hochberg (BH) 校正控制的是错误发现率（FDR），即在所有拒绝原假设的发现中错误发现所占的期望比例",
               "value": "B"
             },
             {
-              "label": "在检验指标非常多（如数百个基因或多维度细分）时，Bonferroni 校正往往过于严苛保守，导致大量真实效应无法被检测出（统计功效过低）",
+              "text": "在检验指标非常多（如数百个基因或多维度细分）时，Bonferroni 校正往往过于严苛保守，导致大量真实效应无法被检测出（统计功效过低）",
               "value": "C"
             },
             {
-              "label": "BH 过程通过对 p 值从小到大排序并按序列分位数动态调整拒绝阈值，在保证 FDR 的同时具有更高的统计功效",
+              "text": "BH 过程通过对 p 值从小到大排序并按序列分位数动态调整拒绝阈值，在保证 FDR 的同时具有更高的统计功效",
               "value": "D"
             }
           ],
@@ -7956,7 +7960,7 @@
           "difficulty": 1,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "对乘法模型两边取对数 ln(Yt) = ln(Tt) + ln(St) + ln(It)，即可转化为标准加法模型进行线性分解与求解！"
             }
           ]
@@ -7980,7 +7984,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "拖尾意味着缓慢平滑衰减趋于零，截尾意味着超过某阶数后瞬间跌落到虚线置信带内部断崖式归零。"
             }
           ]
@@ -7992,7 +7996,7 @@
           "difficulty": 3,
           "tips": [
             {
-              "kind": "tip",
+              "kind": "note",
               "text": "若数据具有强季节性周期（如年或周），可使用带季节性因式分解的 SARIMA(p, d, q)(P, D, Q)_s 模型。"
             }
           ]
@@ -8016,7 +8020,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "quote",
+              "kind": "note",
               "text": "真正的统计成熟度，体现在敢于在老板面对随机噪音大发雷霆时，平静地用置信区间告诉团队'这只是正常的抽样波动，无需折腾业务'。"
             }
           ]
@@ -8040,7 +8044,7 @@
           "difficulty": 2,
           "tips": [
             {
-              "kind": "quote",
+              "kind": "note",
               "text": "恭喜你学完了概率统计课程的全部 18 章！你已经构建起了从直觉到推断、从描述统计到实验因果、从频率学派到贝叶斯学派的完整统计科学大厦。"
             }
           ]
@@ -8054,19 +8058,19 @@
           "question": "在时间序列成分分解中，若某消费电商平台的日活跃用户数（DAU）在每年双十一大促期间的脉冲峰值绝对幅度，随着平台整体用户规模的年均成倍扩大而呈现出同比例的急剧扩张。此时对该时间序列最适宜采用的分解模型是：",
           "options": [
             {
-              "label": "加法模型（Additive Model）",
+              "text": "加法模型（Additive Model）",
               "value": "A"
             },
             {
-              "label": "乘法模型（Multiplicative Model）",
+              "text": "乘法模型（Multiplicative Model）",
               "value": "B"
             },
             {
-              "label": "马尔可夫链转移模型",
+              "text": "马尔可夫链转移模型",
               "value": "C"
             },
             {
-              "label": "一元简单线性回归模型",
+              "text": "一元简单线性回归模型",
               "value": "D"
             }
           ],
@@ -8086,19 +8090,19 @@
           "question": "统计学中定义时间序列具备“弱平稳性（Weak Stationarity / 协方差平稳）”的三个核心数学条件中，不包括下列哪项：",
           "options": [
             {
-              "label": "数学期望（均值）为常数，不随时间 t 改变",
+              "text": "数学期望（均值）为常数，不随时间 t 改变",
               "value": "A"
             },
             {
-              "label": "方差存在且为有限常数，不随时间 t 改变",
+              "text": "方差存在且为有限常数，不随时间 t 改变",
               "value": "B"
             },
             {
-              "label": "任意两个时刻之间的自协方差仅取决于时间滞后间隔 k，而与所在绝对时刻 t 无关",
+              "text": "任意两个时刻之间的自协方差仅取决于时间滞后间隔 k，而与所在绝对时刻 t 无关",
               "value": "C"
             },
             {
-              "label": "序列中任意连续子区间的全部高阶矩与偏度都必须完全等于标准正态分布",
+              "text": "序列中任意连续子区间的全部高阶矩与偏度都必须完全等于标准正态分布",
               "value": "D"
             }
           ],
@@ -8118,19 +8122,19 @@
           "question": "某时间序列在经过一阶差分后达到弱平稳。分析师绘制其诊断图谱发现：自相关函数（ACF）呈现出平滑缓慢的指数衰减（拖尾）；而偏自相关函数（PACF）在滞后 2 阶之后突降为 0 跌入 95% 置信带内部（2 阶截尾）。根据 Box-Jenkins 定阶法则，该序列最适宜拟合的模型是：",
           "options": [
             {
-              "label": "MA(2) 移动平均模型",
+              "text": "MA(2) 移动平均模型",
               "value": "A"
             },
             {
-              "label": "AR(2) 自回归模型",
+              "text": "AR(2) 自回归模型",
               "value": "B"
             },
             {
-              "label": "ARMA(2, 2) 模型",
+              "text": "ARMA(2, 2) 模型",
               "value": "C"
             },
             {
-              "label": "纯白噪声序列",
+              "text": "纯白噪声序列",
               "value": "D"
             }
           ],
@@ -8150,19 +8154,19 @@
           "question": "两个完全不存在任何经济联系的非平稳时间序列（各自独立生成的随机游走序列），直接套用普通最小二乘法（OLS）进行简单回归，往往会得出决定系数 R² 极高（如 0.9 以上）且 t 统计量高度显著的荒谬结果。这种统计学幻觉被称为：",
           "options": [
             {
-              "label": "均值回归（Regression to the Mean）",
+              "text": "均值回归（Regression to the Mean）",
               "value": "A"
             },
             {
-              "label": "伪回归（Spurious Regression）",
+              "text": "伪回归（Spurious Regression）",
               "value": "B"
             },
             {
-              "label": "幸存者偏差（Survivorship Bias）",
+              "text": "幸存者偏差（Survivorship Bias）",
               "value": "C"
             },
             {
-              "label": "碰撞体偏误（Collider Stratification Bias）",
+              "text": "碰撞体偏误（Collider Stratification Bias）",
               "value": "D"
             }
           ],
@@ -8182,19 +8186,19 @@
           "question": "在某顶尖名校的录取学生样本中，分析发现学生的“高中数学奥赛成绩”与“体育运动竞技能力”呈现出显著的负相关关系（数学极佳的人体育多较弱，体育顶尖的人数学多平庸）；然而在全国全体中学生大盘中，这两项特质实际上相互独立甚至略微正相关。造成名校样本内部负相关的统计学悖论是：",
           "options": [
             {
-              "label": "辛普森悖论（Simpson's Paradox）",
+              "text": "辛普森悖论（Simpson's Paradox）",
               "value": "A"
             },
             {
-              "label": "伯克森悖论（Berkson's Fallacy / 碰撞体偏误）",
+              "text": "伯克森悖论（Berkson's Fallacy / 碰撞体偏误）",
               "value": "B"
             },
             {
-              "label": "赌徒谬误（Gambler's Fallacy）",
+              "text": "赌徒谬误（Gambler's Fallacy）",
               "value": "C"
             },
             {
-              "label": "基准率谬误（Base Rate Fallacy）",
+              "text": "基准率谬误（Base Rate Fallacy）",
               "value": "D"
             }
           ],
@@ -8214,19 +8218,19 @@
           "question": "关于统计学经典反直觉现象与认知陷阱的描述，下列匹配正确的有：",
           "options": [
             {
-              "label": "辛普森悖论：在子组中均占据优势的策略，在大盘加权聚合后因组间权重不均衡而发生结论反转",
+              "text": "辛普森悖论：在子组中均占据优势的策略，在大盘加权聚合后因组间权重不均衡而发生结论反转",
               "value": "A"
             },
             {
-              "label": "均值回归：第一次观测处于极端高位或低位的表现，随后的观测值自然向历史期望中枢靠拢的统计必然性",
+              "text": "均值回归：第一次观测处于极端高位或低位的表现，随后的观测值自然向历史期望中枢靠拢的统计必然性",
               "value": "B"
             },
             {
-              "label": "基本比率谬误：在评估罕见事件后验概率时，直觉过度聚焦于检测准确率而忽略了背景极低的先验基线概率",
+              "text": "基本比率谬误：在评估罕见事件后验概率时，直觉过度聚焦于检测准确率而忽略了背景极低的先验基线概率",
               "value": "C"
             },
             {
-              "label": "赌徒谬误：错误地认为独立随机事件的历史发生序列会对下一次独立试验的结果产生平衡补偿影响",
+              "text": "赌徒谬误：错误地认为独立随机事件的历史发生序列会对下一次独立试验的结果产生平衡补偿影响",
               "value": "D"
             }
           ],
@@ -8252,19 +8256,19 @@
           "question": "在应用 Box-Jenkins 方法构建 ARIMA(p, d, q) 预测模型的标准流程中，下列操作属于规范步骤的有：",
           "options": [
             {
-              "label": "使用 ADF 单位根检验检查原始序列平稳性，必要时进行差分使序列平稳并确定 d",
+              "text": "使用 ADF 单位根检验检查原始序列平稳性，必要时进行差分使序列平稳并确定 d",
               "value": "A"
             },
             {
-              "label": "结合差分后序列的样本 ACF 和 PACF 图，初步确定自回归阶数 p 和移动平均阶数 q",
+              "text": "结合差分后序列的样本 ACF 和 PACF 图，初步确定自回归阶数 p 和移动平均阶数 q",
               "value": "B"
             },
             {
-              "label": "在网格搜索中通过对比赤池信息量准则（AIC）或贝叶斯信息量准则（BIC）比选最优模型",
+              "text": "在网格搜索中通过对比赤池信息量准则（AIC）或贝叶斯信息量准则（BIC）比选最优模型",
               "value": "C"
             },
             {
-              "label": "对最终模型的拟合残差执行 Ljung-Box 检验，验证残差序列是否已退化为纯净的白噪声",
+              "text": "对最终模型的拟合残差执行 Ljung-Box 检验，验证残差序列是否已退化为纯净的白噪声",
               "value": "D"
             }
           ],

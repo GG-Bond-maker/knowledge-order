@@ -242,6 +242,12 @@ export function validateContent(courses: Course[] = getCourses()): string[] {
         if (e.type === 'sql' && !e.referenceSql) errors.push(`SQL 题缺少参考查询：${e.id}`);
         if ((e.type === 'single' || e.type === 'multiple') && !e.options?.length) errors.push(`选择题缺少选项：${e.id}`);
         if (
+          (e.type === 'single' || e.type === 'multiple') &&
+          e.options?.some((o) => typeof o?.text !== 'string' || !o.text.trim())
+        ) {
+          errors.push(`选择题选项缺少 text：${e.id}`);
+        }
+        if (
           e.hints !== undefined &&
           (!Array.isArray(e.hints) ||
             e.hints.length !== 3 ||
