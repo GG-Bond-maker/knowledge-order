@@ -15,6 +15,8 @@ import { StudyReminder } from './StudyReminder';
 
 /** Python 运行时状态按钮依赖 pyodideRunner（含大段 Python 辅助代码），按需懒加载 */
 const PyodideStatus = lazy(() => import('./PyodideStatus').then((m) => ({ default: m.PyodideStatus })));
+/** 自由演练场抽屉：CodeMirror / sqlRunner / hybridRunner 随该懒加载块进入，仅在打开时挂载 */
+const PlaygroundDrawer = lazy(() => import('./PlaygroundDrawer').then((m) => ({ default: m.PlaygroundDrawer })));
 
 export function AppLayout() {
   const state = useStudyState();
@@ -27,6 +29,7 @@ export function AppLayout() {
   /* ─────────── 移动端抽屉与桌面端侧栏折叠 ─────────── */
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [playgroundOpen, setPlaygroundOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('ko:sidebar-collapsed') === '1';
@@ -77,12 +80,17 @@ export function AppLayout() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // 全局快捷键：Ctrl/Cmd + K 开关全站搜索
+  // 全局快捷键：Ctrl/Cmd + K 开关全站搜索；Alt + P 开关自由演练场
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((v) => !v);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyP') {
+        e.preventDefault();
+        setPlaygroundOpen((v) => !v);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -379,6 +387,17 @@ export function AppLayout() {
           <div className="topbar-right">
             <button
               type="button"
+              className="topbar-playground-btn"
+              onClick={() => setPlaygroundOpen(true)}
+              aria-label="打开自由演练场"
+              title="自由演练场（Alt+P）"
+            >
+              <span aria-hidden="true">🧪</span>
+              <span className="topbar-playground-label">演练场</span>
+              <kbd>Alt P</kbd>
+            </button>
+            <button
+              type="button"
               className="topbar-search-btn"
               onClick={() => setSearchOpen(true)}
               aria-label="打开全站搜索"
@@ -432,6 +451,11 @@ export function AppLayout() {
       </div>
 
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {playgroundOpen && (
+        <Suspense fallback={null}>
+          <PlaygroundDrawer open onClose={() => setPlaygroundOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
