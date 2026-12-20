@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { loadContent } from './store/contentStore';
 import './styles/reset.css';
-import 'katex/dist/katex.min.css';
+// katex 样式随 Markdown.tsx（懒加载 chunk）按需引入，不再打进首屏 CSS
 import './styles/global.css';
 import './styles/pages.css';
 import './styles/dashboard.css';

@@ -3,16 +3,18 @@
  */
 
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { getCourses, siteStats, useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { chapterProgress, countMastered, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
-import { PyodideStatus } from './PyodideStatus';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
 import { SearchPalette } from './SearchPalette';
 import { StudyReminder } from './StudyReminder';
+
+/** Python 运行时状态按钮依赖 pyodideRunner（含大段 Python 辅助代码），按需懒加载 */
+const PyodideStatus = lazy(() => import('./PyodideStatus').then((m) => ({ default: m.PyodideStatus })));
 
 export function AppLayout() {
   const state = useStudyState();
@@ -382,7 +384,9 @@ export function AppLayout() {
               <kbd>Ctrl K</kbd>
             </button>
             <span className="badge badge-blue">🔥 连续 {state.streakDays} 天</span>
-            <PyodideStatus />
+            <Suspense fallback={<span className="py-status" aria-hidden="true"><span className="dot" />预加载 Python</span>}>
+              <PyodideStatus />
+            </Suspense>
             <button className="btn btn-sm btn-ghost" onClick={() => navigate('/knowledge')}>
               📚 知识库
             </button>

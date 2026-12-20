@@ -6,57 +6,24 @@
  * 输出 React 节点（不走 dangerouslySetInnerHTML，天然防 XSS）。
  */
 
-import type { ComponentType, ReactNode } from 'react';
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { DiagramRenderer, type DiagramKind } from './diagrams/DiagramRenderer';
+import { DiagramRenderer, DiagramSkeleton, type DiagramKind } from './diagrams/DiagramRenderer';
 import { WEB_CRAWLING_DIAGRAM_KINDS } from './diagrams/webCrawlingDiagramKinds';
-import { AttentionWorkbench } from './AttentionWorkbench';
-import { CrossEntropyLab } from './CrossEntropyLab';
+import { PRO_COMPONENTS, PRO_TAGS } from './diagrams/pro/proRegistry';
 import { escapeHtml, sanitizeHref } from '../utils/markdownSafety';
 import { CodeBlock } from './CodeBlock';
-import {
-  BizWorkflowDemo,
-  FunnelDemo,
-  CohortRetentionDemo,
-  RfmMatrixDemo,
-  AttributionWaterfallDemo,
-  GroupByPipelineDemo,
-  WindowFrameDemo,
-  BTreeIndexDemo,
-  ExcelRefTrackerDemo,
-  MisleadingChartDemo,
-  SamplingCltDemo,
-  SimpsonDemo,
-  DagBackdoorDemo,
-  DidDemo,
-  AbTestSimulatorDemo,
-  LtvCacDemo,
-  DataQualityDemo,
-  MetricWindowDemo,
-  PyMemoryDemo,
-  PyNestedCopyDemo,
-  PyScopeGeneratorDemo,
-  PyFileEncodingDemo,
-  PyExceptionFlowDemo,
-  PyLazyDemo,
-  FactorPipelineDemo,
-  PitTimelineDemo,
-  FactorDecayDemo,
-  DataLakeLayersDemo,
-  EventLoopDemo,
-  BacktestBiasDemo,
-  PortfolioFrontierDemo,
-  RiskBudgetDemo,
-  TripleBarrierDemo,
-  PurgedCVTimelineDemo,
-  ExecutionAlgoDemo,
-  OrderStateMachineDemo,
-  ThreeStatementDemo,
-  DupontDemo,
-} from './diagrams/pro';
 import './markdown.css';
+
+/** 交互式注意力 / 交叉熵实验：体积较大且仅少数章节使用，按需懒加载 */
+const AttentionWorkbench = lazy(() =>
+  import('./AttentionWorkbench').then((m) => ({ default: m.AttentionWorkbench })),
+);
+const CrossEntropyLab = lazy(() =>
+  import('./CrossEntropyLab').then((m) => ({ default: m.CrossEntropyLab })),
+);
 
 interface MdProps {
   text: string;
@@ -76,48 +43,6 @@ type Block =
   | { type: 'pro'; tag: string }
   | { type: 'attention-workbench' }
   | { type: 'cross-entropy-lab' };
-
-/** 数据分析实战图示：标签 → 组件 */
-const PRO_COMPONENTS: Record<string, ComponentType> = {
-  BizWorkflowDemo,
-  FunnelDemo,
-  CohortRetentionDemo,
-  RfmMatrixDemo,
-  AttributionWaterfallDemo,
-  GroupByPipelineDemo,
-  WindowFrameDemo,
-  BTreeIndexDemo,
-  ExcelRefTrackerDemo,
-  MisleadingChartDemo,
-  SamplingCltDemo,
-  SimpsonDemo,
-  DagBackdoorDemo,
-  DidDemo,
-  AbTestSimulatorDemo,
-  LtvCacDemo,
-  DataQualityDemo,
-  MetricWindowDemo,
-  PyMemoryDemo,
-  PyNestedCopyDemo,
-  PyScopeGeneratorDemo,
-  PyFileEncodingDemo,
-  PyExceptionFlowDemo,
-  PyLazyDemo,
-  FactorPipelineDemo,
-  PitTimelineDemo,
-  FactorDecayDemo,
-  DataLakeLayersDemo,
-  EventLoopDemo,
-  BacktestBiasDemo,
-  PortfolioFrontierDemo,
-  RiskBudgetDemo,
-  TripleBarrierDemo,
-  PurgedCVTimelineDemo,
-  ExecutionAlgoDemo,
-  OrderStateMachineDemo,
-  ThreeStatementDemo,
-  DupontDemo,
-};
 
 function renderKatex(math: string, displayMode: boolean): string {
   try {
@@ -154,7 +79,7 @@ function parseDiagramTag(line: string): Block | null {
     attrs[m[1]] = m[2];
   }
 
-  if (PRO_COMPONENTS[tag]) {
+  if (PRO_TAGS.has(tag)) {
     return { type: 'pro', tag };
   }
 
@@ -1199,12 +1124,24 @@ export function Markdown({ text, className }: MdProps) {
           );
         case 'pro': {
           const Comp = PRO_COMPONENTS[b.tag];
-          return Comp ? <Comp key={key} /> : null;
+          return Comp ? (
+            <Suspense key={key} fallback={<DiagramSkeleton />}>
+              <Comp />
+            </Suspense>
+          ) : null;
         }
         case 'attention-workbench':
-          return <AttentionWorkbench key={key} />;
+          return (
+            <Suspense key={key} fallback={<DiagramSkeleton />}>
+              <AttentionWorkbench />
+            </Suspense>
+          );
         case 'cross-entropy-lab':
-          return <CrossEntropyLab key={key} />;
+          return (
+            <Suspense key={key} fallback={<DiagramSkeleton />}>
+              <CrossEntropyLab />
+            </Suspense>
+          );
         default:
           return null;
       }

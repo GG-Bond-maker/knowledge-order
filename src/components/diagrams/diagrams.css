@@ -2802,3 +2802,38 @@
 .ss-row { display: flex; gap: 9px; font-size: 10.5px; margin-bottom: 5px; }
 .ss-k { min-width: 58px; color: var(--text-3); }
 .ss-v { color: var(--text-2); }
+
+/* 懒加载图示分组 chunk 期间的占位（Phase 3）：与 .diagram-block 同宽高节奏，不占用 .diagram-block 类名 */
+.diagram-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--bg-soft);
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.diagram-skeleton-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: #7c5cff;
+  animation: diagram-skeleton-spin 0.8s linear infinite;
+}
+
+@keyframes diagram-skeleton-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-skeleton-spinner {
+    animation: none;
+  }
+}

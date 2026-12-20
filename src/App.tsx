@@ -1,39 +1,154 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
-import { HomePage } from './pages/HomePage';
-import { DashboardPage } from './pages/DashboardPage';
-import { CoursePage } from './pages/CoursePage';
-import { ChapterPage } from './pages/ChapterPage';
-import { PracticePage } from './pages/PracticePage';
-import { StatsPage } from './pages/StatsPage';
-import { ReviewPage } from './pages/ReviewPage';
-import { SpacedReviewPage } from './pages/SpacedReviewPage';
-import { PlanPage } from './pages/PlanPage';
-import { AdminPage } from './pages/AdminPage';
-import { LearningMapPage } from './pages/LearningMapPage';
-import { KnowledgePage } from './pages/KnowledgePage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { GuppyProjectPage } from './pages/GuppyProjectPage';
+import { PageLoading } from './components/PageLoading';
+
+/* 路由级懒加载：每个页面独立成 chunk，首屏只加载 AppLayout 外壳 + 当前页面 */
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const CoursePage = lazy(() => import('./pages/CoursePage').then((m) => ({ default: m.CoursePage })));
+const ChapterPage = lazy(() => import('./pages/ChapterPage').then((m) => ({ default: m.ChapterPage })));
+const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })));
+const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })));
+const ReviewPage = lazy(() => import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })));
+const SpacedReviewPage = lazy(() =>
+  import('./pages/SpacedReviewPage').then((m) => ({ default: m.SpacedReviewPage })),
+);
+const PlanPage = lazy(() => import('./pages/PlanPage').then((m) => ({ default: m.PlanPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const LearningMapPage = lazy(() =>
+  import('./pages/LearningMapPage').then((m) => ({ default: m.LearningMapPage })),
+);
+const KnowledgePage = lazy(() => import('./pages/KnowledgePage').then((m) => ({ default: m.KnowledgePage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const GuppyProjectPage = lazy(() =>
+  import('./pages/GuppyProjectPage').then((m) => ({ default: m.GuppyProjectPage })),
+);
 
 export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/course/:courseId" element={<CoursePage />} />
-        <Route path="/course/:courseId/chapter/:chapterId" element={<ChapterPage />} />
-        <Route path="/practice/:courseId/:chapterId" element={<PracticePage />} />
-        <Route path="/spaced-review" element={<SpacedReviewPage />} />
-        <Route path="/plan" element={<PlanPage />} />
-        <Route path="/review" element={<ReviewPage />} />
-        <Route path="/stats" element={<StatsPage />} />
-        <Route path="/learning-map" element={<LearningMapPage />} />
-        <Route path="/learning-map/:domain" element={<LearningMapPage />} />
-        <Route path="/knowledge" element={<KnowledgePage />} />
-        <Route path="/project/guppylm" element={<GuppyProjectPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载首页…" />}>
+              <HomePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载首页大屏…" />}>
+              <DashboardPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/course/:courseId"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载课程…" />}>
+              <CoursePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/course/:courseId/chapter/:chapterId"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载章节…" />}>
+              <ChapterPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/practice/:courseId/:chapterId"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载练习…" />}>
+              <PracticePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/spaced-review"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载今日复习…" />}>
+              <SpacedReviewPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/plan"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载学习计划…" />}>
+              <PlanPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/review"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载错题本…" />}>
+              <ReviewPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/stats"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载学习统计…" />}>
+              <StatsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/learning-map"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载学习地图…" />}>
+              <LearningMapPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/learning-map/:domain"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载学习地图…" />}>
+              <LearningMapPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/knowledge"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载知识库…" />}>
+              <KnowledgePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/project/guppylm"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载项目…" />}>
+              <GuppyProjectPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载内容管理…" />}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={<PageLoading />}>
+              <NotFoundPage />
+            </Suspense>
+          }
+        />
       </Route>
     </Routes>
   );

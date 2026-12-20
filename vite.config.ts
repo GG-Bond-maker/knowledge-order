@@ -63,16 +63,26 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 4000,
+    // 首屏 JS 预算 < 1MB（见 scripts/bundle-budget.mjs）；超过 1.5MB 的 chunk 给出警告
+    chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
+        /**
+         * 仅固定「首屏必需」的 react 运行时与几个已知的重依赖；
+         * 其余 node_modules 返回 undefined，由 Rollup 跟随引用方懒加载 chunk 自然分块，
+         * 不再合并进被主入口静态引用的万能 vendor。
+         */
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('echarts')) return 'vendor-echarts';
-            if (id.includes('codemirror') || id.includes('@lezer')) return 'vendor-codemirror';
-            if (id.includes('sql.js')) return 'vendor-sqljs';
-            return 'vendor';
+          const norm = id.replace(/\\/g, '/');
+          if (!norm.includes('/node_modules/')) return undefined;
+          if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(norm)) {
+            return 'vendor-react';
           }
+          if (/\/(echarts|zrender|echarts-for-react)\//.test(norm)) return 'vendor-echarts';
+          if (/\/(@codemirror|@lezer|@uiw|codemirror)\//.test(norm)) return 'vendor-codemirror';
+          if (/\/sql\.js\//.test(norm)) return 'vendor-sqljs';
+          if (/\/katex\//.test(norm)) return 'vendor-katex';
+          if (/\/highlight\.js\//.test(norm)) return 'vendor-hljs';
           return undefined;
         },
       },
