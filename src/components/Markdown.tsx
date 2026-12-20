@@ -777,7 +777,7 @@ function parseDiagramTag(line: string): Block | null {
   return null;
 }
 
-function parseBlocks(src: string): Block[] {
+export function parseBlocks(src: string): Block[] {
   const lines = src.replace(/\r\n/g, '\n').split('\n');
   const blocks: Block[] = [];
   let i = 0;
@@ -841,6 +841,33 @@ function parseBlocks(src: string): Block[] {
 
     if (!line.trim()) {
       i += 1;
+      continue;
+    }
+
+    // 4 空格 / Tab 缩进代码块（CommonMark 风格，恢复被压扁的缩进代码/图示）
+    if (/^(?: {4}|\t)/.test(line)) {
+      const codeLines: string[] = [];
+      while (i < lines.length) {
+        const cur = lines[i];
+        if (/^(?: {4}|\t)/.test(cur)) {
+          codeLines.push(cur.replace(/^(?: {4}|\t)/, ''));
+          i += 1;
+          continue;
+        }
+        if (!cur.trim()) {
+          let j = i + 1;
+          while (j < lines.length && !lines[j].trim()) j += 1;
+          if (j < lines.length && /^(?: {4}|\t)/.test(lines[j])) {
+            while (i < j) {
+              codeLines.push('');
+              i += 1;
+            }
+            continue;
+          }
+        }
+        break;
+      }
+      blocks.push({ type: 'code', code: codeLines.join('\n') });
       continue;
     }
 
@@ -946,8 +973,8 @@ function parseBlocks(src: string): Block[] {
   return blocks;
 }
 
-/** 行内解析：`代码`、$$公式$$、$公式$、**粗体**、*斜体*、~~删除~~、[链接](url) */
-function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
+/** 行内解析：`代码`、\$ 字面量、$$公式$$、$公式$、**粗体**、*斜体*、~~删除~~、[链接](url) */
+export function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
   // 解码常用 HTML 实体（用于表格内转义 | 等场景）
   const text = rawText
     .replace(/&#124;/g, '|')
@@ -958,7 +985,7 @@ function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
     .replace(/&amp;/g, '&');
   const nodes: ReactNode[] = [];
   const pattern =
-    /(`[^`]+`)|(\$\$[^\$]+\$\$)|(\$\S(?:[^$\n]*?\S)?\$|\$[^$\s\n]\$)|(\*\*(?!\s)((?:[^*\n]|\*(?!\*))+?)(?<!\s)\*\*)|((?<!\*)\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?!\*))|(~~[^~]+~~)|(\[[^\]]+\]\([^)]+\))/g;
+    /(`[^`]+`)|(\\[$])|(\$\$[^\$]+\$\$)|(\$\S(?:[^$\n]*?\S)?\$|\$[^$\s\n]\$)|(\*\*(?!\s)((?:[^*\n]|\*(?!\*))+?)(?<!\s)\*\*)|((?<!\*)\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?!\*))|(~~[^~]+~~)|(\[[^\]]+\]\([^)]+\))/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;
@@ -970,6 +997,8 @@ function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
     k += 1;
     if (tok.startsWith('`')) {
       nodes.push(<code key={key}>{tok.slice(1, -1)}</code>);
+    } else if (tok === '\\$') {
+      nodes.push('$');
     } else if (tok.startsWith('$$') && tok.endsWith('$$')) {
       const math = tok.slice(2, -2);
       nodes.push(

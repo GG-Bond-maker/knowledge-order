@@ -26,13 +26,27 @@ export function TipBox({ tip }: { tip: Tip }) {
   );
 }
 
-export function DemoBox({ demo }: { demo: Demo }) {
+function TextDemo({ demo }: { demo: Demo }) {
+  return (
+    <div className="demo-box demo-box-text">
+      <div className="demo-head">
+        <div className="demo-title">
+          <span className="demo-tag">TEXT</span>
+          {demo.title ?? '流程说明'}
+        </div>
+      </div>
+      <pre className="demo-text">{demo.code}</pre>
+    </div>
+  );
+}
+
+function RunnableDemo({ demo }: { demo: Demo }) {
   const runner = useDemoRunner(demo);
   return (
     <div className="demo-box">
       <div className="demo-head">
         <div className="demo-title">
-          <span className="demo-tag">{demo.lang === 'python' ? 'PYTHON' : demo.lang === 'sql' ? 'SQL' : 'TEXT'}</span>
+          <span className="demo-tag">{demo.lang === 'python' ? 'PYTHON' : 'SQL'}</span>
           {demo.title ?? '动手试试'}
         </div>
         <div className="row">
@@ -55,4 +69,9 @@ export function DemoBox({ demo }: { demo: Demo }) {
       <OutputView result={runner.result} running={runner.running} emptyHint="点击「运行」在线执行这段代码" />
     </div>
   );
+}
+
+export function DemoBox({ demo }: { demo: Demo }) {
+  if (demo.lang === 'text') return <TextDemo demo={demo} />;
+  return <RunnableDemo demo={demo} />;
 }

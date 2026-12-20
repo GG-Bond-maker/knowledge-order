@@ -399,7 +399,7 @@ Qwen3-0.6B 的 \`config.json\` 里，下面这些字段决定了它的全部结�
 | # | GPT-2 | Qwen3 | 动机 |
 | --- | --- | --- | --- |
 | 1 | LayerNorm（有 β） | **RMSNorm**（无 β、不减均值） | 少一次减均值、少一组参数；实测训练同样稳，速度更快 |
-| 2 | GELU | **SwiGLU**（门控） | 用 $\mathrm{swish}(xW_g) \\odot (xW_u)$ 做门控，同等宽度表达力更强 |
+| 2 | GELU | **SwiGLU**（门控） | 用 $\\mathrm{swish}(xW_g) \\odot (xW_u)$ 做门控，同等宽度表达力更强 |
 | 3 | 可学习绝对位置（1024 上限） | **RoPE**（\`rope_theta=1e6\`） | 用旋转实现相对位置，可外推到 40960；theta 调大是为了长上下文 |
 | 4 | MHA（12 头 = 12 组 KV） | **GQA**（16 Q 头 / 8 KV 头） | KV Cache 减半；生成时显存与带宽都省一半 |
 | 5 | 独立 lm_head | **tie_word_embeddings** | 省 26% 参数（小模型尤其重要） |
