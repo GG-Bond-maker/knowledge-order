@@ -11,6 +11,15 @@
  *     CoursePage.tsx、package.json 中与元数据相关的接线存在
  *   - llm-a1.json 仍为 16 章 / 44 节 / 313 题（元数据补丁不得触碰章节）
  *
+ * B5/B7 覆盖（静态接线）：
+ *   - App.tsx：lazy 路由 ≥ 18 个且含 /weak-points、/weak-practice、/cheatsheets、/cheatsheets/:slug，无静态页面导入
+ *   - AppLayout.tsx：PlaygroundDrawer 懒加载 + 条件挂载 + Alt+P 快捷键 + 顶栏按钮；
+ *     顶层静态导入不得包含 PlaygroundDrawer / CodeEditor / sqlRunner / hybridRunner / SQL_DATASETS / Markdown / playground.css；
+ *     仍含 <SearchPalette、<StudyReminder、effectiveStreak(
+ *   - PlaygroundDrawer.tsx：runPythonSmart(namespace playground, 30s)、runSql、SQL_DATASETS、草稿键、dialog/Esc 契约
+ *   - playground.css：不定义 --db-*，含 ≤820px 全宽与 prefers-reduced-motion
+ *   - package.json：audit 纳入 phase4-guards，提供 meta:apply 与 test:phase4
+ *
  * B6 覆盖：
  *   - 速查卡：meta.ts 6 张卡 ↔ 6 份 .md 一一对应；每张 ≥ 3000 字、含「常见坑 / 自检清单 / 延伸阅读」、
  *     ≥ 4 个 $$ 公式块、≥ 1 张表、≥ 1 个代码围栏、常见坑 ≥ 5 条、无控制字符、无未转义货币 $；
@@ -904,7 +913,12 @@ export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet
   );
 
   const pkg = JSON.parse(read('package.json'));
-  check('package.json：audit 纳入 phase4-guards，提供 meta:apply', String(pkg.scripts.audit).includes('phase4-guards') && Boolean(pkg.scripts['meta:apply']));
+  check(
+    'package.json：audit 纳入 phase4-guards，提供 meta:apply 与 test:phase4',
+    String(pkg.scripts.audit).includes('phase4-guards') &&
+      Boolean(pkg.scripts['meta:apply']) &&
+      String(pkg.scripts['test:phase4'] ?? '').includes('e2e-phase4'),
+  );
 
   /* ─────────────────── B6：速查卡 ─────────────────── */
 
@@ -1084,6 +1098,74 @@ export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet
   check(
     'cheatsheets.css：不定义 --db-* token，包含打印样式',
     !/^\s*--db-[\w-]+\s*:/m.test(cheatCss) && cheatCss.includes('@media print'),
+  );
+
+  /* ─────────────────── B5/B7：懒加载接线与演练场静态契约 ─────────────────── */
+
+  const appLazyCount = (appSrc.match(/lazy\(\(/g) ?? []).length;
+  check(
+    'App.tsx：懒加载页面 ≥ 18 个，含 /weak-points、/weak-practice 路由，仍无静态页面导入',
+    appLazyCount >= 18 &&
+      appSrc.includes('path="/weak-points"') &&
+      appSrc.includes('path="/weak-practice"') &&
+      !appSrc.includes("from './pages/"),
+    `lazy=${appLazyCount}`,
+  );
+
+  // AppLayout 顶层静态导入（文件开头连续的 import 语句）不得拉入演练场/编辑器/重依赖
+  const layoutTopImports = [];
+  for (const line of layoutSrc.split('\n')) {
+    if (/^\s*import\s/.test(line)) layoutTopImports.push(line);
+    else if (layoutTopImports.length > 0 && line.trim() !== '' && !/^\s*\*/.test(line) && !line.trim().startsWith('/*')) break;
+  }
+  const layoutTopImportText = layoutTopImports.join('\n');
+  const forbiddenTopImports = ['PlaygroundDrawer', 'CodeEditor', 'sqlRunner', 'hybridRunner', 'SQL_DATASETS', 'Markdown', 'playground.css'];
+  const leakedTopImports = forbiddenTopImports.filter((t) => layoutTopImportText.includes(t));
+  check(
+    'AppLayout.tsx：顶层静态导入不含演练场/编辑器/重依赖（PlaygroundDrawer 等 7 项）',
+    layoutTopImports.length >= 8 && leakedTopImports.length === 0,
+    leakedTopImports.join(', ') || `${layoutTopImports.length} 条静态导入`,
+  );
+  check(
+    'AppLayout.tsx：PlaygroundDrawer 懒加载 + 条件挂载 + Alt+P（KeyP）开关 + 顶栏按钮',
+    layoutSrc.includes("const PlaygroundDrawer = lazy(() => import('./PlaygroundDrawer')") &&
+      layoutSrc.includes('playgroundOpen &&') &&
+      layoutSrc.includes('setPlaygroundOpen((v) => !v)') &&
+      layoutSrc.includes("e.code === 'KeyP'") &&
+      layoutSrc.includes('e.altKey') &&
+      layoutSrc.includes('topbar-playground-btn') &&
+      layoutSrc.includes('<PlaygroundDrawer'),
+  );
+  check(
+    'AppLayout.tsx：既有钉死字面量仍在（<SearchPalette、<StudyReminder、effectiveStreak(）',
+    layoutSrc.includes('<SearchPalette') && layoutSrc.includes('<StudyReminder') && layoutSrc.includes('effectiveStreak('),
+  );
+
+  const pgSrc = read('src/components/PlaygroundDrawer.tsx');
+  check(
+    'PlaygroundDrawer.tsx：Python Hybrid（namespace playground / 30s）+ SQL（runSql / SQL_DATASETS）契约',
+    pgSrc.includes('runPythonSmart(') &&
+      pgSrc.includes("namespace: 'playground'") &&
+      pgSrc.includes('timeoutMs: 30_000') &&
+      pgSrc.includes('runSql(') &&
+      pgSrc.includes('SQL_DATASETS') &&
+      pgSrc.includes('PLAYGROUND_DRAFT_KEYS') &&
+      pgSrc.includes('getDraftRaw(') &&
+      pgSrc.includes('setDraftRaw('),
+  );
+  check(
+    'PlaygroundDrawer.tsx：对话框语义（role=dialog / aria-modal / Esc 关闭）并自导入 playground.css',
+    pgSrc.includes('role="dialog"') &&
+      pgSrc.includes('aria-modal="true"') &&
+      pgSrc.includes("e.key === 'Escape'") &&
+      pgSrc.includes("import './playground.css'"),
+  );
+  const pgCss = read('src/components/playground.css');
+  check(
+    'playground.css：不定义 --db-* token，含 ≤820px 全宽与 prefers-reduced-motion',
+    !/^\s*--db-[\w-]+\s*:/m.test(pgCss) &&
+      pgCss.includes('@media (max-width: 820px)') &&
+      pgCss.includes('prefers-reduced-motion'),
   );
 
   console.log(`\nPhase 4 守卫：${pass} 通过，${fail} 失败`);
