@@ -17,6 +17,7 @@
 
 import type { RunResult, TableData } from './result';
 import { runPython as runInPyodide, judgePython } from './pyodideRunner';
+import { wrapPythonWithModulePolicy } from './modulePolicy';
 
 /** 只能在后端运行的包（Pyodide 未预装或体积/兼容性不适合 WASM） */
 const BACKEND_ONLY_PACKAGES = [
@@ -310,7 +311,9 @@ export async function runPythonSmart(
     };
   }
 
-  const r = await runInBackend(code, options);
+  // 后端路径：setupCode 由后端单独执行（不受限），用户代码在 allowedModules 约束下执行
+  const guardedCode = wrapPythonWithModulePolicy(code, options.allowedModules);
+  const r = await runInBackend(guardedCode, options);
   return {
     ok: r.ok,
     runner: 'backend',
@@ -352,7 +355,7 @@ export function toRunResult(r: UnifiedRunResult): RunResult & { images?: string[
  * 后端路径执行 setup + answer + tests，通过退出码判定。
  */
 export async function judgeCodeSmart(
-  exercise: { setupCode?: string; tests?: string; answer?: string },
+  exercise: { setupCode?: string; tests?: string; answer?: string; allowedModules?: string[] },
   userCode: string,
 ): Promise<{ ok: boolean; runner: RunnerKind; output: string }> {
   const probe = `${exercise.setupCode ?? ''}\n${userCode}\n${exercise.tests ?? ''}`;
@@ -361,6 +364,8 @@ export async function judgeCodeSmart(
   if (kind === 'pyodide') {
     const r = await judgePython(userCode, exercise.tests ?? '', {
       setupCode: exercise.setupCode,
+      allowedModules: exercise.allowedModules,
+      timeoutMs: 30_000,
     });
     const output = [
       ...(r.details ?? []).map(
@@ -373,10 +378,10 @@ export async function judgeCodeSmart(
     return { ok: r.passed, runner: 'pyodide', output };
   }
 
-  // 后端：把 setup + 用户代码 + tests 拼成一个脚本，退出码 0 即通过
+  // 后端：把 setup + 用户代码（受 allowedModules 约束）+ tests 拼成一个脚本，退出码 0 即通过
   const parts = [
     exercise.setupCode ?? '',
-    userCode,
+    wrapPythonWithModulePolicy(userCode, exercise.allowedModules),
     exercise.tests ?? '',
   ].filter(Boolean);
   const script = parts.join('\n\n');

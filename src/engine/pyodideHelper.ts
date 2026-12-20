@@ -16,6 +16,7 @@ export const IMPORT_GUARD_CODE = String.raw`
 import ast as _da_ast
 import builtins as _da_builtins
 import contextlib as _da_contextlib
+import sys as _da_sys
 
 _da_real_import = _da_builtins.__import__
 
@@ -97,20 +98,45 @@ def _da_check_imports(code, allowed):
         raise ImportError(_da_format_import_error(allowed, bad))
 
 
+def _da_should_enforce(caller_globals, user_ns):
+    """只约束用户代码自身发起的导入；白名单模块内部（含惰性）依赖导入放行。"""
+    if user_ns is not None and caller_globals is user_ns:
+        return True
+    if caller_globals is None or not isinstance(caller_globals, dict):
+        return True
+    try:
+        mod_name = caller_globals.get("__name__")
+        mod = _da_sys.modules.get(mod_name) if isinstance(mod_name, str) else None
+        return getattr(mod, "__dict__", None) is not caller_globals
+    except Exception:  # noqa
+        return True
+
+
 @_da_contextlib.contextmanager
-def _da_import_guard(allowed):
-    """执行期间临时替换 builtins.__import__，拦截绕过静态检查的动态导入。"""
+def _da_import_guard(allowed, user_ns=None):
+    """执行期间临时替换 builtins.__import__，拦截绕过静态检查的动态导入。
+
+    仅当导入由用户命名空间（user_ns）或非真实模块的 globals（如 eval 的自定义字典）发起时才校验；
+    白名单模块在导入期或调用期对内部依赖的导入（如 urllib.parse → re、collections.most_common → heapq）放行。
+    """
     if allowed is None:
         yield
         return
     real_import = _da_builtins.__import__
 
     def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if not _da_should_enforce(globals, user_ns):
+            return real_import(name, globals, locals, fromlist, level)
         if level and level > 0:
             raise ImportError(_da_format_import_error(allowed, ["." * level + (name or "")]))
         if not _da_is_module_allowed(name, allowed):
             raise ImportError(_da_format_import_error(allowed, [name]))
-        return real_import(name, globals, locals, fromlist, level)
+        # 允许的模块：导入期间临时恢复原始 __import__，避免把模块自身依赖误判为用户导入
+        _da_builtins.__import__ = real_import
+        try:
+            return real_import(name, globals, locals, fromlist, level)
+        finally:
+            _da_builtins.__import__ = guarded_import
 
     _da_builtins.__import__ = guarded_import
     try:
@@ -270,7 +296,7 @@ async def _da_execute(user_code, namespace, allow_import=True, allowed_modules=N
         body = body[:-1]
 
     try:
-        with _da_contextlib.redirect_stdout(out_buf), _da_contextlib.redirect_stderr(err_buf), _da_import_guard(allowed_modules):
+        with _da_contextlib.redirect_stdout(out_buf), _da_contextlib.redirect_stderr(err_buf), _da_import_guard(allowed_modules, namespace):
             if body:
                 exec(compile(_da_ast.Module(body=body, type_ignores=[]), "<cell>", "exec"), namespace)
             if last_expr is not None:
@@ -349,7 +375,7 @@ def _da_judge(user_code, tests, setup_code="", allowed_modules=None):
             body = body[:-1]
         if allowed_modules is not None:
             _da_check_imports(user_code, allowed_modules)
-        with _da_import_guard(allowed_modules):
+        with _da_import_guard(allowed_modules, ns):
             if body:
                 exec(compile(_da_ast.Module(body=body, type_ignores=[]), "<solution>", "exec"), ns)
             _last_val = eval(compile(_da_ast.Expression(last.value), "<solution>", "eval"), ns) if last is not None else None

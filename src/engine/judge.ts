@@ -15,6 +15,7 @@ import type {
 import { runSql } from './sqlRunner';
 import { judgePython } from './pyodideRunner';
 import { chooseRunner, runInBackend } from './hybridRunner';
+import { wrapPythonWithModulePolicy } from './modulePolicy';
 import { RETAIL_DATASET } from './datasets';
 import { BIZ_DATASET, getBizPythonSetup } from './bizData';
 
@@ -136,14 +137,16 @@ export async function judgeCode(ex: CodeExercise, code: string): Promise<JudgeRe
       `${ex.starterCode ?? ''}\n${setupCode ?? ''}\n${code}\n${ex.tests ?? ''}`,
     );
 
+    const allowedModules = ex.allowedModules;
     if (kind === 'pyodide') {
-      const res = await judgePython(code, ex.tests, { setupCode });
+      const res = await judgePython(code, ex.tests, { setupCode, allowedModules, timeoutMs: 30_000 });
       if (res.error && res.details.length === 0) {
+        const timedOut = res.error.includes('执行超时');
         return {
           correct: false,
           score: 0,
           details: [{ label: '代码执行', passed: false, actual: res.error.split('\n').slice(-4).join('\n') }],
-          message: '代码无法运行或测试断言执行失败',
+          message: timedOut ? '代码执行超时，已终止 Python 运行环境' : '代码无法运行或测试断言执行失败',
         };
       }
       const passedCount = res.details.filter((d) => d.passed).length;
@@ -156,8 +159,9 @@ export async function judgeCode(ex: CodeExercise, code: string): Promise<JudgeRe
       };
     }
 
-    // 后端路径：setup + 用户代码 + tests 一起执行，退出码 0 即全部断言通过
-    const script = [setupCode ?? '', code, ex.tests ?? ''].filter(Boolean).join('\n\n');
+    // 后端路径：setup + 用户代码（受 allowedModules 约束）+ tests 一起执行，退出码 0 即全部断言通过
+    const guardedCode = wrapPythonWithModulePolicy(code, allowedModules);
+    const script = [setupCode ?? '', guardedCode, ex.tests ?? ''].filter(Boolean).join('\n\n');
     const r = await runInBackend(script, { timeoutMs: 60_000 });
     if (r.ok) {
       return {

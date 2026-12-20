@@ -404,6 +404,7 @@ function CodeAnswer({
       const unified = await runPythonSmart(code, {
         setupCode,
         namespace: `ex_${exercise.id}`,
+        allowedModules: exercise.allowedModules,
       });
       const r = toRunResult(unified);
       const parts: string[] = [];
