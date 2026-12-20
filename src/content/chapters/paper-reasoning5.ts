@@ -361,7 +361,8 @@ perm = [3, 0, 2, 4, 1]
 _, g2 = mpnn(X[perm], A[np.ix_(perm, perm)])
 print("图表示:", np.round(g1, 4))
 print("置换后:", np.round(g2, 4), "| 置换不变:", bool(np.allclose(g1, g2)))
-print("节点0(2跳):", np.round(H[0], 3))\`\`\`
+print("节点0(2跳):", np.round(H[0], 3))
+\`\`\`
 
 预期输出（实测）：实测：图表示 [3.5078, 1.8789]；节点按 [3,0,2,4,1] 重编号后重跑消息传递，图表示逐位一致（allclose=True）——sum 聚合的置换不变性；T=2 轮后节点 0 的感受野已覆盖 2 跳邻居。
 

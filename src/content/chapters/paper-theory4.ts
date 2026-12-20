@@ -305,7 +305,8 @@ L = huffman_avg_len(freq)
 print(f"熵 H={H:.3f} | Huffman 平均码长={L:.3f} (差 {L-H:.2f}, 整数比特代价)")
 rng = np.random.default_rng(9)
 pat = ("ab"*500).encode(); rnd = rng.integers(97, 101, 1000).astype(np.uint8).tobytes()
-print("gzip 规律串:", len(gzip.compress(pat)), "| gzip 随机串:", len(gzip.compress(rnd)))\`\`\`
+print("gzip 规律串:", len(gzip.compress(pat)), "| gzip 随机串:", len(gzip.compress(rnd)))
+\`\`\`
 
 预期输出（实测）：实测：频率 a=.5/b=.25/c=.15/d=.1 的熵 H=1.743 比特/符号，Huffman 平均码长 1.750（差 0.01——整数比特的代价，算术编码可逼近 0）；gzip("ab"×500)=30 字节 vs gzip(随机串)=371 字节——可压缩性严格区分规律与随机。
 

@@ -283,7 +283,8 @@ for name, fn, arg in [("①提示链", chaining, None), ("②路由", routing, "
     t0 = time.perf_counter()
     fn(*( [arg] if arg is not None else [] ))
     print(f"{name}: LLM 调用 {CALLS[0]} 次，耗时 {1000*(time.perf_counter()-t0):.0f} ms")
-print("决策口诀：路径可预测→工作流；下一步无法预知→才用 Agent")\`\`\`
+print("决策口诀：路径可预测→工作流；下一步无法预知→才用 Agent")
+\`\`\`
 
 预期输出（实测）：五种模式的 LLM 调用数与耗时：提示链 2 次 21 ms、路由 3 次 31 ms、并行投票 3 次 12 ms（并行省时）、主管-工人 5 次 33 ms、评审-优化 2 次 21 ms——控制流全在代码，调用数即成本。
 
@@ -291,7 +292,7 @@ print("决策口诀：路径可预测→工作流；下一步无法预知→才�
 
 ### 常见误区
 
-1. **『agentic 才是先进』**——agentic 是拿延迟和成本换表现，可预测任务用工作流；\\n2. **『Orchestrator-Workers=多智能体』**——它仍是工作流：拆解与汇总由代码编排，只是子任务动态生成；\\n3. **『Evaluator-Optimizer 迭代越多越好』**——评审若无可靠判据，迭代会过拟合评审偏好甚至发散，一般 2~3 轮封顶。
+1. **『agentic 才是先进』**——agentic 是拿延迟和成本换表现，可预测任务用工作流；\n2. **『Orchestrator-Workers=多智能体』**——它仍是工作流：拆解与汇总由代码编排，只是子任务动态生成；\n3. **『Evaluator-Optimizer 迭代越多越好』**——评审若无可靠判据，迭代会过拟合评审偏好甚至发散，一般 2~3 轮封顶。
 
 ### 知识关联
 

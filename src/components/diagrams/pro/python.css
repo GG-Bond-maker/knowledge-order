@@ -1,0 +1,775 @@
+/* ═══════════════════════════════════════════════════════════
+   《Python 数据分析基础》专属交互样式
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 通用步进器 ── */
+.py-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.py-controls .pro-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.py-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.py-dots button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+  color: var(--pro-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.py-dots button.on {
+  border-color: #2f6bff;
+  background: #2f6bff;
+  color: #fff;
+}
+
+.py-inline {
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.py-inline code {
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* ═══════════ 1. 内存模型 ═══════════ */
+
+.py-mem {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.py-names {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.py-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--pro-line);
+  background: #f8fafc;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.py-name.on {
+  border-style: solid;
+  border-color: #2f6bff;
+  background: #eef3ff;
+  color: #1e4fd8;
+}
+
+.py-name b {
+  font-size: 14px;
+  font-family: var(--font-mono, monospace);
+}
+
+.py-name span {
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+}
+
+.py-objs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.py-obj {
+  flex: 1 1 180px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid #2f6bff;
+  background: linear-gradient(180deg, #ffffff, #f5f8ff);
+  box-shadow: 0 8px 20px -16px rgba(47, 107, 255, 0.8);
+}
+
+.py-obj-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.py-obj-head b {
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  color: #1e4fd8;
+}
+
+.py-obj-head span {
+  font-size: 11px;
+  color: var(--pro-muted);
+}
+
+.py-obj > code {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.py-refs {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--pro-muted);
+}
+
+/* ═══════════ 2. 嵌套拷贝 ═══════════ */
+
+.py-sub {
+  margin: -6px 0 12px;
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.py-copy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.py-grid {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.py-grid.shared-outer {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.py-grid-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.py-grid-head b {
+  font-size: 12.5px;
+  color: var(--pro-ink);
+}
+
+.py-grid-head span {
+  font-size: 11px;
+  color: #b45309;
+}
+
+.py-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  margin-top: 5px;
+  background: #f8fafc;
+}
+
+.py-row.shared-inner {
+  background: #fff7ed;
+  box-shadow: inset 0 0 0 1px #fdba74;
+}
+
+.py-row-idx {
+  font-size: 11px;
+  color: var(--pro-muted);
+  font-family: var(--font-mono, monospace);
+}
+
+.py-cell-box {
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.py-row em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10.5px;
+  color: #b45309;
+}
+
+.py-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+/* ═══════════ 3. 闭包 / 生成器 ═══════════ */
+
+.py-closure {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.py-frame {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px dashed var(--pro-line);
+  background: #f8fafc;
+}
+
+.py-frame.active {
+  border-style: solid;
+  border-color: #2f6bff;
+  background: #f5f8ff;
+}
+
+.py-frame-head {
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  margin-bottom: 9px;
+}
+
+.py-cell {
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  color: #1e293b;
+  padding: 4px 0;
+}
+
+.py-frame .py-cell-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.py-frame .py-cell-box b {
+  font-size: 20px;
+  color: #1e4fd8;
+  font-family: var(--font-mono, monospace);
+}
+
+.py-arrow {
+  font-size: 11px;
+  color: #b45309;
+  text-align: center;
+  max-width: 86px;
+}
+
+.py-log {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #0f172a;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: #bfdbfe;
+  min-height: 42px;
+}
+
+.py-log .dim,
+.py-terminal .dim {
+  color: #64748b;
+}
+
+.py-log .err,
+.py-terminal .err {
+  color: #fca5a5;
+}
+
+.py-gen {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.py-gen-out {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.py-gen-out span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  margin-bottom: 6px;
+}
+
+.py-gen-out b {
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+  color: #16a34a;
+}
+
+/* ═══════════ 4. 编码与 with ═══════════ */
+
+.py-file-block + .py-file-block {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--pro-line);
+}
+
+.py-file-block h4 {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--pro-ink);
+}
+
+.py-switch-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.py-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.py-switch-row > span:first-child {
+  margin-right: 2px;
+}
+
+.py-bytes {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.py-bytes-label {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.py-bytes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.py-bytes-row code {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #1e293b;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: #93c5fd;
+}
+
+.py-bytes-row code.hi {
+  background: #312e81;
+  color: #c7d2fe;
+}
+
+.py-decode {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--pro-line);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.py-decode.ok {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.py-decode.warn {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+.py-decode.err {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.py-decode code {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: #b91c1c;
+  overflow-wrap: anywhere;
+}
+
+.py-decode-text {
+  margin-left: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.py-decode em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 11.5px;
+  color: #92400e;
+}
+
+.py-handle {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.py-handle.open {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.py-handle.closed {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.py-wflow {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.py-wstep {
+  display: flex;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+  opacity: 0.62;
+}
+
+.py-wstep > span {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.py-wstep div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.py-wstep b {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--pro-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.py-wstep em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--pro-muted);
+}
+
+.py-wstep.done {
+  opacity: 1;
+  background: #f8fafc;
+}
+
+.py-wstep.active {
+  opacity: 1;
+  border-color: #2f6bff;
+  box-shadow: 0 0 0 2px rgba(47, 107, 255, 0.1);
+}
+
+.py-wstep.bad.active {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+}
+
+/* ═══════════ 5. 异常控制流 ═══════════ */
+
+.py-exc {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.py-exc .pro-code {
+  margin-top: 0;
+}
+
+.py-exc-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.py-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.py-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--pro-line);
+  background: #f8fafc;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.py-block.active {
+  border-color: #2f6bff;
+  background: #eef3ff;
+  color: #1e4fd8;
+  font-weight: 700;
+}
+
+.py-block span {
+  font-size: 10px;
+  font-family: var(--font-sans, sans-serif);
+}
+
+.py-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px dashed var(--pro-line);
+  font-size: 11px;
+}
+
+.py-stack-label {
+  color: var(--pro-muted);
+  margin-right: 2px;
+}
+
+.py-stack code {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--pro-line);
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: #1e293b;
+}
+
+.py-stack em {
+  font-style: normal;
+  color: #b91c1c;
+  font-size: 11.5px;
+}
+
+.py-terminal {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #0f172a;
+  min-height: 84px;
+}
+
+.py-terminal-head {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-bottom: 7px;
+  letter-spacing: 0.04em;
+}
+
+.py-terminal > div:not(.py-terminal-head) {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: #d1fae5;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* ═══════════ 6. 惰性求值 ═══════════ */
+
+.py-lazy {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.py-lazy-data,
+.py-lazy-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.py-lazy-data > span,
+.py-lazy-out > span {
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  margin-right: 3px;
+}
+
+.py-lazy-data code,
+.py-lazy-out code {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #eef3ff;
+  color: #1e4fd8;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.py-lazy-data code.dim {
+  background: #f1f5f9;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.py-lazy-data code.active {
+  background: #2f6bff;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.18);
+}
+
+.py-lazy-arrow {
+  margin: 12px 0;
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  text-align: center;
+}
+
+.py-lazy-out {
+  min-height: 30px;
+}
+
+.py-lazy-out code {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.py-lazy-out em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.py-lazy-out em.ok {
+  color: #15803d;
+}
+
+.py-membar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--pro-muted);
+}
+
+.py-membar-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.py-membar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2f6bff, #7c5cff);
+  transition: width 0.25s ease;
+}
+
+.py-membar b {
+  color: var(--pro-ink);
+}
+
+/* ═══════════ 响应式 ═══════════ */
+
+@media (max-width: 760px) {
+  .py-mem,
+  .py-closure,
+  .py-gen,
+  .py-exc {
+    grid-template-columns: 1fr;
+  }
+
+  .py-arrow {
+    max-width: none;
+    padding: 2px 0;
+  }
+
+  .py-copy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .py-blocks {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .py-handle {
+    margin-left: 0;
+  }
+}

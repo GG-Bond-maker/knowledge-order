@@ -152,7 +152,8 @@ from sklearn.metrics import silhouette_score
 for k in (2, 3, 4, 5):
     best = min((kmeans(X, k, seed=sd) for sd in range(5)), key=lambda r: r[2][-1])
     lab, c, h = best
-    print(f"k={k}: 最优 SSE={h[-1]:7.1f} | 轮廓系数={silhouette_score(X, lab):.3f}")\`\`\`
+    print(f"k={k}: 最优 SSE={h[-1]:7.1f} | 轮廓系数={silhouette_score(X, lab):.3f}")
+\`\`\`
 
 预期输出（实测）：K-Means 不同种子：SSE 1147.5 / 177.0 / 818.6（局部最优确实存在，SSE 均单调不增）；肘部+轮廓（5 种子取最优）：k=2 SSE 839/轮廓 0.601，k=3 SSE 177/0.749（峰值），k=4 155/0.607，k=5 134/0.460 → 选 k=3。
 
@@ -160,7 +161,7 @@ for k in (2, 3, 4, 5):
 
 ### 常见误区
 
-1. **『K-Means 一定能找到真实分组』**——它只能找凸球形簇，对环形/月牙形束手无策（换 DBSCAN）；\\n2. **『收敛=全局最优』**——只是局部最优，结果依赖初始化；\\n3. **『k 越大 SSE 越小所以 k 越好』**——k=n 时 SSE=0 毫无意义，要配合轮廓系数与业务。
+1. **『K-Means 一定能找到真实分组』**——它只能找凸球形簇，对环形/月牙形束手无策（换 DBSCAN）；\n2. **『收敛=全局最优』**——只是局部最优，结果依赖初始化；\n3. **『k 越大 SSE 越小所以 k 越好』**——k=n 时 SSE=0 毫无意义，要配合轮廓系数与业务。
 
 ### 知识关联
 

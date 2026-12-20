@@ -203,6 +203,9 @@ con.close()
 > - Edgar F. Codd (1970). *A Relational Model of Data for Large Shared Data Banks*. Communications of the ACM, 13(6), 377–387. (ACM 图灵奖奠基论文 · 关系模型与代数基础)
 > - Abraham Silberschatz, Henry F. Korth, & S. Sudarshan (2019). *Database System Concepts* (7th ed.). McGraw-Hill / Yale University. (第 3–5 章 SQL 核心语法与查询优化)
 > - ISO/IEC 9075:2016. *Information technology — Database languages — SQL*.
+
+
+<BTreeIndexDemo />
 `,
       tips: [
         {

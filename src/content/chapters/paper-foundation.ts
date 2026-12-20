@@ -323,7 +323,8 @@ h = np.zeros(H)
 for ch in "ab": h, p = step(h, np.eye(V)[chars.index(ch)])
 for temp in (0.5, 1.0):
     p_t = p ** (1/temp); p_t /= p_t.sum()
-    print(f"T={temp}: 下一字符分布 {np.round(p_t, 2)}")\`\`\`
+    print(f"T={temp}: 下一字符分布 {np.round(p_t, 2)}")
+\`\`\`
 
 预期输出（实测）：实测：T=10/50/100 的梯度因子 0.25^T = 9.5e-07 / 7.9e-31 / 6.2e-61——朴素 RNN 的长程梯度必然消失；随机初始化的字符 RNN 前向后，温度 T=0.5 的分布（峰值 0.35）比 T=1.0（峰值 0.27）显著更尖——低温保质量、高温给创意。
 

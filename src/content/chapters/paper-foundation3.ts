@@ -283,7 +283,8 @@ def run(shared):
         h = h * (mask if shared else (rng.random(100) < keep) / keep)   # 恒等记忆链
     return h
 print(f"变分 Dropout(共用 mask): 通道全程存活率 = {np.mean(run(True) > 0):.2f}")
-print(f"普通 Dropout(每步重采样): 全程存活率 = {np.mean(run(False) > 0):.2f} (= keep^T = {keep**T:.1e})")\`\`\`
+print(f"普通 Dropout(每步重采样): 全程存活率 = {np.mean(run(False) > 0):.2f} (= keep^T = {keep**T:.1e})")
+\`\`\`
 
 预期输出（实测）：实测：keep=0.8、T=30 的恒等记忆链——变分 Dropout（共用 mask）的通道全程存活率 0.84（≈keep_prob，存活即全程存活）；普通 Dropout（每步重采样）实测 0.00（理论 0.8^30≈1.2e-3）——逐步重采样把 80% 的记忆通道切成碎片。
 
@@ -1338,7 +1339,8 @@ drop2d = feat * ((rng.random(4) < keep) / keep)[None, :, None, None]
 drop1 = feat * (rng.random(feat.shape) < keep) / keep
 i2 = [np.mean(drop2d[0, c] != 0) for c in range(4) if drop2d[0, c].any()]
 i1 = [np.mean(drop1[0, c] != 0) for c in range(4) if drop1[0, c].any()]
-print(f"2D 存活通道完好率 {np.round(i2, 2)} vs 逐元素 {np.round(i1, 2)} (特征图被打成马赛克)")\`\`\`
+print(f"2D 存活通道完好率 {np.round(i2, 2)} vs 逐元素 {np.round(i1, 2)} (特征图被打成马赛克)")
+\`\`\`
 
 预期输出（实测）：实测：inverted dropout 输出均值 2.98 ≈ 原均值 3.01（期望保持，推理无需缩放）；Dropout2D 的存活通道完好率全为 1.0（整通道去留、结构完整），逐元素丢弃的通道完好率只有 0.44~0.60（空间结构千疮百孔）——卷积层选错变体会把特征图打成马赛克。
 

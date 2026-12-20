@@ -328,7 +328,8 @@ def conv_im2col(x, w, stride=1, pad=0):
     return (w.reshape(Co, -1) @ cols).reshape(Co, Ho, Ho)
 x = np.arange(72.).reshape(2, 6, 6); w = np.random.default_rng(15).normal(0, 1, (3, 2, 3, 3))
 print("尺寸公式: (6+0-3)//1+1 =", (6+0-3)//1+1)
-print("朴素与 im2col 一致:", bool(np.allclose(conv_naive(x, w), conv_im2col(x, w))))\`\`\`
+print("朴素与 im2col 一致:", bool(np.allclose(conv_naive(x, w), conv_im2col(x, w))))
+\`\`\`
 
 预期输出（实测）：实测：6×6 输入、3×3 核、无 padding 的输出尺寸 (6-3)/1+1=4；朴素三重循环与 im2col+GEMM 的结果逐元素一致（allclose=True）——卷积的计算本质是矩阵乘法，框架的加速来自 BLAS/cuBLAS。
 

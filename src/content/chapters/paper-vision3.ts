@@ -300,7 +300,8 @@ def run(pre):
     return hist, dead / L
 for pre in (False, True):
     hist, dead = run(pre)
-    print(f"{'预激活' if pre else '原版(加法后ReLU)':>10}: 末层信号 std={hist[-1]:.3f} | 平均死单元 {dead:.0%}")\`\`\`
+    print(f"{'预激活' if pre else '原版(加法后ReLU)':>10}: 末层信号 std={hist[-1]:.3f} | 平均死单元 {dead:.0%}")
+\`\`\`
 
 预期输出（实测）：实测：60 层堆叠下，原版（加法后 ReLU）平均 8% 的分量被截成永久为 0 的死单元，末层信号 std 萎缩至 2.895；预激活版死单元 0%、信号 std=7.071——「接力棒原样传递」在数字上直接可见。
 

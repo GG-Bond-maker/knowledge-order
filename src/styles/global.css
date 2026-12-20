@@ -355,6 +355,21 @@ a:hover {
   white-space: nowrap;
 }
 
+/* 行内长代码（如状态流转链）允许换行，避免撑破正文容器 */
+.prose p code,
+.prose li code,
+.prose td code,
+.prose blockquote code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 旧版图示可能带超宽表格，限制在本栏内横向滚动 */
+.diagram-block {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .prose pre {
   background: var(--code-bg);
   color: var(--code-text);

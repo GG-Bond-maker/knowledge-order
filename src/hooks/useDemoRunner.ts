@@ -4,6 +4,7 @@ import type { RunResult } from '../engine/result';
 import { runPython, onPyodideStage } from '../engine/pyodideRunner';
 import { runSql } from '../engine/sqlRunner';
 import { SQL_DATASETS } from '../engine/judge';
+import { getBizPythonSetup } from '../engine/bizData';
 
 const draftKey = (demo: Demo) => `knowledge-order:demo:${demo.lang}:${hash(demo.code)}`;
 
@@ -61,7 +62,8 @@ export function useDemoRunner(demo: Demo) {
     setRunning(true);
     try {
       if (demo.lang === 'python') {
-        const res = await runPython(code, { namespace: `demo_${hash(demo.code)}` });
+        const setup = demo.setupDataset === 'biz' ? `${getBizPythonSetup()}\n` : '';
+        const res = await runPython(setup + code, { namespace: `demo_${hash(demo.code)}` });
         if (mountRef.current) setResult(res);
       } else if (demo.lang === 'sql') {
         const ds = SQL_DATASETS[demo.dataset ?? 'retail'];

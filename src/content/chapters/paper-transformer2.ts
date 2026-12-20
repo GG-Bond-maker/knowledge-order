@@ -274,7 +274,8 @@ e = np.tanh(Ws @ s + h @ Wh.T) @ v                 # e_i = v^T tanh(Ws·s + Wh·
 p = np.exp(e - e.max()); p /= p.sum()
 for w, pi in zip(words, p):
     print(f"  {w:>4}: {pi:.3f} " + "#" * int(pi * 40))
-print("软对齐: 行和 =", round(float(p.sum()), 2), "| 解码「猫」时权重集中于 cat(均匀基线 0.167)")\`\`\`
+print("软对齐: 行和 =", round(float(p.sum()), 2), "| 解码「猫」时权重集中于 cat(均匀基线 0.167)")
+\`\`\`
 
 预期输出（实测）：实测：解码状态指向「猫」时，6 个源词的对齐权重最大落在 cat（0.371，均匀基线 0.167 的两倍余），功能词 The/on/the 仅 0.100；权重行随机（和=1）且为软对齐（次要词 sat/mat 仍分得 0.165）——对齐无需标注、由注意力自学。
 

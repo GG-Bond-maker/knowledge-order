@@ -1,0 +1,332 @@
+/* ═══════════════════════════════════════════════════════════
+   实战课专属交互样式（AB 实验 / LTV-CAC / 数据体检）
+   ═══════════════════════════════════════════════════════════ */
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin-bottom: 14px;
+}
+
+.cap-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* ── 置信区间 ── */
+.cap-ci {
+  margin-top: 14px;
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.cap-ci-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--pro-muted);
+  margin-bottom: 14px;
+}
+
+.cap-ci-label b {
+  color: var(--pro-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-ci-track {
+  position: relative;
+  height: 10px;
+  margin: 0 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.16), rgba(148, 163, 184, 0.12) 50%, rgba(22, 163, 74, 0.16));
+}
+
+.cap-ci-zero {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: #334155;
+  border-radius: 2px;
+}
+
+.cap-ci-band {
+  position: absolute;
+  top: -3px;
+  height: 16px;
+  border-radius: 6px;
+  opacity: 0.9;
+}
+
+.cap-ci-band.good { background: rgba(22, 163, 74, 0.38); border: 1px solid #16a34a; }
+.cap-ci-band.bad { background: rgba(220, 38, 38, 0.35); border: 1px solid #dc2626; }
+.cap-ci-band.warn { background: rgba(217, 119, 6, 0.32); border: 1px solid #d97706; }
+
+.cap-ci-dot {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  background: #0f172a;
+  border-radius: 2px;
+}
+
+.cap-ci-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-size: 10.5px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-ci-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--pro-muted);
+}
+
+/* ── LTV 曲线 ── */
+.cap-ltv {
+  margin-top: 12px;
+  padding: 6px 8px 0;
+  border-radius: 12px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.cap-ltv-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cap-zero {
+  stroke: #94a3b8;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.cap-cac-line {
+  stroke: #dc2626;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+}
+
+.cap-ltv-line {
+  fill: none;
+  stroke: #2f6bff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cap-break {
+  stroke: #16a34a;
+  stroke-width: 2;
+}
+
+.cap-break-dot {
+  fill: #16a34a;
+}
+
+.cap-break-label {
+  fill: #15803d;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* ── 数据体检 ── */
+.cap-dq-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cap-dq-wf {
+  margin-top: 14px;
+}
+
+.cap-dq-table {
+  margin-top: 14px;
+  max-height: 330px;
+  overflow: auto;
+}
+
+.cap-dq-table th {
+  position: sticky;
+  top: 0;
+  background: #f4f7fd;
+  z-index: 1;
+}
+
+.cap-dq-cut {
+  opacity: 0.46;
+  text-decoration: line-through;
+  text-decoration-color: rgba(220, 38, 38, 0.55);
+}
+
+.cap-dq-flag {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cap-dq-flag.duplicate { background: rgba(124, 92, 255, 0.14); color: #5b3fd6; }
+.cap-dq-flag.unfinished { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+.cap-dq-flag.test { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+.cap-dq-flag.missing { background: rgba(8, 145, 178, 0.14); color: #0e7490; }
+.cap-dq-flag.outlier { background: rgba(100, 116, 139, 0.16); color: #475569; }
+
+.cap-dq-ok {
+  color: #16a34a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cap-dq-channels {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+}
+
+.cap-dq-channels > b {
+  display: block;
+  font-size: 12.5px;
+  margin-bottom: 9px;
+  color: var(--pro-ink);
+}
+
+.cap-dq-ch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--pro-muted);
+}
+
+.cap-dq-ch > span {
+  width: 66px;
+  flex: none;
+  font-weight: 600;
+}
+
+.cap-dq-ch-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.cap-dq-ch-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2f6bff, #7c5cff);
+}
+
+.cap-dq-ch em {
+  flex: none;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--pro-ink);
+  font-size: 11.5px;
+}
+
+@media (max-width: 760px) {
+  .cap-grid {
+    grid-template-columns: 1fr;
+  }
+  .cap-ci-label {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cap-dq-ch > span {
+    width: 52px;
+    font-size: 11px;
+  }
+}
+
+/* ── 时间口径：本期 vs 对比期双列柱 ── */
+.pro-btn.active {
+  border-color: #2f6bff;
+  background: #eef3ff;
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+.cap-win-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+  color: var(--pro-muted);
+  margin: 4px 0 10px;
+}
+
+.cap-win-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.cap-win-legend i.cur { background: #2f6bff; }
+.cap-win-legend i.ref { background: #f0a33a; }
+
+.cap-win-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--pro-line);
+  background: linear-gradient(to top, rgba(47, 107, 255, 0.04), transparent 60%);
+}
+
+.cap-win-col {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+}
+
+.cap-win-col i {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.25s ease;
+}
+
+.cap-win-col i.cur { background: #2f6bff; }
+.cap-win-col i.ref { background: #f0a33a; opacity: 0.78; }
+
+.cap-win-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--pro-muted);
+  margin: 6px 0 12px;
+}

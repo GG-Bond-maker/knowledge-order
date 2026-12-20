@@ -323,7 +323,8 @@ for line, sev in [(3, "blocker"), (2, "suggestion"), (40, "blocker")]:
     if line not in changed:
         print(f"L{line} [{sev}] 不在改动范围内 -> 丢弃(只查改动行)"); continue
     act = {"blocker": "阻止合并", "suggestion": "建议修", "nit": "折叠"}[sev]
-    print(f"L{line} [{sev}] -> {act}")\`\`\`
+    print(f"L{line} [{sev}] -> {act}")
+\`\`\`
 
 预期输出（实测）：实测：diff 解析出改动行 {2,3,4}；L3 的 blocker（范围内）→「阻止合并」，L2 的 suggestion →「建议修」，L40 的旧代码问题因不在改动范围被丢弃——「只查改动行」直接砍掉一大类误报。
 
@@ -1306,7 +1307,8 @@ claims = [{"text": "期限 24 个月", "evidence": "合同期限为 24 个月"},
 full = "".join(DOC)
 for c in claims:
     ok = c["evidence"] in full
-    print(f"结论「{c['text']}」溯源 {'通过' if ok else '失败 -> 标记待核实/转人工'}")\`\`\`
+    print(f"结论「{c['text']}」溯源 {'通过' if ok else '失败 -> 标记待核实/转人工'}")
+\`\`\`
 
 预期输出（实测）：实测：三块合同条款经 map→reduce 生成串接摘要；三条结论的溯源校验——前两条 evidence 在原文命中通过，第三条 evidence「15%」与原文「10%」不符 → 溯源失败标记待核实——幻觉在「引用回查」这一步被程序拦截。
 

@@ -208,7 +208,8 @@ print("广播 (2500,5)-(1,5) =", (R - rf).shape)
 try:
     R - np.array([0.02/252]*3)
 except ValueError as e:
-    print("形状不匹配:", e)\`\`\`
+    print("形状不匹配:", e)
+\`\`\`
 
 预期输出（实测）：100 万元素乘法：列表推导 ~40ms vs NumPy ~2ms（约 20x）；广播 (2500,5)-(1,5)→(2500,5)；形状 (3,) 不匹配报 ValueError。
 
@@ -216,7 +217,7 @@ except ValueError as e:
 
 ### 常见误区
 
-1. **『向量化只是快一点』**——差距随数据量放大，回测从 1 小时变 1 分钟改变的是研究迭代次数；\\n2. **『广播会复制数据』**——只是 stride=0 的逻辑视图，不占额外内存；\\n3. **『任何循环都能向量化』**——路径依赖的序列（如部分成交）需 cummax/累计函数或 Numba，硬向量化会写错。
+1. **『向量化只是快一点』**——差距随数据量放大，回测从 1 小时变 1 分钟改变的是研究迭代次数；\n2. **『广播会复制数据』**——只是 stride=0 的逻辑视图，不占额外内存；\n3. **『任何循环都能向量化』**——路径依赖的序列（如部分成交）需 cummax/累计函数或 Numba，硬向量化会写错。
 
 ### 知识关联
 
@@ -601,7 +602,8 @@ print(f"日线 {len(close)} -> 周线 {len(wk)} 根（W-FRI）")
 ma5, ma20 = close.rolling(5).mean(), close.rolling(20).mean()
 print(f"MA5={ma5.iloc[-1]:.3f} MA20={ma20.iloc[-1]:.3f} {'金叉' if ma5.iloc[-1] > ma20.iloc[-1] else '死叉'}")
 vol20 = close.pct_change().rolling(20).std().iloc[-1]*np.sqrt(252)
-print(f"20 日滚动年化波动 {vol20:.2%} | rolling 前 4 个值为 NaN: {ma20[:4].isna().all()}")\`\`\`
+print(f"20 日滚动年化波动 {vol20:.2%} | rolling 前 4 个值为 NaN: {ma20[:4].isna().all()}")
+\`\`\`
 
 预期输出（实测）：日线 120 → 周线 24 根（W-FRI）；MA5=1.177 > MA20=1.167 金叉；20 日滚动年化波动 22.43%；rolling(20) 前 4 个值均为 NaN。
 
@@ -609,7 +611,7 @@ print(f"20 日滚动年化波动 {vol20:.2%} | rolling 前 4 个值为 NaN: {ma2
 
 ### 常见误区
 
-1. **『resample('W') 就够』**——A 股周线应以周五收盘（W-FRI），且节假日要按真实交易日历；\\n2. **『rolling 计算包含未来』**——rolling 天然右对齐不泄漏，但 shift(-1) 对齐信号时会；\\n3. **『ewm 与 rolling 可互换』**——ewm 指数加权无窗口、有权重衰减，两者统计含义不同。
+1. **『resample('W') 就够』**——A 股周线应以周五收盘（W-FRI），且节假日要按真实交易日历；\n2. **『rolling 计算包含未来』**——rolling 天然右对齐不泄漏，但 shift(-1) 对齐信号时会；\n3. **『ewm 与 rolling 可互换』**——ewm 指数加权无窗口、有权重衰减，两者统计含义不同。
 
 ### 知识关联
 
@@ -683,7 +685,9 @@ m, u, d = calculate_bollinger_bands(p, 20, 2.0)
 assert abs(m - 10.0) < 1e-5
 assert abs(u - 10.0) < 1e-5
 assert abs(d - 10.0) < 1e-5`,
-        answer: `def calculate_bollinger_bands(prices, window=20, num_std=2.0):
+        answer: `import math
+
+def calculate_bollinger_bands(prices, window=20, num_std=2.0):
     w_slice = prices[-window:]
     mid = sum(w_slice) / window
     variance = sum((x - mid) ** 2 for x in w_slice) / window
@@ -1029,7 +1033,8 @@ delta = close.diff()
 gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
 loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
 rsi = 100 - 100/(1 + gain/loss)
-print(f"RSI(14)={rsi.iloc[-1]:.1f}", "（>70 超买）" if rsi.iloc[-1] > 70 else "（<30 超卖）" if rsi.iloc[-1] < 30 else "（中性区）")\`\`\`
+print(f"RSI(14)={rsi.iloc[-1]:.1f}", "（>70 超买）" if rsi.iloc[-1] > 70 else "（<30 超卖）" if rsi.iloc[-1] < 30 else "（中性区）")
+\`\`\`
 
 预期输出（实测）：MACD：DIF=-0.0155、DEA=-0.0203、柱=+0.0095（金叉）；adjust=True/False 前期最大差异 0.0027 → 券商对齐必须 False；RSI(14)=46.5 中性区。
 
@@ -1037,7 +1042,7 @@ print(f"RSI(14)={rsi.iloc[-1]:.1f}", "（>70 超买）" if rsi.iloc[-1] > 70 els
 
 ### 常见误区
 
-1. **『adjust 默认 True 更准』**——True 是带偏差修正的加权平均，前期不稳定；递推式 adjust=False 才是券商标准；\\n2. **『RSI 的 14 是天数就是 14 日均线』**——它是 Wilder 指数平滑（α=1/14），不是简单均值；\\n3. **『指标给出买卖点』**——指标只是价格变换，单独使用胜率有限，必须叠加趋势/量能过滤。
+1. **『adjust 默认 True 更准』**——True 是带偏差修正的加权平均，前期不稳定；递推式 adjust=False 才是券商标准；\n2. **『RSI 的 14 是天数就是 14 日均线』**——它是 Wilder 指数平滑（α=1/14），不是简单均值；\n3. **『指标给出买卖点』**——指标只是价格变换，单独使用胜率有限，必须叠加趋势/量能过滤。
 
 ### 知识关联
 

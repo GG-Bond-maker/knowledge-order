@@ -5,6 +5,7 @@ import { sqlChapters } from './chapters/sql';
 import { excelChapters } from './chapters/excel';
 import { vizChapters } from './chapters/viz';
 import { methodologyChapters } from './chapters/methodology';
+import { bizAnalysisChapters } from './chapters/biz-analysis';
 import { algoChapters } from './chapters/algo';
 import { llm_a1Chapters } from './chapters/llm-a1';
 import { llm_a2Chapters } from './chapters/llm-a2';
@@ -191,6 +192,23 @@ export const methodologyCourse = build(
 );
 
 /* ─────────────── 编程开发学科 ─────────────── */
+
+export const bizAnalysisCourse = build(
+  {
+    id: 'biz-analysis',
+    domainId: 'data',
+    title: '电商增长分析实战',
+    subtitle: '从接需求到交付决策的 6 周项目',
+    description:
+      '以「拾光优选」2023–2024 年真实规模的电商数据为底座，完整走完一次分析项目：口径对齐与数据体检、指标体系与经营看板、漏斗/分群/归因、AB 实验与 DID、cohort/RFM/LTV-CAC，最后交付一页纸报告与作品集。每节都配可在浏览器内运行的 Python/SQL 与交互图示，学完即可上手真实业务。',
+    icon: '🛒',
+    color: '#0f766e',
+    prerequisites: ['python', 'pandas', 'sql', 'methodology'],
+    targetAudience: '学完数据分析基础、准备接手真实业务项目的同学',
+    estimatedHours: 20,
+  },
+  bizAnalysisChapters,
+);
 
 export const algoCourse = build(
   {

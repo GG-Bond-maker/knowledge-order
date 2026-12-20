@@ -266,7 +266,8 @@ M_out = np.tanh(Att @ V + M)                      # 注意力 + 残差
 def cos(a, b): return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
 print("更新前 槽0vs槽1 相似度: %.3f" % cos(M[0], M[1]))
 print("更新后 槽0vs槽1 相似度: %.3f" % cos(M_out[0], M_out[1]))
-print("槽位间注意力:\\n", np.round(Att, 2))\`\`\`
+print("槽位间注意力:\\n", np.round(Att, 2))
+\`\`\`
 
 预期输出（实测）：实测：更新前槽 0 与槽 1 余弦相似度 0.000（正交孤立）；一步自注意力后升至 0.512，注意力矩阵显示槽间以 0.06~0.67 的强度互相读取（如槽 0 以 0.67 读自己、0.27 读槽 2）——记忆槽从「各自保密」变为「互通有无」。
 

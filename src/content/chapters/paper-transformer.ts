@@ -270,7 +270,8 @@ print("注意力矩阵形状:", P0.shape, "| 每行和 =", np.round(P0.sum(1), 2
 print(f"平均注意力熵: 缩放 {-(P0*np.log(P0+1e-12)).sum(1).mean():.2f} vs 不缩放 {-(P1*np.log(P1+1e-12)).sum(1).mean():.2f}")
 perm = [3, 0, 4, 1, 2]
 Pp, _ = attention(X[perm])
-print("置换等变:", bool(np.allclose(Pp, P0[np.ix_(perm, perm)])), "-> 无位置编码时是词袋")\`\`\`
+print("置换等变:", bool(np.allclose(Pp, P0[np.ix_(perm, perm)])), "-> 无位置编码时是词袋")
+\`\`\`
 
 预期输出（实测）：实测：注意力矩阵 (5,5) 每行和=1；缩放版平均注意力熵 0.61 明显高于不缩放的 0.21（不缩放时点积方差≈d_k，softmax 饱和、分布趋 one-hot）；打乱输入行后注意力矩阵按相同置换重排（allclose=True）——纯注意力对置换等变，是「词袋」，位置信息必须由位置编码外挂。
 

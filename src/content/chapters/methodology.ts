@@ -132,6 +132,9 @@ summ
 > **来源类型：权威大学专著 · 顶级工业实践 (A 类)**
 > - Ron Kohavi, Diane Tang, & Ya Xu (2020). *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*. Cambridge University Press / Stanford University. (在线对照实验与 A/B 测试金标准)
 > - Alistair Croll & Benjamin Yoskovitz (2013). *Lean Analytics: Use Data to Build a Better Startup Faster*. O'Reilly Media. (精益数据分析与北极星指标框架)
+
+
+<BizWorkflowDemo />
 `,
         tips: [
           {
@@ -789,6 +792,9 @@ print(f"view->buy 转化率 {funnel_rate(ev, 'view', 'buy'):.0%} (按人去重)"
 > **来源类型：权威大学专著 · 顶级工业实践 (A 类)**
 > - Ron Kohavi, Diane Tang, & Ya Xu (2020). *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*. Cambridge University Press / Stanford University. (在线对照实验与 A/B 测试金标准)
 > - Alistair Croll & Benjamin Yoskovitz (2013). *Lean Analytics: Use Data to Build a Better Startup Faster*. O'Reilly Media. (精益数据分析与北极星指标框架)
+
+
+<AttributionWaterfallDemo />
 `,
         tips: [
           {

@@ -6,7 +6,7 @@
  * 输出 React 节点（不走 dangerouslySetInnerHTML，天然防 XSS）。
  */
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -14,6 +14,46 @@ import { DiagramRenderer, type DiagramKind } from './diagrams/DiagramRenderer';
 import { WEB_CRAWLING_DIAGRAM_KINDS } from './diagrams/webCrawlingDiagramKinds';
 import { AttentionWorkbench } from './AttentionWorkbench';
 import { CrossEntropyLab } from './CrossEntropyLab';
+import {
+  BizWorkflowDemo,
+  FunnelDemo,
+  CohortRetentionDemo,
+  RfmMatrixDemo,
+  AttributionWaterfallDemo,
+  GroupByPipelineDemo,
+  WindowFrameDemo,
+  BTreeIndexDemo,
+  ExcelRefTrackerDemo,
+  MisleadingChartDemo,
+  SamplingCltDemo,
+  SimpsonDemo,
+  DagBackdoorDemo,
+  DidDemo,
+  AbTestSimulatorDemo,
+  LtvCacDemo,
+  DataQualityDemo,
+  MetricWindowDemo,
+  PyMemoryDemo,
+  PyNestedCopyDemo,
+  PyScopeGeneratorDemo,
+  PyFileEncodingDemo,
+  PyExceptionFlowDemo,
+  PyLazyDemo,
+  FactorPipelineDemo,
+  PitTimelineDemo,
+  FactorDecayDemo,
+  DataLakeLayersDemo,
+  EventLoopDemo,
+  BacktestBiasDemo,
+  PortfolioFrontierDemo,
+  RiskBudgetDemo,
+  TripleBarrierDemo,
+  PurgedCVTimelineDemo,
+  ExecutionAlgoDemo,
+  OrderStateMachineDemo,
+  ThreeStatementDemo,
+  DupontDemo,
+} from './diagrams/pro';
 import './markdown.css';
 
 interface MdProps {
@@ -31,8 +71,51 @@ type Block =
   | { type: 'hr' }
   | { type: 'math'; math: string }
   | { type: 'diagram'; kind: DiagramKind; name?: string; steps?: string; note?: string }
+  | { type: 'pro'; tag: string }
   | { type: 'attention-workbench' }
   | { type: 'cross-entropy-lab' };
+
+/** 数据分析实战图示：标签 → 组件 */
+const PRO_COMPONENTS: Record<string, ComponentType> = {
+  BizWorkflowDemo,
+  FunnelDemo,
+  CohortRetentionDemo,
+  RfmMatrixDemo,
+  AttributionWaterfallDemo,
+  GroupByPipelineDemo,
+  WindowFrameDemo,
+  BTreeIndexDemo,
+  ExcelRefTrackerDemo,
+  MisleadingChartDemo,
+  SamplingCltDemo,
+  SimpsonDemo,
+  DagBackdoorDemo,
+  DidDemo,
+  AbTestSimulatorDemo,
+  LtvCacDemo,
+  DataQualityDemo,
+  MetricWindowDemo,
+  PyMemoryDemo,
+  PyNestedCopyDemo,
+  PyScopeGeneratorDemo,
+  PyFileEncodingDemo,
+  PyExceptionFlowDemo,
+  PyLazyDemo,
+  FactorPipelineDemo,
+  PitTimelineDemo,
+  FactorDecayDemo,
+  DataLakeLayersDemo,
+  EventLoopDemo,
+  BacktestBiasDemo,
+  PortfolioFrontierDemo,
+  RiskBudgetDemo,
+  TripleBarrierDemo,
+  PurgedCVTimelineDemo,
+  ExecutionAlgoDemo,
+  OrderStateMachineDemo,
+  ThreeStatementDemo,
+  DupontDemo,
+};
 
 function renderKatex(math: string, displayMode: boolean): string {
   try {
@@ -65,6 +148,10 @@ function parseDiagramTag(line: string): Block | null {
   let m: RegExpExecArray | null;
   while ((m = attrPattern.exec(attrStr)) !== null) {
     attrs[m[1]] = m[2];
+  }
+
+  if (PRO_COMPONENTS[tag]) {
+    return { type: 'pro', tag };
   }
 
   if (tag === 'AttentionWorkbench') {
@@ -1067,6 +1154,10 @@ export function Markdown({ text, className }: MdProps) {
           return (
             <DiagramRenderer key={key} kind={b.kind} name={b.name} steps={b.steps} note={b.note} />
           );
+        case 'pro': {
+          const Comp = PRO_COMPONENTS[b.tag];
+          return Comp ? <Comp key={key} /> : null;
+        }
         case 'attention-workbench':
           return <AttentionWorkbench key={key} />;
         case 'cross-entropy-lab':

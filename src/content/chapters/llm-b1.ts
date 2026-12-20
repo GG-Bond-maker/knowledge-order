@@ -174,7 +174,8 @@ print("论断支撑检查:", [(c, f) for (c, _), f in zip(claims, faith)], f"忠
 # Recall@2 / MRR
 rel = {0, 3}
 rank_hits = [i for i in np.argsort(-sims) if i in rel]
-print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.argsort(-sims)).index(r)+1) for r in rel]):.2f}")\`\`\`
+print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.argsort(-sims)).index(r)+1) for r in rel]):.2f}")
+\`\`\`
 
 预期输出（实测）：迷你 RAG：查询『7 天无理由退货怎么操作』检索 Top-2 = doc0(0.75)/doc3(0.60)，Recall@2=1.00、MRR=0.75；论断支撑：『7 天内可无理由退货』与『退款 3 个工作日原路退回』有依据、『客服全年无休』无依据 → 忠实度=0.67（暴露无出处论断）。
 
@@ -182,7 +183,7 @@ print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.ar
 
 ### 常见误区
 
-1. **『RAG 等于向量数据库』**——检索只是五阶段之一，切分质量与生成约束同样决定成败；\\n2. **『召回越多越好』**——top-k 过大引入噪声并稀释注意力，工业界常 top-3~5 + 重排；\\n3. **『RAG 能消灭幻觉』**——它显著降低事实幻觉，但引用幻觉与逻辑幻觉仍在，必须配合忠实度评估与拒答设计。
+1. **『RAG 等于向量数据库』**——检索只是五阶段之一，切分质量与生成约束同样决定成败；\n2. **『召回越多越好』**——top-k 过大引入噪声并稀释注意力，工业界常 top-3~5 + 重排；\n3. **『RAG 能消灭幻觉』**——它显著降低事实幻觉，但引用幻觉与逻辑幻觉仍在，必须配合忠实度评估与拒答设计。
 
 ### 知识关联
 
@@ -382,7 +383,8 @@ print("论断支撑检查:", [(c, f) for (c, _), f in zip(claims, faith)], f"忠
 # Recall@2 / MRR
 rel = {0, 3}
 rank_hits = [i for i in np.argsort(-sims) if i in rel]
-print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.argsort(-sims)).index(r)+1) for r in rel]):.2f}")\`\`\`
+print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.argsort(-sims)).index(r)+1) for r in rel]):.2f}")
+\`\`\`
 
 预期输出（实测）：迷你 RAG：查询『7 天无理由退货怎么操作』检索 Top-2 = doc0(0.75)/doc3(0.60)，Recall@2=1.00、MRR=0.75；论断支撑：『7 天内可无理由退货』与『退款 3 个工作日原路退回』有依据、『客服全年无休』无依据 → 忠实度=0.67（暴露无出处论断）。
 
@@ -390,7 +392,7 @@ print(f"Recall@2={len(rank_hits[:2])/len(rel):.2f} | MRR={np.mean([1/(list(np.ar
 
 ### 常见误区
 
-1. **『RAG 等于向量数据库』**——检索只是五阶段之一，切分质量与生成约束同样决定成败；\\n2. **『召回越多越好』**——top-k 过大引入噪声并稀释注意力，工业界常 top-3~5 + 重排；\\n3. **『RAG 能消灭幻觉』**——它显著降低事实幻觉，但引用幻觉与逻辑幻觉仍在，必须配合忠实度评估与拒答设计。
+1. **『RAG 等于向量数据库』**——检索只是五阶段之一，切分质量与生成约束同样决定成败；\n2. **『召回越多越好』**——top-k 过大引入噪声并稀释注意力，工业界常 top-3~5 + 重排；\n3. **『RAG 能消灭幻觉』**——它显著降低事实幻觉，但引用幻觉与逻辑幻觉仍在，必须配合忠实度评估与拒答设计。
 
 ### 知识关联
 

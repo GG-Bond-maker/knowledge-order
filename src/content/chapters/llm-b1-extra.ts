@@ -161,7 +161,8 @@ print("递归切分:", recursive_split(text))
 q = "退款多久到账"
 for name, chunks in [("固定", fixed_split(text)), ("递归", recursive_split(text))]:
     hit = any(q[:2] in c and "3 个工作日原路退回" in c for c in chunks)
-    print(f"{name}切分: 完整命中答案块 = {hit}")\`\`\`
+    print(f"{name}切分: 完整命中答案块 = {hit}")
+\`\`\`
 
 预期输出（实测）：固定长度切分把『3 个工作日原路退回』拦腰截断（完整命中答案块=False），递归切分按『。』边界保留完整答案块（True）——同样的 embedding，切分决定成败。
 
@@ -169,7 +170,7 @@ for name, chunks in [("固定", fixed_split(text)), ("递归", recursive_split(t
 
 ### 常见误区
 
-1. **『chunk_size 越大越保险』**——大块稀释向量且挤占上下文，检索精度与答案信噪比双降；\\n2. **『语义切分一定最优』**——成本高且收益依赖文本类型，FAQ 类文档递归切分已足够；\\n3. **『切分一次永久有效』**——换 embedding 模型或下游模型后最优 size 会漂移，需用评估集重调。
+1. **『chunk_size 越大越保险』**——大块稀释向量且挤占上下文，检索精度与答案信噪比双降；\n2. **『语义切分一定最优』**——成本高且收益依赖文本类型，FAQ 类文档递归切分已足够；\n3. **『切分一次永久有效』**——换 embedding 模型或下游模型后最优 size 会漂移，需用评估集重调。
 
 ### 知识关联
 
@@ -372,7 +373,7 @@ chunk_by_chars("abcdefghijklmnopqrstuvwxyz", 10, 3)`,
     return chunks
 
 
-split_by_paragraphs("第一段内容。\\n\\n第二段内容。\\n\\n第三段内容。", 8)
+split_by_paragraphs("第一段内容。\n\\n第二段内容。\n\\n第三段内容。", 8)
 `,
         setupCode: '',
         expectedOutput: '3 块（每段约 6 字，两块会超过 8）',
@@ -402,7 +403,7 @@ assert out3 == [], "空文本应返回 []"
     return chunks
 
 
-split_by_paragraphs("第一段内容。\\n\\n第二段内容。\\n\\n第三段内容。", 8)`,
+split_by_paragraphs("第一段内容。\n\\n第二段内容。\n\\n第三段内容。", 8)`,
         explanation:
           '```python\nfor p in paras:\n    candidate = (buf + "\\n\\n" + p) if buf else p\n    if len(candidate) <= max_len:\n        buf = candidate\n    else:\n        if buf:\n            chunks.append(buf)\n        buf = p\nif buf:\n    chunks.append(buf)\nreturn chunks\n```\n\n**关键**：先尝试合并，超长才落块。最后别忘了把剩余 buf 收尾。这是"贪心合并"思路，也是递归切分的底层逻辑。',
         tags: ['编程', '切分'],
@@ -657,7 +658,8 @@ vec = {"d1": 0.6, "d2": 0.9, "d3": 0.3}          # 向量模型（语义）对�
 print("BM25（型号查询）:", sorted(bm, key=bm.get, reverse=True), np.round(sorted(bm.values(), reverse=True), 2))
 print("向量（型号查询）:", sorted(vec, key=vec.get, reverse=True), "（语义模型记不住型号）")
 fused = rrf([sorted(bm, key=bm.get, reverse=True), sorted(vec, key=vec.get, reverse=True)])
-print("RRF 融合:", fused)\`\`\`
+print("RRF 融合:", fused)
+\`\`\`
 
 预期输出（实测）：型号查询『XR-2000』：BM25 得分 d1 > d3（精确匹配强），向量模型却把 d2 排最前（语义模糊记不住型号）；RRF(k=60) 融合后 d1 居首——两路互补。
 
@@ -665,7 +667,7 @@ print("RRF 融合:", fused)\`\`\`
 
 ### 常见误区
 
-1. **『embedding 模型越新检索越准』**——罕见词/编号/代码标识符上 BM25 仍然碾压向量，必须混合；\\n2. **『RRF 比加权归一化高级』**——两者是不同取舍：RRF 免调参鲁棒，加权法在分数校准好时上限更高；\\n3. **『召回够了就行』**——两阶段架构中重排（rerank）决定最终进入上下文的顺序与质量。
+1. **『embedding 模型越新检索越准』**——罕见词/编号/代码标识符上 BM25 仍然碾压向量，必须混合；\n2. **『RRF 比加权归一化高级』**——两者是不同取舍：RRF 免调参鲁棒，加权法在分数校准好时上限更高；\n3. **『召回够了就行』**——两阶段架构中重排（rerank）决定最终进入上下文的顺序与质量。
 
 ### 知识关联
 
@@ -1159,7 +1161,8 @@ for (ranked, rel), (ranked2, rel2) in [(cases[0][0], cases[0][1])]:
 answer_claims = ["退货需保留吊牌", "退款 3 个工作日到账", "会员享免费清洗"]
 ctx = "签收后 7 天内可无理由退货，需保留吊牌"
 sup = [any(c[:5] in ctx for c in [cl[:5]]) for cl in answer_claims]
-print("论断支撑:", list(zip(answer_claims, sup)), f"忠实度={np.mean(sup):.2f}")\`\`\`
+print("论断支撑:", list(zip(answer_claims, sup)), f"忠实度={np.mean(sup):.2f}")
+\`\`\`
 
 预期输出（实测）：差排序 [d3,d1,d2]：Recall@2=0.5、MRR=0.5、NDCG@2=0.63；好排序 [d1,d2,d3]：全 1.0；忠实度逐句判定：2/3 论断有上下文支撑 → 0.67。
 
@@ -1167,7 +1170,7 @@ print("论断支撑:", list(zip(answer_claims, sup)), f"忠实度={np.mean(sup):
 
 ### 常见误区
 
-1. **『Recall@K 是最重要的指标』**——它只保证『有机会答对』，忠实度才决定『真的没编造』；\\n2. **『评估集越大越好』**——50~200 条覆盖四类场景即可起步，版本化回归比规模重要；\\n3. **『LLM-as-Judge 免费』**——裁判有自己的偏差，需抽样人工校准并固定裁判版本。
+1. **『Recall@K 是最重要的指标』**——它只保证『有机会答对』，忠实度才决定『真的没编造』；\n2. **『评估集越大越好』**——50~200 条覆盖四类场景即可起步，版本化回归比规模重要；\n3. **『LLM-as-Judge 免费』**——裁判有自己的偏差，需抽样人工校准并固定裁判版本。
 
 ### 知识关联
 

@@ -18,6 +18,7 @@ import type {
   SqlExercise,
 } from '../types';
 import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS } from '../engine/judge';
+import { getBizPythonSetup } from '../engine/bizData';
 import { runSql } from '../engine/sqlRunner';
 import { runPython } from '../engine/pyodideRunner';
 import { useLocalDraft } from '../store/studyState';
@@ -364,7 +365,9 @@ function CodeAnswer({
     if (running) return;
     setRunning(true);
     try {
-      const r = await runPython(code, { namespace: `ex_${exercise.id}` });
+      const setup = exercise.setupCode ?? (exercise.setupDataset === 'biz' ? getBizPythonSetup() : '');
+      const r = await runPython(setup ? `${setup}
+${code}` : code, { namespace: `ex_${exercise.id}` });
       const parts: string[] = [];
       if (r.stdout) parts.push(r.stdout);
       if (r.table) parts.push(`[表格] ${r.table.rows.length} 行 × ${r.table.columns.length} 列`);

@@ -175,7 +175,8 @@ Ew = rng.normal(0, 1, (V, d_model))
 ids5 = rng.integers(0, V, n)
 Xw = Ew[ids5] * np.sqrt(d_model)
 Xin = Xw + P[:n]
-print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))\`\`\`
+print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))
+\`\`\`
 
 预期输出（实测）：gather==onehot@E: True；稀疏梯度: 只有 3/6 行被更新；PE 行范数(前3)=[2.828 2.828 2.828] 恒定；q7·q3=4.9544 与 q9·q5=4.9544 完全相等（相对距离同为 4，旋转保持相对几何）；组合嵌入形状 (5,16)，sqrt(16)≈4。
 
@@ -183,7 +184,7 @@ print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_
 
 ### 常见误区
 
-1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
+1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
 
 ### 知识关联
 
@@ -433,7 +434,8 @@ Ew = rng.normal(0, 1, (V, d_model))
 ids5 = rng.integers(0, V, n)
 Xw = Ew[ids5] * np.sqrt(d_model)
 Xin = Xw + P[:n]
-print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))\`\`\`
+print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))
+\`\`\`
 
 预期输出（实测）：gather==onehot@E: True；稀疏梯度: 只有 3/6 行被更新；PE 行范数(前3)=[2.828 2.828 2.828] 恒定；q7·q3=4.9544 与 q9·q5=4.9544 完全相等（相对距离同为 4，旋转保持相对几何）；组合嵌入形状 (5,16)，sqrt(16)≈4。
 
@@ -441,7 +443,7 @@ print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_
 
 ### 常见误区
 
-1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
+1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
 
 ### 知识关联
 
@@ -704,7 +706,8 @@ Ew = rng.normal(0, 1, (V, d_model))
 ids5 = rng.integers(0, V, n)
 Xw = Ew[ids5] * np.sqrt(d_model)
 Xin = Xw + P[:n]
-print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))\`\`\`
+print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))
+\`\`\`
 
 预期输出（实测）：gather==onehot@E: True；稀疏梯度: 只有 3/6 行被更新；PE 行范数(前3)=[2.828 2.828 2.828] 恒定；q7·q3=4.9544 与 q9·q5=4.9544 完全相等（相对距离同为 4，旋转保持相对几何）；组合嵌入形状 (5,16)，sqrt(16)≈4。
 
@@ -712,7 +715,7 @@ print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_
 
 ### 常见误区
 
-1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
+1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
 
 ### 知识关联
 
@@ -986,7 +989,8 @@ Ew = rng.normal(0, 1, (V, d_model))
 ids5 = rng.integers(0, V, n)
 Xw = Ew[ids5] * np.sqrt(d_model)
 Xin = Xw + P[:n]
-print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))\`\`\`
+print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_model)), 2))
+\`\`\`
 
 预期输出（实测）：gather==onehot@E: True；稀疏梯度: 只有 3/6 行被更新；PE 行范数(前3)=[2.828 2.828 2.828] 恒定；q7·q3=4.9544 与 q9·q5=4.9544 完全相等（相对距离同为 4，旋转保持相对几何）；组合嵌入形状 (5,16)，sqrt(16)≈4。
 
@@ -994,7 +998,7 @@ print("组合嵌入形状:", Xin.shape, "乘 sqrt(d)≈", round(float(np.sqrt(d_
 
 ### 常见误区
 
-1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
+1. **embedding 是全连接层**——它是一次按行索引（gather），没有任何乘法被真正执行，参数量 V×d 且梯度稀疏；\n2. **正弦编码已过时**——它免训练且可外推到更长序列，与可学习编码各有取舍；RoPE 兼顾相对性与长度外推才成为主流；\n3. **自注意力天生知道词序**——注意力对输入置换不变，去掉位置编码，句子就成了一袋词。
 
 ### 知识关联
 
@@ -1843,7 +1847,8 @@ print(f"不缩放 softmax 最大权重={softmax(raw).max():.3f}（趋近 one-hot
 A = softmax(scaled + np.triu(np.full((n, n), -1e9), k=1))
 print("上三角权重全 0:", bool(np.allclose(np.triu(A[0], 1), 0)), "| 每行和=1:", bool(np.allclose(A.sum(-1), 1)))
 out = A @ V
-print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)\`\`\`
+print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)
+\`\`\`
 
 预期输出（实测）：原始 score std=7.74 → 除 sqrt(64)=8 后 std=0.97；不缩放 softmax 最大权重 1.000（塌缩 one-hot），缩放后 0.281（平滑分布）；上三角权重全 0=True、每行和=1=True；形状流 X(1,32,64)→out(1,32,64)，参数 4d²=16384。
 
@@ -1851,7 +1856,7 @@ print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4
 
 ### 常见误区
 
-1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
+1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
 
 ### 知识关联
 
@@ -2084,7 +2089,8 @@ print(f"不缩放 softmax 最大权重={softmax(raw).max():.3f}（趋近 one-hot
 A = softmax(scaled + np.triu(np.full((n, n), -1e9), k=1))
 print("上三角权重全 0:", bool(np.allclose(np.triu(A[0], 1), 0)), "| 每行和=1:", bool(np.allclose(A.sum(-1), 1)))
 out = A @ V
-print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)\`\`\`
+print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)
+\`\`\`
 
 预期输出（实测）：原始 score std=7.74 → 除 sqrt(64)=8 后 std=0.97；不缩放 softmax 最大权重 1.000（塌缩 one-hot），缩放后 0.281（平滑分布）；上三角权重全 0=True、每行和=1=True；形状流 X(1,32,64)→out(1,32,64)，参数 4d²=16384。
 
@@ -2092,7 +2098,7 @@ print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4
 
 ### 常见误区
 
-1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
+1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
 
 ### 知识关联
 
@@ -2308,7 +2314,8 @@ print(f"不缩放 softmax 最大权重={softmax(raw).max():.3f}（趋近 one-hot
 A = softmax(scaled + np.triu(np.full((n, n), -1e9), k=1))
 print("上三角权重全 0:", bool(np.allclose(np.triu(A[0], 1), 0)), "| 每行和=1:", bool(np.allclose(A.sum(-1), 1)))
 out = A @ V
-print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)\`\`\`
+print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)
+\`\`\`
 
 预期输出（实测）：原始 score std=7.74 → 除 sqrt(64)=8 后 std=0.97；不缩放 softmax 最大权重 1.000（塌缩 one-hot），缩放后 0.281（平滑分布）；上三角权重全 0=True、每行和=1=True；形状流 X(1,32,64)→out(1,32,64)，参数 4d²=16384。
 
@@ -2316,7 +2323,7 @@ print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4
 
 ### 常见误区
 
-1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
+1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
 
 ### 知识关联
 
@@ -2557,7 +2564,8 @@ print(f"不缩放 softmax 最大权重={softmax(raw).max():.3f}（趋近 one-hot
 A = softmax(scaled + np.triu(np.full((n, n), -1e9), k=1))
 print("上三角权重全 0:", bool(np.allclose(np.triu(A[0], 1), 0)), "| 每行和=1:", bool(np.allclose(A.sum(-1), 1)))
 out = A @ V
-print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)\`\`\`
+print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4d^2 =", 4 * d * d)
+\`\`\`
 
 预期输出（实测）：原始 score std=7.74 → 除 sqrt(64)=8 后 std=0.97；不缩放 softmax 最大权重 1.000（塌缩 one-hot），缩放后 0.281（平滑分布）；上三角权重全 0=True、每行和=1=True；形状流 X(1,32,64)→out(1,32,64)，参数 4d²=16384。
 
@@ -2565,7 +2573,7 @@ print("形状流: X", X.shape, "-> out", out.shape, "| 参数量 Wq/Wk/Wv/WO = 4
 
 ### 常见误区
 
-1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
+1. **Q/K/V 是三种不同数据**——它们来自同一输入的三次线性投影，语义分工（查什么/被检索/被取用）由训练学出；\n2. **sqrt(d_k) 是为了防过拟合**——它是纯数值稳定性：控制点积方差使 softmax 梯度不消失；\n3. **掩码能省计算**——因果掩码不省 FLOPs（照样算满 n² 打分），只是把未来权重置零。
 
 ### 知识关联
 
@@ -3695,7 +3703,8 @@ print(f"参数量 4d^2 = {4*d*d:,}（与头数无关）")
 n_ctx = 4096
 for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
     mb = n_ctx * kv * dk * 2 * 2 / 1024**2      # K+V 两份, fp16
-    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")\`\`\`
+    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")
+\`\`\`
 
 预期输出（实测）：MHA/GQA-4/MQA 输出形状同为 (2,6,512)；参数量 4d²=1,048,576 与头数无关；n=4096、fp16 下每层 KV Cache：MHA≈8 MB、GQA-4≈4 MB、MQA≈1 MB。
 
@@ -3703,7 +3712,7 @@ for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
 
 ### 常见误区
 
-1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
+1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
 
 ### 知识关联
 
@@ -3932,7 +3941,8 @@ print(f"参数量 4d^2 = {4*d*d:,}（与头数无关）")
 n_ctx = 4096
 for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
     mb = n_ctx * kv * dk * 2 * 2 / 1024**2      # K+V 两份, fp16
-    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")\`\`\`
+    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")
+\`\`\`
 
 预期输出（实测）：MHA/GQA-4/MQA 输出形状同为 (2,6,512)；参数量 4d²=1,048,576 与头数无关；n=4096、fp16 下每层 KV Cache：MHA≈8 MB、GQA-4≈4 MB、MQA≈1 MB。
 
@@ -3940,7 +3950,7 @@ for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
 
 ### 常见误区
 
-1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
+1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
 
 ### 知识关联
 
@@ -4133,7 +4143,8 @@ print(f"参数量 4d^2 = {4*d*d:,}（与头数无关）")
 n_ctx = 4096
 for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
     mb = n_ctx * kv * dk * 2 * 2 / 1024**2      # K+V 两份, fp16
-    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")\`\`\`
+    print(f"{name}: KV Cache ≈ {mb:.0f} MB/层 (n={n_ctx}, fp16)")
+\`\`\`
 
 预期输出（实测）：MHA/GQA-4/MQA 输出形状同为 (2,6,512)；参数量 4d²=1,048,576 与头数无关；n=4096、fp16 下每层 KV Cache：MHA≈8 MB、GQA-4≈4 MB、MQA≈1 MB。
 
@@ -4141,7 +4152,7 @@ for name, kv in (("MHA", 8), ("GQA-4", 4), ("MQA", 1)):
 
 ### 常见误区
 
-1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
+1. **头越多参数越多**——四投影各 (d,d) 共 4d²，头数只决定怎么分组看，参数量不变；\n2. **多头=多层注意力**——是同一层内部的分组并行，一次前向同时算完；\n3. **GQA 只是省显存别无代价**——K/V 表达力下降，任务上通常近乎无损但不是严格零损（消融可见）。
 
 ### 知识关联
 
@@ -4981,7 +4992,8 @@ print("LN 后行均值≈0:", bool(np.allclose(Y.mean(-1), 0, atol=1e-7)),
 x = X[0]
 for i in range(24):                            # Pre-LN 24 层堆叠
     x = x + np.tanh(ln(x) @ rng.normal(0, 0.12, (d, d)))
-print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")\`\`\`
+print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")
+\`\`\`
 
 预期输出（实测）：无残差 30 层梯度范数 4.63e-01 vs 有残差 1.22e+02（约 260 倍差距）；LN 后行均值≈0、行方差≈1（allclose=True）；Pre-LN 24 层残差流范数 57.0 平稳增长，需 Final Norm 收口。
 
@@ -4989,7 +5001,7 @@ print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，�
 
 ### 常见误区
 
-1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
+1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
 
 ### 知识关联
 
@@ -5193,7 +5205,8 @@ print("LN 后行均值≈0:", bool(np.allclose(Y.mean(-1), 0, atol=1e-7)),
 x = X[0]
 for i in range(24):                            # Pre-LN 24 层堆叠
     x = x + np.tanh(ln(x) @ rng.normal(0, 0.12, (d, d)))
-print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")\`\`\`
+print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")
+\`\`\`
 
 预期输出（实测）：无残差 30 层梯度范数 4.63e-01 vs 有残差 1.22e+02（约 260 倍差距）；LN 后行均值≈0、行方差≈1（allclose=True）；Pre-LN 24 层残差流范数 57.0 平稳增长，需 Final Norm 收口。
 
@@ -5201,7 +5214,7 @@ print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，�
 
 ### 常见误区
 
-1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
+1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
 
 ### 知识关联
 
@@ -5637,7 +5650,8 @@ print("LN 后行均值≈0:", bool(np.allclose(Y.mean(-1), 0, atol=1e-7)),
 x = X[0]
 for i in range(24):                            # Pre-LN 24 层堆叠
     x = x + np.tanh(ln(x) @ rng.normal(0, 0.12, (d, d)))
-print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")\`\`\`
+print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，需 Final Norm 收口）")
+\`\`\`
 
 预期输出（实测）：无残差 30 层梯度范数 4.63e-01 vs 有残差 1.22e+02（约 260 倍差距）；LN 后行均值≈0、行方差≈1（allclose=True）；Pre-LN 24 层残差流范数 57.0 平稳增长，需 Final Norm 收口。
 
@@ -5645,7 +5659,7 @@ print(f"Pre-LN 24 层残差流范数 {np.linalg.norm(x):.1f}（平稳增长，�
 
 ### 常见误区
 
-1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
+1. **残差让网络变深所以更强**——核心是恒等支路让「学恒等」零成本、梯度直通，深度只是收益之一；\n2. **LayerNorm 和 BatchNorm 可互换**——统计切片维度不同（特征维 vs batch 维），变长序列与小 batch 下 BatchNorm 失效；\n3. **Pre-LN 表达力一定更强**——Post-LN 在浅层（原始 Transformer）同样能训好，Pre-LN 的优势是深层稳定性。
 
 ### 知识关联
 
@@ -6472,7 +6486,8 @@ d_ff_s = 8 * d // 3                              # SwiGLU 等参缩放
 W1s = rng.normal(0, 0.02, (d, d_ff_s)); W3s = rng.normal(0, 0.02, (d, d_ff_s))
 W2s = rng.normal(0, 0.02, (d_ff_s, d))
 y = (silu(x @ W1s) * (x @ W3s)) @ W2s
-print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-FFN {2*d*dff:,}")\`\`\`
+print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-FFN {2*d*dff:,}")
+\`\`\`
 
 预期输出（实测）：ReLU/GELU-FFN 均 x(2,8,512)→y(2,8,512)；参数 attn 1,048,576 + ffn 2,097,152，FFN 占 67%；SwiGLU d_ff=1365≈8d/3，参数 2,096,640 ≈ 基线 2,097,152。
 
@@ -6480,7 +6495,7 @@ print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-
 
 ### 常见误区
 
-1. **FFN 只是普通 MLP 凑数**——它是逐 token 独立的知识变换，参数占比最大，剪 FFN 对能力伤害最重；\\n2. **升维 4 倍是拍脑袋**——参数预算与表达力的工程折中（d_ff=4d 时 FFN 占 Block 2/3）；\\n3. **SwiGLU 涨点来自更多参数**——同参数预算下对比仍稳定更优，收益来自门控这条乘法通路。
+1. **FFN 只是普通 MLP 凑数**——它是逐 token 独立的知识变换，参数占比最大，剪 FFN 对能力伤害最重；\n2. **升维 4 倍是拍脑袋**——参数预算与表达力的工程折中（d_ff=4d 时 FFN 占 Block 2/3）；\n3. **SwiGLU 涨点来自更多参数**——同参数预算下对比仍稳定更优，收益来自门控这条乘法通路。
 
 ### 知识关联
 
@@ -6844,7 +6859,8 @@ d_ff_s = 8 * d // 3                              # SwiGLU 等参缩放
 W1s = rng.normal(0, 0.02, (d, d_ff_s)); W3s = rng.normal(0, 0.02, (d, d_ff_s))
 W2s = rng.normal(0, 0.02, (d_ff_s, d))
 y = (silu(x @ W1s) * (x @ W3s)) @ W2s
-print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-FFN {2*d*dff:,}")\`\`\`
+print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-FFN {2*d*dff:,}")
+\`\`\`
 
 预期输出（实测）：ReLU/GELU-FFN 均 x(2,8,512)→y(2,8,512)；参数 attn 1,048,576 + ffn 2,097,152，FFN 占 67%；SwiGLU d_ff=1365≈8d/3，参数 2,096,640 ≈ 基线 2,097,152。
 
@@ -6852,7 +6868,7 @@ print(f"SwiGLU: d_ff={d_ff_s}≈8d/3, 参数 {2*d*d_ff_s + d_ff_s*d:,} ≈ ReLU-
 
 ### 常见误区
 
-1. **FFN 只是普通 MLP 凑数**——它是逐 token 独立的知识变换，参数占比最大，剪 FFN 对能力伤害最重；\\n2. **升维 4 倍是拍脑袋**——参数预算与表达力的工程折中（d_ff=4d 时 FFN 占 Block 2/3）；\\n3. **SwiGLU 涨点来自更多参数**——同参数预算下对比仍稳定更优，收益来自门控这条乘法通路。
+1. **FFN 只是普通 MLP 凑数**——它是逐 token 独立的知识变换，参数占比最大，剪 FFN 对能力伤害最重；\n2. **升维 4 倍是拍脑袋**——参数预算与表达力的工程折中（d_ff=4d 时 FFN 占 Block 2/3）；\n3. **SwiGLU 涨点来自更多参数**——同参数预算下对比仍稳定更优，收益来自门控这条乘法通路。
 
 ### 知识关联
 

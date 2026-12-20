@@ -15,9 +15,11 @@ import type {
 import { runSql } from './sqlRunner';
 import { judgePython } from './pyodideRunner';
 import { RETAIL_DATASET } from './datasets';
+import { BIZ_DATASET, getBizPythonSetup } from './bizData';
 
 export const SQL_DATASETS: Record<string, typeof RETAIL_DATASET> = {
   retail: RETAIL_DATASET,
+  biz: BIZ_DATASET,
 };
 
 function normalizeText(s: string, caseSensitive = false, ignoreWs = true): string {
@@ -110,7 +112,8 @@ export function judgeFill(ex: FillExercise, answers: string[]): JudgeResult {
 export async function judgeCode(ex: CodeExercise, code: string): Promise<JudgeResult> {
   if (!code.trim()) return { correct: false, score: 0, details: [], message: '请先编写代码' };
   try {
-    const res = await judgePython(code, ex.tests, { setupCode: ex.setupCode });
+    const setupCode = ex.setupCode ?? (ex.setupDataset === 'biz' ? getBizPythonSetup() : undefined);
+    const res = await judgePython(code, ex.tests, { setupCode });
     if (res.error && res.details.length === 0) {
       return {
         correct: false,

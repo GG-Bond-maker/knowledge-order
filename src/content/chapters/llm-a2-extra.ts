@@ -1580,7 +1580,8 @@ print(f"前 5 步 v≈{v:.1e}，此时一个 g=1 的大梯度到来：Adam 步�
 d_model, ws = 512, 4000
 tlr = lambda s: d_model**-0.5 * min(s**-0.5, s*ws**-1.5)
 for s in (100, 4000, 40000):
-    print(f"Transformer step={s}: lr={tlr(s):.6f}")\`\`\`
+    print(f"Transformer step={s}: lr={tlr(s):.6f}")
+\`\`\`
 
 预期输出（实测）：调度取值：step=2500 时 cosine 2.82e-4 / linear 2.55e-4 / invsqrt 1.90e-4；step=10000 时 cosine 与 linear 均到 min_lr=3e-5，invsqrt 仍 9.49e-5；Adam 风险：前 5 步 v≈3.5e-6 时一个大梯度到来，步长 lr/√v=0.16（参数一步被推出 0.1 量级）→ 必须 warmup；Transformer 调度峰值出现在 step=4000（lr≈7e-4）。
 
@@ -1588,7 +1589,7 @@ for s in (100, 4000, 40000):
 
 ### 常见误区
 
-1. **『学习率恒定最简单最好』**——恒定 lr 在接近最优点时震荡，损失降不下去；\\n2. **『warmup 只是小技巧』**——它直接源于 Adam 分母 √v 在初期的不稳定估计，不 warmup 大模型常在前几千步直接 NaN；\\n3. **『衰减曲线形状决定性最强』**——峰值 lr 与 batch size 的匹配比形状更重要，形状间差距通常很小。
+1. **『学习率恒定最简单最好』**——恒定 lr 在接近最优点时震荡，损失降不下去；\n2. **『warmup 只是小技巧』**——它直接源于 Adam 分母 √v 在初期的不稳定估计，不 warmup 大模型常在前几千步直接 NaN；\n3. **『衰减曲线形状决定性最强』**——峰值 lr 与 batch size 的匹配比形状更重要，形状间差距通常很小。
 
 ### 知识关联
 

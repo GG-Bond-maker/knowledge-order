@@ -177,7 +177,8 @@ for s in spans:
 price_in, price_out = 0.002/1000, 0.006/1000     # 示例价 $/tok
 tin, tout = 1200+1500, 60+40
 print(f"单任务成本 \${tin*price_in + tout*price_out:.5f}（in {tin} / out {tout} tok）")
-print("MCP 三原语: Tools(模型调用) / Resources(应用加载) / Prompts(用户选用)")\`\`\`
+print("MCP 三原语: Tools(模型调用) / Resources(应用加载) / Prompts(用户选用)")
+\`\`\`
 
 预期输出（实测）：M×N → M+N：M=3,N=5 时 15→8 份；M=10,N=20 时 200→30 份；trace 树：agent.run 4200 ms 下挂 2 次 LLM 调用与 1 次工具调用（各带 token/参数属性）；单任务成本 $0.006（in 2700 / out 100 tok，示例价）。
 
@@ -185,7 +186,7 @@ print("MCP 三原语: Tools(模型调用) / Resources(应用加载) / Prompts(�
 
 ### 常见误区
 
-1. **『MCP 只是又一个 Function Calling』**——它是协议：三原语（Tools/Resources/Prompts）+ 标准传输，一次接入生态互通；\\n2. **『框架越全越好』**——抽象层越厚，底层提示越失控，Anthropic 建议先不用框架；\\n3. **『日志=可观测性』**——必须是结构化 trace（父子 span、属性、耗时、token），才能自动聚合出成功率/P95/成本看板。
+1. **『MCP 只是又一个 Function Calling』**——它是协议：三原语（Tools/Resources/Prompts）+ 标准传输，一次接入生态互通；\n2. **『框架越全越好』**——抽象层越厚，底层提示越失控，Anthropic 建议先不用框架；\n3. **『日志=可观测性』**——必须是结构化 trace（父子 span、属性、耗时、token），才能自动聚合出成功率/P95/成本看板。
 
 ### 知识关联
 

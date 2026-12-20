@@ -11,6 +11,7 @@ import { SpacedReviewPage } from './pages/SpacedReviewPage';
 import { PlanPage } from './pages/PlanPage';
 import { AdminPage } from './pages/AdminPage';
 import { LearningMapPage } from './pages/LearningMapPage';
+import { KnowledgePage } from './pages/KnowledgePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { GuppyProjectPage } from './pages/GuppyProjectPage';
 
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/stats" element={<StatsPage />} />
         <Route path="/learning-map" element={<LearningMapPage />} />
         <Route path="/learning-map/:domain" element={<LearningMapPage />} />
+        <Route path="/knowledge" element={<KnowledgePage />} />
         <Route path="/project/guppylm" element={<GuppyProjectPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />

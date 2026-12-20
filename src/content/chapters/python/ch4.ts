@@ -86,6 +86,12 @@ with open("a.txt", encoding="utf-8") as f:
 # UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd6 in position 0
 \`\`\`
 
+## 交互：换一本字典，字节还是那些字节
+
+切换写入/读取编码，看同样的字节如何变成正常中文、乱码或解码失败；下半部分再走一遍 \`with\` 在异常时的关闭流程。
+
+<PyFileEncodingDemo />
+
 ## 路径处理：用 pathlib
 
 \`\`\`python
@@ -177,7 +183,8 @@ for row in ({"amount": 3}, {"id": 1, "amount": -5}, {"id": 2, "amount": 9}):
     except SchemaError as e:
         print("结构错误(整行拒绝):", e)
     except ValueRangeError as e:
-        print("数值错误(标记修复):", e)\`\`\`
+        print("数值错误(标记修复):", e)
+\`\`\`
 
 预期输出（实测）：读回: ['订单,金额', 'A-1,99.5']；用错编码: UnicodeDecodeError；CSV 读回: [{'id': '1', 'note': '含,逗号和"引号"'}]（引号逗号都保住了）；JSON 读回: 杭州 7；安全取值: 默认；分级处置: 结构错误(整行拒绝) 缺 id 字段 / 数值错误(标记修复) 金额为负 / OK {'id': 2, 'amount': 9}
 
@@ -185,7 +192,7 @@ for row in ({"amount": 3}, {"id": 1, "amount": -5}, {"id": 2, "amount": 9}):
 
 ### 常见误区
 
-1. **with 只是为了省一行 close**——它保证异常路径也关闭，这是文件安全的核心而非语法糖；\\n2. **CSV 用 split(',') 拆就行**——引号内的逗号、换行、转义全会被拆错，csv 模块处理 RFC 4180 全部边界；\\n3. **except Exception 一把抓最省事**——它把该崩的 bug 也吞了，分级捕获+异常链（raise ... from e）才可运维。
+1. **with 只是为了省一行 close**——它保证异常路径也关闭，这是文件安全的核心而非语法糖；\n2. **CSV 用 split(',') 拆就行**——引号内的逗号、换行、转义全会被拆错，csv 模块处理 RFC 4180 全部边界；\n3. **except Exception 一把抓最省事**——它把该崩的 bug 也吞了，分级捕获+异常链（raise ... from e）才可运维。
 
 ### 知识关联
 
@@ -312,6 +319,12 @@ finally:
 \`\`\`
 
 四段职责一句话：**try 放危险、except 接得住、else 放成功、finally 管清理**。
+
+## 交互：异常沿栈上抛时，四段谁先谁后
+
+选一种情形逐步执行，观察调用栈怎么退、\`else\` 什么时候被跳过、\`finally\` 为什么总会执行。
+
+<PyExceptionFlowDemo />
 
 ## 原理详解：两个工程大坑
 

@@ -159,6 +159,9 @@ for g, nv in [("趋势",1), ("比较",4), ("构成",4), ("关系",2), ("分布",
 ### 核心图解与交互演示
 
 <Diagram type="charttype" />
+
+
+<MisleadingChartDemo />
 `,
         tips: [{
           kind: "interview",

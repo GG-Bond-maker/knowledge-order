@@ -6,7 +6,18 @@
  */
 
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import type { AppState, CourseId, DailyStat, Exercise, LessonProgress, Note, StudyPlan } from '../types';
+import type {
+  AppState,
+  CourseId,
+  DailyStat,
+  Exercise,
+  KnowledgeEntry,
+  KnowledgeSource,
+  LessonProgress,
+  Note,
+  StudyPlan,
+} from '../types';
+import { entryFromNote } from '../knowledge/model';
 import { scheduleFirst, scheduleNext } from './reviewScheduler';
 
 const STATE_VERSION = 2;
@@ -35,6 +46,7 @@ function emptyState(): AppState {
     daily: {},
     lessons: {},
     notes: {},
+    knowledge: {},
     plan: defaultPlan(),
     streakDays: 0,
     longestStreak: 0,
@@ -57,7 +69,13 @@ function loadState(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed && parsed.version === STATE_VERSION) {
-        return { ...emptyState(), ...parsed, notes: parsed.notes ?? {}, plan: { ...defaultPlan(), ...(parsed.plan ?? {}) } };
+        return {
+          ...emptyState(),
+          ...parsed,
+          notes: parsed.notes ?? {},
+          knowledge: parsed.knowledge ?? {},
+          plan: { ...defaultPlan(), ...(parsed.plan ?? {}) },
+        };
       }
     }
 
@@ -66,7 +84,13 @@ function loadState(): AppState {
     if (legacyV2) {
       const old = JSON.parse(legacyV2) as AppState;
       if (old && old.version === STATE_VERSION) {
-        const migrated = { ...emptyState(), ...old, notes: old.notes ?? {}, plan: { ...defaultPlan(), ...(old.plan ?? {}) } };
+        const migrated = {
+          ...emptyState(),
+          ...old,
+          notes: old.notes ?? {},
+          knowledge: old.knowledge ?? {},
+          plan: { ...defaultPlan(), ...(old.plan ?? {}) },
+        };
         // 写入新键并清理旧键，避免下次重复迁移
         localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
         localStorage.removeItem(LEGACY_KEYS.v2);
@@ -258,7 +282,7 @@ export function markChapterLessonsRead(courseId: CourseId, chapterId: string, le
 }
 
 export function resetProgress(): void {
-  commit({ ...emptyState(), plan: state.plan });
+  commit({ ...emptyState(), plan: state.plan, knowledge: state.knowledge });
 }
 
 export function exportState(): string {
@@ -272,6 +296,7 @@ export function importState(json: string): void {
     ...emptyState(),
     ...parsed,
     notes: parsed.notes ?? {},
+    knowledge: parsed.knowledge ?? {},
     plan: { ...defaultPlan(), ...(parsed.plan ?? {}) },
     version: STATE_VERSION,
   });
@@ -316,6 +341,86 @@ export function getNoteFor(targetType: Note['targetType'], targetId: string): No
   return Object.values(state.notes).find((n) => n.targetType === targetType && n.targetId === targetId);
 }
 
+/* ─────────────────── 知识库 ─────────────────── */
+
+export interface CreateKnowledgeEntryArgs {
+  title: string;
+  content: string;
+  tags?: string[];
+  links?: string[];
+  source?: KnowledgeSource;
+}
+
+export function createKnowledgeEntry(args: CreateKnowledgeEntryArgs): string {
+  const now = Date.now();
+  const id = `kb_${now}_${Math.random().toString(36).slice(2, 7)}`;
+  const entry: KnowledgeEntry = {
+    id,
+    title: args.title.trim() || '未命名条目',
+    content: args.content.trim(),
+    tags: args.tags ?? [],
+    links: args.links ?? [],
+    source: args.source,
+    createdAt: now,
+    updatedAt: now,
+  };
+  commit({ ...state, knowledge: { ...state.knowledge, [id]: entry } });
+  return id;
+}
+
+export function updateKnowledgeEntry(
+  id: string,
+  patch: Partial<Pick<KnowledgeEntry, 'title' | 'content' | 'tags' | 'links'>>,
+): void {
+  const prev = state.knowledge[id];
+  if (!prev) return;
+  const next: KnowledgeEntry = {
+    ...prev,
+    ...patch,
+    title: patch.title !== undefined ? patch.title.trim() || '未命名条目' : prev.title,
+    content: patch.content !== undefined ? patch.content.trim() : prev.content,
+    links: (patch.links ?? prev.links).filter((link) => link !== id),
+    updatedAt: Date.now(),
+  };
+  commit({ ...state, knowledge: { ...state.knowledge, [id]: next } });
+}
+
+export function deleteKnowledgeEntry(id: string): void {
+  const next = { ...state.knowledge };
+  delete next[id];
+  for (const [entryId, entry] of Object.entries(next)) {
+    if (entry.links.includes(id)) {
+      next[entryId] = { ...entry, links: entry.links.filter((link) => link !== id), updatedAt: Date.now() };
+    }
+  }
+  commit({ ...state, knowledge: next });
+}
+
+export function knowledgeEntryForNote(noteId: string): KnowledgeEntry | undefined {
+  return Object.values(state.knowledge).find((entry) => entry.originNoteId === noteId);
+}
+
+export function createKnowledgeFromNote(note: Note): string | undefined {
+  const existing = knowledgeEntryForNote(note.id);
+  if (existing) return existing.id;
+  const entry = entryFromNote(note);
+  commit({ ...state, knowledge: { ...state.knowledge, [entry.id]: entry } });
+  return entry.id;
+}
+
+export function importNotesToKnowledge(): number {
+  const next = { ...state.knowledge };
+  let added = 0;
+  for (const note of Object.values(state.notes)) {
+    if (Object.values(next).some((entry) => entry.originNoteId === note.id)) continue;
+    const entry = entryFromNote(note);
+    next[entry.id] = entry;
+    added += 1;
+  }
+  if (added) commit({ ...state, knowledge: next });
+  return added;
+}
+
 /* ─────────────────── 学习计划 ─────────────────── */
 
 export function updatePlan(patch: Partial<StudyPlan>): void {
@@ -335,7 +440,11 @@ export function isSolved(exerciseId: string): boolean {
   return Boolean(state.mastery[exerciseId]?.lastCorrect);
 }
 
-export function chapterProgress(chapter: { exercises: { id: string }[] }): { done: number; total: number; ratio: number } {
+export function chapterProgress(chapter: { exercises: { id: string }[] }): {
+  done: number;
+  total: number;
+  ratio: number;
+} {
   const total = chapter.exercises.length;
   const done = chapter.exercises.filter((e) => isSolved(e.id)).length;
   return { done, total, ratio: total ? done / total : 0 };

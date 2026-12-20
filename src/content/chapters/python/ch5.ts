@@ -74,6 +74,12 @@ total = sum(x * x for x in range(1_000_000))
 | 普通 for + append | 约 1.5~2x | 每次查找 append 方法 |
 | 生成器表达式 + sum | 内存最优 | 不建中间列表 |
 
+## 交互：方括号与圆括号，差的是内存曲线
+
+切到生成器表达式，逐次 \`next\`：只在需要时处理一个元素；再点「sum(g) 一次消费」，看它如何不建中间列表就完成聚合。
+
+<PyLazyDemo />
+
 ## 常用聚合与变换函数
 
 \`\`\`python
@@ -155,7 +161,8 @@ def fib(n):
 print("fib(120) =", int(fib(120)), f"（位数 {len(str(int(fib(120))))}，装饰器下瞬时完成）")
 print(reduce(operator.add, [1, 2, 3, 4], 0))
 pow2 = partial(operator.pow, 2)
-print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
+print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))
+\`\`\`
 
 预期输出（实测）：[9, 16, 25, 81, 36]；{3: 9, 1: 1, ...}（字典推导去重保后）；{0, 1, 2}；生成器 3 1 15；Counter.most_common(2)=[('apple', 3), ('pear', 2)]；defaultdict 分组 {5: [apple×3], 4: [pear×2], 3: [fig]}；deque(maxlen=3) 后 [2, 3, 4]；未排序 groupby 只剩 {'a': [4], 'b': [3]}（前两组被吞！）而先 sorted 得 {'a': [1,2,4], 'b': [3]}；fib(120)=5358...840（25 位，装饰器下瞬时）；reduce=10；partial 1024；itemgetter 排序 [(1,'a'),(2,'b')]
 
@@ -163,7 +170,7 @@ print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
 
 ### 常见误区
 
-1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
+1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
 
 ### 知识关联
 
@@ -388,7 +395,8 @@ def fib(n):
 print("fib(120) =", int(fib(120)), f"（位数 {len(str(int(fib(120))))}，装饰器下瞬时完成）")
 print(reduce(operator.add, [1, 2, 3, 4], 0))
 pow2 = partial(operator.pow, 2)
-print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
+print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))
+\`\`\`
 
 预期输出（实测）：[9, 16, 25, 81, 36]；{3: 9, 1: 1, ...}（字典推导去重保后）；{0, 1, 2}；生成器 3 1 15；Counter.most_common(2)=[('apple', 3), ('pear', 2)]；defaultdict 分组 {5: [apple×3], 4: [pear×2], 3: [fig]}；deque(maxlen=3) 后 [2, 3, 4]；未排序 groupby 只剩 {'a': [4], 'b': [3]}（前两组被吞！）而先 sorted 得 {'a': [1,2,4], 'b': [3]}；fib(120)=5358...840（25 位，装饰器下瞬时）；reduce=10；partial 1024；itemgetter 排序 [(1,'a'),(2,'b')]
 
@@ -396,7 +404,7 @@ print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
 
 ### 常见误区
 
-1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
+1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
 
 ### 知识关联
 
@@ -619,7 +627,8 @@ def fib(n):
 print("fib(120) =", int(fib(120)), f"（位数 {len(str(int(fib(120))))}，装饰器下瞬时完成）")
 print(reduce(operator.add, [1, 2, 3, 4], 0))
 pow2 = partial(operator.pow, 2)
-print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
+print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))
+\`\`\`
 
 预期输出（实测）：[9, 16, 25, 81, 36]；{3: 9, 1: 1, ...}（字典推导去重保后）；{0, 1, 2}；生成器 3 1 15；Counter.most_common(2)=[('apple', 3), ('pear', 2)]；defaultdict 分组 {5: [apple×3], 4: [pear×2], 3: [fig]}；deque(maxlen=3) 后 [2, 3, 4]；未排序 groupby 只剩 {'a': [4], 'b': [3]}（前两组被吞！）而先 sorted 得 {'a': [1,2,4], 'b': [3]}；fib(120)=5358...840（25 位，装饰器下瞬时）；reduce=10；partial 1024；itemgetter 排序 [(1,'a'),(2,'b')]
 
@@ -627,7 +636,7 @@ print(pow2(10), sorted([(2, "b"), (1, "a")], key=operator.itemgetter(0)))\`\`\`
 
 ### 常见误区
 
-1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
+1. **推导式只是更短的 for**——它是独立作用域的表达式，循环变量不泄漏，且构造专用字节码更快；\n2. **defaultdict 访问不存在的键会报错**——它自动创建默认值并写入（这正是它和 dict.get 的区别，也常制造脏数据）；\n3. **import 只是找文件**——它是 sys.modules 缓存查询 + 搜索路径查找 + 执行模块顶层代码三步，循环导入卡在第三步。
 
 ### 知识关联
 

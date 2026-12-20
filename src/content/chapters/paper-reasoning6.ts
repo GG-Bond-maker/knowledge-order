@@ -306,7 +306,8 @@ s1, s2 = read_sum(X), read_sum(X[perm])
 r1, r2 = read_rnn(X), read_rnn(X[perm])
 print("sum 读出 置换不变:", bool(np.allclose(s1, s2)))
 print("RNN 读出顺序敏感: 距离 = %.3f" % np.linalg.norm(r1 - r2))
-print("Write 输出(降序):", np.round(np.sort(X.sum(1))[::-1], 2))\`\`\`
+print("Write 输出(降序):", np.round(np.sort(X.sum(1))[::-1], 2))
+\`\`\`
 
 预期输出（实测）：实测：sum 读出置换前后 allclose=True（完全不变）；RNN 读出距离 0.651（>0，顺序敏感）；Write 阶段输出降序 [1.67, 0.84, 0.67, -0.59, -2.37]——同一模型内「输入消序、输出保序」并存。
 

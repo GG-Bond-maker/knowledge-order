@@ -979,7 +979,8 @@ print("加均衡后负载:", np.round(load1, 2), "| 变异系数:", round(load1.
 # ---- 3. all-to-all 通信量 ----
 d_model, tokens = 4096, 4096
 bytes_sent = 2 * tokens * d_model * 2            # 每层两次 all-to-all（bf16）
-print(f"每层 all-to-all ≈ {bytes_sent/2**20:.0f} MiB → 60 层每步 ≈ {60*bytes_sent/2**30:.1f} GiB")\`\`\`
+print(f"每层 all-to-all ≈ {bytes_sent/2**20:.0f} MiB → 60 层每步 ≈ {60*bytes_sent/2**30:.1f} GiB")
+\`\`\`
 
 预期输出（实测）：fp16 下 logit 7e4 溢出为 inf（router 必须 fp32）；无均衡负载变异系数 0.43（最热专家占 23%），模拟均衡后降至 0.25；all-to-all 每层 64 MiB → 60 层每步 ≈ 3.8 GiB。
 
@@ -987,7 +988,7 @@ print(f"每层 all-to-all ≈ {bytes_sent/2**20:.0f} MiB → 60 层每步 ≈ {6
 
 ### 常见误区
 
-1. **『MoE 省显存』**——省的是每 token FLOPs，全部专家权重仍须常驻显存；\\n2. **『专家越多越强』**——64 之后收益递减，通信与显存成本继续上升；\\n3. **『辅助损失权重越大越均衡』**——过强会干扰主损失，路由退化成近似均匀，失去稀疏意义。
+1. **『MoE 省显存』**——省的是每 token FLOPs，全部专家权重仍须常驻显存；\n2. **『专家越多越强』**——64 之后收益递减，通信与显存成本继续上升；\n3. **『辅助损失权重越大越均衡』**——过强会干扰主损失，路由退化成近似均匀，失去稀疏意义。
 
 ### 知识关联
 

@@ -252,7 +252,8 @@ for name, dims in CASES.items():
 n_month = 5000
 saas = n_month * 0.15 * 12                          # SaaS 按任务计费
 self_host = 300 * 12                                # 自托管按服务器计费
-print(f"年成本: SaaS {saas:.0f} 元 vs 自托管 {self_host} 元 -> 高频选自托管")\`\`\`
+print(f"年成本: SaaS {saas:.0f} 元 vs 自托管 {self_host} 元 -> 高频选自托管")
+\`\`\`
 
 预期输出（实测）：实测：「表单→Notion→Slack」复杂度总分 2 → 平台；「订单拆分+库存检查」总分 8 → 代码；「每天 9 点日报」总分 2 → 平台；月 5000 任务时 SaaS 年费 9000 元 vs 自托管 3600 元——高频场景自托管更省。
 
@@ -1147,7 +1148,8 @@ cb = CircuitBreaker(threshold=3)
 for i in range(5):
     print(f"请求{i+1}:", cb.call(fail_service, lambda: "降级到规则引擎"))
 print("熔断器状态:", "已打开(停止调用故障服务)" if cb.opened else "未打开")
-print("PII 脱敏:", mask_pii("联系 张三 13812345678 或 zhang@x.com，证件 11010119900307891X"))\`\`\`
+print("PII 脱敏:", mask_pii("联系 张三 13812345678 或 zhang@x.com，证件 11010119900307891X"))
+\`\`\`
 
 预期输出（实测）：实测：AI 服务连续超时 3 次后熔断器打开（已打开状态确认），第 4、5 个请求直接走「降级到规则引擎」不再等待超时——避免每个请求都等超时的雪崩；样例文本的手机号/身份证/邮箱全部被掩码替换（身份证先于手机号处理，防止号段重叠误匹配）——送模型与写日志前都要过这一关。
 

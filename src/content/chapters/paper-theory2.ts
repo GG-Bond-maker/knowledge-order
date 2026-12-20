@@ -323,7 +323,8 @@ def kl_stdnormal(mu, s):                       # KL(N(mu,s^2) || N(0,1)) — Hin
     return -np.log(s) + (mu**2 + s**2 - 1) / 2
 for s in (0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0):
     mc = np.mean([((w*xs - ys)**2).sum() for w in 2.0 + s*rng.normal(size=400)])
-    print(f"sigma={s:4.2f}: L_data={mc:7.2f}  KL={kl_stdnormal(2.0, s):5.2f}  总计={mc+kl_stdnormal(2.0, s):7.2f}")\`\`\`
+    print(f"sigma={s:4.2f}: L_data={mc:7.2f}  KL={kl_stdnormal(2.0, s):5.2f}  总计={mc+kl_stdnormal(2.0, s):7.2f}")
+\`\`\`
 
 预期输出（实测）：实测：σ=0.05→4.97、0.10→4.41、0.15→4.21（最小）、0.20→4.35、0.30→4.71、0.50→7.13、1.00→19.93——总成本在 σ≈0.15 取得内部最优：精确到 0.05 时 KL 惩罚吃掉收益，模糊到 1.0 时采样噪声毁掉拟合。
 

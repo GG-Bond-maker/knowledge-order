@@ -106,14 +106,8 @@ export function AppLayout() {
   const dueCount = useMemo(() => dueExerciseIds(state.mastery).length, [state.mastery]);
   const stats = useMemo(() => siteStats(), [courses, status]);
 
-  const solvedCount = useMemo(
-    () => Object.values(state.mastery).filter((m) => m.lastCorrect).length,
-    [state.mastery],
-  );
-  const bookmarks = useMemo(
-    () => Object.values(state.mastery).filter((m) => m.bookmarked).length,
-    [state.mastery],
-  );
+  const solvedCount = useMemo(() => Object.values(state.mastery).filter((m) => m.lastCorrect).length, [state.mastery]);
+  const bookmarks = useMemo(() => Object.values(state.mastery).filter((m) => m.bookmarked).length, [state.mastery]);
   const wrongCount = useMemo(
     () => Object.values(state.mastery).filter((m) => m.everWrong && !m.lastCorrect).length,
     [state.mastery],
@@ -132,10 +126,7 @@ export function AppLayout() {
 
         <nav className="sidebar-nav">
           <div className="sidebar-section-title">学习</div>
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) => `nav-item nav-dashboard ${isActive ? 'active' : ''}`}
-          >
+          <NavLink to="/dashboard" className={({ isActive }) => `nav-item nav-dashboard ${isActive ? 'active' : ''}`}>
             <span className="emoji">🖥️</span>
             <span>首页大屏</span>
             <span className="nav-tag-live">LIVE</span>
@@ -144,13 +135,17 @@ export function AppLayout() {
             <span className="emoji">🏠</span>
             <span>课程主页</span>
           </NavLink>
+          <NavLink to="/knowledge" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <span className="emoji">📚</span>
+            <span>知识库</span>
+            <span className="progress-mini">{Object.keys(state.knowledge).length}</span>
+          </NavLink>
           {/* 各学科：一级导航，下挂该学科的全部课程（通用渲染，新增学科无需改代码） */}
           {domainGroups.map(({ domain, courses: groupCourses }) => {
             // 本组是否处于活跃状态：课程页 / 练习页 / 该学科的学习地图
             const active =
               groupCourses.some(
-                (c) =>
-                  location.pathname.includes(`/course/${c.id}`) || location.pathname.includes(`/practice/${c.id}`),
+                (c) => location.pathname.includes(`/course/${c.id}`) || location.pathname.includes(`/practice/${c.id}`),
               ) ||
               // 该学科有学习地图时，访问对应路线图也视为活跃（展开该组）
               location.pathname === `/learning-map/${domain.id}`;
@@ -186,7 +181,14 @@ export function AppLayout() {
                 pathname={location.pathname}
                 defaultOpen={active}
                 // 数据挖掘走得也是「系列 + 学习地图」的结构
-                useSeriesSubgroups={domain.id === 'mining' || domain.id === 'ai-auto' || domain.id === 'quant' || domain.id === 'paper' || domain.id === 'ai-native' || domain.id === 'ml'}
+                useSeriesSubgroups={
+                  domain.id === 'mining' ||
+                  domain.id === 'ai-auto' ||
+                  domain.id === 'quant' ||
+                  domain.id === 'paper' ||
+                  domain.id === 'ai-native' ||
+                  domain.id === 'ml'
+                }
                 extraLink={
                   domain.id === 'mining'
                     ? { to: '/learning-map/mining', label: '学习地图', tag: '路线', color: '#f59e0b' }
@@ -259,16 +261,25 @@ export function AppLayout() {
       </aside>
 
       <div className="main-area">
-        <header className={`topbar ${location.pathname === "/" || location.pathname === "/dashboard" ? "topbar-dark" : ""}`}>
+        <header
+          className={`topbar ${location.pathname === '/' || location.pathname === '/dashboard' ? 'topbar-dark' : ''}`}
+        >
           <div className="topbar-title">知序学院 · Knowledge Order</div>
-          
+
           <div className="topbar-right">
             <span className="badge badge-blue">🔥 连续 {state.streakDays} 天</span>
             <PyodideStatus />
+            <button className="btn btn-sm btn-ghost" onClick={() => navigate('/knowledge')}>
+              📚 知识库
+            </button>
             <button className="btn btn-sm btn-ghost" onClick={() => navigate('/spaced-review')}>
               ⏰ 复习{dueCount > 0 ? ` (${dueCount})` : ''}
             </button>
-            <button className="btn btn-sm btn-dashboard" onClick={() => navigate('/dashboard')} title="打开学习数据大屏">
+            <button
+              className="btn btn-sm btn-dashboard"
+              onClick={() => navigate('/dashboard')}
+              title="打开学习数据大屏"
+            >
               🖥️ 首页大屏
             </button>
             <button className="btn btn-sm btn-ghost" onClick={() => navigate('/stats')}>
@@ -276,7 +287,9 @@ export function AppLayout() {
             </button>
           </div>
         </header>
-        <main className={`content ${location.pathname === '/' || location.pathname === '/dashboard' ? 'content-wide' : ''}`}>
+        <main
+          className={`content ${location.pathname === '/' || location.pathname === '/dashboard' ? 'content-wide' : ''}`}
+        >
           <Outlet />
         </main>
       </div>

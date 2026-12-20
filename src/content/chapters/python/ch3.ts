@@ -606,6 +606,12 @@ total = sum(1 for line in read_big("huge.log") if "ERROR" in line)
 
 任意大的日志只占一行内存。生成器表达式 \`(x*x for x in data)\` 是它的匿名形态；与列表推导式的唯一区别是 \`[...]\` 立即物化、\`(...)\` 惰性产出。
 
+## 交互：闭包记住变量，生成器记住暂停点
+
+切到「闭包」连点几次调用，观察 cell 里的值；再切到「生成器」逐次 \`next\`，观察栈帧如何停在 yield 上。
+
+<PyScopeGeneratorDemo />
+
 ## 代码实践
 
 \`\`\`python

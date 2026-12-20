@@ -201,7 +201,8 @@ for step in TRAJECTORY:
     print(f"[{i}] {step['thought']} -> {step['action']} -> 观察 {obs}")
     if seen[key] >= 2:
         print("检测到重复调用 -> 注入『已查过』提示, 打破无限循环"); break
-print(f"实际执行 {i} 轮 <- 轨迹是调试的核心资产")\`\`\`
+print(f"实际执行 {i} 轮 <- 轨迹是调试的核心资产")
+\`\`\`
 
 预期输出（实测）：实测：3 步轨迹中 get_weather 连续两次同参调用，第 2 次即被「已查过」检测器打断（实际执行 2 轮），max_iterations=3 作为强制停止兜底——重复检测+轮数上限两道闸门缺一不可，否则一个 bug 烧穿预算。
 

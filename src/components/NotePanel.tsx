@@ -4,7 +4,14 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { deleteNote, getNoteFor, upsertNote, useStudyState } from '../store/studyState';
+import {
+  createKnowledgeFromNote,
+  deleteNote,
+  getNoteFor,
+  knowledgeEntryForNote,
+  upsertNote,
+  useStudyState,
+} from '../store/studyState';
 import type { CourseId, Note } from '../types';
 
 export interface NotePanelProps {
@@ -18,6 +25,7 @@ export interface NotePanelProps {
 export function NotePanel({ targetType, targetId, courseId, chapterId, targetTitle }: NotePanelProps) {
   const state = useStudyState();
   const existing = getNoteFor(targetType, targetId);
+  const knowledgeEntry = existing ? knowledgeEntryForNote(existing.id) : undefined;
   const [open, setOpen] = useState(Boolean(existing?.content));
   const [text, setText] = useState(existing?.content ?? '');
   const [saved, setSaved] = useState(false);
@@ -77,11 +85,19 @@ export function NotePanel({ targetType, targetId, courseId, chapterId, targetTit
                 删除
               </button>
             )}
+            {existing &&
+              (knowledgeEntry ? (
+                <Link className="btn btn-sm btn-ghost" to="/knowledge">
+                  已存入知识库
+                </Link>
+              ) : (
+                <button className="btn btn-sm btn-ghost" onClick={() => createKnowledgeFromNote(existing)}>
+                  存入知识库
+                </button>
+              ))}
             {saved && <span className="note-saved">✓ 已保存</span>}
             <div className="spacer" />
-            {existing && (
-              <span className="muted">更新于 {new Date(existing.updatedAt).toLocaleString('zh-CN')}</span>
-            )}
+            {existing && <span className="muted">更新于 {new Date(existing.updatedAt).toLocaleString('zh-CN')}</span>}
           </div>
 
           {relatedNotes.length > 0 && (
@@ -110,13 +126,20 @@ export function NotePanel({ targetType, targetId, courseId, chapterId, targetTit
 
 /** 全站笔记列表页 */
 export function NotesList({ notes }: { notes: Note[] }) {
-  if (!notes.length) return <div className="loading-block">还没有笔记。学习时在知识点下方展开「我的笔记」即可记录。</div>;
+  if (!notes.length)
+    return <div className="loading-block">还没有笔记。学习时在知识点下方展开「我的笔记」即可记录。</div>;
   return (
     <div className="note-list">
       {notes.map((n) => (
         <div key={n.id} className="note-item">
           <div className="note-item-meta">
-            <Link to={n.targetType === 'lesson' ? `/course/${n.courseId}/chapter/${n.chapterId}` : `/practice/${n.courseId}/${n.chapterId}`}>
+            <Link
+              to={
+                n.targetType === 'lesson'
+                  ? `/course/${n.courseId}/chapter/${n.chapterId}`
+                  : `/practice/${n.courseId}/${n.chapterId}`
+              }
+            >
               {n.courseId} / {n.chapterId}
             </Link>
             <b>{n.targetTitle}</b>

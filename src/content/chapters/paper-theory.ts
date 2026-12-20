@@ -294,7 +294,8 @@ for d in range(5):
     sigma = max((y - np.polyval(c, x)).std(), 1e-6)
     L_model = (d + 1) * 32                     # 每参数 32 比特
     L_data = n * max(0.5*np.log2(2*np.pi*np.e*sigma**2 / eps**2), 0.0)
-    print(f"d={d}: 总长 {L_model + L_data:6.1f} = 模型 {L_model} + 数据 {L_data:.1f}")\`\`\`
+    print(f"d={d}: 总长 {L_model + L_data:6.1f} = 模型 {L_model} + 数据 {L_data:.1f}")
+\`\`\`
 
 预期输出（实测）：实测：d=0/1/2/3/4 的总描述长度 193.2 / 185.1 / 216.3 / 248.0 / 280.0 比特——d=1（真实模型）最短；d≥2 后数据部分几乎不再下降（残差已到噪声水平），模型部分每加一阶贵 32 比特，惩罚立即生效。
 

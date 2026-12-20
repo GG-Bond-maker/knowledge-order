@@ -309,7 +309,8 @@ for t in range(1, 3):
         if s == 2 and ext[s] != ext[s-2]: tr += alpha[t-1, s-2]      # 跳跃规则
         alpha[t, s] = tr * probs[t, pi[ext[s]]]
 print("暴力枚举 P('a'|x) =", round(float(enum), 4))
-print("CTC 前向 DP  P('a'|x) =", round(float(alpha[-1, 1] + alpha[-1, 2]), 4), "(两者应一致)")\`\`\`
+print("CTC 前向 DP  P('a'|x) =", round(float(alpha[-1, 1] + alpha[-1, 2]), 4), "(两者应一致)")
+\`\`\`
 
 预期输出（实测）：实测：暴力枚举 6 条合法对齐（--a/-a-/-aa/a--/aa-/aaa）的概率和 = 0.63；CTC 前向 DP = 0.63，两者完全一致——指数级的对齐枚举被 O(T·S) 动态规划精确替代，跳跃规则防止「aa 被折叠成 a」的错误合并。
 

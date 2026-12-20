@@ -181,7 +181,8 @@ print(f"每层: 注意力 {attn:,} + FFN {ffn:,} + 2*Norm {2*norm:,} = {per_laye
 print(f"总参数: 嵌入 {vocab*d:,} + {L} 层 {L*per_layer:,} + final norm {d:,} + lm_head {vocab*d:,} = {total:,} (≈{total/1e9:.2f}B)")
 print(f"占比: FFN {L*ffn/total:.1%} | 注意力 {L*attn/total:.1%} | 嵌入+head {2*vocab*d/total:.1%}")
 gqa_attn = d*d + 2*d*8*dh + d*d                # 若换 GQA(8)
-print(f"换 GQA(8) 后每层注意力: {gqa_attn:,}（省 {(attn-gqa_attn)/attn:.1%}）")\`\`\`
+print(f"换 GQA(8) 后每层注意力: {gqa_attn:,}（省 {(attn-gqa_attn)/attn:.1%}）")
+\`\`\`
 
 预期输出（实测）：每层 = 注意力 67,108,864 + FFN 135,266,304 + 2*Norm 8,192 = 202,383,360；总参数 = 嵌入 1.31 亿 + 32 层 64.76 亿 + final norm + lm_head 1.31 亿 = 6,738,415,616（≈6.74B）；占比 FFN 64.2%、注意力 31.9%、嵌入+head 3.9%；换 GQA(8) 每层注意力降至 41,943,040（省 37.5%）。
 
@@ -189,7 +190,7 @@ print(f"换 GQA(8) 后每层注意力: {gqa_attn:,}（省 {(attn-gqa_attn)/attn:
 
 ### 常见误区
 
-1. **『LLaMA 是架构革命』**——骨架与 GPT-2 相同，是零件级效率改进的累积；\\n2. **『词嵌入参数可忽略』**——7B 里 vocab×d≈1.3 亿只占 2%，但 0.5B 小模型里嵌入能占一半以上；\\n3. **『lm_head 独立于嵌入』**——通常与输入嵌入共享权重（tie word embeddings）。
+1. **『LLaMA 是架构革命』**——骨架与 GPT-2 相同，是零件级效率改进的累积；\n2. **『词嵌入参数可忽略』**——7B 里 vocab×d≈1.3 亿只占 2%，但 0.5B 小模型里嵌入能占一半以上；\n3. **『lm_head 独立于嵌入』**——通常与输入嵌入共享权重（tie word embeddings）。
 
 ### 知识关联
 
@@ -723,7 +724,8 @@ c = W_DKV @ h_t
 out_direct = a * W_O @ (W_UV @ c)              # 先还原 V 再加权投影
 out_absorb = a * (W_O @ W_UV) @ c              # W_UV·W_O 焊成一个矩阵
 print("V-O 侧吸收输出等价:", np.allclose(out_direct, out_absorb))
-print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))\`\`\`
+print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))
+\`\`\`
 
 预期输出（实测）：128K/60 层显存：MHA 240 GiB、GQA(8) 30 GiB、MLA 8.4 GiB（比 GQA 再省 3.6x）；Q 侧吸收打分等价=True、V-O 侧吸收输出等价=True（矩阵结合律精确成立）；每 token 每层缓存元素 MHA 16384 → MLA 576（缩 28.4x）。
 
@@ -731,7 +733,7 @@ print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 51
 
 ### 常见误区
 
-1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
+1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
 
 ### 知识关联
 
@@ -860,7 +862,8 @@ c = W_DKV @ h_t
 out_direct = a * W_O @ (W_UV @ c)              # 先还原 V 再加权投影
 out_absorb = a * (W_O @ W_UV) @ c              # W_UV·W_O 焊成一个矩阵
 print("V-O 侧吸收输出等价:", np.allclose(out_direct, out_absorb))
-print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))\`\`\`
+print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))
+\`\`\`
 
 预期输出（实测）：128K/60 层显存：MHA 240 GiB、GQA(8) 30 GiB、MLA 8.4 GiB（比 GQA 再省 3.6x）；Q 侧吸收打分等价=True、V-O 侧吸收输出等价=True（矩阵结合律精确成立）；每 token 每层缓存元素 MHA 16384 → MLA 576（缩 28.4x）。
 
@@ -868,7 +871,7 @@ print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 51
 
 ### 常见误区
 
-1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
+1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
 
 ### 知识关联
 
@@ -1008,7 +1011,8 @@ c = W_DKV @ h_t
 out_direct = a * W_O @ (W_UV @ c)              # 先还原 V 再加权投影
 out_absorb = a * (W_O @ W_UV) @ c              # W_UV·W_O 焊成一个矩阵
 print("V-O 侧吸收输出等价:", np.allclose(out_direct, out_absorb))
-print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))\`\`\`
+print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 512+64, 2*d/576))
+\`\`\`
 
 预期输出（实测）：128K/60 层显存：MHA 240 GiB、GQA(8) 30 GiB、MLA 8.4 GiB（比 GQA 再省 3.6x）；Q 侧吸收打分等价=True、V-O 侧吸收输出等价=True（矩阵结合律精确成立）；每 token 每层缓存元素 MHA 16384 → MLA 576（缩 28.4x）。
 
@@ -1016,7 +1020,7 @@ print("每 token 每层缓存元素: MHA %d -> MLA %d（缩 %.1fx）" % (2*d, 51
 
 ### 常见误区
 
-1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
+1. **『MLA 就是更强的 MQA』**——MQA 砍头数损容量；MLA 砍维度，上投影后仍有 128 个独立头子空间；\n2. **『矩阵吸收是近似』**——矩阵结合律是精确等式，数值上 allclose 到浮点误差；\n3. **『缓存 512 维就够了』**——还必须缓存 64 维位置 Key，它无法被吸收。
 
 ### 知识关联
 

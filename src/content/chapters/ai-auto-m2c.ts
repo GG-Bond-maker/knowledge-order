@@ -240,7 +240,8 @@ trials = 5000
 same = (rng.random(trials) < 0.80).mean()      # 生成者自审: 倾向放行自己的答案
 sep = (rng.random(trials) < 0.90).mean()       # 独立 Critic
 print(f"生成者自审放行率 {same:.1%} vs 独立 Critic {sep:.1%} -> 冲突角色必须拆开")
-print(f"但 3 链整体 = 0.9^3 = {0.9**3:.1%} < 单 Agent 85% -> 拆分前先算账")\`\`\`
+print(f"但 3 链整体 = 0.9^3 = {0.9**3:.1%} < 单 Agent 85% -> 拆分前先算账")
+\`\`\`
 
 预期输出（实测）：实测：3 个 Agent 串行（每个 90%）整体 72.9%、LLM 调用 15 次（单 Agent 5 次）；蒙特卡洛显示生成者自审的放行率 80.0% 低于独立 Critic 的 90.2%——冲突角色拆开有真实收益；但 3 链的 72.9% 低于单 Agent 的 85%：拆分前先和现状算账。
 
@@ -1016,7 +1017,8 @@ s["control"]["phase"] = TRANS[s["control"]["phase"]](s["facts"])
 s["control"]["attempts"] += 1
 save("r1", s)
 print("恢复后状态:", CHECKPOINT["r1"])
-print(f"上下文成本: 显式状态 {len(CHECKPOINT['r1'])} 字符 vs 50 条历史 ≈ 8000 字符")\`\`\`
+print(f"上下文成本: 显式状态 {len(CHECKPOINT['r1'])} 字符 vs 50 条历史 ≈ 8000 字符")
+\`\`\`
 
 预期输出（实测）：实测：崩溃前状态序列化存盘（control/facts/meta 三组）；恢复后从 phase=checking_status 按 Guard（status=已支付）转移到 awaiting_confirm，attempts 1→2 后再次存盘；显式状态 JSON 仅 170 字符 vs 50 条历史 ≈8000 字符——上下文成本差一个量级。
 

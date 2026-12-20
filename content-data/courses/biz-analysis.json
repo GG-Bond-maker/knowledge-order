@@ -1,0 +1,3093 @@
+{
+  "id": "biz-analysis",
+  "title": "电商增长分析实战",
+  "subtitle": "从接需求到交付决策的 6 周项目",
+  "description": "以「拾光优选」2023–2024 年真实规模的电商数据为底座，完整走完一次分析项目：口径对齐与数据体检、指标体系与经营看板、漏斗/分群/归因、AB 实验与 DID、cohort/RFM/LTV-CAC，最后交付一页纸报告与作品集。每节都配可在浏览器内运行的 Python/SQL 与交互图示，学完即可上手真实业务。",
+  "icon": "🛒",
+  "color": "#0f766e",
+  "domainId": "data",
+  "prerequisites": [
+    "python",
+    "pandas",
+    "sql",
+    "methodology"
+  ],
+  "targetAudience": "学完数据分析基础、准备接手真实业务项目的同学",
+  "estimatedHours": 20,
+  "source": "builtin",
+  "chapters": [
+    {
+      "id": "biz-1",
+      "order": 1,
+      "title": "接手项目：业务、数据与口径",
+      "goal": "读懂业务与增长模型，画清数据地图，并把「能跑的数」变成「敢用的数」",
+      "lessons": [
+        {
+          "id": "biz-l-1-1",
+          "title": "业务全景与增长模型：先把生意看懂",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用一句话说清「拾光优选」靠什么赚钱、钱从哪来、成本在哪；\n- 写出至少两种 GMV 拆解方式，并说明各自适合回答什么问题；\n- 为一个业务阶段选择北极星指标，而不是背一个万能指标；\n- 看懂本课程四张核心表各自回答什么问题。\n\n### 前置知识\n\n学过 Pandas 基础（读表、筛选、聚合）即可；不要求统计学。\n\n### 业务背景\n\n「拾光优选」是一个家居生活品牌，2023 年成立，卖五类商品：家居、数码、服饰、食品、美妆。它没有线下门店，全部成交发生在自营商城与小程序里。流量来自四个渠道：\n\n- **自然流量**：内容种草、SEO、老客口碑，成本低、复购好；\n- **信息流投放**：抖音/小红书/腾讯广告，起量快、成本高、留存差；\n- **私域**：企微社群、会员短信，复购最强；\n- **搜索**：品牌词与品类词，意图明确但规模有限。\n\n2024 年全站 GMV 约 256 万元，已完成订单 6,995 笔，客单价约 366 元。这个规模不大，但足够让你完整体验一次「从接需求到交付决策」的分析项目。\n\n### 直觉理解\n\n把生意想成一只浴缸：**进水**是新客与复购，**出水**是流失与退款，**水位**是 GMV。只看水位（GMV）不够，因为水位可能靠「加大进水」短期拉高，同时「出水」也在变大。分析师的工作，是找到那个既能抬高水位、又不会让水漏光的阀门。\n\n### 核心概念与原理详解\n\n## 1. 增长恒等式\n\n最常用的乘法拆解是：\n\n$$GMV \\approx UV \\times CVR \\times AOV$$\n\n- **UV**：独立访客数，衡量「有多少人进来」；\n- **CVR**：支付转化率，衡量「进来的人有多少最终付款」；\n- **AOV**：客单价，衡量「付款的人平均花多少钱」。\n\n它适合回答「效率问题」：GMV 跌了，是没人来、来了不买，还是买得更少？\n\n第二种是加法拆解：\n\n$$GMV = GMV_{新客} + GMV_{老客} = \\sum_{渠道} GMV_{渠道}$$\n\n它适合回答「结构问题」：到底是哪群人、哪个渠道贡献了变化？\n\n第三种是漏斗拆解：\n\n$$UV \\rightarrow 访问 \\rightarrow 详情 \\rightarrow 加购 \\rightarrow 结算 \\rightarrow 支付$$\n\n它适合回答「环节问题」：转化率掉在哪一步，是商品页、购物车还是支付？\n\n> 三种拆解不是互相替代，而是三层镜头：先用加法看「谁变了」，再用乘法看「哪个效率变了」，最后用漏斗看「具体卡在哪」。\n\n## 2. 北极星指标不是万能指标\n\n北极星指标要满足三个条件：\n\n1. **反映用户价值**：用户越满意，指标越高；\n2. **可被团队影响**：产品、运营、投放的动作能作用在它上面；\n3. **不易被短期刷高**：补贴、刷单、买量不能轻易把它做漂亮。\n\n对「拾光优选」这种客单价不低、复购重要的品牌，**过去 90 天复购用户贡献的毛利额**比 GMV 更合适。它同时约束了留存、复购与成本，能防止「赔本冲 GMV」。\n\n注意：北极星指标是「公司阶段」的函数。早期验证 PMF 时可能看复购率，扩张期可能看新增付费用户，成熟期可能看毛利。不要迷信某个固定答案。\n\n## 3. 四张表就是一张业务地图\n\n| 表 | 粒度 | 回答什么问题 | 关键字段 |\n| --- | --- | --- | --- |\n| users | 一行一个用户 | 用户从哪来、在哪个城市、什么设备 | user_id, signup_date, channel, city |\n| orders | 一行一笔订单 | 谁在什么时候买了什么、付了多少钱 | order_id, user_id, order_date, status, amount |\n| traffic | 一行 = 日期 × 渠道 | 每个渠道每天来了多少人、走到哪一步 | date, channel, uv, paid_orders, gmv |\n| campaigns | 一行一场活动 | 大促的周期、预算与目标人群 | campaign_id, start_date, end_date, budget |\n| spend | 一行 = 月份 × 渠道 | 每个渠道每月花了多少市场费用 | month, channel, spend |\n\n> 注意 orders 与 users 都有 channel，但含义不同：users.channel 是**注册渠道**，orders.channel 是**下单渠道**。同一个用户可以注册于信息流、复购于私域。混用这两个字段，是新手最常见的口径事故。\n\n<BizWorkflowDemo />\n\n### 示例：先看规模，再算大盘\n\n下面的代码读取四张表，确认时间范围与规模，并计算 2024 年的 GMV、订单数与客单价。运行后你会看到：数据覆盖 2023-01 到 2024-12，共 6,000 位用户、约 1.07 万笔订单。\n\n### 常见误区\n\n- **把 GMV 当收入**：GMV 含商品原价与未履约部分，收入要扣退款、折扣与成本。\n- **只看大盘**：大盘持平可能掩盖某个渠道的崩塌，第八章式的「辛普森悖论」每天都在发生。\n- **指标越多越好**：一页看板超过 12 个指标，读者就什么都记不住。\n\n### 本节交付物\n\n一张「业务与指标地图」：写出公司的北极星指标、两种 GMV 拆解、四张表各自回答的问题。下一节我们把它落成正式的指标字典。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试被问「怎么分析 GMV 下降」，先问口径与时间窗，再给出「加法→乘法→漏斗」三层拆解，最后落到可执行动作。上来就写 SQL 是减分项。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "GMV 不等于收入。用 GMV 算 LTV、算 ROI、算毛利，都会系统性高估。"
+            },
+            {
+              "kind": "note",
+              "text": "北极星指标要跟着公司阶段变。能解释「为什么这个阶段选它」，比记住某个标准答案更重要。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "认识数据：规模、时间范围与 2024 大盘",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "print('users     ', users.shape)\nprint('orders    ', orders.shape)\nprint('traffic   ', traffic.shape)\nprint('campaigns ', campaigns.shape)\nprint('spend     ', spend.shape)\nprint('日期范围  ', orders['order_date'].min().date(), '~', orders['order_date'].max().date())\n\nbase = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\ngmv = base['amount'].sum()\naov = base['amount'].mean()\nprint(f'2024 GMV = {gmv:,.0f} 元')\nprint(f'2024 订单 = {len(base):,} 笔')\nprint(f'2024 客单价 = {aov:,.1f} 元')\n\nbase.groupby(base['order_date'].dt.month)['amount'].sum().round(0)"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-1-2",
+          "title": "数据地图与指标字典：让三个人算出同一个数",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 说清四张表的粒度与关联方式，避免 join 后重复计数；\n- 写出一份可以直接交给同事的指标字典；\n- 区分「注册渠道」与「下单渠道」，并解释为什么不能混用；\n- 用 SQL / Pandas 完成一次安全的多表关联。\n\n### 前置知识\n\n上一节的增长恒等式；Pandas 的 merge 或 SQL 的 JOIN。\n\n### 业务背景\n\n你刚接手项目，运营、财务、BI 三个人报了三个不同的「8 月 GMV」：运营说 21.4 万，财务说 20.2 万，BI 看板说 22.1 万。老板问：到底哪个是真的？\n\n这不是谁算错了，而是三个人用了三套口径：运营按下单时间、含未支付；财务按支付时间、扣退款；BI 按自然月、排除测试单。**在口径对齐之前，任何「洞察」都是沙滩上的城堡。**\n\n### 直觉理解\n\n数据表像乐高积木：每张表有自己的「颗粒度」。users 是「人」，orders 是「单」，traffic 是「天 × 渠道」。把不同颗粒度的表拼在一起时，必须先想清楚「拼完之后一行代表什么」，否则一笔订单会因为 join 到多个用户属性而变成多行。\n\n### 核心概念与原理详解\n\n## 1. 粒度（grain）是第一原则\n\n拿到任何一张表，先问：**一行代表什么？**\n\n- users：一行一个 user_id，user_id 唯一；\n- orders：一行一个 order_id，order_id 唯一；\n- traffic：一行一个「日期 + 渠道」，联合唯一；\n- campaigns：一行一个 campaign_id。\n\n如果 orders 与 users 是「多对一」，join 后行数应该不变。如果行数变多，说明 users 侧 user_id 不唯一，或者你误用了多对多关系。**join 前后各数一次行数**，是最便宜的防错手段。\n\n## 2. 事实表与维度表\n\n- **事实表**：记录「发生了什么」，通常是订单、流量、曝光，行数多、可累加；\n- **维度表**：记录「是谁、在哪、什么属性」，通常是用户、商品、城市，行数少、用于切片。\n\norders 是事实表，users 是维度表。分析时先用事实表确定口径与指标，再 join 维度表做分组。不要反过来从维度表出发去「找订单」，否则容易漏掉未匹配的行。\n\n## 3. 指标字典的六个字段\n\n一份能落地的指标字典，至少包含：\n\n| 字段 | 示例 |\n| --- | --- |\n| 指标名称 | 支付 GMV |\n| 业务含义 | 已支付且未退款的订单金额，反映真实成交规模 |\n| 计算公式 | SUM(orders.amount) WHERE status='已完成' |\n| 时间窗 | 自然月，按 order_date 归属 |\n| 过滤条件 | 排除测试账号、金额 ≤ 0、未来日期 |\n| 数据来源与负责人 | dwd.orders / 数据组张三 |\n\n再加两列会更好：**边界案例**（跨月退款算哪个月）与**已知问题**（渠道缺失约 1.2%）。\n\n## 4. 渠道口径：注册渠道 ≠ 下单渠道\n\n- users.channel：用户第一次注册时来自哪里，用于评估**获客质量**；\n- orders.channel：这一笔订单实际发生在哪个渠道，用于评估**成交效率**。\n\n一个用户可能注册于信息流、后来在私域复购。用注册渠道分析 GMV，会把私域复购算到信息流头上；用下单渠道分析获客成本，又会把自然复购算成投放成果。**问什么，用什么口径**，并在报告里写清楚。\n\n## 5. 安全 join 的四步检查\n\n1. 键的类型与含义是否一致（user_id 都是整数吗？）；\n2. 右表键是否唯一（用 duplicated().sum() 检查是否为 0）；\n3. 是否有重名列（channel、city 可能两边都有）；\n4. join 后行数与金额是否守恒（left join 不应增加行数）。\n\n### 示例：join 前后对账\n\n下面的代码把 orders 与 users 关联，先看行数是否守恒，再分别用「注册渠道」和「下单渠道」统计 2024 GMV。你会发现两个口径的结果不同，而且分渠道合计会因为渠道缺失略小于大盘。\n\n### 常见误区\n\n- **join 后直接 sum**：一对多会把金额放大数倍；\n- **用注册渠道解释复购**：归因会严重错位；\n- **指标字典只写名字**：没有时间窗与过滤条件，等于没写。\n\n### 本节交付物\n\n指标字典 v1（至少覆盖 GMV、订单数、AOV、支付转化率、复购率），以及一张「表关系与粒度」说明图。\n",
+          "tips": [
+            {
+              "kind": "pitfall",
+              "text": "两表都有 channel 时直接 merge，pandas 会生成 channel_x / channel_y。分析时随手取一个，往往就是错的。"
+            },
+            {
+              "kind": "interview",
+              "text": "被问「如何保证数据准确」，答「粒度检查 + join 前后行数/金额守恒 + 与大盘对账」，比说「我很细心」有说服力。"
+            },
+            {
+              "kind": "leak",
+              "text": "指标字典要写「已知问题」。渠道缺失 1.2% 这种信息不写，下一次汇报一定有人问为什么分渠道加起来不等于大盘。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "安全关联：行数守恒与两种渠道口径",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\nprint('orders 行数       ', len(base))\nprint('users 中 user_id 唯一', users['user_id'].is_unique)\n\nu = users.rename(columns={'channel': 'acq_channel', 'city': 'user_city'})\nmerged = base.merge(u, on='user_id', how='left')\nprint('merge 后行数      ', len(merged))\nprint('金额是否守恒      ', round(merged['amount'].sum(), 2) == round(base['amount'].sum(), 2))\n\nprint('\\n按注册渠道：')\nprint(merged.groupby('acq_channel')['amount'].sum().sort_values(ascending=False).round(0))\nprint('\\n按下单渠道：')\nprint(base.groupby('channel')['amount'].sum().sort_values(ascending=False).round(0))\n"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-1-3",
+          "title": "数据体检：先对平，再谈洞察",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 识别重复、状态、测试单、缺失、异常金额五类常见脏数据；\n- 用「总量、分渠道、时间序列」三件套把明细与看板对平；\n- 写出一份让业务方知道「该信到什么程度」的质量报告；\n- 理解为什么「静默清洗」比脏数据更危险。\n\n### 前置知识\n\n粒度与 join；Pandas 的基本筛选与聚合。\n\n### 业务背景\n\n你算出 8 月 GMV 是 20.2 万，BI 看板是 22.1 万，差 1.9 万。运营说「看板是准的」，财务说「你们都没扣退款」。你打开明细，发现：\n\n- 同一笔订单出现两次（上游重跑）；\n- 有 3 个测试账号，金额 0.01 元；\n- 约 1.2% 的订单渠道为空；\n- 有负数金额的退款冲正单；\n- 有 1 笔 2025 年的未来日期。\n\n这就是真实世界。**分析师的第一个交付物不是洞察，而是一份能解释差异的对账表。**\n\n### 直觉理解\n\n把数据想成自来水：上游管道破了，你在下游加再好的过滤器，也只能得到「看起来干净」的水。正确顺序是：先找到漏点（质量规则），再决定是修补（回填）、隔离（标记）还是放掉（剔除），并记录每一步损失了多少水量。\n\n### 核心概念与原理详解\n\n## 1. 五类高频脏数据\n\n| 类型 | 典型表现 | 对指标的影响 | 处理原则 |\n| --- | --- | --- | --- |\n| 重复 | 同一 order_id 多行 | GMV、订单数虚增 | 按主键去重，保留最新/最完整一行 |\n| 状态 | 取消、退款、待支付混入 | GMV 虚增，转化率虚高 | 明确口径，只保留已完成 |\n| 测试 | 内部账号、0.01 元单 | 客单价、转化率被污染 | 用账号白名单/金额阈值标记 |\n| 缺失 | 渠道、城市为空 | 分渠道合计小于大盘 | 回溯、归入未知、披露比例 |\n| 异常 | 负数、极大值、未来日期 | 均值与分布失真 | 标记复核，不盲目删除 |\n\n## 2. 对平三件套\n\n1. **总量对平**：明细 SUM 与看板总额差多少？差异由哪些规则解释？\n2. **分渠道对平**：每个渠道的差异是否一致？某个渠道差异特别大，通常是该渠道埋点有问题。\n3. **时间序列对平**：差异是每天都存在，还是某几天突然出现？突然出现往往对应一次上游发布或重跑。\n\n把三件套做成一张表，差异就從「玄学」变成「可解释的金额」。\n\n## 3. 质量报告的写法\n\n每条发现都要有四个要素：\n\n- **检查项**：我查了什么；\n- **发现**：数据长什么样（带数字）；\n- **影响**：会让哪个指标偏多少；\n- **处理**：回填 / 标记 / 剔除 / 披露。\n\n> 最危险的一句话是「我已经清洗过了」。没有量化、没有记录、没有披露的清洗，等于把问题藏起来。\n\n<DataQualityDemo />\n\n### 示例：对本课程数据做一次体检\n\n下面的代码会检查重复订单号、渠道缺失、状态分布与金额异常。你会看到：这份数据没有重复订单号，但有约 1.2% 的渠道缺失；已完成订单 9,641 笔。请把每个数字都写进质量报告。\n\n### 常见误区\n\n- **先 dropna 再分析**：可能删掉 30% 的新客，结论直接偏向老客；\n- **把异常值当脏数据**：大额订单可能是真实的企业采购，删掉会低估客单价；\n- **只对总量不对结构**：总量对上了，分渠道可能仍然错得离谱。\n\n### 本节交付物\n\n一页「数据质量报告」：五类检查、影响金额、处理方式、剩余风险。它是后面所有分析的地基。\n",
+          "tips": [
+            {
+              "kind": "pitfall",
+              "text": "pandas 的 dropna() 默认删除「任意列缺失」的行。渠道缺失 1.2%，一 drop 就可能把某些渠道的样本删光。"
+            },
+            {
+              "kind": "note",
+              "text": "对账差异要精确到金额与行数。说「差不多」的分析师，很难获得业务方信任。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试常问「数据不准怎么办」。答「总量/分渠道/时间三件套 + 差异归因表 + 披露剩余风险」，是成熟分析师的信号。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "订单体检：重复、缺失、状态与异常金额",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "print('订单总数        ', len(orders))\nprint('重复 order_id   ', orders['order_id'].duplicated().sum())\nprint('渠道缺失        ', orders['channel'].isna().sum(), f\"({orders['channel'].isna().mean():.2%})\")\nprint('\\n状态分布：')\nprint(orders['status'].value_counts())\nprint('\\n金额异常（<=1 元）', (orders['amount'] <= 1).sum())\nprint('负数金额          ', (orders['amount'] < 0).sum())\nprint('未来日期          ', (orders['order_date'] > '2024-12-31').sum())\n\nclean = orders[(orders['status'] == '已完成') & (orders['amount'] > 0)]\nprint(f'\\n原始流水   {orders[\"amount\"].sum():,.0f} 元')\nprint(f'仅保留已完成 {clean[\"amount\"].sum():,.0f} 元')\nprint(f'差异       {orders[\"amount\"].sum() - clean[\"amount\"].sum():,.0f} 元')"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-1-1-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "「拾光优选」是一家家居生活品牌，目前处于增长期，老板准备用一句话定义公司未来一年的北极星指标。下面哪个选择最合理？",
+          "options": [
+            {
+              "value": "A",
+              "text": "累计注册用户数"
+            },
+            {
+              "value": "B",
+              "text": "过去 90 天复购用户贡献的毛利额"
+            },
+            {
+              "value": "C",
+              "text": "当月投放消耗金额"
+            },
+            {
+              "value": "D",
+              "text": "商品 SKU 数量"
+            }
+          ],
+          "answer": "B",
+          "explanation": "北极星指标要同时满足「反映用户价值」「可被团队影响」「不容易被短期动作刷高」。注册数可以被补贴刷高、投放消耗只是成本、SKU 数量不是价值。复购用户贡献毛利既体现了留存与复购，又扣掉了履约成本，能防止「赔本冲 GMV」。",
+          "relatedLessonId": "biz-l-1-1",
+          "tags": [
+            "北极星指标",
+            "业务模型"
+          ]
+        },
+        {
+          "id": "biz-e-1-1-2",
+          "type": "multiple",
+          "difficulty": 2,
+          "question": "下面哪些属于对 GMV 的合理拆解？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "GMV = UV × 支付转化率 × 客单价"
+            },
+            {
+              "value": "B",
+              "text": "GMV = 新客 GMV + 老客 GMV"
+            },
+            {
+              "value": "C",
+              "text": "GMV = 渠道 A GMV + 渠道 B GMV + 渠道 C GMV"
+            },
+            {
+              "value": "D",
+              "text": "GMV = 员工人数 × 平均加班时长"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "乘法拆解回答「哪个环节效率变了」，加法拆解回答「哪群人/哪个渠道贡献了变化」。D 与 GMV 没有稳定的业务因果关系，不能作为分析拆解。拆解的价值在于每一项都对应可执行的动作。",
+          "relatedLessonId": "biz-l-1-1",
+          "tags": [
+            "GMV",
+            "指标拆解"
+          ]
+        },
+        {
+          "id": "biz-e-1-1-3",
+          "type": "fill",
+          "difficulty": 1,
+          "question": "补全电商增长恒等式：GMV = UV × ______ × ______。",
+          "blanks": [
+            [
+              "CVR",
+              "支付转化率",
+              "转化率",
+              "cvr"
+            ],
+            [
+              "AOV",
+              "客单价",
+              "aov"
+            ]
+          ],
+          "explanation": "UV 是进店人数，CVR 是最终支付比例，AOV 是平均客单价。三者相乘近似等于 GMV。注意这是「近似」：取消、退款、跨天支付都会让恒等式有误差，所以还要用订单表校验。",
+          "relatedLessonId": "biz-l-1-1",
+          "tags": [
+            "GMV",
+            "增长恒等式"
+          ]
+        },
+        {
+          "id": "biz-e-1-1-4",
+          "type": "code",
+          "difficulty": 2,
+          "question": "数据已预置为 users / orders / traffic / campaigns / spend。请计算 2024 年（order_date >= 2024-01-01）已完成订单的 GMV、订单数与客单价，分别赋给 gmv、order_count、aov。",
+          "starterCode": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\n\ngmv = ___\norder_count = ___\naov = ___\n(gmv, order_count, round(aov, 2))",
+          "expectedOutput": "GMV 约 2,562,699，订单 6,995 笔，客单价约 366.4",
+          "setupDataset": "biz",
+          "tests": "assert 2_562_000 < gmv < 2_563_500, f'GMV 不对：{gmv}'\nassert order_count == 6995, f'订单数不对：{order_count}'\nassert 360 < aov < 372, f'客单价不对：{aov}'",
+          "answer": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\ngmv = base['amount'].sum()\norder_count = len(base)\naov = base['amount'].mean()\n(gmv, order_count, round(aov, 2))",
+          "explanation": "先过滤状态与时间，再做聚合。最常见的错误是先 sum 全表再筛时间，或者忘记排除取消/退款。客单价一定要用「实付金额 / 支付订单数」，而不是「商品原价 / 下单数」。",
+          "relatedLessonId": "biz-l-1-1",
+          "tags": [
+            "Python",
+            "GMV"
+          ]
+        },
+        {
+          "id": "biz-e-1-1-5",
+          "type": "open",
+          "difficulty": 3,
+          "question": "周一早上，运营总监在群里说：「最近 GMV 不太行，你帮我看看。」请写出你回复前必须先确认的 3 个问题，并说明每个问题会怎样改变后续分析。",
+          "referenceAnswer": "① 时间窗与对比基准：最近指哪段时间？对比的是上周、上月、去年同期还是目标值？不同基准会得出完全不同的结论。② GMV 口径：含不含取消/退款/运费？按下单时间还是支付时间？口径不同，跌幅可能相差几个百分点。③ 业务范围与决策指向：看的是全站还是某个渠道/品类？这次分析要支持什么决策（加预算、改产品、调价格）？没有决策指向的分析会无限扩张。补充可问：期间有没有大促、改版、投放调整、舆情等已知事件。",
+          "rubric": [
+            {
+              "point": "至少写出时间窗/对比基准，并说明影响",
+              "score": 30
+            },
+            {
+              "point": "至少写出 GMV 口径（状态、时间字段），并说明影响",
+              "score": 30
+            },
+            {
+              "point": "问出决策指向或业务范围",
+              "score": 20
+            },
+            {
+              "point": "主动追问期间已知事件（大促、改版、投放）",
+              "score": 20
+            }
+          ],
+          "keywords": [
+            "口径",
+            "时间",
+            "对比",
+            "退款",
+            "支付",
+            "决策",
+            "大促",
+            "改版"
+          ],
+          "exemplar": "先确认三件事：①「最近」的时间窗和对比基准（近 7 天环比？同比？）；② GMV 是否含取消/退款、按支付时间还是下单时间；③ 这次要支持什么决策、看全站还是某个渠道。再补一句：这周有没有大促、改版或投放调整？确认完我再拆 UV、CVR、AOV。",
+          "explanation": "这道题考的是「需求澄清」而不是 SQL。能把模糊诉求翻译成有边界、有口径、有决策指向的问题，才说明你具备独立接项目的能力。",
+          "relatedLessonId": "biz-l-1-1",
+          "tags": [
+            "需求澄清",
+            "沟通"
+          ]
+        },
+        {
+          "id": "biz-e-1-2-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "orders 表里一行代表什么？",
+          "options": [
+            {
+              "value": "A",
+              "text": "一个用户"
+            },
+            {
+              "value": "B",
+              "text": "一笔订单"
+            },
+            {
+              "value": "C",
+              "text": "一件商品"
+            },
+            {
+              "value": "D",
+              "text": "一次页面访问"
+            }
+          ],
+          "answer": "B",
+          "explanation": "orders 是订单粒度：一行一笔订单，可能包含多件商品（items_count）。users 才是用户粒度，traffic 是「日期 × 渠道」粒度。分析前先确认粒度（grain），否则 join 之后会把订单金额重复计算。",
+          "relatedLessonId": "biz-l-1-2",
+          "tags": [
+            "数据粒度",
+            "数据地图"
+          ]
+        },
+        {
+          "id": "biz-e-1-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "把 orders 与 users 关联之前，应该检查哪些事情？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "关联键 user_id 在两张表里的类型与含义是否一致"
+            },
+            {
+              "value": "B",
+              "text": "users 侧 user_id 是否唯一（一对多还是多对多）"
+            },
+            {
+              "value": "C",
+              "text": "两表是否都有 channel 字段，join 后会不会重名"
+            },
+            {
+              "value": "D",
+              "text": "先把所有 NULL 行删掉再说"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "join 前要确认键、基数（one-to-one / many-to-one）和重名列。D 是典型的危险操作：静默删除 NULL 可能删掉大量有效订单，必须先量化缺失比例并判断缺失机制。",
+          "relatedLessonId": "biz-l-1-2",
+          "tags": [
+            "join",
+            "数据粒度"
+          ]
+        },
+        {
+          "id": "biz-e-1-2-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "一份合格的指标字典，至少应写清：指标名称、业务含义、计算公式、______、______、数据来源与负责人。",
+          "blanks": [
+            [
+              "时间窗",
+              "统计周期",
+              "时间范围"
+            ],
+            [
+              "过滤条件",
+              "筛选条件",
+              "口径"
+            ]
+          ],
+          "explanation": "没有时间窗和过滤条件的指标字典等于没写。比如「支付转化率」必须说明是自然月还是滚动 30 天、是否排除取消单、分母是 UV 还是访问次数。",
+          "relatedLessonId": "biz-l-1-2",
+          "tags": [
+            "指标字典",
+            "口径"
+          ]
+        },
+        {
+          "id": "biz-e-1-2-4",
+          "type": "code",
+          "difficulty": 3,
+          "question": "请用 orders 与 users 计算 2024 年各「注册渠道」的已完成 GMV，按 GMV 降序排列，赋给 by_acq。注意 users 与 orders 都有 channel 字段，关联前先给 users 的渠道改名为 acq_channel。",
+          "starterCode": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\nu = users.rename(columns={'channel': 'acq_channel'})\n\nmerged = base.merge(u, on='user_id', how='___')\nby_acq = merged.groupby('___')['amount'].sum().sort_values(ascending=False)\nby_acq",
+          "expectedOutput": "自然流量 > 信息流投放 > 私域 > 搜索",
+          "setupDataset": "biz",
+          "tests": "assert abs(by_acq.sum() - 2_562_699) < 60, f'join 后 GMV 对不上：{by_acq.sum()}'\nassert by_acq.index[0] == '自然流量', by_acq\nassert by_acq.index[-1] == '搜索', by_acq",
+          "answer": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')]\nu = users.rename(columns={'channel': 'acq_channel'})\nmerged = base.merge(u, on='user_id', how='left')\nby_acq = merged.groupby('acq_channel')['amount'].sum().sort_values(ascending=False)\nby_acq",
+          "explanation": "users 的 channel 是「注册渠道」，orders 的 channel 是「下单渠道」，两者不是一回事。join 前必须重命名，否则 pandas 会生成 channel_x / channel_y，分析时极易拿错列。用 how=\"left\" 可以保留订单，再检查是否有匹配不上的用户。",
+          "relatedLessonId": "biz-l-1-2",
+          "tags": [
+            "pandas",
+            "join",
+            "渠道口径"
+          ]
+        },
+        {
+          "id": "biz-e-1-2-5",
+          "type": "sql",
+          "difficulty": 3,
+          "question": "使用 biz 数据集，查询 2024 年各城市的已完成订单数与 GMV（按 GMV 降序）。金额字段为 orders.amount，城市字段在 users 表。",
+          "dataset": "biz",
+          "starterSql": "SELECT\n  u.city,\n  COUNT(*) AS order_count,\n  ROUND(SUM(o.amount), 2) AS gmv\nFROM orders o\nJOIN users u ON ___\nWHERE o.status = '已完成'\n  AND o.order_date >= '2024-01-01'\nGROUP BY u.city\nORDER BY gmv DESC;",
+          "referenceSql": "SELECT\n  u.city,\n  COUNT(*) AS order_count,\n  ROUND(SUM(o.amount), 2) AS gmv\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE o.status = '已完成'\n  AND o.order_date >= '2024-01-01'\nGROUP BY u.city\nORDER BY gmv DESC;",
+          "answer": "SELECT u.city, COUNT(*) AS order_count, ROUND(SUM(o.amount), 2) AS gmv\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE o.status = '已完成' AND o.order_date >= '2024-01-01'\nGROUP BY u.city\nORDER BY gmv DESC;",
+          "explanation": "先过滤再聚合，能减少 join 的数据量。杭州在 2024 年 GMV 排名第一，这与它在 7 月试点「极速退款」有关，后续因果章节会专门验证。",
+          "relatedLessonId": "biz-l-1-2",
+          "tags": [
+            "SQL",
+            "join",
+            "城市"
+          ]
+        },
+        {
+          "id": "biz-e-1-3-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "计算「经营 GMV」时，下面哪组订单最应该被排除？",
+          "options": [
+            {
+              "value": "A",
+              "text": "已取消、已退款、待支付"
+            },
+            {
+              "value": "B",
+              "text": "来自信息流渠道的订单"
+            },
+            {
+              "value": "C",
+              "text": "使用优惠券的订单"
+            },
+            {
+              "value": "D",
+              "text": "金额低于 100 元的订单"
+            }
+          ],
+          "answer": "A",
+          "explanation": "GMV 的常见口径是「已支付且未退款」的订单金额。取消、退款、待支付都不构成收入。渠道、优惠券、金额高低是分析维度，不应在口径层直接删掉，否则会扭曲结构分析。",
+          "relatedLessonId": "biz-l-1-3",
+          "tags": [
+            "GMV 口径",
+            "数据质量"
+          ]
+        },
+        {
+          "id": "biz-e-1-3-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "一份订单数据交到你手上，下面哪些体检项必须做？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "主键/订单号是否重复"
+            },
+            {
+              "value": "B",
+              "text": "状态分布与金额范围是否合理（负数、0.01 元）"
+            },
+            {
+              "value": "C",
+              "text": "关键维度（渠道、城市、品类）缺失比例"
+            },
+            {
+              "value": "D",
+              "text": "把异常值全部删掉，保证数据漂亮"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "体检的目的是「知道数据哪里不可信」，不是把数据改成好看的样子。异常值要标记、量化、判断原因，再决定剔除还是保留。直接删掉会掩盖上游故障。",
+          "relatedLessonId": "biz-l-1-3",
+          "tags": [
+            "数据质量",
+            "数据体检"
+          ]
+        },
+        {
+          "id": "biz-e-1-3-3",
+          "type": "judge",
+          "difficulty": 2,
+          "question": "发现渠道字段有缺失时，直接调用 dropna() 删掉缺失行是最安全的做法。",
+          "answer": false,
+          "explanation": "错误。dropna() 会静默删除数据，可能导致分渠道 GMV 合计小于大盘，甚至让结论偏向某类用户。正确做法是先量化缺失比例、排查缺失机制（随机缺失还是系统性缺失），再决定回填、归入「未知」或剔除，并把处理写进质量报告。",
+          "relatedLessonId": "biz-l-1-3",
+          "tags": [
+            "缺失值",
+            "数据质量"
+          ]
+        },
+        {
+          "id": "biz-e-1-3-4",
+          "type": "code",
+          "difficulty": 2,
+          "question": "对 orders 做一次体检：统计重复 order_id 数、渠道缺失数、已完成订单数，放进字典 report（键名分别为 dup、missing_channel、completed）。",
+          "starterCode": "report = {\n    'dup': int(orders['order_id'].duplicated().sum()),\n    'missing_channel': int(___),\n    'completed': int(___),\n}\nreport",
+          "expectedOutput": "dup=0，missing_channel 约 116，completed=9641",
+          "setupDataset": "biz",
+          "tests": "assert report['dup'] == 0, report\nassert 100 < report['missing_channel'] < 140, report\nassert report['completed'] == 9641, report",
+          "answer": "report = {\n    'dup': int(orders['order_id'].duplicated().sum()),\n    'missing_channel': int(orders['channel'].isna().sum()),\n    'completed': int((orders['status'] == '已完成').sum()),\n}\nreport",
+          "explanation": "体检报告要能回答「每条规则影响多少行」。渠道缺失约 1.2%，量不大但足以让分渠道合计比大盘少约 1%，汇报时必须解释差异，而不是假装没看见。",
+          "relatedLessonId": "biz-l-1-3",
+          "tags": [
+            "pandas",
+            "数据质量"
+          ]
+        },
+        {
+          "id": "biz-e-1-3-5",
+          "type": "open",
+          "difficulty": 3,
+          "question": "请写一份 5 条以内的「订单数据质量报告」，每条包含：检查项、发现、影响、处理建议。场景：渠道缺失约 1.2%，存在取消/退款/待支付订单，未发现重复订单号。",
+          "referenceAnswer": "① 状态口径：约 10.7% 的订单为取消/退款/待支付，若直接 SUM(amount) 会虚增 GMV，处理：分析口径统一限定 status=已完成。② 渠道缺失：约 1.2% 的订单 channel 为空，导致分渠道 GMV 合计小于大盘约 1%，处理：先回溯埋点，无法补齐则显式归入「未知」，并在报告中披露。③ 订单号唯一性：未发现重复，通过。④ 金额范围：检查是否存在负数/0.01 元测试单，若无则通过；若发现则按用户与金额规则标记。⑤ 时间范围：确认无未来日期与跨年异常。结论：数据可用于分析，但渠道维度结论需注明 1.2% 未归属。",
+          "rubric": [
+            {
+              "point": "每条都有「检查项 + 发现 + 影响 + 处理」四要素",
+              "score": 40
+            },
+            {
+              "point": "量化了状态与缺失的影响",
+              "score": 25
+            },
+            {
+              "point": "没有用「删掉」代替「解释」",
+              "score": 20
+            },
+            {
+              "point": "给出可执行的后续动作（回溯/标记/披露）",
+              "score": 15
+            }
+          ],
+          "keywords": [
+            "状态",
+            "退款",
+            "缺失",
+            "渠道",
+            "影响",
+            "未知",
+            "口径"
+          ],
+          "exemplar": "订单状态：取消/退款/待支付约占 10.7%，直接求和多算 GMV，分析统一排除。渠道缺失：约 1.2%，分渠道合计会少约 1%，先回溯埋点，补不齐就归入未知并披露。订单号无重复；金额与日期未发现异常。结论：可用于分析，渠道结论需带 1.2% 未归属说明。",
+          "explanation": "质量报告是分析师的专业名片。它让业务方知道「哪些结论可以信、信到什么程度」，而不是给一个看似精确的数字。",
+          "relatedLessonId": "biz-l-1-3",
+          "tags": [
+            "数据质量",
+            "报告"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biz-2",
+      "order": 2,
+      "title": "看清现状：指标体系与经营看板",
+      "goal": "把 GMV 拆到可执行的指标，选对时间口径，并做出一张能开周会的看板",
+      "lessons": [
+        {
+          "id": "biz-l-2-1",
+          "title": "指标拆解：从 GMV 到可执行的动作",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用乘法、加法、漏斗三种方式拆解 GMV；\n- 区分先行指标与滞后指标，并为一个业务目标搭指标树；\n- 用顺序替换法做乘法归因，算清每个分项的贡献；\n- 把归因结论翻译成「先修哪个环节」的业务动作。\n\n### 前置知识\n\nGMV 恒等式、基本的 groupby 聚合。\n\n### 业务背景\n\n8 月初的周会上，投放负责人说：「信息流这个月 GMV 掉了 24%，但流量没少，可能是大盘不行。」老板看向你。你需要在一页纸内回答：**到底是流量、转化还是客单价的问题？各贡献了多少？**\n\n### 直觉理解\n\nGMV 像一条乘法链条：人数 × 成交比例 × 每单金额。链条上任何一环变化都会影响结果，但「哪一环变化最大」不能靠感觉，要靠分解。分解之后，每一环都对应一个团队：流量对应投放，转化对应产品/运营，客单价对应定价/商品组合。\n\n### 核心概念与原理详解\n\n## 1. 三种拆解，三种问题\n\n| 拆解 | 公式 | 回答的问题 | 典型动作 |\n| --- | --- | --- | --- |\n| 乘法 | GMV = UV × CVR × AOV | 哪个效率变了 | 投放、落地页、定价 |\n| 加法 | GMV = Σ 渠道 / 新客 + 老客 | 谁贡献了变化 | 预算分配、人群运营 |\n| 漏斗 | UV → 访问 → 详情 → 加购 → 结算 → 支付 | 卡在哪一步 | 商品页、购物车、支付 |\n\n## 2. 先行指标与滞后指标\n\n- **滞后指标**：GMV、利润、复购率，结果已经发生，只能用来复盘；\n- **先行指标**：加购率、结算率、支付成功率、次日留存，能提前预警。\n\n一个健康的指标体系，应该让滞后指标「有解释」，让先行指标「有动作」。只看 GMV 的团队，永远在救火。\n\n## 3. 顺序替换法：让贡献度可加总\n\n设基期为 $(UV_0, CVR_0, AOV_0)$，本期为 $(UV_1, CVR_1, AOV_1)$，则：\n\n$$\\Delta GMV = (UV_1-UV_0)CVR_0AOV_0 + UV_1(CVR_1-CVR_0)AOV_0 + UV_1CVR_1(AOV_1-AOV_0)$$\n\n三项分别对应 UV、CVR、AOV 的贡献，且**精确加总等于总变化**。顺序替换法的代价是「先替换谁」会影响交叉项的归属；分析时要固定顺序并在报告中注明。\n\n## 4. 从归因到动作\n\n以 8 月信息流为例：\n\n- UV 贡献 ≈ 0：流量不是问题；\n- CVR 贡献 ≈ -2.35 万：主因，优先排查落地页、商品页、支付链路；\n- AOV 贡献 ≈ +0.87 万：少数大额订单对冲，不能据此说「用户质量变好」。\n\n结论：**先修承接，再谈放量。**如果此时加预算，只会把更多人送进一个漏水的漏斗。\n\n### 示例：7 月 vs 8 月信息流归因\n\n下面的代码从 traffic 表取数，计算两月的 UV、CVR、AOV，并用顺序替换法分解。运行后请观察：三项之和是否精确等于 GMV 差额。\n\n### 常见误区\n\n- **用「占比」代替「贡献」**：某渠道占比高，不代表它导致了变化；\n- **忽略交叉项**：不同分解方法结果不同，必须说明方法；\n- **把相关当因果**：CVR 下降与落地页改版同时发生，仍需实验或更细证据。\n\n### 本节交付物\n\n一张「GMV 变化归因卡」：总变化、三项贡献、贡献率、下一步动作与负责人。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试被问「GMV 下降怎么拆」，先给公式，再给数据，最后给动作。只背公式不给业务含义，会被追问到答不上来。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "顺序替换法换一个替换顺序，各项贡献会变。报告里要写清顺序，或使用 Shapley 值做对称分解。"
+            },
+            {
+              "kind": "note",
+              "text": "AOV 上升不一定是好事：可能是小单流失、只剩大额订单，属于「结构恶化」。要同时看订单数。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "乘法归因：信息流 7 月 → 8 月",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "def month_stats(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    uv = rows['uv'].sum()\n    paid = rows['paid_orders'].sum()\n    gmv = rows['gmv'].sum()\n    return uv, paid / uv, gmv / paid, gmv\n\nuv0, cvr0, aov0, gmv0 = month_stats('2024-07')\nuv1, cvr1, aov1, gmv1 = month_stats('2024-08')\n\nd_uv = (uv1 - uv0) * cvr0 * aov0\nd_cvr = uv1 * (cvr1 - cvr0) * aov0\nd_aov = uv1 * cvr1 * (aov1 - aov0)\n\nprint(f'7 月：UV={uv0:,}  CVR={cvr0:.2%}  AOV={aov0:.1f}  GMV={gmv0:,.0f}')\nprint(f'8 月：UV={uv1:,}  CVR={cvr1:.2%}  AOV={aov1:.1f}  GMV={gmv1:,.0f}')\nprint(f'总变化：{gmv1 - gmv0:,.0f}')\nprint(f'UV 贡献  {d_uv:>10,.0f}  ({d_uv/(gmv1-gmv0):.0%})')\nprint(f'CVR 贡献 {d_cvr:>10,.0f}  ({d_cvr/(gmv1-gmv0):.0%})')\nprint(f'AOV 贡献 {d_aov:>10,.0f}  ({d_aov/(gmv1-gmv0):.0%})')\nprint(f'加总校验：{d_uv + d_cvr + d_aov:,.2f}')"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-2-2",
+          "title": "时间口径：同比、环比、滚动与日活",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 针对不同问题选择同比、环比、滚动窗口或日均口径；\n- 识别大促、节假日、渠道结构变化对时间序列的干扰；\n- 用移动平均与同店/同渠道口径做更稳健的趋势判断；\n- 在报告中明确写出时间窗与归属规则。\n\n### 前置知识\n\n上一节的指标拆解；Pandas 的日期处理。\n\n### 业务背景\n\n6 月 GMV 环比 +39%，运营很兴奋；7 月环比 -19%，老板开始焦虑；8 月环比 -2%，大家又松口气。但把 2023 年同期拉出来看，2024 年 8 月同比仍然增长 130%。**同一组数字，换一个时间口径，情绪就完全不同。**\n\n### 直觉理解\n\n时间序列像海浪：有日潮（星期效应）、月潮（发薪日、大促）、年潮（季节）。环比只看相邻两朵浪的差，容易被浪尖骗；同比看去年同一位置，能消掉年潮；移动平均则把碎浪抹平，留下趋势。\n\n### 核心概念与原理详解\n\n## 1. 三种时间口径\n\n| 口径 | 定义 | 适合回答 | 风险 |\n| --- | --- | --- | --- |\n| 环比 MoM | 本月 vs 上月 | 短期动能、活动效果 | 受大促/天数影响大 |\n| 同比 YoY | 本月 vs 去年同月 | 年度增长、季节调整 | 节假日移动、结构变化 |\n| 滚动 30 天 | 最近 30 天 vs 前 30 天 | 平滑月内波动 | 对大促反应滞后 |\n\n补充口径：**日均**（消除月份天数）、**同店/同渠道**（消除结构变化）、**剔除大促日**（看真实基线）。\n\n## 2. 大促脉冲如何扭曲环比\n\n2024 年 6 月有 618（6/14–6/20），7 月没有大促。6 月环比 +39%，7 月环比 -19%，并不代表业务在 7 月崩了，而是「大促把需求提前搬到了 6 月」。正确的读法是：\n\n- 6 月同比 +242%，说明大促确实带来了增量；\n- 7 月同比 +134%，说明基线仍在增长；\n- 把 6/14–6/20 与 7 月同期剔除后再比，才能判断「大促后遗症」有多大。\n\n<MetricWindowDemo />\n\n> 动手试试：把截止日拖到 11 月中旬，再切换「环比 / 同比」。同一段 30 天，一个口径在庆祝、另一个口径在报警——**先问「跟谁比」，再问「涨没涨」**。\n\n## 3. 星期效应与发薪日\n\n周末下单概率比工作日高约 12%，每月 10 日/20 日（发薪日）还有一个小高峰。做周报时，最好用「本周一到周日」对齐，而不是「最近 7 天」，否则周五周六的占比变化会造成假波动。\n\n## 4. 移动平均与异常检测\n\n7 日移动平均能抹平星期效应，适合看趋势；但不能用于检测「单日故障」，因为故障会被平均掉。实际工作中两者并用：\n\n- 趋势图：7 日移动平均；\n- 异常告警：单日值偏离滚动均值 3σ，或同比/环比超过业务阈值。\n\n## 5. 写清楚归属规则\n\n- 跨月退款算哪个月？按下单月还是退款月？\n- 23:59 的订单算哪一天？时区是什么？\n- 大促跨月（如 5/31–6/2）如何归属？\n\n这些细节不写，下一次对账一定吵架。\n\n### 示例：月度 GMV、环比与同比\n\n下面的代码构造 2024 年逐月 GMV、环比与同比，并画出趋势。请重点观察 6 月与 8 月：环比一个大幅为正、一个为负，但同比都为正。\n\n### 常见误区\n\n- **用环比做年度总结**：会被大促与月份天数严重扭曲；\n- **shift(12) 前不补缺月**：同比会错位；\n- **只看整体同比**：渠道结构突变时，整体同比会掩盖单渠道的衰退。\n\n### 本节交付物\n\n一张「时间口径说明 + 月度趋势图」：至少包含环比、同比、7 日移动平均三条信息。\n",
+          "tips": [
+            {
+              "kind": "pitfall",
+              "text": "同比的 shift(12) 假设月度序列连续。缺月时先 reindex 补齐，否则同比会拿错月份。"
+            },
+            {
+              "kind": "interview",
+              "text": "被问「环比和同比什么时候用哪个」，答「环比看短期动作，同比看年度趋势，二者必须一起看并解释差异」。"
+            },
+            {
+              "kind": "note",
+              "text": "报告里写「8 月环比 -2%」是不够的，要补一句「同比 +130%，环比转负主要受 618 后回落与投放故障影响」。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "月度趋势：环比、同比与 7 日移动平均",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "import matplotlib.pyplot as plt\n\nbase = orders[orders['status'] == '已完成'].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv_m = base.groupby('month')['amount'].sum()\ngmv_2024 = gmv_m[gmv_m.index >= '2024-01']\nmom = gmv_2024.pct_change() * 100\nyoy = (gmv_2024 / gmv_m.shift(12).reindex(gmv_2024.index) - 1) * 100\n\nprint('2024 月度 GMV：')\nprint(gmv_2024.round(0).to_string())\nprint('\\n环比 %：', mom.round(1).to_dict())\nprint('同比 %：', yoy.round(1).to_dict())\n\ndaily = base.groupby('order_date')['amount'].sum().sort_index()\ndaily.rolling(7).mean().plot(figsize=(10, 3.2), color='#2f6bff')\nplt.title('GMV 7 日移动平均（2023-2024）')\nplt.ylabel('元')\nplt.tight_layout()\nplt.show()"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-2-3",
+          "title": "做一张能开周会的看板",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 按「目标—结果—结构—异常—动作」组织一屏看板；\n- 为不同问题选择正确的图表类型；\n- 设计异常阈值与告警规则；\n- 写出结论先行、能推动决策的周报。\n\n### 前置知识\n\n指标拆解与时间口径。\n\n### 业务背景\n\n你接手了周报。第一版发了 8 页 PDF，包含 26 张图，老板回复：「太长，没看懂，下周直接说该怎么办。」第二版你只留了一屏：一句结论、三个数字、两张图、三个动作。周会用了 10 分钟就做出了预算调整。\n\n### 直觉理解\n\n看板不是「数据的相册」，而是「决策的仪表盘」。仪表盘上只应该有两种东西：**当前速度**（结果）与**是否偏航**（异常）。其余细节放在下钻层，谁需要谁去查。\n\n### 核心概念与原理详解\n\n## 1. 一屏看板的五块结构\n\n| 区块 | 内容 | 目的 |\n| --- | --- | --- |\n| 目标 | 本月/本周目标、完成率、时间进度 | 知道「差多少」 |\n| 结果 | GMV、订单、AOV、毛利 | 知道「现在怎样」 |\n| 结构 | 渠道、品类、新老客贡献 | 知道「谁在变」 |\n| 异常 | 同比/环比/3σ 超阈值项 | 知道「哪里出问题」 |\n| 动作 | 本周动作、负责人、复盘时间 | 知道「接下来做什么」 |\n\n## 2. 图表选择：一图只回答一个问题\n\n- 趋势：折线图（时间在 x 轴）；\n- 对比：柱状图（类别少时）；类别多时用条形图；\n- 构成：堆叠柱或百分比堆叠；饼图不超过 5 类；\n- 漏斗：横向条形 + 环节转化率；\n- 关系：散点图；\n- 分布：直方图/箱线图。\n\n> 双 y 轴是汇报里的高风险动作：两条线的量纲不同，读者很容易把「视觉交叉」误读为「相关」。能用两个小图，就不要用双轴。\n\n## 3. 异常阈值怎么定\n\n- **统计阈值**：偏离滚动均值 3σ；\n- **业务阈值**：支付成功率 < 90%、履约超时率 > 5%；\n- **对比阈值**：同比/环比超过 ±15%。\n\n阈值不是越敏感越好。告警太多，团队会麻木；太少，会漏掉真问题。建议每周复盘一次告警命中率。\n\n## 4. 周报的五句话\n\n1. 结论：本周 GMV 多少，环比/同比如何，主因是什么；\n2. 结构：哪个渠道/品类/人群贡献了最大变化；\n3. 判断：这是噪声、结构变化，还是可验证的故障；\n4. 动作：下周做什么，谁负责，何时复盘；\n5. 请求：需要什么资源或决策。\n\n### 示例：自动生成一版本周周报\n\n下面的代码计算本周与上周 GMV、渠道贡献与信息流 CVR，并打印一版可直接粘贴到群里的周报草稿。\n\n### 常见误区\n\n- **图表堆砌**：26 张图不如 3 张能回答问题的图；\n- **只报数不给判断**：读者不知道这是好是坏；\n- **动作没有负责人和时间**：周报开完就忘。\n\n### 本节交付物\n\n一屏周报模板 + 一张「图表选择对照表」+ 一份异常阈值清单。\n",
+          "tips": [
+            {
+              "kind": "note",
+              "text": "周报的第一行决定读者是否继续看。把结论写在最前面，数字服务于结论，而不是反过来。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "「最近 7 天」与「本周一到周日」不是一回事。周报固定周一到周日，才能和上周、去年同期对齐。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试展示看板时，先讲「这屏支持什么决策」，再讲图怎么画。只讲工具与配色，会被认为没有业务感。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "一键生成本周周报草稿",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "base = orders[orders['status'] == '已完成']\n\ndef week(start, end):\n    rows = base[(base['order_date'] >= start) & (base['order_date'] <= end)]\n    return rows\n\nlast = week('2024-08-05', '2024-08-11')\nprev = week('2024-07-29', '2024-08-04')\ngmv_last, gmv_prev = last['amount'].sum(), prev['amount'].sum()\ndelta = gmv_last - gmv_prev\n\nch_last = last.groupby('channel')['amount'].sum()\nch_prev = prev.groupby('channel')['amount'].sum()\nch_delta = (ch_last - ch_prev).sort_values()\n\npaid = traffic[(traffic['channel'] == '信息流投放') &\n               (traffic['date'] >= '2024-08-05') & (traffic['date'] <= '2024-08-11')]\ncvr = paid['paid_orders'].sum() / paid['uv'].sum()\n\nprint('【本周经营周报】')\nprint(f'1. 本周 GMV {gmv_last:,.0f} 元，环比 {delta/gmv_prev:+.1%}，差额 {delta:,.0f} 元。')\nprint(f'2. 渠道贡献：' + '，'.join(f'{k} {v:+,.0f}' for k, v in ch_delta.items()))\nprint(f'3. 信息流本周支付转化率 {cvr:.2%}，需排查承接链路。')\nprint('4. 动作：周一前完成落地页排查，周三补分设备漏斗，下周复盘 CVR。')\nprint('5. 请求：前端与投放各 1 人支持。')"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-2-1-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "2024 年 8 月，信息流投放的 UV 与 7 月几乎持平（3.27 万），GMV 却从 6.29 万降到 4.80 万（-24%），客单价反而从 351 元升到 429 元。最合理的首要判断是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "流量不够，应该加大投放预算"
+            },
+            {
+              "value": "B",
+              "text": "支付转化率大幅下降，问题在承接环节"
+            },
+            {
+              "value": "C",
+              "text": "客单价上升说明用户质量变好，GMV 下降只是波动"
+            },
+            {
+              "value": "D",
+              "text": "品类结构变化导致 GMV 下降"
+            }
+          ],
+          "answer": "B",
+          "explanation": "UV 持平、AOV 上升，GMV 仍下降，只可能是 CVR 大幅下滑。实际数据：CVR 从 0.55% 跌到 0.34%，几乎腰斩。这类「流量没少、买的人少了」的信号，应该优先排查落地页、商品页、结算流程与支付成功率，而不是继续加预算。",
+          "relatedLessonId": "biz-l-2-1",
+          "tags": [
+            "指标拆解",
+            "CVR"
+          ]
+        },
+        {
+          "id": "biz-e-2-1-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "下面哪些指标更适合作为「先行指标」，用来提前预警 GMV 下滑？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "加购率、进入结算率"
+            },
+            {
+              "value": "B",
+              "text": "支付成功率、支付页报错率"
+            },
+            {
+              "value": "C",
+              "text": "新客次日留存"
+            },
+            {
+              "value": "D",
+              "text": "上月 GMV"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "先行指标发生在成交之前，能提前反映问题；GMV 是滞后结果。加购/结算/支付成功率能定位漏斗故障，次日留存能预警后续复购。上月 GMV 只是结果，不能预警。",
+          "relatedLessonId": "biz-l-2-1",
+          "tags": [
+            "先行指标",
+            "指标体系"
+          ]
+        },
+        {
+          "id": "biz-e-2-1-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "乘法归因中，某分项贡献率 = 该分项引起的 GMV 变化 ÷ ______。若三项贡献率之和接近 100%，说明拆解基本闭合。",
+          "blanks": [
+            [
+              "GMV 总变化",
+              "GMV变化",
+              "总变化",
+              "ΔGMV",
+              "delta GMV"
+            ]
+          ],
+          "explanation": "贡献率的分母必须是「总变化」，不是「原 GMV」。分母用错，贡献率会失去可比性。若使用顺序替换法，三项贡献之和会精确等于总变化；若使用对数或 Shapley 分解，也能闭合，但解释方式不同。",
+          "relatedLessonId": "biz-l-2-1",
+          "tags": [
+            "归因",
+            "贡献率"
+          ]
+        },
+        {
+          "id": "biz-e-2-1-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "用 traffic 表计算信息流投放 7 月与 8 月的 UV、CVR、AOV，并用顺序替换法分解 GMV 变化：d_uv、d_cvr、d_aov。结果赋给这四个变量（金额保留原值即可）。",
+          "starterCode": "def month_stats(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    uv = rows['uv'].sum()\n    paid = rows['paid_orders'].sum()\n    gmv = rows['gmv'].sum()\n    return uv, paid / uv, gmv / paid, gmv\n\nuv0, cvr0, aov0, gmv0 = month_stats('2024-07')\nuv1, cvr1, aov1, gmv1 = month_stats('2024-08')\n\nd_uv = ___\nd_cvr = ___\nd_aov = ___\n(d_uv, d_cvr, d_aov, gmv1 - gmv0)",
+          "expectedOutput": "d_uv≈-17，d_cvr≈-23,521，d_aov≈+8,652，合计≈-14,886",
+          "setupDataset": "biz",
+          "tests": "assert abs(d_uv) < 100, d_uv\nassert d_cvr < -20_000, d_cvr\nassert d_aov > 5_000, d_aov\nassert abs(d_uv + d_cvr + d_aov - (gmv1 - gmv0)) < 1, '三项之和应等于总变化'",
+          "answer": "def month_stats(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    uv = rows['uv'].sum()\n    paid = rows['paid_orders'].sum()\n    gmv = rows['gmv'].sum()\n    return uv, paid / uv, gmv / paid, gmv\n\nuv0, cvr0, aov0, gmv0 = month_stats('2024-07')\nuv1, cvr1, aov1, gmv1 = month_stats('2024-08')\n\nd_uv = (uv1 - uv0) * cvr0 * aov0\nd_cvr = uv1 * (cvr1 - cvr0) * aov0\nd_aov = uv1 * cvr1 * (aov1 - aov0)\n(d_uv, d_cvr, d_aov, gmv1 - gmv0)",
+          "explanation": "顺序替换法把总变化拆成「先变 UV、再变 CVR、最后变 AOV」三步，每一步都基于前一步更新后的值，因此三项之和精确等于总变化。结论：CVR 贡献 -2.35 万，是主因；AOV 贡献 +0.87 万，部分对冲。业务动作应优先修承接，而不是继续买量。",
+          "relatedLessonId": "biz-l-2-1",
+          "tags": [
+            "Python",
+            "归因",
+            "GMV"
+          ]
+        },
+        {
+          "id": "biz-e-2-1-5",
+          "type": "open",
+          "difficulty": 3,
+          "question": "请为「提升老客复购」画一棵三层指标树：结果指标 → 过程指标 → 动作指标。每层至少 2 个指标，并说明哪个动作最值得先做。",
+          "referenceAnswer": "结果指标：90 天复购率、复购用户贡献毛利。过程指标：首单后 30 天二单率、加购未支付率、会员权益使用率、私域触达打开率。动作指标：新客 7 日引导完成率、复购券核销率、企微社群活跃率、短信/推送频次与点击率。优先动作：先做「首单后 7 日引导 + 30 天复购券」，因为它直接作用于二单率，且可用 AB 实验验证；私域触达是放大器，但前提是权益与内容有吸引力。",
+          "rubric": [
+            {
+              "point": "三层结构清晰，结果/过程/动作没有混层",
+              "score": 30
+            },
+            {
+              "point": "过程指标能解释结果指标的变化",
+              "score": 30
+            },
+            {
+              "point": "动作指标对应可执行的产品/运营动作",
+              "score": 25
+            },
+            {
+              "point": "给出优先级与验证方式",
+              "score": 15
+            }
+          ],
+          "keywords": [
+            "复购率",
+            "二单",
+            "留存",
+            "私域",
+            "券",
+            "引导",
+            "实验"
+          ],
+          "explanation": "指标树的价值不在「画得漂亮」，而在于每一层都能回答「如果这个数动了，我该做什么」。动作指标必须能被具体团队认领，否则只是装饰。",
+          "relatedLessonId": "biz-l-2-1",
+          "tags": [
+            "指标树",
+            "复购"
+          ]
+        },
+        {
+          "id": "biz-e-2-2-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "2024 年 6 月 GMV 环比 5 月增长 39%，运营准备把「环比 +39%」写进战报。你更专业的判断是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "增长很强，应该立刻加大投放"
+            },
+            {
+              "value": "B",
+              "text": "6 月含 618 大促，环比会被大促脉冲放大，应同时看同比与剔除大促后的基线"
+            },
+            {
+              "value": "C",
+              "text": "环比没有意义，只看同比"
+            },
+            {
+              "value": "D",
+              "text": "把 6 月数据删掉，避免误导"
+            }
+          ],
+          "answer": "B",
+          "explanation": "环比对短期脉冲极其敏感，618、双11、春节都会让环比失真。正确做法是同时呈现：同比（消除季节）、环比（看短期动能）、以及剔除大促日后的日均基线。三者一起看，才能区分「真增长」与「大促搬家」。",
+          "relatedLessonId": "biz-l-2-2",
+          "tags": [
+            "环比",
+            "同比",
+            "大促"
+          ]
+        },
+        {
+          "id": "biz-e-2-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "使用「同比」时，下面哪些情况会让同比失真？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "去年春节在 1 月、今年在 2 月"
+            },
+            {
+              "value": "B",
+              "text": "今年新开了一个大渠道，去年完全没有"
+            },
+            {
+              "value": "C",
+              "text": "去年 11 月做过一次超大力度补贴"
+            },
+            {
+              "value": "D",
+              "text": "今年 3 月比去年 3 月多 1 天"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "explanation": "同比只能消除「稳定的年度周期」，无法消除节假日移动、渠道结构突变、一次性补贴、闰年/月份天数差异。严谨的同比还要看日均、同店/同渠道口径，并在报告中注明结构性变化。",
+          "relatedLessonId": "biz-l-2-2",
+          "tags": [
+            "同比",
+            "时间口径"
+          ]
+        },
+        {
+          "id": "biz-e-2-2-3",
+          "type": "judge",
+          "difficulty": 2,
+          "question": "只要使用同比，就一定能消除所有季节性影响。",
+          "answer": false,
+          "explanation": "错误。同比能消除稳定的年度周期，但消不掉节假日移动（春节）、大促时点变化、渠道结构变化、一次性事件。必要时要用「剔除大促日」「滚动 7 日」「同店同比」等口径做补充。",
+          "relatedLessonId": "biz-l-2-2",
+          "tags": [
+            "同比",
+            "季节性"
+          ]
+        },
+        {
+          "id": "biz-e-2-2-4",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "为了削弱单日噪声、同时保留趋势，常用 ______ 日均线；为了消除年度季节，常用 ______；为了看短期动能，常用 ______。",
+          "blanks": [
+            [
+              "7 日",
+              "7日",
+              "移动平均",
+              "七日"
+            ],
+            [
+              "同比",
+              "YoY",
+              "去年同期"
+            ],
+            [
+              "环比",
+              "MoM",
+              "上月"
+            ]
+          ],
+          "explanation": "7 日移动平均能抹平星期效应；同比消除年度季节；环比看短期变化。三者不是互斥关系，成熟的分析会同时给出，并解释差异。",
+          "relatedLessonId": "biz-l-2-2",
+          "tags": [
+            "移动平均",
+            "同比",
+            "环比"
+          ]
+        },
+        {
+          "id": "biz-e-2-2-5",
+          "type": "code",
+          "difficulty": 3,
+          "question": "请构造 2024 年逐月 GMV 序列 gmv_m（索引为 YYYY-MM），并计算环比 mom 与同比 yoy（与 2023 年同月比较）。结果保留两位小数。",
+          "starterCode": "base = orders[orders['status'] == '已完成'].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv_m = base.groupby('month')['amount'].sum()\n\ngmv_2024 = gmv_m[gmv_m.index >= '2024-01']\nmom = gmv_2024.pct_change() * 100\nyoy = ___\n(gmv_2024.round(0), mom.round(1), yoy.round(1))",
+          "expectedOutput": "2024-06 环比 +39.0%，同比大幅为正；2024-08 环比约为负",
+          "setupDataset": "biz",
+          "tests": "assert abs(gmv_m.loc['2024-06'] - 255128) < 5, gmv_m.loc['2024-06']\nassert mom.loc['2024-06'] > 30, mom.loc['2024-06']\nassert mom.loc['2024-08'] < 0, mom.loc['2024-08']\nassert yoy.loc['2024-08'] > 100, yoy.loc['2024-08']",
+          "answer": "base = orders[orders['status'] == '已完成'].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv_m = base.groupby('month')['amount'].sum()\n\ngmv_2024 = gmv_m[gmv_m.index >= '2024-01']\nmom = gmv_2024.pct_change() * 100\nyoy = (gmv_2024 / gmv_m.shift(12).reindex(gmv_2024.index) - 1) * 100\n(gmv_2024.round(0), mom.round(1), yoy.round(1))",
+          "explanation": "注意 shift(12) 的前提是月度序列连续无缺失。若中间缺月，先 reindex 补齐再 shift，否则同比会错位。2024 年 8 月环比为负但同比仍大幅为正，说明「环比转负」更多是 618 后的回落与投放故障，而不是全年趋势逆转。",
+          "relatedLessonId": "biz-l-2-2",
+          "tags": [
+            "Python",
+            "时间序列",
+            "同比"
+          ]
+        },
+        {
+          "id": "biz-e-2-3-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "一份给老板的周会看板，第一屏最应该放什么？",
+          "options": [
+            {
+              "value": "A",
+              "text": "所有渠道的原始明细表"
+            },
+            {
+              "value": "B",
+              "text": "一句结论 + 3 个关键数字 + 本周需要决策的事项"
+            },
+            {
+              "value": "C",
+              "text": "20 张趋势图"
+            },
+            {
+              "value": "D",
+              "text": "SQL 查询代码"
+            }
+          ],
+          "answer": "B",
+          "explanation": "看板是决策工具，不是数据仓库。第一屏要让读者在 10 秒内知道「发生了什么、有多严重、要我做什么」。明细与代码放在下钻页，供需要的人核查。",
+          "relatedLessonId": "biz-l-2-3",
+          "tags": [
+            "看板",
+            "汇报"
+          ]
+        },
+        {
+          "id": "biz-e-2-3-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "一个合格的经营周报，通常包含哪些模块？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "目标 vs 实际，以及差距"
+            },
+            {
+              "value": "B",
+              "text": "趋势与结构（渠道、品类、新老客）"
+            },
+            {
+              "value": "C",
+              "text": "异常标注与可能原因"
+            },
+            {
+              "value": "D",
+              "text": "下周动作、负责人和时间点"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "explanation": "周报的完整闭环是「目标—结果—结构—异常—动作」。只有数字没有动作，周报会变成「数据播报」；只有动作没有数字，又会变成拍脑袋。",
+          "relatedLessonId": "biz-l-2-3",
+          "tags": [
+            "周报",
+            "看板"
+          ]
+        },
+        {
+          "id": "biz-e-2-3-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "给指标设异常阈值时，常见做法包括：同比/环比超过设定比例、偏离滚动均值超过 ______ 倍标准差、以及业务规则阈值（如支付成功率低于 ______）。",
+          "blanks": [
+            [
+              "3",
+              "三",
+              "3σ",
+              "3 sigma"
+            ],
+            [
+              "90%",
+              "95%",
+              "0.9",
+              "0.95"
+            ]
+          ],
+          "explanation": "统计阈值（3σ）适合波动稳定的指标，业务阈值适合有硬性体验要求的指标（支付成功率、履约超时率）。两者结合，能减少「狼来了」式告警。",
+          "relatedLessonId": "biz-l-2-3",
+          "tags": [
+            "异常检测",
+            "阈值"
+          ]
+        },
+        {
+          "id": "biz-e-2-3-4",
+          "type": "code",
+          "difficulty": 3,
+          "question": "以 2024-08-05 至 2024-08-11 为「本周」，2024-07-29 至 2024-08-04 为「上周」，计算两周 GMV（gmv_last、gmv_prev）与差额 delta，并找出本周 GMV 环比降幅最大的渠道（top_drop_channel）。",
+          "starterCode": "base = orders[orders['status'] == '已完成']\n\ndef week_gmv(start, end):\n    rows = base[(base['order_date'] >= start) & (base['order_date'] <= end)]\n    return rows['amount'].sum(), rows\n\ngmv_last, last_rows = week_gmv('2024-08-05', '2024-08-11')\ngmv_prev, prev_rows = week_gmv('2024-07-29', '2024-08-04')\ndelta = ___\n\nlast_ch = last_rows.groupby('channel')['amount'].sum()\nprev_ch = prev_rows.groupby('channel')['amount'].sum()\ntop_drop_channel = ___\n(gmv_last, gmv_prev, delta, top_drop_channel)",
+          "expectedOutput": "本周约 46,527，上周约 52,584，差额约 -6,057，最大降幅渠道为自然流量",
+          "setupDataset": "biz",
+          "tests": "assert abs(gmv_last - 46527.5) < 1, gmv_last\nassert abs(gmv_prev - 52584.4) < 1, gmv_prev\nassert delta < -6000, delta\nassert top_drop_channel == '自然流量', top_drop_channel",
+          "answer": "base = orders[orders['status'] == '已完成']\n\ndef week_gmv(start, end):\n    rows = base[(base['order_date'] >= start) & (base['order_date'] <= end)]\n    return rows['amount'].sum(), rows\n\ngmv_last, last_rows = week_gmv('2024-08-05', '2024-08-11')\ngmv_prev, prev_rows = week_gmv('2024-07-29', '2024-08-04')\ndelta = gmv_last - gmv_prev\n\nlast_ch = last_rows.groupby('channel')['amount'].sum()\nprev_ch = prev_rows.groupby('channel')['amount'].sum()\ntop_drop_channel = (last_ch - prev_ch).idxmin()\n(gmv_last, gmv_prev, delta, top_drop_channel)",
+          "explanation": "周报先看大盘差额，再看结构贡献。本周自然流量降幅最大（约 -4,300），但信息流渠道的 CVR 故障才是更值得追的「质量型」问题：它的下降会持续，而自然流量的周波动可能只是噪声。",
+          "relatedLessonId": "biz-l-2-3",
+          "tags": [
+            "Python",
+            "周报",
+            "渠道"
+          ]
+        },
+        {
+          "id": "biz-e-2-3-5",
+          "type": "open",
+          "difficulty": 3,
+          "question": "请写一份 5 行以内的周报：本周 GMV 46,527 元，环比 -11.5%；自然流量 -4,309，信息流 -1,661；信息流支付转化率从 0.55% 跌到 0.34%；下周计划修落地页并做一次复盘。要求结论先行、有数字、有动作。",
+          "referenceAnswer": "结论：本周 GMV 46,527 元，环比 -11.5%，主因是信息流支付转化率从 0.55% 跌至 0.34%，而非流量减少。结构：自然流量 -4,309、信息流 -1,661，搜索 +2,327 部分对冲。判断：信息流 UV 持平、CVR 腰斩，疑似落地页/结算链路故障。动作：周一前完成落地页排查与回滚，周三前补一次分设备漏斗，下周同一时间复盘转化率是否恢复。请求：需要前端与投放团队各 1 人参与排查。",
+          "rubric": [
+            {
+              "point": "第一行就是结论与关键数字",
+              "score": 25
+            },
+            {
+              "point": "结构贡献与核心指标拆解清楚",
+              "score": 25
+            },
+            {
+              "point": "给出了可验证的假设",
+              "score": 20
+            },
+            {
+              "point": "动作有负责人/时间点/复盘方式",
+              "score": 20
+            },
+            {
+              "point": "明确提出需要的资源或决策",
+              "score": 10
+            }
+          ],
+          "keywords": [
+            "GMV",
+            "环比",
+            "转化率",
+            "信息流",
+            "落地页",
+            "复盘",
+            "负责人"
+          ],
+          "exemplar": "本周 GMV 46,527 元，环比 -11.5%，主因信息流 CVR 从 0.55% 跌到 0.34%，流量并未减少。自然流量 -4,309、信息流 -1,661，搜索 +2,327 部分对冲。下周动作：周一前排查落地页与支付链路，周三补分设备漏斗，下周复盘 CVR；需前端与投放各 1 人支持。",
+          "explanation": "周报不是流水账。把「数字—判断—动作—请求」压进 5 行，是对分析结论的二次提炼，也是面试与述职中最容易被记住的表达方式。",
+          "relatedLessonId": "biz-l-2-3",
+          "tags": [
+            "周报",
+            "汇报"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biz-3",
+      "order": 3,
+      "title": "找到问题：漏斗、分群与归因",
+      "goal": "用漏斗定位环节、用分群定位人群、用归因算清贡献，把「感觉不对」变成可验证的假设",
+      "lessons": [
+        {
+          "id": "biz-l-3-1",
+          "title": "漏斗分析：找到最大流失环节",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 定义一条口径一致的漏斗，并计算各环节转化率；\n- 用「流失量 × 可改善空间」排优先级，而不是只看最低转化率；\n- 分渠道/设备/新老客拆漏斗，避免整体口径掩盖问题；\n- 把漏斗异常翻译成具体的产品/技术排查方向。\n\n### 前置知识\n\n指标拆解与时间口径；Pandas 的列求和与比率计算。\n\n### 业务背景\n\n信息流 8 月 GMV 下降 24%，UV 却没变。你打开漏斗：访问、详情、加购、结算都正常，只有「结算 → 支付」从 56.5% 掉到 36.0%。这意味着每 100 个进入收银台的人，少了 20 个完成付款。问题不在「拉新」，而在「收钱」。\n\n### 直觉理解\n\n漏斗像一排粗细不同的水管：每根管子都会漏掉一部分水。整体流量看不出哪根漏了，只有把每一段的「流入 / 流出」算出来，才能定位。注意：**转化率最低的管子不一定最值得修**，还要看它漏掉多少绝对水量、修起来能挽回多少。\n\n### 核心概念与原理详解\n\n## 1. 漏斗的五个口径决定\n\n1. **时间窗**：是同一天内完成五步，还是 7 天内？窗口越长，转化率越高；\n2. **去重单位**：按用户、按会话还是按事件？同一用户多次访问只算一次吗？\n3. **步骤定义**：访问是「打开首页」还是「任意页面」？支付是「点击支付」还是「支付成功」？\n4. **归因渠道**：按首次触点、末次触点还是下单渠道？\n5. **排除项**：内部账号、机器人、测试单是否排除？\n\n口径不写清楚，两个分析师会得出两条完全不同的漏斗。\n\n## 2. 环节转化率与整体转化率\n\n$$整体 CVR = \\frac{支付人数}{UV} = \\prod_{i=1}^{5} 环节转化率_i$$\n\n整体 CVR 的下降，一定可以拆到某一个（或几个）环节。分解后，再对比不同时间段/渠道的同一环节，就能定位「是哪一段变了」。\n\n## 3. 优先级：流失量 × 可改善空间\n\n假设两个环节：\n\n- A：转化率 20%，流失 800 人，行业上限约 30%，可改善 10pp；\n- B：转化率 60%，流失 200 人，行业上限约 65%，可改善 5pp。\n\nA 的潜在增量约 800 × (10/80) = 100 人；B 约 200 × (5/40) = 25 人。A 更值得先做。**不要被「转化率最低」牵着走。**\n\n## 4. 分群拆漏斗：整体稳定也可能内部崩了\n\n整体 checkout→paid 只跌了 20pp，但如果 iOS 跌了 40pp、Android 没变，平均值会掩盖严重的设备问题。拆漏斗的顺序建议：\n\n整体 → 渠道 → 设备 → 新老客 → 地区/支付方式。\n\n维度越多，样本越小；每次下钻都要看样本量，避免小样本噪声。\n\n## 5. 从漏斗到假设\n\n- checkout→paid 下降：支付页报错、支付通道限额、风控误拦、运费/优惠计算异常、验证码失败；\n- detail→cart 下降：商品页改版、价格上调、库存不足、评价变差；\n- visits→detail 下降：搜索结果不相关、首页推荐策略变化。\n\n每条假设都要能被下一层数据验证，而不是停留在「可能是」。\n\n<FunnelDemo />\n\n### 示例：用 traffic 表拆信息流漏斗\n\n下面的代码计算 7 月与 8 月的五段转化率，并按「差值」找出恶化最多的环节。运行后你会看到：只有 checkout→paid 显著下降，其余环节几乎不动。\n\n### 常见误区\n\n- **只看整体 CVR**：不知道卡在哪一步；\n- **忽略样本量**：小渠道的转化率波动被当成趋势；\n- **把漏斗当因果**：转化率下降与改版同时发生，仍需实验/日志验证。\n\n### 本节交付物\n\n一张「分渠道 × 分环节」漏斗诊断表，标出最大流失环节、影响金额与待验证假设。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试讲漏斗，先讲口径（时间窗、去重、步骤定义），再讲定位，最后讲优先级计算。只讲「转化率低」会被认为没有深度。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "漏斗各环节人数必须用同一时间窗与同一去重口径。用「当天访问、7 天内支付」会把不同批次的人混在一起。"
+            },
+            {
+              "kind": "note",
+              "text": "支付环节出问题，最先看的是「支付方式 × 设备 × 地区」的失败率，而不是继续优化广告素材。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "拆漏斗：7 月 vs 8 月信息流",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "def stage_rates(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    s = rows[['uv', 'visits', 'detail_views', 'add_carts', 'checkouts', 'paid_orders']].sum()\n    return {\n        'uv→visits': s['visits'] / s['uv'],\n        'visits→detail': s['detail_views'] / s['visits'],\n        'detail→cart': s['add_carts'] / s['detail_views'],\n        'cart→checkout': s['checkouts'] / s['add_carts'],\n        'checkout→paid': s['paid_orders'] / s['checkouts'],\n    }\n\nr_jul = stage_rates('2024-07')\nr_aug = stage_rates('2024-08')\n\nprint(f\"{'环节':<16}{'7月':>8}{'8月':>8}{'变化':>9}\")\nfor k in r_jul:\n    print(f\"{k:<16}{r_jul[k]:>8.1%}{r_aug[k]:>8.1%}{(r_aug[k]-r_jul[k])*100:>+8.1f}pp\")\n\nprint('\\n恶化最大的环节：', min(r_aug, key=lambda k: r_aug[k] - r_jul[k]))"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-3-2",
+          "title": "分群与下钻：新老客、品类、城市、价格带",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 为新老客、品类、城市、价格带设计可行动的分群；\n- 同时看规模（GMV/订单）与质量（毛利/客单/复购），避免单一指标误导；\n- 按「整体→渠道→品类→人群→时间」的顺序下钻；\n- 识别维度爆炸与小样本带来的虚假结论。\n\n### 前置知识\n\n漏斗分析；Pandas 的 groupby 与 agg。\n\n### 业务背景\n\n大盘 GMV 下滑 1.6%，你拆到品类：数码 -8%，服饰 +6%，家居 -2%。再拆新老客：新客订单占比 36%，但新客客单价比老客低 11 元。运营说「那就多拉新」，财务说「新客根本不赚钱」。谁对？\n\n### 直觉理解\n\n分群像给一张合照做局部放大：先看整体，再放大到某个人群，最后看这个人群内部的细节。放大倍数越高，样本越少，噪声越大。专业的分群不是「切得越细越好」，而是「切到能行动为止」。\n\n### 核心概念与原理详解\n\n## 1. 四种最常用的分群\n\n| 维度 | 分法 | 回答的问题 | 风险 |\n| --- | --- | --- | --- |\n| 新老客 | 首单 / 复购 | 增长靠拉新还是靠留存 | 新客定义受窗口影响 |\n| 品类 | 商品一级/二级类目 | 谁贡献规模、谁贡献利润 | 品类毛利率差异大 |\n| 城市 | 一线/新一线/下沉 | 区域渗透与履约成本 | 城市样本不均 |\n| 价格带 | 按客单价分桶 | 消费升级还是降级 | 分桶边界影响结论 |\n\n## 2. 规模指标 vs 质量指标\n\n- 规模：GMV、订单数、用户数；\n- 质量：客单价、毛利率、复购率、退货率、获客成本。\n\n只看规模，会把资源压到「低毛利、高退货」的品类；只看质量，又会忽略规模效应与战略卡位。**两个维度一起看，才有决策价值。**\n\n以本课程数据为例：\n\n- 数码：GMV 占比约 41.5%，毛利占比约 30.7%；\n- 服饰：GMV 占比约 20.0%，毛利占比约 25.4%；\n- 美妆：GMV 占比约 8.2%，毛利率约 60%。\n\n数码是规模担当，服饰/美妆是利润担当。预算、库存、选品策略应该区别对待。\n\n## 3. 新老客的正确口径\n\n- 新客：在统计窗口内完成**首单**的用户；\n- 老客：此前已有完成订单的用户。\n\n首单日期必须基于全历史计算，不能只取当前窗口。否则 2023 年已购用户会在 2024 年被误判为新客。\n\n评估获客质量，不能只看新客首单 GMV，还要看：\n\n- 新客 30/90 天复购率；\n- 新客客单价与老客的差距；\n- 新客获客成本（CAC）与首年毛利。\n\n## 4. 下钻顺序与多重比较\n\n建议顺序：整体 → 渠道 → 品类 → 人群 → 时间。每下钻一层，问三个问题：\n\n1. 样本量够吗？\n2. 差异有业务解释吗？\n3. 这个差异能指导动作吗？\n\n维度越多，越容易「碰巧显著」。如果做了 20 次比较，至少有一次 p<0.05 是正常的。下钻要有假设驱动，而不是把所有维度排列组合。\n\n### 示例：品类规模与利润结构\n\n下面的代码计算 2024 年各品类的订单数、GMV、毛利与占比。请重点看「GMV 占比」与「毛利占比」的差异。\n\n### 常见误区\n\n- **只按 GMV 分配预算**：低估高毛利品类；\n- **新客只看首单**：忽略复购与留存；\n- **无限下钻**：维度爆炸，结论不可复现。\n\n### 本节交付物\n\n一张「品类/人群结构表」：同时包含规模、质量与增长三个维度，并给出资源分配建议。\n",
+          "tips": [
+            {
+              "kind": "note",
+              "text": "毛利率 = (GMV - 成本) / GMV。用 GMV 占比代替毛利占比做资源决策，是初学者最常见的高级错误。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "新客定义必须基于全历史首单。只取当年数据算 MIN(order_date)，会把老客误判为新客。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试被问「如何分群」，答「按业务假设选 2–3 个可行动维度，同时看规模与质量，并控制多重比较」。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "品类结构：规模、毛利与占比",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['gross_profit'] = base['amount'] - base['cost']\n\ncat = base.groupby('category').agg(\n    orders=('order_id', 'count'),\n    gmv=('amount', 'sum'),\n    gp=('gross_profit', 'sum'),\n)\ncat['gmv_share'] = cat['gmv'] / cat['gmv'].sum()\ncat['gp_share'] = cat['gp'] / cat['gp'].sum()\ncat['gpm'] = cat['gp'] / cat['gmv']\nprint(cat.sort_values('gmv', ascending=False).round({'gmv': 0, 'gp': 0, 'gmv_share': 3, 'gp_share': 3, 'gpm': 3}))\n\nprint('\\n新老客：')\nfirst = orders[orders['status'] == '已完成'].groupby('user_id')['order_date'].min().rename('first_date')\nm = base.merge(first, on='user_id')\nm['segment'] = (m['order_date'] == m['first_date']).map({True: '新客', False: '老客'})\nprint(m.groupby('segment').agg(orders=('order_id', 'count'), aov=('amount', 'mean'), gmv=('amount', 'sum')).round(0))"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-3-3",
+          "title": "归因：加法、乘法与贡献度",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用加法归因拆清各渠道/品类对总变化的贡献；\n- 用乘法归因拆清 UV、CVR、AOV 的贡献，并保证闭合；\n- 区分「贡献」与「因果」，标注证据等级；\n- 把归因结果写成可执行的诊断结论。\n\n### 前置知识\n\n指标拆解、漏斗与分群。\n\n### 业务背景\n\n8 月大盘 GMV 只跌了 1.6%，老板觉得「还好」。但你拆开渠道：信息流 -1.34 万、自然流量 -0.58 万，私域 +0.75 万、搜索 +0.79 万。大盘稳定是「增长渠道对冲了故障渠道」，不是「没有问题」。如果继续按大盘做决策，信息流的预算会继续被浪费。\n\n### 直觉理解\n\n归因像做菜：总味道变了，可能是盐少了（加法），也可能是火候 × 时间 × 食材共同变化（乘法）。加法告诉你「哪样食材变了」，乘法告诉你「哪个环节的效率变了」。两种都要，才能既看到结构又看到机制。\n\n### 核心概念与原理详解\n\n## 1. 加法归因\n\n$$\\Delta GMV = \\sum_{c} \\Delta GMV_c$$\n\n贡献率 = 某渠道变化 / 总变化。注意：\n\n- 总变化接近 0 时，贡献率会爆炸，应改看「绝对贡献额」；\n- 渠道缺失、未知渠道会让加总不闭合，先对平；\n- 正负贡献要同时呈现，不能只报坏消息。\n\n## 2. 乘法归因\n\n$$\\Delta GMV \\approx \\Delta UV \\cdot CVR_0 \\cdot AOV_0 + UV_1 \\cdot \\Delta CVR \\cdot AOV_0 + UV_1 \\cdot CVR_1 \\cdot \\Delta AOV$$\n\n这是顺序替换法，三项精确闭合。换顺序会改变各项归属，因此要在报告中注明方法。\n\n## 3. 贡献 ≠ 因果\n\n- 「信息流贡献了 -1.34 万」是数学事实；\n- 「信息流下降是因为落地页改版」是因果假设，需要实验/日志/准实验验证。\n\n汇报时应写：「证据等级：相关（时间吻合） / 因果（有实验或准实验支持）」。这能让业务方知道该信到什么程度。\n\n## 4. 结构效应与辛普森悖论\n\n有时每个分群都在变好，整体却在变差，原因是「人群结构」变了。例如：\n\n- 新客转化率 2%，老客 8%；\n- 本期新客占比从 30% 升到 60%；\n- 整体转化率反而下降。\n\n归因时要把「水平效应」（每群自身变化）与「结构效应」（人群占比变化）分开，否则会得出错误结论。\n\n## 5. 从归因到诊断结论\n\n一份好的诊断结论包含：\n\n1. 主因：最大负贡献项 + 机制；\n2. 证据：关键数字与漏斗/分群证据；\n3. 假设：3 个可验证的机制假设；\n4. 动作：下一步排查/实验/修复计划；\n5. 边界：结论不覆盖哪些人群/渠道。\n\n<AttributionWaterfallDemo />\n\n### 示例：渠道加法归因\n\n下面的代码计算 7 月与 8 月各渠道 GMV 变化，并检查「各渠道之和」是否等于总变化。你会看到：信息流是最大负贡献，私域/搜索对冲了大盘。\n\n### 常见误区\n\n- **把贡献当因果**：归因是分解，不是证明；\n- **总变化接近 0 时还算贡献率**：分母太小，比率失真；\n- **只报大盘**：结构性问题被平均掉。\n\n### 本节交付物\n\n一张「归因瀑布 + 诊断结论」：主因、贡献额、证据等级、三个假设、下一步动作。\n",
+          "tips": [
+            {
+              "kind": "pitfall",
+              "text": "总变化接近 0 时，贡献率可能算出 -300% 这种吓人的数。此时应看绝对贡献额，并在报告中说明。"
+            },
+            {
+              "kind": "note",
+              "text": "加总不闭合时，先查渠道缺失、退款归属与时间窗，不要急着解释业务。"
+            },
+            {
+              "kind": "interview",
+              "text": "能主动区分「相关证据」与「因果证据」的分析师，在面试中会明显高于只会算贡献度的候选人。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "渠道加法归因：7 月 → 8 月",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "base = orders[orders['status'] == '已完成']\n\ndef month_channel(mm):\n    rows = base[base['order_date'].dt.strftime('%Y-%m') == mm]\n    return rows.groupby('channel')['amount'].sum()\n\njul = month_channel('2024-07')\naug = month_channel('2024-08')\ndelta = (aug - jul).fillna(0).sort_values()\n\nprint('各渠道 GMV 变化（元）：')\nprint(delta.round(0).to_string())\nprint(f'\\n各渠道加总：{delta.sum():,.0f}')\nprint(f'大盘实际变化：{aug.sum() - jul.sum():,.0f}')\nprint(f'未归属差额：{(aug.sum() - jul.sum()) - delta.sum():,.0f}')\n\nprint('\\n贡献率（分母为大盘变化）：')\nprint((delta / (aug.sum() - jul.sum())).round(2).to_string())"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-3-1-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "信息流投放 7 月与 8 月的漏斗数据显示：UV→访问、访问→详情、详情→加购、加购→结算的转化率几乎不变，但「结算→支付」从 56.5% 跌到 36.0%。最应该优先排查的是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "投放素材与定向"
+            },
+            {
+              "value": "B",
+              "text": "支付页面、支付渠道与风控拦截"
+            },
+            {
+              "value": "C",
+              "text": "商品详情页文案"
+            },
+            {
+              "value": "D",
+              "text": "自然搜索关键词"
+            }
+          ],
+          "answer": "B",
+          "explanation": "前四步转化率稳定，说明流量质量、商品页与购物车都没坏；唯一显著恶化的是「进入结算后没有完成支付」。这指向支付页报错、支付渠道限额、风控误拦、运费/优惠计算异常等。继续优化素材只会把更多人送进同一个坏掉的支付环节。",
+          "relatedLessonId": "biz-l-3-1",
+          "tags": [
+            "漏斗分析",
+            "支付转化率"
+          ]
+        },
+        {
+          "id": "biz-e-3-1-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "做漏斗分析时，下面哪些做法是正确的？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "统一时间窗与去重口径（同一用户同一环节只算一次）"
+            },
+            {
+              "value": "B",
+              "text": "同时看绝对流失人数与相对转化率"
+            },
+            {
+              "value": "C",
+              "text": "分渠道/设备/新老客分别看，避免辛普森悖论"
+            },
+            {
+              "value": "D",
+              "text": "只关注转化率最低的那一步，不必看流失人数"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 是常见误区：转化率最低的一步，流失人数可能很少；优先级应同时考虑「流失量」与「可改善空间」。另外，漏斗必须统一时间窗与去重口径，否则各环节人数不可比。",
+          "relatedLessonId": "biz-l-3-1",
+          "tags": [
+            "漏斗分析",
+            "优先级"
+          ]
+        },
+        {
+          "id": "biz-e-3-1-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "漏斗环节的优先级，通常用「该环节流失人数 × ______」来估算，而不是只看转化率最低。",
+          "blanks": [
+            [
+              "可改善空间",
+              "提升空间",
+              "改善幅度",
+              "可提升比例"
+            ]
+          ],
+          "explanation": "一个环节转化率 20%、流失 80 人，最多只能挽回一部分；另一个环节转化率 60%、流失 1,000 人，改善 5 个点就能带来 50 单。优先级要算「绝对增量」，而不是「比率难看」。",
+          "relatedLessonId": "biz-l-3-1",
+          "tags": [
+            "漏斗分析",
+            "优先级"
+          ]
+        },
+        {
+          "id": "biz-e-3-1-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "计算信息流投放 7 月与 8 月的五段环节转化率（uv→visits、visits→detail、detail→cart、cart→checkout、checkout→paid），找出两个月差值最小（恶化最多）的环节，赋给 worst_stage。",
+          "starterCode": "def stage_rates(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    s = rows[['uv', 'visits', 'detail_views', 'add_carts', 'checkouts', 'paid_orders']].sum()\n    return {\n        'uv→visits': s['visits'] / s['uv'],\n        'visits→detail': s['detail_views'] / s['visits'],\n        'detail→cart': s['add_carts'] / s['detail_views'],\n        'cart→checkout': s['checkouts'] / s['add_carts'],\n        'checkout→paid': s['paid_orders'] / s['checkouts'],\n    }\n\nr_jul = stage_rates('2024-07')\nr_aug = stage_rates('2024-08')\nworst_stage = ___\n(r_jul, r_aug, worst_stage)",
+          "expectedOutput": "worst_stage = checkout→paid，7 月约 56.5%，8 月约 36.0%",
+          "setupDataset": "biz",
+          "tests": "assert worst_stage == 'checkout→paid', worst_stage\nassert 0.54 < r_jul['checkout→paid'] < 0.59, r_jul\nassert 0.33 < r_aug['checkout→paid'] < 0.39, r_aug\nassert abs(r_jul['uv→visits'] - r_aug['uv→visits']) < 0.01",
+          "answer": "def stage_rates(mm):\n    rows = traffic[(traffic['channel'] == '信息流投放') & (traffic['date'].dt.strftime('%Y-%m') == mm)]\n    s = rows[['uv', 'visits', 'detail_views', 'add_carts', 'checkouts', 'paid_orders']].sum()\n    return {\n        'uv→visits': s['visits'] / s['uv'],\n        'visits→detail': s['detail_views'] / s['visits'],\n        'detail→cart': s['add_carts'] / s['detail_views'],\n        'cart→checkout': s['checkouts'] / s['add_carts'],\n        'checkout→paid': s['paid_orders'] / s['checkouts'],\n    }\n\nr_jul = stage_rates('2024-07')\nr_aug = stage_rates('2024-08')\nworst_stage = min(r_aug, key=lambda k: r_aug[k] - r_jul[k])\n(r_jul, r_aug, worst_stage)",
+          "explanation": "按「两个月差值」找恶化最多的环节，比直接看最低转化率更准确。结果是 checkout→paid 恶化约 20 个百分点，其他环节基本不变。下一步应分设备、支付方式、地区继续下钻，并检查同期是否有支付通道或风控策略变更。",
+          "relatedLessonId": "biz-l-3-1",
+          "tags": [
+            "Python",
+            "漏斗分析"
+          ]
+        },
+        {
+          "id": "biz-e-3-1-5",
+          "type": "sql",
+          "difficulty": 3,
+          "question": "使用 biz 数据集，查询 2024 年各渠道的漏斗汇总：UV、访问、详情、加购、结算、支付，以及支付转化率（paid_orders / uv，保留 4 位小数），按支付转化率降序。",
+          "dataset": "biz",
+          "starterSql": "SELECT\n  channel,\n  SUM(uv) AS uv,\n  SUM(visits) AS visits,\n  SUM(detail_views) AS detail_views,\n  SUM(add_carts) AS add_carts,\n  SUM(checkouts) AS checkouts,\n  SUM(paid_orders) AS paid_orders,\n  ROUND(1.0 * SUM(paid_orders) / SUM(uv), 4) AS cvr\nFROM traffic\nWHERE date >= '2024-01-01'\nGROUP BY channel\nORDER BY cvr DESC;",
+          "referenceSql": "SELECT\n  channel,\n  SUM(uv) AS uv,\n  SUM(visits) AS visits,\n  SUM(detail_views) AS detail_views,\n  SUM(add_carts) AS add_carts,\n  SUM(checkouts) AS checkouts,\n  SUM(paid_orders) AS paid_orders,\n  ROUND(1.0 * SUM(paid_orders) / SUM(uv), 4) AS cvr\nFROM traffic\nWHERE date >= '2024-01-01'\nGROUP BY channel\nORDER BY cvr DESC;",
+          "explanation": "2024 年私域支付转化率最高（约 0.57%），搜索最低（约 0.27%）。但「转化率高」不等于「规模大」：自然流量的 UV 是私域的 2.8 倍，GMV 仍是第一。渠道评估要同时看效率与规模。",
+          "relatedLessonId": "biz-l-3-1",
+          "tags": [
+            "SQL",
+            "漏斗",
+            "渠道"
+          ]
+        },
+        {
+          "id": "biz-e-3-2-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "2024 年数码品类贡献了约 41.5% 的 GMV，但只贡献约 30.7% 的毛利；服饰贡献约 20.0% 的 GMV，却贡献约 25.4% 的毛利。下面哪个判断最合理？",
+          "options": [
+            {
+              "value": "A",
+              "text": "数码 GMV 最高，应把全部资源投给数码"
+            },
+            {
+              "value": "B",
+              "text": "数码是规模担当，服饰是利润担当，资源分配应同时看规模与毛利"
+            },
+            {
+              "value": "C",
+              "text": "服饰 GMV 低，应该砍掉"
+            },
+            {
+              "value": "D",
+              "text": "GMV 与毛利无关，不用一起看"
+            }
+          ],
+          "answer": "B",
+          "explanation": "数码客单价高、GMV 占比大，但成本率也高；服饰 GMV 占比低，毛利率却接近 55%。只按 GMV 分配资源，会系统性低估高毛利品类。正确做法是同时看 GMV、毛利、增速与战略价值，再决定投放、选品与库存。",
+          "relatedLessonId": "biz-l-3-2",
+          "tags": [
+            "品类结构",
+            "毛利"
+          ]
+        },
+        {
+          "id": "biz-e-3-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "选择分群维度时，应该优先满足哪些条件？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "可行动：不同群对应不同策略"
+            },
+            {
+              "value": "B",
+              "text": "可解释：业务方能理解群的含义"
+            },
+            {
+              "value": "C",
+              "text": "样本足够：每群有统计意义，避免小样本噪声"
+            },
+            {
+              "value": "D",
+              "text": "维度越多越好，最好一次拆 10 个维度"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "分群的目的是「差异化行动」，不是把数据切碎。维度爆炸会带来多重比较与小样本噪声，最后每个格子都「显著」但都不可信。先按业务假设选 2–3 个维度，再逐步下钻。",
+          "relatedLessonId": "biz-l-3-2",
+          "tags": [
+            "分群",
+            "下钻"
+          ]
+        },
+        {
+          "id": "biz-e-3-2-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "新客与老客的分界通常用「该用户的 ______ 订单日期」来定义；分析新客质量时，除了 GMV，还应看 ______ 与复购率。",
+          "blanks": [
+            [
+              "第一笔",
+              "首单",
+              "首次",
+              "最早"
+            ],
+            [
+              "客单价",
+              "留存",
+              "AOV",
+              "二单率"
+            ]
+          ],
+          "explanation": "新客指在统计窗口内完成首单的用户；老客是此前已有完成订单的用户。只看新客 GMV 会忽略「买一次就走」的问题，必须结合客单价、次月留存/二单率一起评估获客质量。",
+          "relatedLessonId": "biz-l-3-2",
+          "tags": [
+            "新老客",
+            "口径"
+          ]
+        },
+        {
+          "id": "biz-e-3-2-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "计算 2024 年各品类的订单数、GMV、毛利（amount - cost）、GMV 占比与毛利占比，按 GMV 降序，赋给 cat。",
+          "starterCode": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['gross_profit'] = base['amount'] - base['cost']\n\ncat = base.groupby('category').agg(\n    orders=('order_id', 'count'),\n    gmv=('amount', 'sum'),\n    gp=('gross_profit', 'sum'),\n)\ncat['gmv_share'] = ___\ncat['gp_share'] = ___\ncat.sort_values('gmv', ascending=False)",
+          "expectedOutput": "数码 GMV 占比约 41.5%、毛利占比约 30.7%；服饰毛利占比高于 GMV 占比",
+          "setupDataset": "biz",
+          "tests": "assert abs(cat.loc['数码', 'gmv_share'] - 0.415) < 0.01, cat\nassert abs(cat.loc['数码', 'gp_share'] - 0.307) < 0.01, cat\nassert cat.loc['服饰', 'gp_share'] > cat.loc['服饰', 'gmv_share'], cat\nassert abs(cat['gmv_share'].sum() - 1) < 1e-9",
+          "answer": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['gross_profit'] = base['amount'] - base['cost']\n\ncat = base.groupby('category').agg(\n    orders=('order_id', 'count'),\n    gmv=('amount', 'sum'),\n    gp=('gross_profit', 'sum'),\n)\ncat['gmv_share'] = cat['gmv'] / cat['gmv'].sum()\ncat['gp_share'] = cat['gp'] / cat['gp'].sum()\ncat.sort_values('gmv', ascending=False)",
+          "explanation": "这张表能直接支撑三个决策：数码负责规模与拉新，服饰负责利润，家居是两者的平衡项。只看 GMV 会把资源过度压到低毛利品类；只看毛利率又会忽略规模效应。",
+          "relatedLessonId": "biz-l-3-2",
+          "tags": [
+            "Python",
+            "品类",
+            "毛利"
+          ]
+        },
+        {
+          "id": "biz-e-3-2-5",
+          "type": "sql",
+          "difficulty": 4,
+          "question": "使用 biz 数据集，计算 2024 年新客与老客的订单数、GMV 与客单价。新客定义为「该用户在 2024 年内的第一笔已完成订单就是当前订单」，老客为其余。结果按客单价降序。",
+          "dataset": "biz",
+          "starterSql": "WITH first_order AS (\n  SELECT user_id, MIN(order_date) AS first_date\n  FROM orders\n  WHERE status = '已完成'\n  GROUP BY user_id\n)\nSELECT\n  CASE WHEN o.order_date = f.first_date THEN '新客' ELSE '老客' END AS segment,\n  COUNT(*) AS order_count,\n  ROUND(SUM(o.amount), 2) AS gmv,\n  ROUND(AVG(o.amount), 2) AS aov\nFROM orders o\nJOIN first_order f ON ___\nWHERE o.status = '已完成'\n  AND o.order_date >= '2024-01-01'\nGROUP BY segment\nORDER BY aov DESC;",
+          "referenceSql": "WITH first_order AS (\n  SELECT user_id, MIN(order_date) AS first_date\n  FROM orders\n  WHERE status = '已完成'\n  GROUP BY user_id\n)\nSELECT\n  CASE WHEN o.order_date = f.first_date THEN '新客' ELSE '老客' END AS segment,\n  COUNT(*) AS order_count,\n  ROUND(SUM(o.amount), 2) AS gmv,\n  ROUND(AVG(o.amount), 2) AS aov\nFROM orders o\nJOIN first_order f ON o.user_id = f.user_id\nWHERE o.status = '已完成'\n  AND o.order_date >= '2024-01-01'\nGROUP BY segment\nORDER BY aov DESC;",
+          "answer": "WITH first_order AS (\n  SELECT user_id, MIN(order_date) AS first_date\n  FROM orders WHERE status = '已完成' GROUP BY user_id\n)\nSELECT\n  CASE WHEN o.order_date = f.first_date THEN '新客' ELSE '老客' END AS segment,\n  COUNT(*) AS order_count,\n  ROUND(SUM(o.amount), 2) AS gmv,\n  ROUND(AVG(o.amount), 2) AS aov\nFROM orders o\nJOIN first_order f ON o.user_id = f.user_id\nWHERE o.status = '已完成' AND o.order_date >= '2024-01-01'\nGROUP BY segment\nORDER BY aov DESC;",
+          "explanation": "窗口函数或 CTE + MIN 是新老客分析的标准写法。注意 first_order 必须基于全历史计算，不能只取 2024 年，否则 2023 年已购用户会被误判为新客。",
+          "relatedLessonId": "biz-l-3-2",
+          "tags": [
+            "SQL",
+            "新老客",
+            "CTE"
+          ]
+        },
+        {
+          "id": "biz-e-3-3-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "7 月到 8 月，信息流 GMV -13,418，自然流量 -5,801，私域 +7,457，搜索 +7,913，整体 GMV 仅 -4,031。下面哪个结论最准确？",
+          "options": [
+            {
+              "value": "A",
+              "text": "大盘基本稳定，没有任何问题"
+            },
+            {
+              "value": "B",
+              "text": "信息流是最大负贡献，但被私域与搜索的增长掩盖；应单独诊断信息流"
+            },
+            {
+              "value": "C",
+              "text": "私域与搜索增长说明全站用户质量提升"
+            },
+            {
+              "value": "D",
+              "text": "自然流量的下降可以忽略"
+            }
+          ],
+          "answer": "B",
+          "explanation": "加法归因显示：信息流 -1.34 万是最大负贡献，私域 +0.75 万、搜索 +0.79 万对冲了大盘。大盘稳定不代表结构健康；信息流的效率问题会持续侵蚀预算回报，必须单独诊断，同时评估私域/搜索的增长是否可持续。",
+          "relatedLessonId": "biz-l-3-3",
+          "tags": [
+            "加法归因",
+            "结构"
+          ]
+        },
+        {
+          "id": "biz-e-3-3-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "做贡献度归因时，下面哪些是必须说明的？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "归因方法（加法/乘法/Shapley）与替换顺序"
+            },
+            {
+              "value": "B",
+              "text": "口径与时间窗"
+            },
+            {
+              "value": "C",
+              "text": "结论的证据等级（相关还是因果）"
+            },
+            {
+              "value": "D",
+              "text": "把贡献最大的渠道直接认定为「原因」"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "贡献度是「数学分解」，不是「因果证明」。D 把贡献误当因果，是汇报中最危险的跳跃。说清方法、口径与证据等级，才能让结论经得起追问。",
+          "relatedLessonId": "biz-l-3-3",
+          "tags": [
+            "归因",
+            "证据等级"
+          ]
+        },
+        {
+          "id": "biz-e-3-3-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "加法归因的闭合条件是：各渠道 GMV 变化之和等于 ______；若存在「未知渠道」或口径差异，差额必须先解释，否则归因不闭合。",
+          "blanks": [
+            [
+              "总 GMV 变化",
+              "GMV总变化",
+              "总变化",
+              "ΔGMV"
+            ]
+          ],
+          "explanation": "加法归因看起来简单，但渠道缺失、退款归属、跨月订单都会让「各渠道变化之和 ≠ 总变化」。先对平再归因，是专业与业余的分界线。",
+          "relatedLessonId": "biz-l-3-3",
+          "tags": [
+            "加法归因",
+            "对账"
+          ]
+        },
+        {
+          "id": "biz-e-3-3-4",
+          "type": "code",
+          "difficulty": 3,
+          "question": "计算 7 月与 8 月各渠道的 GMV 变化（8 月 - 7 月），按变化额升序排列，赋给 ch_delta；并计算总变化 total_delta。",
+          "starterCode": "base = orders[orders['status'] == '已完成']\n\ndef month_channel(mm):\n    rows = base[base['order_date'].dt.strftime('%Y-%m') == mm]\n    return rows.groupby('channel')['amount'].sum()\n\njul = month_channel('2024-07')\naug = month_channel('2024-08')\nch_delta = ___\ntotal_delta = ___\nch_delta.sort_values()",
+          "expectedOutput": "信息流投放约 -13,418，自然流量约 -5,801，私域 +7,457，搜索 +7,913",
+          "setupDataset": "biz",
+          "tests": "assert abs(ch_delta.get('信息流投放', 0) + 13418) < 50, ch_delta\nassert ch_delta.get('私域', 0) > 7000, ch_delta\nassert ch_delta.get('搜索', 0) > 7000, ch_delta\nassert abs(total_delta + 4031) < 50, total_delta\nassert abs(ch_delta.sum() - total_delta) < 1, '各渠道变化之和应等于总变化'",
+          "answer": "base = orders[orders['status'] == '已完成']\n\ndef month_channel(mm):\n    rows = base[base['order_date'].dt.strftime('%Y-%m') == mm]\n    return rows.groupby('channel')['amount'].sum()\n\njul = month_channel('2024-07')\naug = month_channel('2024-08')\nch_delta = (aug - jul).fillna(0)\ntotal_delta = ch_delta.sum()\nch_delta.sort_values()",
+          "explanation": "fillna(0) 处理「某月某渠道没有订单」的情况，否则相减会产生 NaN。注意这里 groupby 会把 NULL 渠道排除；若要闭合，需要把缺失渠道显式归入「未知」再比较，这是上一章质量披露的延续。",
+          "relatedLessonId": "biz-l-3-3",
+          "tags": [
+            "Python",
+            "加法归因"
+          ]
+        },
+        {
+          "id": "biz-e-3-3-5",
+          "type": "open",
+          "difficulty": 4,
+          "question": "请基于以下证据写一份诊断结论（200 字以内）：信息流 8 月 GMV -24%；UV 持平；CVR 从 0.55% 跌到 0.34%；漏斗前四步稳定，checkout→paid 从 56.5% 跌到 36.0%；同期自然流量 -5,801、私域 +7,457、搜索 +7,913。要求包含：主因、证据、3 个待验证假设、下一步动作。",
+          "referenceAnswer": "主因：信息流支付环节故障导致 CVR 腰斩，GMV -24%；大盘靠私域/搜索增长掩盖。证据：UV 持平、前四步转化稳定、checkout→paid 下降约 20pp。假设：①支付页/收银台某版本报错；②某支付通道限额或被风控误拦；③8 月新客中低信任人群占比上升（可由分设备/支付方式验证）。下一步：按设备、支付方式、地区拆分支付失败率；拉取支付网关日志与前端错误监控；对 8 月改版做回滚对照。若确认为技术故障，修复后按受影响订单量估算可挽回 GMV。",
+          "rubric": [
+            {
+              "point": "主因定位到支付环节，而不是笼统说「转化下降」",
+              "score": 30
+            },
+            {
+              "point": "用数据证据支撑（UV、前四步、checkout→paid）",
+              "score": 25
+            },
+            {
+              "point": "给出 3 个可验证假设，且指向不同机制",
+              "score": 25
+            },
+            {
+              "point": "下一步动作具体、可执行、有验证方式",
+              "score": 20
+            }
+          ],
+          "keywords": [
+            "支付",
+            "checkout",
+            "CVR",
+            "UV",
+            "假设",
+            "设备",
+            "支付方式",
+            "回滚"
+          ],
+          "explanation": "诊断结论的价值在于「缩小搜索空间」。把问题从「GMV 掉了」缩小到「支付环节的某类失败」，后续排查成本会下降一个数量级。",
+          "relatedLessonId": "biz-l-3-3",
+          "tags": [
+            "诊断",
+            "归因",
+            "汇报"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biz-4",
+      "order": 4,
+      "title": "验证因果：实验与准实验",
+      "goal": "用 AB 实验与 DID 把「相关」推进到「因果」，并知道每种方法的边界",
+      "lessons": [
+        {
+          "id": "biz-l-4-1",
+          "title": "AB 实验：从假设到决策",
+          "difficulty": 5,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 把一个业务想法写成可证伪的实验假设；\n- 选对主指标、护栏指标与探索指标；\n- 估算样本量、理解 p 值、置信区间与检验力；\n- 用决策矩阵处理「显著为正 / 显著为负 / 不显著」三种结果。\n\n### 前置知识\n\n基础统计（均值、比例、正态分布）；不要求会推导公式，但要理解含义。\n\n### 业务背景\n\n产品经理说：「把结算按钮改成橙色，肯定能提升转化。」你被拉进评审会。老板问：「怎么证明？」你需要在两周内给出一个可信的答案，而不是上线后看大盘「好像涨了」。\n\n### 直觉理解\n\nAB 实验像一场公平的赛跑：两组人除了「按钮颜色」不同，其他条件尽量一样。跑完后，如果差异大到「用运气解释不通」，我们才说颜色有效。样本量决定我们能分辨多小的差异；p 值与置信区间决定我们有多确定。\n\n### 核心概念与原理详解\n\n## 1. 假设怎么写\n\n坏假设：「橙色按钮更好。」\n\n好假设：「因为橙色与页面主色对比更强，用户更容易注意到『去支付』，所以结算→支付转化率会提升 5% 以上；如果提升，支付失败率不应上升。」\n\n好假设包含：**机制、方向、幅度、护栏**，因此可以被证伪。\n\n## 2. 三类指标\n\n| 类型 | 作用 | 例子 |\n| --- | --- | --- |\n| 主指标 | 判断成败 | 结算→支付转化率 |\n| 护栏指标 | 防止「赢了指标、输了体验」 | 支付失败率、退款率、客单价、加载时长、投诉率 |\n| 探索指标 | 解释机制、发现副作用 | 点击率、停留时长、分设备转化 |\n\n主指标只能有一个（或一个很小的集合），且必须在实验前确定。\n\n## 3. 样本量、MDE 与检验力\n\n- **MDE**：你希望检出的最小效应；\n- **α**：无效果时误判为有效的概率，常用 0.05；\n- **检验力**：有效果时能检出的概率，常用 80%。\n\n样本量与 MDE 的平方成反比：想把可检测效应减半，样本量要变成 4 倍。很多团队抱怨「实验总是不显著」，本质是样本量只够检测 20% 的提升，却想验证 2% 的改动。\n\n## 4. p 值与置信区间\n\n- p 值：在「真实无差异」的假设下，观察到当前或更极端结果的概率；\n- 置信区间：真实效应的一个区间估计，比单个 p 值提供更多信息。\n\n**p < 0.05 不等于「效果很大」**，只说明「不太可能是运气」。落地决策还要看效应量、置信区间下界、成本与护栏。\n\n## 5. 决策矩阵\n\n| 结果 | 统计判断 | 业务动作 |\n| --- | --- | --- |\n| 显著为正，护栏不恶化 | 可以上线 | 灰度放量，持续监控 |\n| 显著为正，但护栏恶化 | 有代价的胜利 | 评估是否值得，或优化后重测 |\n| 显著为负 | 不上线 | 复盘机制，避免重复踩坑 |\n| 不显著 | 证据不足 | 看置信区间：若上界低于业务最小收益则停止；否则延长/扩大样本 |\n\n<AbTestSimulatorDemo />\n\n### 示例：双比例 z 检验\n\n下面的代码实现两组转化率的 z 检验、p 值与置信区间。你可以改样本量和转化数，观察「显著」如何随样本量变化。\n\n### 常见误区\n\n- **不显著就说「没效果」**：可能只是样本不够；\n- **显著就上线**：忽略护栏与效应量；\n- **实验中途看到显著就停**：偷看偏差会抬高假阳性。\n\n### 本节交付物\n\n一份实验设计文档：假设、指标、分流、样本量、周期、决策规则、风险与回滚方案。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试问「p=0.04 说明什么」，标准答法是「在无差异假设下，观察到该结果的概率为 4%；它不等于效果有 96% 的概率为真」。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "主指标越多，越容易碰巧显著。实验前锁定主指标，其余指标只做解释与护栏。"
+            },
+            {
+              "kind": "note",
+              "text": "实验周期至少覆盖一个完整周，避开节假日与大促；否则星期效应会把结果带偏。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "双比例 z 检验与置信区间",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "import math\n\ndef norm_cdf(z):\n    return 0.5 * (1 + math.erf(z / math.sqrt(2)))\n\ndef two_prop(x1, n1, x2, n2):\n    p1, p2 = x1 / n1, x2 / n2\n    pooled = (x1 + x2) / (n1 + n2)\n    se0 = math.sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))\n    z = (p2 - p1) / se0\n    p_value = 2 * (1 - norm_cdf(abs(z)))\n    se = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)\n    return p1, p2, z, p_value, (p2 - p1) - 1.96 * se, (p2 - p1) + 1.96 * se\n\np1, p2, z, p, lo, hi = two_prop(1_600, 50_000, 1_720, 50_000)\nprint(f'对照 {p1:.3%}  实验 {p2:.3%}  相对提升 {(p2/p1-1):+.2%}')\nprint(f'z = {z:.3f}   p = {p:.4f}')\nprint(f'95% CI = [{lo*100:.3f}pp, {hi*100:.3f}pp]')\nprint('结论：', '显著' if p < 0.05 else '不显著')"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-4-2",
+          "title": "实验的七个坑：SRM、偷看、多重比较与辛普森",
+          "difficulty": 5,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 识别 SRM、偷看偏差、多重比较、新奇效应、辛普森悖论等常见陷阱；\n- 在实验开始前设计防呆机制；\n- 在结果异常时判断「是效果还是实验坏了」；\n- 用分层/标准化处理人群结构差异。\n\n### 前置知识\n\n上一节的 AB 实验基础。\n\n### 业务背景\n\n一个「提升 8%」的实验准备上线，你在复盘时发现：分流比 48.1/51.9，实验组新客占比高 12 个百分点，主指标是 20 个指标里唯一显著的。这不是一个成功实验，而是一个「三个坑同时踩中」的案例。\n\n### 直觉理解\n\n实验的可信度像一张桌子，四条腿分别是：随机分流、口径一致、事前承诺、稳健分析。断一条腿，桌子上的「显著性」就站不住。很多实验不是「效果不存在」，而是「实验本身坏了」。\n\n### 核心概念与原理详解\n\n## 1. SRM：分流比例失调\n\n50/50 设计下，样本比例应接近 50/50。若卡方检验 p<0.01，说明分流/曝光/埋点存在系统性偏差。常见原因：\n\n- 分流哈希只用了设备号，导致多设备用户被重复分到一组；\n- 实验组页面加载更慢，曝光埋点丢失；\n- 某类用户在实验组被风控拦截。\n\n**SRM 是红线**：先修分流，再谈指标。\n\n## 2. 偷看偏差（peeking）\n\n每天看 p 值，显著就停，会把假阳性率从 5% 抬高到 20% 以上。正确做法：事前定样本量/周期；若必须提前看，使用序贯检验（alpha spending）。\n\n## 3. 多重比较\n\n检验 20 个指标，至少一个「显著」的概率约为 64%。控制方法：Bonferroni（α/检验次数）或 FDR（Benjamini-Hochberg）。更重要的是：主指标必须事前锁定。\n\n## 4. 新奇效应与学习效应\n\n新功能上线初期，用户因「新鲜」而点击，效果会随时间衰减；反之，用户需要学习，效果可能延迟出现。对策：至少跑 2–4 周，观察效应随时间的曲线，而不是只看总平均。\n\n## 5. 辛普森悖论\n\n每个分群都变好，整体却变差，原因是人群结构变了。实验分流必须保证各群占比一致；观测数据对比时，要分层或回归控制结构。\n\n<SimpsonDemo />\n\n## 6. 网络效应与溢出\n\n社交、双边市场、共享库存的实验，处理组会影响对照组（如骑手调度、社交裂变）。此时普通 AB 不成立，需要聚类随机、地理实验或切换实验。\n\n## 7. 埋点与曝光口径\n\n「点击」是曝光后的行为。若实验组曝光埋点丢失，转化率会被高估。实验前要做埋点验收：同一批人、同一口径、两组曝光量是否合理。\n\n### 示例：辛普森悖论复现\n\n下面的代码用一张小表复现「分群都更好、总体更差」：A 组 80% 是老客，B 组 80% 是新客，人群结构差异制造了反转。\n\n### 常见误区\n\n- **只看主指标显著**：不查 SRM、不看护栏；\n- **实验组新客多**：把人群差异当成产品效果；\n- **一次性实验定终身**：忽略新奇效应与长期留存。\n\n### 本节交付物\n\n一份「实验体检清单」：分流、曝光、口径、SRM、多重比较、护栏、长期效应，逐项打勾。\n",
+          "tips": [
+            {
+              "kind": "pitfall",
+              "text": "SRM 的 p 值要用卡方检验，不要用「看起来差不多」。48/52 在 20 万样本下已经非常显著。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试问「实验显著但不敢上线」，答「先查 SRM 与分流、再看护栏与效应量、最后看长期与外部有效性」。"
+            },
+            {
+              "kind": "note",
+              "text": "辛普森悖论不是统计花招，而是人群结构变化的真实后果。分层分析是分析师的必修课。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "复现辛普森悖论",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'segment': ['新客', '新客', '老客', '老客'],\n    'group': ['A', 'B', 'A', 'B'],\n    'users': [1000, 4000, 4000, 1000],\n    'conv': [30, 160, 480, 130],\n})\ndf['rate'] = df['conv'] / df['users']\n\nprint(df.to_string(index=False))\nprint('\\n分群转化率：')\nprint(df.pivot(index='segment', columns='group', values='rate').round(4))\n\noverall = df.groupby('group')[['conv', 'users']].sum()\noverall['rate'] = overall['conv'] / overall['users']\nprint('\\n总体：')\nprint(overall.round(4))\nprint('\\n人群结构（老客占比）：')\nprint(df.pivot(index='segment', columns='group', values='users').apply(lambda c: c / c.sum()).round(2))"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-4-3",
+          "title": "不能做实验时：DID 与匹配",
+          "difficulty": 5,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 判断一个问题是否适合做 DID；\n- 用 2×2 表计算 DID，并解释平行趋势假设；\n- 用事件研究/安慰剂检验检查 DID 的稳健性；\n- 理解倾向得分匹配的直觉与边界。\n\n### 前置知识\n\nAB 实验基础；均值比较。\n\n### 业务背景\n\n2024 年 7 月 1 日，杭州试点「极速退款」，其他城市没有。老板想知道：这个功能是否提升了复购？你不能随机分配城市，也不能把杭州和北京直接比——杭州本来就更爱买。怎么办？\n\n### 直觉理解\n\nDID 的思路是「差两次」：先看杭州试点前后差多少，再看其他城市同期差多少，最后把后者从前者里减掉。这样就把「所有城市共同的时间趋势」差掉了，剩下的才是政策效果。\n\n<DidDemo />\n\n### 核心概念与原理详解\n\n## 1. 2×2 DID\n\n|  | 试点前 | 试点后 | 变化 |\n| --- | --- | --- | --- |\n| 杭州（处理组） | 452 | 806 | +354 |\n| 其他城市（对照组） | 473 | 674 | +201 |\n| DID |  |  | +153 |\n\n（单位：每千名注册用户的订单数）\n\nDID = (806 − 452) − (674 − 473) = +153。含义：在其他条件不变的前提下，极速退款让杭州每千名用户多产生约 153 单。\n\n## 2. 平行趋势假设\n\nDID 的核心假设是：**如果没有试点，杭州与其他城市的后期变化趋势会相同**。这个假设不可直接检验，但可以用干预前多期数据做「事件研究」：\n\n- 画干预前 6–12 个月的趋势，检查是否大致平行；\n- 做安慰剂检验：把「试点时间」提前到真实试点之前，若仍能算出显著效果，说明趋势本身有问题；\n- 换对照组：同区域城市、同规模城市、合成控制法；\n- 控制同期政策与大促。\n\n## 3. 回归写法\n\n$$Y_{it} = \\alpha + \\beta \\cdot Treat_i + \\gamma \\cdot Post_t + \\delta \\cdot (Treat_i \\times Post_t) + \\varepsilon_{it}$$\n\n交互项系数 δ 就是 DID 估计。加入城市与月份固定效应后，可以控制不随时间变化的城市差异与共同冲击。\n\n## 4. 倾向得分匹配（PSM）的直觉\n\n如果处理组与对照组在可观测特征上差异很大，可以先为每个处理组用户找一个「特征最相近」的对照组用户，再比较结果。但 PSM 只能平衡**可观测**变量，无法处理未观测混杂；匹配后的样本也可能失去代表性。它适合作为稳健性检验，而不是因果识别的万能药。\n\n## 5. 结论怎么写\n\n- 识别假设：平行趋势；\n- 估计值：+153 单/千人（约 +23%）；\n- 稳健性：事件研究、安慰剂、替代对照组；\n- 边界：只适用于杭州、试点期、当前产品形态；不能外推到所有城市。\n\n### 示例：杭州 DID 计算\n\n下面的代码用 users 与 orders 计算 H1/H2 的人均订单，并做 2×2 DID。运行后请检查：杭州与其他城市在 H1 的水平差异，以及 H2 的差距变化。\n\n### 常见误区\n\n- **直接比较试点城市与非试点城市**：忽略基线差异；\n- **只看回归显著**：不做平行趋势与安慰剂；\n- **把 DID 结果外推到所有城市**：外部有效性有限。\n\n### 本节交付物\n\n一份「准实验评估备忘」：识别策略、平行趋势图、DID 估计、稳健性检验、结论边界。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试问「不能做 AB 怎么办」，答「DID/合成控制/断点回归/工具变量，并说明各自的识别假设与威胁」，比只报一个方法名更加分。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "平行趋势不成立时，DID 会把「本来就会发生的增长」算成政策效果。必须先画干预前趋势。"
+            },
+            {
+              "kind": "note",
+              "text": "DID 的对照组要尽可能可比。用全国平均做对照，很容易被「一线城市 vs 下沉市场」的结构差异带偏。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "杭州极速退款的 DID",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "base = orders[orders['status'] == '已完成'].copy()\nbase['city'] = base['user_id'].map(users.set_index('user_id')['city'])\nbase['half'] = base['order_date'].dt.month.apply(lambda m: 'H1' if m <= 6 else 'H2')\nbase = base[base['order_date'].dt.year == 2024]\n\ncounts = base.groupby(['city', 'half']).size()\nusers_n = users.groupby('city').size()\n\ndef per_k(city, half):\n    return counts.get((city, half), 0) / users_n[city] * 1000\n\nhz_h1, hz_h2 = per_k('杭州', 'H1'), per_k('杭州', 'H2')\nother_h1 = counts.xs('H1', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\nother_h2 = counts.xs('H2', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\ndid = (hz_h2 - hz_h1) - (other_h2 - other_h1)\n\nprint(f'杭州    H1={hz_h1:.1f}  H2={hz_h2:.1f}  变化={hz_h2-hz_h1:+.1f}')\nprint(f'其他城市 H1={other_h1:.1f}  H2={other_h2:.1f}  变化={other_h2-other_h1:+.1f}')\nprint(f'DID = {did:+.1f} 单/千人')\nprint(f'相对反事实提升 = {did / (hz_h1 + (other_h2-other_h1)):.1%}')\n\n# 月度趋势：检查干预前是否大致平行\nm = base.groupby([base['order_date'].dt.strftime('%Y-%m'), 'city']).size().unstack(fill_value=0)\nm['杭州_per_k'] = m['杭州'] / users_n['杭州'] * 1000\nm['其他_per_k'] = m.drop(columns=['杭州']).sum(axis=1) / users_n.drop('杭州').sum() * 1000\nprint('\\n月度人均订单（每千人）：')\nprint(m[['杭州_per_k', '其他_per_k']].round(1).to_string())"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-4-1-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "一个结算页按钮实验：实验组相对提升 +2.1%，p = 0.21，每组样本 12,000 人。下面哪个结论最专业？",
+          "options": [
+            {
+              "value": "A",
+              "text": "实验组更好，应该立刻全量上线"
+            },
+            {
+              "value": "B",
+              "text": "p > 0.05，证明实验组没有效果"
+            },
+            {
+              "value": "C",
+              "text": "证据不足：既不能确认有效，也不能证明无效；应看置信区间与检验力，必要时延长实验"
+            },
+            {
+              "value": "D",
+              "text": "把 p 值阈值改成 0.2，就可以上线了"
+            }
+          ],
+          "answer": "C",
+          "explanation": "p=0.21 只说明「在当前样本下，观察到的差异不足以排除随机波动」，不等于「真实效果为 0」。要看置信区间是否包含有业务意义的效应、检验力是否足够、以及延长实验的成本。把阈值改成 0.2 是自欺欺人。",
+          "relatedLessonId": "biz-l-4-1",
+          "tags": [
+            "p 值",
+            "实验结论"
+          ]
+        },
+        {
+          "id": "biz-e-4-1-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "设计一个 AB 实验时，下面哪些必须在开始前确定？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "主指标、护栏指标与探索指标"
+            },
+            {
+              "value": "B",
+              "text": "最小可检测效应（MDE）与所需样本量"
+            },
+            {
+              "value": "C",
+              "text": "实验周期、停止规则与分流方式"
+            },
+            {
+              "value": "D",
+              "text": "看到显著结果后再决定主指标"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 是典型的事后挑选指标（p-hacking）。主指标、样本量、周期与停止规则必须在实验前写进文档；事后只能做预先声明好的分层分析，不能临时换指标。",
+          "relatedLessonId": "biz-l-4-1",
+          "tags": [
+            "实验设计",
+            "MDE"
+          ]
+        },
+        {
+          "id": "biz-e-4-1-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "统计显著性常用 α = ______；检验力通常要求达到 ______；在样本量估算中，效应越小，所需样本量越 ______。",
+          "blanks": [
+            [
+              "0.05",
+              "5%"
+            ],
+            [
+              "80%",
+              "0.8",
+              "80"
+            ],
+            [
+              "大",
+              "多"
+            ]
+          ],
+          "explanation": "α 是「无效果时误判为有效」的概率，检验力是「有效果时能检出」的概率。MDE 越小，所需样本越大，且呈平方关系。很多「不显著」的实验，本质是样本量根本不够。",
+          "relatedLessonId": "biz-l-4-1",
+          "tags": [
+            "显著性",
+            "检验力"
+          ]
+        },
+        {
+          "id": "biz-e-4-1-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "实现双比例 z 检验：对照组 50,000 人、转化 1,600；实验组 50,000 人、转化 1,720。计算 z、双侧 p 值与差值 95% 置信区间（ci_low, ci_high），赋给 z、p_value、ci_low、ci_high。",
+          "starterCode": "import math\n\ndef norm_cdf(z):\n    return 0.5 * (1 + math.erf(z / math.sqrt(2)))\n\nn1 = n2 = 50_000\nx1, x2 = 1_600, 1_720\np1, p2 = x1 / n1, x2 / n2\npooled = (x1 + x2) / (n1 + n2)\n\nse0 = math.sqrt(pooled * (1 - pooled) * (2 / n1))\nz = ___\np_value = ___\nse_diff = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)\nci_low = ___\nci_high = ___\n(z, p_value, ci_low, ci_high)",
+          "expectedOutput": "z≈2.13，p≈0.033，置信区间整体在 0 右侧",
+          "setupDataset": "biz",
+          "tests": "assert 2.0 < z < 2.3, z\nassert 0.02 < p_value < 0.05, p_value\nassert ci_low > 0, ci_low\nassert ci_high < 0.005, ci_high",
+          "answer": "import math\n\ndef norm_cdf(z):\n    return 0.5 * (1 + math.erf(z / math.sqrt(2)))\n\nn1 = n2 = 50_000\nx1, x2 = 1_600, 1_720\np1, p2 = x1 / n1, x2 / n2\npooled = (x1 + x2) / (n1 + n2)\n\nse0 = math.sqrt(pooled * (1 - pooled) * (2 / n1))\nz = (p2 - p1) / se0\np_value = 2 * (1 - norm_cdf(abs(z)))\nse_diff = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)\nci_low = (p2 - p1) - 1.96 * se_diff\nci_high = (p2 - p1) + 1.96 * se_diff\n(z, p_value, ci_low, ci_high)",
+          "explanation": "对照组 3.2%，实验组 3.44%，绝对提升 0.24pp、相对提升 7.5%。z≈2.13、p≈0.033，在 α=0.05 下显著；置信区间约 [0.02pp, 0.46pp]，整体在 0 右侧但下界很薄，说明效应真实但不大，落地还要看护栏指标与长期效果。",
+          "relatedLessonId": "biz-l-4-1",
+          "tags": [
+            "Python",
+            "AB 实验",
+            "z 检验"
+          ]
+        },
+        {
+          "id": "biz-e-4-1-5",
+          "type": "open",
+          "difficulty": 4,
+          "question": "请为「结算页按钮颜色从蓝色改成橙色」设计一个 AB 实验：写出假设、主指标、护栏指标、分流方式、样本量估算思路与决策规则。",
+          "referenceAnswer": "假设：橙色按钮对比度更高，能让更多用户注意到「去支付」，从而提升结算→支付转化率。主指标：结算页→支付成功率（支付订单数 / 进入结算人数）。护栏指标：支付失败率、退款率、客单价、页面加载时长、客服投诉率。分流：按 user_id 哈希 50/50，实验前做 SRM 检查；同一用户始终进入同一组。样本量：按基线 55%、MDE 相对 +5%、α=0.05、power=80% 估算每组所需人数，再按日流量确定周期；周期至少覆盖一个完整周，避免星期效应。决策：显著为正且护栏不恶化 → 上线；显著为负 → 不上线并复盘；不显著 → 看置信区间，若上界仍低于业务最小收益则停止，否则延长实验或换更大 MDE。",
+          "rubric": [
+            {
+              "point": "假设具体、可证伪，指向机制",
+              "score": 20
+            },
+            {
+              "point": "主指标与护栏指标齐全",
+              "score": 25
+            },
+            {
+              "point": "分流与 SRM 检查说明清楚",
+              "score": 20
+            },
+            {
+              "point": "样本量/周期估算有依据",
+              "score": 20
+            },
+            {
+              "point": "决策规则覆盖正/负/不显著三种结果",
+              "score": 15
+            }
+          ],
+          "keywords": [
+            "假设",
+            "主指标",
+            "护栏",
+            "分流",
+            "样本量",
+            "SRM",
+            "显著",
+            "周期"
+          ],
+          "explanation": "实验设计的核心不是「跑个 t 检验」，而是把业务问题变成可证伪的假设，并预先规定「看到什么结果做什么决策」。没有决策规则的实验，最后一定会变成「挑一个好看的指标上线」。",
+          "relatedLessonId": "biz-l-4-1",
+          "tags": [
+            "实验设计",
+            "决策规则"
+          ]
+        },
+        {
+          "id": "biz-e-4-2-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "实验计划 50/50 分流，实际对照组 48.1%、实验组 51.9%，样本量 20 万，卡方检验 p<0.001。这最可能说明什么？",
+          "options": [
+            {
+              "value": "A",
+              "text": "实验效果显著，可以上线"
+            },
+            {
+              "value": "B",
+              "text": "发生 SRM（样本比例失调），分流或埋点可能有问题，应先排查再分析结果"
+            },
+            {
+              "value": "C",
+              "text": "51.9% 更接近真实流量，不用管"
+            },
+            {
+              "value": "D",
+              "text": "样本量太大导致的正常波动"
+            }
+          ],
+          "answer": "B",
+          "explanation": "SRM（Sample Ratio Mismatch）是实验可信度的第一道红线。50/50 设计下出现 48.1/51.9 且 p<0.001，说明分流、曝光或埋点存在系统性偏差。此时任何指标差异都可能是偏差造成的，必须先修复分流再谈结论。",
+          "relatedLessonId": "biz-l-4-2",
+          "tags": [
+            "SRM",
+            "实验可信度"
+          ]
+        },
+        {
+          "id": "biz-e-4-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "下面哪些会破坏 AB 实验的可信度？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "每天看 p 值，显著就停止实验"
+            },
+            {
+              "value": "B",
+              "text": "同时检验 20 个指标，挑一个显著的汇报"
+            },
+            {
+              "value": "C",
+              "text": "实验组与对照组的新老客占比差异很大"
+            },
+            {
+              "value": "D",
+              "text": "实验前就写死主指标、样本量与停止规则"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "A 是偷看偏差（peeking），B 是多重比较，C 是分流不均/混杂。D 是正确做法，不是破坏可信度。实验的严谨性来自「事前承诺 + 事后不挑」。",
+          "relatedLessonId": "biz-l-4-2",
+          "tags": [
+            "实验陷阱",
+            "多重比较"
+          ]
+        },
+        {
+          "id": "biz-e-4-2-3",
+          "type": "judge",
+          "difficulty": 2,
+          "question": "实验做到第 3 天，主指标 p=0.04，应该立刻停止实验并上线。",
+          "answer": false,
+          "explanation": "错误。提前看结果并因显著而停止，会严重抬高假阳性率（peeking bias）。应按照事前约定的样本量/周期运行；若必须做序贯检验，要用专门的序贯方法（如 alpha spending）并提前声明。",
+          "relatedLessonId": "biz-l-4-2",
+          "tags": [
+            "偷看偏差",
+            "实验陷阱"
+          ]
+        },
+        {
+          "id": "biz-e-4-2-4",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "同时检验多个指标时，常用 ______ 校正来控制族错误率；在探索性分析中，也可用 ______ 控制错误发现率。",
+          "blanks": [
+            [
+              "Bonferroni",
+              "bonferroni",
+              "邦费罗尼"
+            ],
+            [
+              "FDR",
+              "Benjamini-Hochberg",
+              "BH"
+            ]
+          ],
+          "explanation": "Bonferroni 把 α 除以检验次数，保守但简单；FDR（Benjamini-Hochberg）在探索性多指标场景更常用，允许一定比例的误报。无论哪种，都要在实验前声明。",
+          "relatedLessonId": "biz-l-4-2",
+          "tags": [
+            "多重比较",
+            "FDR"
+          ]
+        },
+        {
+          "id": "biz-e-4-2-5",
+          "type": "code",
+          "difficulty": 4,
+          "question": "下面是一个辛普森悖论的数据：新客 A 组 1,000 人转化 30，B 组 4,000 人转化 160；老客 A 组 4,000 人转化 480，B 组 1,000 人转化 130。请计算 A/B 的总体转化率与分群转化率，并输出 overall_a、overall_b、new_a、new_b、old_a、old_b。",
+          "starterCode": "new_a, new_b = 30 / 1000, 160 / 4000\nold_a, old_b = 480 / 4000, 130 / 1000\n\noverall_a = ___\noverall_b = ___\n(overall_a, overall_b, new_a, new_b, old_a, old_b)",
+          "expectedOutput": "总体 A 10.2% > B 5.8%，但新客与老客内部 B 都更高",
+          "setupDataset": "biz",
+          "tests": "assert abs(overall_a - 0.102) < 1e-9, overall_a\nassert abs(overall_b - 0.058) < 1e-9, overall_b\nassert new_b > new_a and old_b > old_a, '分群内 B 应更高'\nassert overall_a > overall_b, '总体却出现反转'",
+          "answer": "new_a, new_b = 30 / 1000, 160 / 4000\nold_a, old_b = 480 / 4000, 130 / 1000\n\noverall_a = (30 + 480) / 5000\noverall_b = (160 + 130) / 5000\n(overall_a, overall_b, new_a, new_b, old_a, old_b)",
+          "explanation": "A 组 80% 是老客（高转化），B 组 80% 是新客（低转化），人群结构差异导致了总体反转。实验分流必须保证各群占比一致；观测数据做对比时，要用分层分析、标准化或回归控制结构差异。",
+          "relatedLessonId": "biz-l-4-2",
+          "tags": [
+            "辛普森悖论",
+            "分层"
+          ]
+        },
+        {
+          "id": "biz-e-4-3-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "双重差分（DID）最关键的识别假设是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "处理组与对照组在干预前的趋势平行"
+            },
+            {
+              "value": "B",
+              "text": "处理组与对照组的样本量完全相等"
+            },
+            {
+              "value": "C",
+              "text": "结果变量服从正态分布"
+            },
+            {
+              "value": "D",
+              "text": "干预后处理组一定增长更快"
+            }
+          ],
+          "answer": "A",
+          "explanation": "DID 用「对照组的后期变化」作为处理组的反事实。只有干预前两组趋势平行，才能把干预后的差异归因于处理。样本量、分布不是核心假设；D 是结论，不是假设。",
+          "relatedLessonId": "biz-l-4-3",
+          "tags": [
+            "DID",
+            "平行趋势"
+          ]
+        },
+        {
+          "id": "biz-e-4-3-2",
+          "type": "multiple",
+          "difficulty": 4,
+          "question": "做 DID 分析时，下面哪些是值得做的稳健性检验？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "画干预前多期趋势图，检查是否平行"
+            },
+            {
+              "value": "B",
+              "text": "做安慰剂检验：把干预时间提前到真实干预之前"
+            },
+            {
+              "value": "C",
+              "text": "换一个未受干预的对照组，看结论是否稳定"
+            },
+            {
+              "value": "D",
+              "text": "只要回归系数显著，就不需要做稳健性检验"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 是危险的。DID 的显著性很容易被趋势差异、共同冲击、组成变化制造出来。事件研究、安慰剂检验、替代对照组、排除同期政策，都是必要的稳健性检查。",
+          "relatedLessonId": "biz-l-4-3",
+          "tags": [
+            "DID",
+            "稳健性"
+          ]
+        },
+        {
+          "id": "biz-e-4-3-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "DID 估计量 = （处理组后期 − 处理组前期）− （______ 后期 − ______ 前期）。",
+          "blanks": [
+            [
+              "对照组",
+              "控制组"
+            ],
+            [
+              "对照组",
+              "控制组"
+            ]
+          ],
+          "explanation": "DID 把「处理组的变化」减去「对照组的变化」，从而差掉共同的时间趋势。写成回归就是 Treat × Post 的交互项系数。",
+          "relatedLessonId": "biz-l-4-3",
+          "tags": [
+            "DID",
+            "公式"
+          ]
+        },
+        {
+          "id": "biz-e-4-3-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "2024-07-01 杭州试点「极速退款」。请用 users 与已完成 orders 计算：2024 上半年（H1）与下半年（H2）杭州、其他城市每千名注册用户的订单数，并计算 DID 估计（(杭州H2-杭州H1) - (其他H2-其他H1)），赋给 did。",
+          "starterCode": "base = orders[orders['status'] == '已完成'].copy()\nbase['city'] = base['user_id'].map(users.set_index('user_id')['city'])\nbase['half'] = base['order_date'].dt.month.apply(lambda m: 'H1' if m <= 6 else 'H2')\nbase = base[base['order_date'].dt.year == 2024]\n\ncounts = base.groupby(['city', 'half']).size()\nusers_n = users.groupby('city').size()\n\ndef per_k(city, half):\n    return counts.get((city, half), 0) / users_n[city] * 1000\n\nhz_h1, hz_h2 = per_k('杭州', 'H1'), per_k('杭州', 'H2')\nother_h1 = counts.xs('H1', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\nother_h2 = counts.xs('H2', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\n\ndid = ___\n(hz_h1, hz_h2, other_h1, other_h2, did)",
+          "expectedOutput": "杭州 H1≈452、H2≈806；其他 H1≈473、H2≈674；DID≈+153/千人",
+          "setupDataset": "biz",
+          "tests": "assert 430 < hz_h1 < 470, hz_h1\nassert 780 < hz_h2 < 830, hz_h2\nassert 455 < other_h1 < 490, other_h1\nassert 650 < other_h2 < 695, other_h2\nassert 130 < did < 175, did",
+          "answer": "base = orders[orders['status'] == '已完成'].copy()\nbase['city'] = base['user_id'].map(users.set_index('user_id')['city'])\nbase['half'] = base['order_date'].dt.month.apply(lambda m: 'H1' if m <= 6 else 'H2')\nbase = base[base['order_date'].dt.year == 2024]\n\ncounts = base.groupby(['city', 'half']).size()\nusers_n = users.groupby('city').size()\n\ndef per_k(city, half):\n    return counts.get((city, half), 0) / users_n[city] * 1000\n\nhz_h1, hz_h2 = per_k('杭州', 'H1'), per_k('杭州', 'H2')\nother_h1 = counts.xs('H1', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\nother_h2 = counts.xs('H2', level='half').drop('杭州').sum() / users_n.drop('杭州').sum() * 1000\n\ndid = (hz_h2 - hz_h1) - (other_h2 - other_h1)\n(hz_h1, hz_h2, other_h1, other_h2, did)",
+          "explanation": "杭州上半年与下半年人均订单都上升，但其他城市也在上升。DID 把共同趋势差掉，得到约 +153 单/千人的增量，约相当于反事实水平的 +23%。注意：这是「人均订单」口径，仍需检查干预前多期趋势、同期其他政策与城市组成变化。",
+          "relatedLessonId": "biz-l-4-3",
+          "tags": [
+            "Python",
+            "DID",
+            "杭州"
+          ]
+        },
+        {
+          "id": "biz-e-4-3-5",
+          "type": "open",
+          "difficulty": 4,
+          "question": "老板想在 10 个城市同时上线会员体系，无法做随机实验。请设计一个准实验方案评估效果，并说明最可能被质疑的地方与应对。",
+          "referenceAnswer": "方案：选择与上线城市在规模、客单价、增长趋势上相近的未上线城市作为对照组，使用「城市 × 月份」面板数据做 DID；上线时间错开的城市可用交错 DID（Callaway-Sant'Anna）或事件研究。指标：人均订单、复购率、会员渗透率、毛利。稳健性：画上线前 6 个月趋势；做安慰剂检验（把上线时间提前 6 个月）；替换对照组（同区域/同规模城市）；控制同期大促与投放变化；必要时用倾向得分或合成控制法构造更可比的反事实。最可能被质疑：上线城市本来就是增长更快的城市（选择偏差）、同期其他政策、城市间溢出。应对：提前做可比性检验、披露平行趋势、做多种对照组与安慰剂检验，并把结论写成「在该组假设下成立」。",
+          "rubric": [
+            {
+              "point": "提出 DID/合成控制/匹配等准实验方法",
+              "score": 25
+            },
+            {
+              "point": "明确处理组、对照组、时间窗口与指标",
+              "score": 20
+            },
+            {
+              "point": "至少 3 项稳健性/安慰剂检验",
+              "score": 30
+            },
+            {
+              "point": "识别选择偏差、同期政策、溢出等威胁",
+              "score": 15
+            },
+            {
+              "point": "结论边界表述严谨",
+              "score": 10
+            }
+          ],
+          "keywords": [
+            "DID",
+            "对照组",
+            "平行趋势",
+            "安慰剂",
+            "合成控制",
+            "匹配",
+            "稳健"
+          ],
+          "explanation": "准实验的核心不是「跑出显著」，而是「让读者相信反事实可信」。把识别假设、威胁与稳健性检验写清楚，比一个漂亮的系数更有价值。",
+          "relatedLessonId": "biz-l-4-3",
+          "tags": [
+            "准实验",
+            "DID",
+            "方案设计"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biz-5",
+      "order": 5,
+      "title": "留住用户：cohort、RFM 与生命周期",
+      "goal": "用 cohort 看留存、用 RFM 分人群、用 LTV/CAC 判断增长是否健康",
+      "lessons": [
+        {
+          "id": "biz-l-5-1",
+          "title": "留存曲线与 cohort：把「用户质量」变成可比较的数字",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 设计一张 cohort 留存表，并按月/周分组；\n- 区分「登录留存」「复购留存」「二单率」等不同口径；\n- 读懂留存曲线的下降段、平台期与 cohort 之间的抬升；\n- 用 cohort 评估一次产品改版/渠道变化的影响。\n\n### 前置知识\n\n新老客口径；Pandas 的日期差与 groupby。\n\n### 业务背景\n\n2024 年 3 月中旬，产品上线了新的新手引导。运营想知道「有没有用」。直接看全站复购率会被新老客结构、投放节奏干扰；正确做法是把用户按注册月分成 cohort，比较每个 cohort 在注册后 30 天内的二单率。\n\n### 直觉理解\n\ncohort 像学校里的班级：每个班在同一时间入学，比较他们在「入学后第 1 个月、第 3 个月、第 6 个月」的表现，就能排除「高年级学生更多」这种结构干扰。留存曲线则是每个班的「还在读人数」随时间的衰减。\n\n### 核心概念与原理详解\n\n## 1. cohort 的三个要素\n\n- **分组时间**：按注册月、首购月或首次使用月；\n- **生命周期**：注册后第 N 天/月，而不是自然月；\n- **指标**：留存（活跃）、复购（再次购买）、二单率（完成第二单）。\n\n三者必须写清楚，否则「D30 留存」三个字可以有五六种算法。\n\n## 2. 留存曲线的三段\n\n1. **快速下降**：首周/首月，用户尝试后离开；\n2. **逐渐趋稳**：剩下的人开始形成习惯；\n3. **平台期**：长期仍活跃的核心用户。\n\n平台期的高度，决定了 LTV 的天花板。很多团队只优化首月留存，却忽略平台期，最后 LTV 仍然上不去。\n\n## 3. cohort 表怎么读\n\n| 注册月 | 人数 | D30 二单率 | 说明 |\n| --- | --- | --- | --- |\n| 2024-01 | 245 | 11.0% | 改版前 |\n| 2024-02 | 288 | 14.2% | 春节后 |\n| 2024-03 | 291 | 14.4% | 改版当月 |\n| 2024-04 | 308 | 19.8% | 改版后完整月 |\n| 2024-05 | 316 | 22.2% | 改版后完整月 |\n| 2024-06 | 300 | 19.7% | 618 大促 |\n| 2024-07 | 319 | 14.1% | 支付故障月 |\n\n读法：4–6 月 cohort 相比 1–2 月抬升约 6–8 个百分点，说明改版可能有正向作用；7 月回落，与当月支付故障、投放质量变化同时发生，需要分渠道再拆。\n\n## 4. 观察窗口与幸存者偏差\n\n- 新 cohort 的观察时间不足，不能直接和成熟 cohort 比 D90；\n- 只统计「仍在活跃」的用户，会高估留存；\n- 分母要包含「注册后从未购买」的用户，否则会把「首单转化」问题藏起来。\n\n## 5. 从 cohort 到行动\n\n- 若首月留存低：优化新手引导、首单体验；\n- 若平台期低：检查产品价值与复购理由；\n- 若某渠道 cohort 显著更差：调整投放定向或承接策略；\n- 若某次改版后 cohort 抬升：用 AB 实验进一步确认因果。\n\n<CohortRetentionDemo />\n\n### 示例：计算 2024 年各月 cohort 的 D30 二单率\n\n下面的代码按注册月分组，计算「30 天内完成第二笔已完成订单」的比例。请观察 4–6 月的抬升与 7 月的回落。\n\n### 常见误区\n\n- **把自然月当生命周期**：1 月注册的用户在 2 月的留存，不等于 D30；\n- **分母只算购买用户**：会高估二单率，掩盖首单转化问题；\n- **直接比较不同成熟度的 cohort**：观察窗口不同，结论不可比。\n\n### 本节交付物\n\n一张 cohort 留存矩阵 + 一段「哪个月 cohort 变好/变差、可能原因、下一步验证」的解读。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试问「怎么评估改版效果」，答「cohort 对比 + AB 实验/准实验 + 分渠道拆解」，比只看全站复购率更有说服力。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "「D30 留存」必须说明是注册后 30 天还是首单后 30 天，是登录还是复购。口径不同，数字能差一倍。"
+            },
+            {
+              "kind": "note",
+              "text": "cohort 的人数会随时间变化（注册量、投放节奏），比较比率时也要看样本量，避免小 cohort 的噪声。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "cohort D30 二单率",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "done = orders[orders['status'] == '已完成']\nfirst = done.groupby('user_id')['order_date'].min()\nsecond = (done.merge(first.rename('first_date'), on='user_id')\n              .query('order_date > first_date')\n              .groupby('user_id')['order_date'].min())\n\nrows = []\nfor mm in [f'2024-{m:02d}' for m in range(1, 10)]:\n    cohort = users[users['signup_date'].dt.strftime('%Y-%m') == mm]\n    retained = 0\n    for uid in cohort['user_id']:\n        if uid in first.index and uid in second.index:\n            if (second[uid] - first[uid]).days <= 30:\n                retained += 1\n    rows.append({'cohort': mm, 'users': len(cohort), 'd30_buyers': retained,\n                 'd30_rate': retained / len(cohort) if len(cohort) else 0})\n\nimport pandas as pd\nout = pd.DataFrame(rows).set_index('cohort')\nprint(out.round({'d30_rate': 3}).to_string())"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-5-2",
+          "title": "RFM 分层与运营策略：从人群到预算",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 定义 R/F/M 的口径、打分方式与快照日期；\n- 把用户分成可行动的人群，并匹配运营策略；\n- 用 SQL/Pandas 生成分层名单；\n- 用对照组验证策略增量，而不是只看分层后的自然表现。\n\n### 前置知识\n\ncohort 与留存；groupby 聚合。\n\n### 业务背景\n\n私域团队有 5 万元月度预算，想提升复购。全员发券会亏，只发高价值用户又浪费了沉睡人群。你打开 RFM：核心价值用户约 180 人，高价值沉睡约 775 人，流失低价值约 1,392 人。预算该怎么分？\n\n### 直觉理解\n\nRFM 像给用户贴三张标签：最近买没买（R）、买得频不频（F）、花得多不多（M）。三张标签组合起来，就能回答「谁值得花多少钱去唤醒」。它不是预测模型，而是一套可解释、可落地的分层语言。\n\n### 核心概念与原理详解\n\n## 1. 三个维度的口径\n\n- **R（Recency）**：距快照日期的天数；越小越活跃；\n- **F（Frequency）**：统计窗口内的已完成订单数；\n- **M（Monetary）**：统计窗口内的累计实付金额（扣退款）。\n\n必须写清：快照日期、统计窗口（全历史还是近 12 个月）、是否排除退款/测试单。\n\n## 2. 打分方式\n\n- **固定阈值**：R ≤30/≤90/>90，F ≥4/2–3/1，M ≥800/300–799/<300；\n- **分位数**：按 20/40/60/80 分位切五档；\n- **业务定义**：如「90 天未购视为沉睡」。\n\n固定阈值易解释，分位数更稳健但会随人群变化。两者都可以，关键是稳定与披露。\n\n## 3. 八类人群与策略\n\n| 人群 | 特征 | 策略 |\n| --- | --- | --- |\n| 重要价值 | R 高、F 高、M 高 | 专属权益、优先客服、新品优先购 |\n| 重要发展 | R 高、M 高、F 低 | 提升频次：订阅、组合装、复购券 |\n| 重要保持 | R 低、F 高、M 高 | 唤醒：回访问卷、专属召回、限时权益 |\n| 重要挽留 | R 低、M 高、F 低 | 高价值流失预警：一对一触达 |\n| 一般价值/保持 | 中等 | 低成本自动化运营 |\n| 新客/潜力 | R 高、F 低、M 低 | 新手引导、首单后 7 天二单券 |\n| 流失 | R 低、F 低、M 低 | 低成本召回或放弃，算清 ROI |\n\n## 4. 分层不是目的，增量才是\n\n分层后直接看「召回组的复购率」会高估效果，因为愿意响应的人本来就活跃。正确做法：\n\n- 每个策略留 10%–20% 对照组；\n- 比较「处理组 − 对照组」的增量复购与增量毛利；\n- 把预算分配给「增量毛利 / 触达成本」最高的人群。\n\n## 5. 名单落地\n\n运营需要的是「可执行的名单」：user_id、分层、推荐动作、触达渠道、预算上限、排除规则（如近 7 天已触达）。只给一个分层汇总表，策略落不下去。\n\n<RfmMatrixDemo />\n\n### 示例：生成 RFM 分层\n\n下面的代码以 2024-12-31 为快照，计算每个付费用户的 R/F/M 与分层人数。你可以调整阈值，观察人群结构如何变化。\n\n### 常见误区\n\n- **M 用 GMV 含退款**：高估用户价值；\n- **分层后不做对照**：把自然复购当成策略效果；\n- **只给汇总不给名单**：运营无法执行。\n\n### 本节交付物\n\n一份 RFM 分层名单（含推荐动作与排除规则）+ 一张预算分配建议表 + 一个对照验证方案。\n",
+          "tips": [
+            {
+              "kind": "note",
+              "text": "快照日期决定 R 的分布。做月度运营时，每月固定一天做快照，避免名单口径漂移。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "「重要挽留」人群价值高但人数少，召回成本也高。先算「增量毛利 / 触达成本」，再决定是否一对一。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试讲 RFM，重点不是背八类人群，而是讲「口径—分层—策略—对照验证」的闭环。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "RFM 分层与人群规模",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "snap = pd.Timestamp('2024-12-31')\ndone = orders[orders['status'] == '已完成']\nrfm = done.groupby('user_id').agg(\n    last=('order_date', 'max'),\n    F=('order_id', 'count'),\n    M=('amount', 'sum'),\n)\nrfm['R_days'] = (snap - rfm['last']).dt.days\nrfm['R'] = rfm['R_days'].map(lambda d: 3 if d <= 30 else 2 if d <= 90 else 1)\nrfm['Fs'] = rfm['F'].map(lambda f: 3 if f >= 4 else 2 if f >= 2 else 1)\nrfm['Ms'] = rfm['M'].map(lambda m: 3 if m >= 800 else 2 if m >= 300 else 1)\n\ndef segment(r):\n    if r['R'] == 3 and r['Fs'] == 3 and r['Ms'] == 3: return '重要价值'\n    if r['R'] == 3 and r['Fs'] == 3: return '一般价值'\n    if r['R'] == 3 and r['Ms'] == 3: return '重要发展'\n    if r['R'] == 3: return '新客/潜力'\n    if r['Fs'] == 3 and r['Ms'] == 3: return '重要保持'\n    if r['Ms'] == 3: return '重要挽留'\n    if r['Fs'] >= 2: return '一般保持'\n    return '流失'\n\nrfm['segment'] = rfm.apply(segment, axis=1)\nsummary = rfm.groupby('segment').agg(users=('M', 'size'), avg_m=('M', 'mean'), avg_r=('R_days', 'mean'))\nprint(summary.round(0).sort_values('users', ascending=False))\nprint('\\n合计付费用户：', len(rfm))"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-5-3",
+          "title": "LTV、CAC 与增长健康度：投放到底能不能跑通",
+          "difficulty": 5,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用贡献毛利口径计算 LTV，而不是用 GMV；\n- 计算分渠道 CAC、LTV/CAC 与回收周期；\n- 解释「首年亏损、终身回本」的条件与风险；\n- 给出预算调整与止损建议。\n\n### 前置知识\n\ncohort、留存；基本的除法与比率。\n\n### 业务背景\n\n投放负责人要求把信息流预算翻倍，理由是「GMV 占比 30%」。财务反问：「每获取一个用户，我们到底赚不赚钱？」你算出：2023 年信息流 cohort 首年每注册用户毛利约 245 元，CAC 约 286 元，LTV/CAC≈0.86；自然流量与私域约 3.6。预算会议的气氛瞬间变了。\n\n### 直觉理解\n\nCAC 是「买一个用户花多少钱」，LTV 是「这个用户一辈子能贡献多少毛利」。LTV/CAC 像一门生意的「投入产出比」：大于 3 通常被认为健康，1–3 需要谨慎，小于 1 意味着首年卖一个亏一个，只能靠后续复购回本。\n\n### 核心概念与原理详解\n\n## 1. LTV 的三种口径\n\n| 口径 | 公式 | 用途 | 风险 |\n| --- | --- | --- | --- |\n| GMV LTV | 累计 GMV | 规模叙事 | 严重高估 |\n| 毛利 LTV | 累计 GMV − 成本 | 单位经济 | 需准确成本 |\n| 贡献毛利 LTV | 毛利 − 履约/客服/退款 | 最严格 | 数据要求高 |\n\n**永远不要用 GMV 算 LTV/CAC。** GMV 里包含成本、折扣与退款，用它算出来的比率会虚高 2–4 倍。\n\n## 2. CAC 的完整口径\n\n$$CAC = \\frac{市场费用 + 销售人力 + 工具/代理费}{新增付费用户数}$$\n\n只算广告费会低估 CAC。还要区分：\n\n- **Blended CAC**：全部市场费用 / 全部新客；\n- **Paid CAC**：某付费渠道费用 / 该渠道新客；\n- **Marginal CAC**：增量花费 / 增量新客（最接近真实决策）。\n\n## 3. LTV/CAC 与回收周期\n\n简化模型：\n\n$$LTV = \\frac{ARPU \\times 毛利率}{月流失率}, \\quad Payback = \\frac{CAC}{ARPU \\times 毛利率}$$\n\n- LTV/CAC ≥ 3：通常认为健康，可放量；\n- 1–3：需要优化留存/客单或降 CAC；\n- < 1：首年亏损，必须靠后续复购或融资支撑。\n\n回收周期比比率更直观：如果 18 个月才回本，而用户平均 12 个月就流失，这门生意永远回不了本。\n\n## 4. 首年 vs 终身\n\n首年 LTV/CAC < 1 不必然意味着停投。要看：\n\n- 后续年份的复购与毛利；\n- 留存曲线的平台期；\n- 资金成本与现金流；\n- 竞争格局与战略价值。\n\n但也不能用「终身价值」无限美化：终身 LTV 的假设越乐观，越要给出敏感性分析。\n\n## 5. 增长飞轮\n\n$$留存 \\uparrow \\Rightarrow LTV \\uparrow \\Rightarrow 可承受 CAC \\uparrow \\Rightarrow 投放规模 \\uparrow$$\n\n增长的本质不是「买更多流量」，而是「让每个用户值更多钱」。留存是飞轮的轴心。\n\n<LtvCacDemo />\n\n### 示例：分渠道 LTV/CAC\n\n下面的代码用 2023 年 cohort 与 spend 表，计算各渠道首年每注册用户毛利 LTV、CAC 与比率。请重点看信息流/搜索与自然/私域的差距。\n\n### 常见误区\n\n- **用 GMV 算 LTV**：虚高；\n- **只算广告费**：低估 CAC；\n- **用最优质的 cohort 代表未来**：高估终身价值；\n- **首年亏损就立刻停投**：忽略后续复购与战略价值。\n\n### 本节交付物\n\n一张「分渠道 LTV/CAC 与回收周期」表 + 一份预算调整/止损建议 + 一个 12 个月监控计划。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "面试问「怎么判断投放是否健康」，答「毛利口径 LTV/CAC + 回收周期 + 分渠道 cohort 留存」，并主动指出 GMV 口径的陷阱。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "LTV/CAC 的分子分母要用同一人群口径。用「付费用户 LTV」除以「全部新客 CAC」，会系统性高估。"
+            },
+            {
+              "kind": "note",
+              "text": "首年 LTV/CAC < 1 的渠道，先看回收周期与留存平台，再决定停投/缩量/优化，不要一刀切。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "分渠道 LTV/CAC（2023 cohort）",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "done = orders[orders['status'] == '已完成'].copy()\ndone['gp'] = done['amount'] - done['cost']\nfirst = done.groupby('user_id')['order_date'].min()\ncohort = users[users['signup_date'].dt.year == 2023].copy()\ncohort['first_date'] = cohort['user_id'].map(first)\n\nm = done.merge(cohort[['user_id', 'channel', 'first_date']], on='user_id', how='inner')\nm = m[(m['order_date'] - m['first_date']).dt.days.between(0, 365)]\n\ngp = m.groupby('channel')['gp'].sum()\nnew_users = cohort.groupby('channel').size()\ncost = spend[spend['month'].str.startswith('2023')].groupby('channel')['spend'].sum()\n\nout = pd.DataFrame({\n    'new_users': new_users,\n    'ltv_12m': gp / new_users,\n    'cac': cost / new_users,\n})\nout['ltv_cac'] = out['ltv_12m'] / out['cac']\nout['payback_months'] = out['cac'] / (out['ltv_12m'] / 12)\nprint(out.round(2).sort_values('ltv_cac', ascending=False))"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-5-1-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "按月分组的 D30 二单率显示：2024 年 1–2 月约 11%–14%，4–6 月升到约 20%–22%，7 月回落到 14%。最合理的解释是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "4–6 月注册的用户本身质量更好，与产品无关"
+            },
+            {
+              "value": "B",
+              "text": "3 月中旬的新手引导改版可能提升了二单率；7 月回落需排查当月投放/承接变化"
+            },
+            {
+              "value": "C",
+              "text": "D30 二单率没有意义，应该只看 GMV"
+            },
+            {
+              "value": "D",
+              "text": "7 月回落说明改版失败，应立即下线"
+            }
+          ],
+          "answer": "B",
+          "explanation": "cohort 分析的价值是「按注册批次看同一生命周期的表现」。4–6 月批次在改版后，D30 明显抬升；7 月回落可能与当月的投放质量、支付故障或活动节奏有关，需要进一步拆渠道。不能直接归因于用户质量，也不能因单月回落否定改版。",
+          "relatedLessonId": "biz-l-5-1",
+          "tags": [
+            "cohort",
+            "留存"
+          ]
+        },
+        {
+          "id": "biz-e-5-1-2",
+          "type": "multiple",
+          "difficulty": 4,
+          "question": "做留存/cohort 分析时，下面哪些是常见坑？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "不同 cohort 的观察窗口不一致，却直接比较 D30"
+            },
+            {
+              "value": "B",
+              "text": "把「登录」留存与「复购」留存混为一谈"
+            },
+            {
+              "value": "C",
+              "text": "只看到期末仍在活跃的用户，忽略已流失用户（幸存者偏差）"
+            },
+            {
+              "value": "D",
+              "text": "按注册月分组，保证每个 cohort 从同一生命阶段开始"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 是正确做法。A 会让新 cohort 因观察时间不足而低估留存；B 会让「打开 App」与「再次购买」的结论混在一起；C 会高估留存。分析前先统一指标定义、观察窗口与分母。",
+          "relatedLessonId": "biz-l-5-1",
+          "tags": [
+            "cohort",
+            "留存",
+            "幸存者偏差"
+          ]
+        },
+        {
+          "id": "biz-e-5-1-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "留存曲线通常会经历「快速下降 → 逐渐趋稳 → 进入 ______」三个阶段；这个稳定水平决定了用户的长期价值。",
+          "blanks": [
+            [
+              "平台期",
+              "平稳期",
+              "plateau",
+              "平台"
+            ]
+          ],
+          "explanation": "留存曲线不会无限趋近于 0，通常会稳定在一个平台。平台越高，LTV 越大。分析留存不仅要看首月，还要看 3–6 个月后的平台是否抬升。",
+          "relatedLessonId": "biz-l-5-1",
+          "tags": [
+            "留存曲线",
+            "平台期"
+          ]
+        },
+        {
+          "id": "biz-e-5-1-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "以注册月为 cohort，计算 2024 年 1–9 月各 cohort 的 D30 二单率：注册后 30 天内完成第二笔已完成订单的人数 / 该月注册人数。结果存入 Series d30（索引 YYYY-MM）。",
+          "starterCode": "done = orders[orders['status'] == '已完成']\nfirst = done.groupby('user_id')['order_date'].min()\nsecond = (done.merge(first.rename('first_date'), on='user_id')\n              .query('order_date > first_date')\n              .groupby('user_id')['order_date'].min())\n\nrows = {}\nfor mm in [f'2024-{m:02d}' for m in range(1, 10)]:\n    cohort = users[users['signup_date'].dt.strftime('%Y-%m') == mm]\n    retained = 0\n    for uid in cohort['user_id']:\n        if uid in first.index and uid in second.index:\n            gap = (second[uid] - first[uid]).days\n            if gap <= 30:\n                retained += 1\n    rows[mm] = retained / len(cohort)\nd30 = ___\nd30",
+          "expectedOutput": "1–2 月约 11%–14%，4–6 月约 20%–22%，7 月回落",
+          "setupDataset": "biz",
+          "tests": "assert 0.10 < d30['2024-01'] < 0.12, d30\nassert 0.19 < d30['2024-04'] < 0.21, d30\nassert d30['2024-04'] - d30['2024-01'] > 0.06, d30\nassert d30['2024-07'] < d30['2024-05'], d30",
+          "answer": "done = orders[orders['status'] == '已完成']\nfirst = done.groupby('user_id')['order_date'].min()\nsecond = (done.merge(first.rename('first_date'), on='user_id')\n              .query('order_date > first_date')\n              .groupby('user_id')['order_date'].min())\n\nrows = {}\nfor mm in [f'2024-{m:02d}' for m in range(1, 10)]:\n    cohort = users[users['signup_date'].dt.strftime('%Y-%m') == mm]\n    retained = 0\n    for uid in cohort['user_id']:\n        if uid in first.index and uid in second.index:\n            gap = (second[uid] - first[uid]).days\n            if gap <= 30:\n                retained += 1\n    rows[mm] = retained / len(cohort)\nd30 = pd.Series(rows).sort_index()\nd30",
+          "explanation": "分母是「该月注册人数」，包含未购买用户，因此这个指标同时反映「首单转化」与「二单转化」。若只想看购买后的复购，应把分母改成「该 cohort 有首单的用户数」。两种口径都可以用，但要在报告里写清楚。",
+          "relatedLessonId": "biz-l-5-1",
+          "tags": [
+            "Python",
+            "cohort",
+            "留存"
+          ]
+        },
+        {
+          "id": "biz-e-5-1-5",
+          "type": "sql",
+          "difficulty": 5,
+          "question": "使用 biz 数据集，计算 2024 年 1–9 月各注册月 cohort 的人数与 D30 二单人数（注册后 30 天内完成第二笔已完成订单）。结果列：cohort_month、users、d30_buyers。",
+          "dataset": "biz",
+          "starterSql": "WITH first_order AS (\n  SELECT user_id, MIN(order_date) AS first_date\n  FROM orders\n  WHERE status = '已完成'\n  GROUP BY user_id\n),\nsecond_order AS (\n  SELECT o.user_id, MIN(o.order_date) AS second_date\n  FROM orders o\n  JOIN first_order f ON o.user_id = f.user_id\n  WHERE o.status = '已完成'\n    AND o.order_date > f.first_date\n  GROUP BY o.user_id\n)\nSELECT\n  substr(u.signup_date, 1, 7) AS cohort_month,\n  COUNT(*) AS users,\n  SUM(CASE WHEN julianday(s.second_date) - julianday(f.first_date) <= 30 THEN 1 ELSE 0 END) AS d30_buyers\nFROM users u\nLEFT JOIN first_order f ON u.user_id = f.user_id\nLEFT JOIN second_order s ON u.user_id = s.user_id\nWHERE u.signup_date >= '2024-01-01'\n  AND u.signup_date < '2024-10-01'\nGROUP BY cohort_month\nORDER BY cohort_month;",
+          "referenceSql": "WITH first_order AS (\n  SELECT user_id, MIN(order_date) AS first_date\n  FROM orders\n  WHERE status = '已完成'\n  GROUP BY user_id\n),\nsecond_order AS (\n  SELECT o.user_id, MIN(o.order_date) AS second_date\n  FROM orders o\n  JOIN first_order f ON o.user_id = f.user_id\n  WHERE o.status = '已完成'\n    AND o.order_date > f.first_date\n  GROUP BY o.user_id\n)\nSELECT\n  substr(u.signup_date, 1, 7) AS cohort_month,\n  COUNT(*) AS users,\n  SUM(CASE WHEN julianday(s.second_date) - julianday(f.first_date) <= 30 THEN 1 ELSE 0 END) AS d30_buyers\nFROM users u\nLEFT JOIN first_order f ON u.user_id = f.user_id\nLEFT JOIN second_order s ON u.user_id = s.user_id\nWHERE u.signup_date >= '2024-01-01'\n  AND u.signup_date < '2024-10-01'\nGROUP BY cohort_month\nORDER BY cohort_month;",
+          "explanation": "注意 LEFT JOIN 与 CASE WHEN 的组合：没有首单/二单的用户也要保留在分母里，否则会高估二单率。julianday 计算的是绝对天数差，跨月也正确。",
+          "relatedLessonId": "biz-l-5-1",
+          "tags": [
+            "SQL",
+            "cohort",
+            "留存"
+          ]
+        },
+        {
+          "id": "biz-e-5-2-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "RFM 分层中，R 低（很久没买）、F 中高、M 高的一群人，最合适的运营策略是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "继续加大新客投放，反正他们不买了"
+            },
+            {
+              "value": "B",
+              "text": "高价值沉睡/流失预警：用专属权益、回访问卷与限时召回做唤醒"
+            },
+            {
+              "value": "C",
+              "text": "直接删除，节省短信成本"
+            },
+            {
+              "value": "D",
+              "text": "给他们发新客券"
+            }
+          ],
+          "answer": "B",
+          "explanation": "R 低说明近期不活跃，F/M 高说明历史价值高。这类用户是「唤醒 ROI」最高的人群：他们已经证明过购买力，缺的是触达与理由。新客券对老客是侮辱，直接删除则浪费了已获取的资产。",
+          "relatedLessonId": "biz-l-5-2",
+          "tags": [
+            "RFM",
+            "用户运营"
+          ]
+        },
+        {
+          "id": "biz-e-5-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "设计 RFM 分层时，下面哪些决策是合理的？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "R 用「距今天数」，F 用「已完成订单数」，M 用「累计实付金额」"
+            },
+            {
+              "value": "B",
+              "text": "按业务分位数或固定阈值打分，并在报告中说明"
+            },
+            {
+              "value": "C",
+              "text": "分层后用对照组验证运营动作的增量"
+            },
+            {
+              "value": "D",
+              "text": "把 M 定义为累计 GMV，包含退款订单"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 会让 M 虚高：退款订单不构成真实价值。R/F/M 的定义、打分方式与时间窗都要写清楚；分层只是起点，最终要用实验/对照组验证策略是否真的带来增量。",
+          "relatedLessonId": "biz-l-5-2",
+          "tags": [
+            "RFM",
+            "口径"
+          ]
+        },
+        {
+          "id": "biz-e-5-2-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "RFM 三个字母分别代表 Recency（最近一次消费）、______（消费频率）与 ______（消费金额）。",
+          "blanks": [
+            [
+              "Frequency",
+              "frequency",
+              "F",
+              "消费频率"
+            ],
+            [
+              "Monetary",
+              "monetary",
+              "M",
+              "消费金额"
+            ]
+          ],
+          "explanation": "R 衡量活跃度，F 衡量忠诚度，M 衡量价值。三者组合能把用户分成「核心价值、发展、保持、挽留、流失」等可行动人群。",
+          "relatedLessonId": "biz-l-5-2",
+          "tags": [
+            "RFM"
+          ]
+        },
+        {
+          "id": "biz-e-5-2-4",
+          "type": "code",
+          "difficulty": 4,
+          "question": "以 2024-12-31 为快照，用已完成订单计算每个付费用户的 R/F/M，并按以下规则打分：R 3/2/1 = ≤30/≤90/>90 天；F 3/2/1 = ≥4/2–3/1 次；M 3/2/1 = ≥800/300–799/<300 元。输出各分层人数 seg_counts。",
+          "starterCode": "snap = pd.Timestamp('2024-12-31')\ndone = orders[orders['status'] == '已完成'].copy()\nrfm = done.groupby('user_id').agg(\n    last=('order_date', 'max'),\n    F=('order_id', 'count'),\n    M=('amount', 'sum'),\n)\nrfm['R_days'] = (snap - rfm['last']).dt.days\n\ndef r_score(d):\n    return 3 if d <= 30 else 2 if d <= 90 else 1\ndef f_score(f):\n    return 3 if f >= 4 else 2 if f >= 2 else 1\ndef m_score(m):\n    return 3 if m >= 800 else 2 if m >= 300 else 1\n\nrfm['R'] = rfm['R_days'].map(r_score)\nrfm['Fs'] = rfm['F'].map(f_score)\nrfm['Ms'] = rfm['M'].map(m_score)\n\ndef segment(r):\n    if r['R'] == 3 and r['Fs'] == 3 and r['Ms'] == 3: return '重要价值'\n    if r['R'] == 3 and r['Fs'] == 3: return '一般价值'\n    if r['R'] == 3 and r['Ms'] == 3: return '重要发展'\n    if r['R'] == 3: return '新客/潜力'\n    if r['Fs'] == 3 and r['Ms'] == 3: return '重要保持'\n    if r['Ms'] == 3: return '重要挽留'\n    if r['Fs'] >= 2: return '一般保持'\n    return '流失'\n\nrfm['segment'] = rfm.apply(segment, axis=1)\nseg_counts = ___\nseg_counts.sort_values(ascending=False)",
+          "expectedOutput": "流失约 1,392，重要挽留约 775，一般保持约 821，重要价值约 182",
+          "setupDataset": "biz",
+          "tests": "assert seg_counts.sum() == 4222, seg_counts.sum()\nassert seg_counts['流失'] > 1300, seg_counts\nassert seg_counts['重要价值'] > 150, seg_counts\nassert seg_counts['重要挽留'] > 700, seg_counts",
+          "answer": "snap = pd.Timestamp('2024-12-31')\ndone = orders[orders['status'] == '已完成'].copy()\nrfm = done.groupby('user_id').agg(last=('order_date', 'max'), F=('order_id', 'count'), M=('amount', 'sum'))\nrfm['R_days'] = (snap - rfm['last']).dt.days\nrfm['R'] = rfm['R_days'].map(lambda d: 3 if d <= 30 else 2 if d <= 90 else 1)\nrfm['Fs'] = rfm['F'].map(lambda f: 3 if f >= 4 else 2 if f >= 2 else 1)\nrfm['Ms'] = rfm['M'].map(lambda m: 3 if m >= 800 else 2 if m >= 300 else 1)\n\ndef segment(r):\n    if r['R'] == 3 and r['Fs'] == 3 and r['Ms'] == 3: return '重要价值'\n    if r['R'] == 3 and r['Fs'] == 3: return '一般价值'\n    if r['R'] == 3 and r['Ms'] == 3: return '重要发展'\n    if r['R'] == 3: return '新客/潜力'\n    if r['Fs'] == 3 and r['Ms'] == 3: return '重要保持'\n    if r['Ms'] == 3: return '重要挽留'\n    if r['Fs'] >= 2: return '一般保持'\n    return '流失'\n\nrfm['segment'] = rfm.apply(segment, axis=1)\nseg_counts = rfm['segment'].value_counts()\nseg_counts.sort_values(ascending=False)",
+          "explanation": "阈值不是唯一答案：也可以按分位数打分，或结合业务定义（如 90 天未购视为沉睡）。关键是写清口径、保持稳定，并用对照组验证策略增量。「流失」人数量大，但平均价值低；「重要挽留」人数少、价值高，召回优先级更高。",
+          "relatedLessonId": "biz-l-5-2",
+          "tags": [
+            "Python",
+            "RFM"
+          ]
+        },
+        {
+          "id": "biz-e-5-2-5",
+          "type": "sql",
+          "difficulty": 4,
+          "question": "使用 biz 数据集，找出 2024-12-31 快照下「R 高（90 天内买过）、F 高（≥4 单）、M 高（累计 ≥800 元）」的用户，输出 user_id、last_order、freq、monetary，按 monetary 降序取前 20。",
+          "dataset": "biz",
+          "starterSql": "SELECT\n  user_id,\n  MAX(order_date) AS last_order,\n  COUNT(*) AS freq,\n  ROUND(SUM(amount), 2) AS monetary\nFROM orders\nWHERE status = '已完成'\nGROUP BY user_id\nHAVING MAX(order_date) >= '2024-10-02'\n   AND COUNT(*) >= 4\n   AND SUM(amount) >= 800\nORDER BY monetary DESC\nLIMIT 20;",
+          "referenceSql": "SELECT\n  user_id,\n  MAX(order_date) AS last_order,\n  COUNT(*) AS freq,\n  ROUND(SUM(amount), 2) AS monetary\nFROM orders\nWHERE status = '已完成'\nGROUP BY user_id\nHAVING MAX(order_date) >= '2024-10-02'\n   AND COUNT(*) >= 4\n   AND SUM(amount) >= 800\nORDER BY monetary DESC\nLIMIT 20;",
+          "explanation": "HAVING 在聚合后过滤，适合 RFM 这类「按用户聚合后再筛」的场景；WHERE 只能过滤行。90 天前推自 2024-12-31 即 2024-10-02。实际生产中会用参数化的快照日期，避免硬编码。",
+          "relatedLessonId": "biz-l-5-2",
+          "tags": [
+            "SQL",
+            "RFM",
+            "HAVING"
+          ]
+        },
+        {
+          "id": "biz-e-5-3-1",
+          "type": "single",
+          "difficulty": 3,
+          "question": "某渠道首年 LTV（毛利口径）/CAC = 0.86。下面哪个判断最合理？",
+          "options": [
+            {
+              "value": "A",
+              "text": "渠道很健康，可以加大预算"
+            },
+            {
+              "value": "B",
+              "text": "首年单位经济为负，需要靠后续复购回本；应按回收周期与留存评估是否继续投放"
+            },
+            {
+              "value": "C",
+              "text": "LTV/CAC < 1 说明用户一定会流失"
+            },
+            {
+              "value": "D",
+              "text": "只要 GMV 增长，LTV/CAC 不重要"
+            }
+          ],
+          "answer": "B",
+          "explanation": "首年 LTV/CAC < 1 不代表永远亏：如果用户在第二、三年继续复购，累计 LTV 可能回本。但必须算清回收周期（payback）与留存曲线，并设定止损线。用 GMV 代替毛利会让比率虚高，是常见的自欺。",
+          "relatedLessonId": "biz-l-5-3",
+          "tags": [
+            "LTV",
+            "CAC",
+            "单位经济"
+          ]
+        },
+        {
+          "id": "biz-e-5-3-2",
+          "type": "multiple",
+          "difficulty": 4,
+          "question": "计算 LTV/CAC 时，下面哪些做法会系统性高估这个比率？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "LTV 用 GMV 而不是毛利"
+            },
+            {
+              "value": "B",
+              "text": "CAC 只算广告费，不算人力、工具与折扣成本"
+            },
+            {
+              "value": "C",
+              "text": "只用高留存的老 cohort 估算 LTV"
+            },
+            {
+              "value": "D",
+              "text": "把退款订单计入 LTV"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "explanation": "四个选项都会高估。正确口径：LTV 用贡献毛利、扣退款；CAC 用完整获客成本；cohort 选择要代表当前获客质量；同时给出回收周期与敏感性分析。",
+          "relatedLessonId": "biz-l-5-3",
+          "tags": [
+            "LTV/CAC",
+            "口径"
+          ]
+        },
+        {
+          "id": "biz-e-5-3-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "在简化模型中，LTV = 月 ARPU × 毛利率 ÷ ______；回收周期 = CAC ÷ （月 ARPU × ______）。",
+          "blanks": [
+            [
+              "月流失率",
+              "流失率",
+              "churn"
+            ],
+            [
+              "毛利率",
+              "margin",
+              "毛利"
+            ]
+          ],
+          "explanation": "这是最常用的简化模型：用户平均存活 1/流失率 个月。流失率对 LTV 是一阶敏感，月流失从 6% 到 12%，LTV 直接腰斩。",
+          "relatedLessonId": "biz-l-5-3",
+          "tags": [
+            "LTV",
+            "回收周期"
+          ]
+        },
+        {
+          "id": "biz-e-5-3-4",
+          "type": "code",
+          "difficulty": 5,
+          "question": "用 2023 年注册 cohort 计算各渠道的「首年每注册用户毛利 LTV」与 CAC，并求 LTV/CAC。CAC = 2023 年该渠道市场费用 / 该渠道新注册用户数；LTV = 该 cohort 首年（首单后 365 天内）已完成订单毛利 / 该渠道新注册用户数。结果存入 Series ratio（索引为渠道）。",
+          "starterCode": "done = orders[orders['status'] == '已完成'].copy()\ndone['gp'] = done['amount'] - done['cost']\nfirst = done.groupby('user_id')['order_date'].min()\ncohort = users[users['signup_date'].dt.year == 2023].copy()\ncohort['first_date'] = cohort['user_id'].map(first)\n\nm = done.merge(cohort[['user_id', 'channel', 'first_date']], on='user_id', how='inner')\nm = m[(m['order_date'] - m['first_date']).dt.days.between(0, 365)]\ngp_by_ch = m.groupby('channel')['gp'].sum()\nnew_by_ch = cohort.groupby('channel').size()\ncost_by_ch = spend[spend['month'].str.startswith('2023')].groupby('channel')['spend'].sum()\n\nltv = gp_by_ch / new_by_ch\ncac = cost_by_ch / new_by_ch\nratio = ___\n(ltv.round(0), cac.round(0), ratio.round(2))",
+          "expectedOutput": "自然≈3.61、私域≈3.55、信息流≈0.86、搜索≈0.80",
+          "setupDataset": "biz",
+          "tests": "assert 3.4 < ratio['自然流量'] < 3.8, ratio\nassert 3.4 < ratio['私域'] < 3.8, ratio\nassert 0.75 < ratio['信息流投放'] < 0.95, ratio\nassert 0.7 < ratio['搜索'] < 0.9, ratio",
+          "answer": "done = orders[orders['status'] == '已完成'].copy()\ndone['gp'] = done['amount'] - done['cost']\nfirst = done.groupby('user_id')['order_date'].min()\ncohort = users[users['signup_date'].dt.year == 2023].copy()\ncohort['first_date'] = cohort['user_id'].map(first)\n\nm = done.merge(cohort[['user_id', 'channel', 'first_date']], on='user_id', how='inner')\nm = m[(m['order_date'] - m['first_date']).dt.days.between(0, 365)]\ngp_by_ch = m.groupby('channel')['gp'].sum()\nnew_by_ch = cohort.groupby('channel').size()\ncost_by_ch = spend[spend['month'].str.startswith('2023')].groupby('channel')['spend'].sum()\n\nltv = gp_by_ch / new_by_ch\ncac = cost_by_ch / new_by_ch\nratio = ltv / cac\n(ltv.round(0), cac.round(0), ratio.round(2))",
+          "explanation": "自然流量与私域的首年 LTV/CAC 约 3.5–3.6，单位经济健康；信息流与搜索约 0.8–0.9，首年亏损。注意这是「首年」口径，不代表终身：若后续年份继续复购，累计 LTV 可能回本。结论应写成「首年单位经济为负，需按回收周期与留存评估」，而不是「立刻停投」。",
+          "relatedLessonId": "biz-l-5-3",
+          "tags": [
+            "Python",
+            "LTV/CAC",
+            "cohort"
+          ]
+        },
+        {
+          "id": "biz-e-5-3-5",
+          "type": "open",
+          "difficulty": 4,
+          "question": "基于「自然/私域首年 LTV/CAC≈3.6，信息流/搜索≈0.8–0.9」写一份 150 字以内的增长建议。要求：区分首年与终身、给出预算调整方向、说明验证方式。",
+          "referenceAnswer": "首年口径下，自然流量与私域单位经济健康（LTV/CAC≈3.6），信息流与搜索约 0.8–0.9，首年亏损。建议：①把新增预算优先转向私域与自然内容，扩大健康渠道的规模；②信息流/搜索不立刻停投，先按 2–3 年回收周期与分渠道留存评估，设定「CAC 上限 + 留存下限」双阈值；③对信息流做承接修复与新客质量实验，验证 LTV 能否提升；④每月复盘 cohort 的累计毛利曲线。",
+          "rubric": [
+            {
+              "point": "区分首年与终身 LTV，不把首年负值当终局",
+              "score": 25
+            },
+            {
+              "point": "给出明确的预算调整方向",
+              "score": 25
+            },
+            {
+              "point": "对亏损渠道设置止损/验证机制",
+              "score": 25
+            },
+            {
+              "point": "有可执行的监控指标与复盘节奏",
+              "score": 25
+            }
+          ],
+          "keywords": [
+            "首年",
+            "终身",
+            "私域",
+            "自然",
+            "信息流",
+            "CAC",
+            "留存",
+            "回收"
+          ],
+          "explanation": "增长建议的难点是「既要止损，又不能一刀切」。用首年数据做风险提示，用留存与回收周期做继续/停止的判断，是成熟分析师的表达方式。",
+          "relatedLessonId": "biz-l-5-3",
+          "tags": [
+            "增长",
+            "预算",
+            "LTV/CAC"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biz-6",
+      "order": 6,
+      "title": "交付决策：从分析到汇报与落地",
+      "goal": "把分析写成结论、把结论讲成故事、把故事变成有监控的行动",
+      "lessons": [
+        {
+          "id": "biz-l-6-1",
+          "title": "一页纸报告与图表叙事",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用金字塔原理组织一页纸报告；\n- 为结论选择正确的图表，并避免常见误导；\n- 用标注、参考线与颜色引导读者注意力；\n- 把「我做了什么」改写成「发生了什么、为什么、怎么办」。\n\n### 前置知识\n\n前面的分析与归因；Matplotlib 基础。\n\n### 业务背景\n\n你花了三周做完分析，写了 30 页 PPT。汇报到第 15 页，老板打断：「所以呢？你要我做什么？」你突然发现，自己从来没想过「这页 PPT 想让对方做什么决定」。\n\n### 直觉理解\n\n一页纸报告像一张电影海报：3 秒内让人知道「这是什么、值不值得看」。结论是标题，三张图是主演，行动清单是上映日期。其余细节是幕后花絮，放在附录。\n\n### 核心概念与原理详解\n\n## 1. 金字塔结构\n\n- **结论先行**：第一句给出答案；\n- **以上统下**：每一层论据支撑上一层结论；\n- **归类分组**：把论据分成 3 组以内；\n- **逻辑递进**：按时间、重要性或因果排序。\n\n一页纸的骨架：\n\n1. 标题：一句结论（含数字）；\n2. 三个要点：每个要点配一张图或一个数字；\n3. 行动：做什么、谁来做、何时复盘；\n4. 请求：需要什么资源/决策；\n5. 附录：口径、SQL、明细。\n\n## 2. 图表选择\n\n| 目的 | 首选 | 避免 |\n| --- | --- | --- |\n| 趋势 | 折线图 | 3D 折线、双轴 |\n| 类别对比 | 柱状/条形图 | 饼图（类别多） |\n| 构成 | 堆叠柱/百分比堆叠 | 3D 饼图 |\n| 漏斗 | 横向条形 + 转化率 | 只有总转化率 |\n| 关系 | 散点图 | 双轴折线 |\n| 分布 | 直方图/箱线图 | 只报均值 |\n\n## 3. 三种常见误导\n\n- **截断 y 轴**：从 120 开始，柱子的高度差被放大数倍；\n- **3D 透视**：面积/角度失真，读者无法比较；\n- **双 y 轴**：两条线的量纲不同，视觉交叉被误读为相关。\n\n<MisleadingChartDemo />\n\n## 4. 标注与参考线\n\n- 在大促日、改版日、故障日加竖线/注释；\n- 加目标线或行业基准线，让读者知道「好不好」；\n- 直接在图上标注关键数字，减少读者心算；\n- 用颜色突出异常，其余保持中性。\n\n## 5. 从「我做了什么」到「所以呢」\n\n改写前：「我取了订单、用户、流量三张表，做了清洗，按渠道拆了 GMV……」\n\n改写后：「8 月信息流 GMV -24%，主因支付转化率腰斩；建议先修支付链路，预计可挽回月 GMV 1.5 万元。」\n\n区别在于：前者以「我」为主语，后者以「业务」为主语。\n\n### 示例：一张诚实的趋势图\n\n下面的代码画 2024 年月度 GMV，标注 618/99/双11，并加一条 30 万的目标线。注意 y 轴从 0 开始、颜色只用于强调。\n\n### 常见误区\n\n- **图比结论多**：读者不知道看哪张；\n- **截断轴制造差异**：短期好看，长期失去信任；\n- **没有行动**：汇报结束，事情也结束。\n\n### 本节交付物\n\n一页纸报告：标题即结论、三张图、三个行动、一个请求。\n",
+          "tips": [
+            {
+              "kind": "note",
+              "text": "一页纸不是「把所有内容塞进一页」，而是「只保留支撑决策的内容」。删掉 80% 是常态。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "截断 y 轴在商业汇报中很常见，但如果不标注，会被视为故意误导。必须从 0 开始，或用点图/变化率替代。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试展示作品集时，先讲「这页支持什么决策」，再讲图怎么画。先讲工具会被认为没有业务视角。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "带标注与目标线的月度趋势图",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "import matplotlib.pyplot as plt\n\nbase = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv = base.groupby('month')['amount'].sum()\n\nfig, ax = plt.subplots(figsize=(10, 3.6))\nax.plot(gmv.index, gmv.values, marker='o', color='#2f6bff', linewidth=2.2)\nax.axhline(300_000, color='#dc2626', linestyle='--', linewidth=1.2, label='月目标 30 万')\n\nfor m, label in [('2024-06', '618'), ('2024-09', '99'), ('2024-11', '双11')]:\n    if m in gmv.index:\n        ax.annotate(label, (m, gmv[m]), textcoords='offset points', xytext=(0, 10),\n                    ha='center', fontsize=10, color='#7c5cff')\n\nax.set_ylim(0, gmv.max() * 1.18)\nax.set_ylabel('GMV（元）')\nax.set_title('2024 年月度 GMV：大促拉动明显，8 月受支付故障拖累')\nax.grid(axis='y', alpha=0.25)\nax.legend(frameon=False)\nplt.xticks(rotation=30)\nplt.tight_layout()\nplt.show()"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-6-2",
+          "title": "面试与述职：把项目讲成故事",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 用 STAR 结构讲清一个分析项目；\n- 用「钩子—冲突—发现—决策—复盘」组织叙事；\n- 预判并回答口径、因果、样本、边界四类追问；\n- 把项目整理成可展示的作品集。\n\n### 前置知识\n\n完整走过前五章的项目；一页纸报告。\n\n### 业务背景\n\n面试官看了你的简历：「熟悉 SQL、Pandas、AB 实验。」然后问：「讲一个你最有成就感的项目。」你从「我取了数」开始讲，三分钟后被打断：「所以你的结论是什么？业务采纳了吗？怎么证明是你的分析起了作用？」\n\n### 直觉理解\n\n面试不是考试，而是「风险排查」：面试官想知道「把这个问题交给你，会不会出事」。故事的作用，是让对方在短时间内相信你的判断力、动手能力与边界感。\n\n### 核心概念与原理详解\n\n## 1. STAR：骨架\n\n- **Situation**：业务背景与约束（1–2 句）；\n- **Task**：你的任务与目标（1 句）；\n- **Action**：你做了什么、为什么这么做（3–4 句）；\n- **Result**：结果与影响（带数字）。\n\n## 2. 五幕故事：血肉\n\n1. **钩子**：一个反直觉的数字或冲突；\n2. **冲突**：业务面临的困难/分歧；\n3. **发现**：你如何定位问题（漏斗/分群/归因）；\n4. **决策**：你推动了什么动作；\n5. **复盘**：结果、边界、下一步。\n\n例：「大盘只跌 2%，但信息流跌了 24%——这是最容易被平均掉的危险信号。」\n\n## 3. 四类追问与防守\n\n| 追问 | 面试官想确认 | 加分回答 |\n| --- | --- | --- |\n| 口径是什么？ | 你是否严谨 | 时间窗、过滤条件、分母 |\n| 怎么证明是因果？ | 你是否分得清相关与因果 | AB/DID/识别假设 |\n| 样本够吗？ | 你是否懂统计 | 样本量、检验力、置信区间 |\n| 结论能外推吗？ | 你是否有边界感 | 适用人群/时间/产品形态 |\n\n## 4. 作品集结构\n\n- README：问题、数据、方法、结论、行动、复盘；\n- 代码：SQL/Python，有注释、有校验、可复现；\n- 图表：3–5 张，每张回答一个问题；\n- 报告：一页纸 PDF；\n- 复盘：哪些判断错了、下次怎么做。\n\n## 5. 常见减分项\n\n- 只讲工具，不讲业务；\n- 只讲成功，不讲失败与边界；\n- 数字前后不一致；\n- 把「参与」说成「主导」；\n- 结论没有落地，也没有解释为什么。\n\n### 示例：为作品集算一组自洽的数字\n\n下面的代码把「CVR 恢复」翻译成增量 GMV、年增量毛利、净收益与 ROI。面试时，这组数字比「提升了转化率」更有说服力。\n\n### 常见误区\n\n- **故事没有冲突**：听众记不住；\n- **只讲结果不讲过程**：无法判断你的贡献；\n- **回避失败**：显得不诚实，也失去展示学习能力的机会。\n\n### 本节交付物\n\n一份 300 字项目故事 + 一页作品集 README + 四类追问的回答提纲。\n",
+          "tips": [
+            {
+              "kind": "interview",
+              "text": "讲项目时，用「我发现……于是我……结果是……」的句式，突出你的判断与动作，而不是团队做了什么。"
+            },
+            {
+              "kind": "note",
+              "text": "面试官更在意「你如何排除错误假设」，而不是「你用了多复杂的模型」。把排除过程讲清楚，可信度会大幅上升。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "不要把「预期收益」说成「已实现收益」。被追问「钱到账了吗」会非常尴尬。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "作品集数字：从 CVR 恢复到 ROI",
+              "lang": "python",
+              "setupDataset": "biz",
+              "code": "uv = 32_700\ncvr_before, cvr_after = 0.0034, 0.0055\naov = 400\nmargin = 0.5\nfix_cost = 80_000\n\ninc_gmv_month = uv * (cvr_after - cvr_before) * aov\ninc_gp_year = inc_gmv_month * 12 * margin\nnet = inc_gp_year - fix_cost\nroi = net / fix_cost\n\nprint(f'月增量 GMV   {inc_gmv_month:,.0f} 元')\nprint(f'年增量毛利   {inc_gp_year:,.0f} 元')\nprint(f'净收益       {net:,.0f} 元')\nprint(f'ROI          {roi:.2f}')\nprint(f'回收周期     {fix_cost / (inc_gmv_month * margin):.1f} 个月')"
+            }
+          ]
+        },
+        {
+          "id": "biz-l-6-3",
+          "title": "上线、监控与复盘：让分析真正发生作用",
+          "difficulty": 4,
+          "content": "\n### 学习目标\n\n学完本节，你应该能够：\n\n- 把分析结论转成有 owner、时间点与成功指标的行动计划；\n- 设计灰度、回滚与监控方案；\n- 做一次结构化复盘，沉淀可复用资产；\n- 建立个人/团队的指标字典、SQL 模板与复盘库。\n\n### 前置知识\n\n前五章的全部分析；一页纸报告。\n\n### 业务背景\n\n你的支付故障分析被采纳，前端修复上线，CVR 恢复。三个月后，类似问题再次发生，但没人记得上次是怎么排查的。你意识到：**分析的价值不只在于这一次结论，更在于把方法沉淀成组织能力。**\n\n### 直觉理解\n\n分析像医生看病：诊断（分析）、开药（行动）、复诊（监控）、病历（复盘）。没有复诊与病历，下一次同样的病还要从头查起。复盘不是追责，而是把「偶然的成功/失败」变成「可复用的流程」。\n\n### 核心概念与原理详解\n\n## 1. 从结论到行动\n\n一张行动表至少包含：\n\n| 字段 | 示例 |\n| --- | --- |\n| 动作 | 修复支付通道限额，回滚 8/1 版本 |\n| Owner | 前端李四 / 支付王五 |\n| 时间点 | 8/26 前完成 |\n| 成功指标 | checkout→paid 恢复到 ≥50% |\n| 护栏指标 | 支付失败率、退款率、投诉率 |\n| 回滚方案 | 一键回滚到 7/31 版本 |\n| 复盘时间 | 9/2 周会 |\n\n## 2. 灰度与回滚\n\n- 先 5% 流量，观察 24–48 小时；\n- 核心指标与护栏指标同时看；\n- 触发阈值（如支付失败率 > 5%）自动/手动回滚；\n- 放量阶梯：5% → 20% → 50% → 100%。\n\n## 3. 监控与告警\n\n- 指标：CVR、支付成功率、退款率、客单价、DAU；\n- 维度：渠道、设备、地区、版本；\n- 阈值：业务阈值 + 3σ；\n- 告警要能落到人，否则等于没有。\n\n## 4. 复盘模板\n\n1. 目标：原定目标是什么；\n2. 结果：实际结果与差距；\n3. 归因：哪些做对了、哪些没做好；\n4. 机制：可复用的经验/需要修改的流程；\n5. 下一步：谁在什么时候做什么。\n\n## 5. 沉淀组织资产\n\n- 指标字典：统一口径；\n- SQL/Python 模板：漏斗、cohort、RFM、DID；\n- 看板：周报/异常监控；\n- 复盘库：每次项目的结论、边界与教训；\n- 数据质量规则：重复/缺失/异常的自动检查。\n\n<BizWorkflowDemo />\n\n### 示例：周度监控查询\n\n下面的 SQL 计算 7 月以来各周 GMV 与周环比。真实监控中会再加阈值列与告警接收人。\n\n### 常见误区\n\n- **上线即结束**：没有监控与复盘；\n- **复盘变成甩锅**：只找人负责，不找机制问题；\n- **资产不沉淀**：每次都从零写 SQL。\n\n### 本节交付物\n\n一份行动计划 + 一套监控看板 + 一份复盘文档 + 一个可复用的 SQL/分析模板库。\n",
+          "tips": [
+            {
+              "kind": "note",
+              "text": "复盘要写「下次遇到同样信号，第一步查什么」。这比「本次结论」更有长期价值。"
+            },
+            {
+              "kind": "pitfall",
+              "text": "没有回滚方案的上线，是把事故处理时间交给运气。灰度前先确认回滚路径可用。"
+            },
+            {
+              "kind": "interview",
+              "text": "面试问「分析如何落地」，答「行动表 + 灰度 + 监控 + 复盘 + 资产沉淀」，能明显区分「会取数」与「能推动业务」。"
+            }
+          ],
+          "demos": [
+            {
+              "title": "周度监控：GMV 与周环比",
+              "lang": "sql",
+              "dataset": "biz",
+              "code": "WITH weekly AS (\n  SELECT\n    strftime('%Y-%W', order_date) AS week,\n    SUM(amount) AS gmv,\n    COUNT(*) AS orders\n  FROM orders\n  WHERE status = '已完成'\n    AND order_date >= '2024-07-01'\n  GROUP BY week\n)\nSELECT\n  week,\n  ROUND(gmv, 0) AS gmv,\n  orders,\n  ROUND(gmv - LAG(gmv) OVER (ORDER BY week), 0) AS delta,\n  ROUND(1.0 * gmv / LAG(gmv) OVER (ORDER BY week) - 1, 3) AS wow,\n  CASE\n    WHEN 1.0 * gmv / LAG(gmv) OVER (ORDER BY week) - 1 < -0.1 THEN '⚠ 关注'\n    ELSE '正常'\n  END AS flag\nFROM weekly\nORDER BY week;"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "biz-e-6-1-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "一页纸分析报告的第一句话，最应该写什么？",
+          "options": [
+            {
+              "value": "A",
+              "text": "「我取了 8 张表，写了 300 行 SQL……」"
+            },
+            {
+              "value": "B",
+              "text": "结论与建议，例如「8 月信息流 GMV 下降主因是支付转化率腰斩，建议先修支付链路再放量」"
+            },
+            {
+              "value": "C",
+              "text": "数据字典的完整字段说明"
+            },
+            {
+              "value": "D",
+              "text": "感谢老板给我这个机会"
+            }
+          ],
+          "answer": "B",
+          "explanation": "汇报的第一句话决定读者是否继续看。结论先行、数字支撑、动作明确，是金字塔原理的核心。过程细节放在附录，供追问时展开。",
+          "relatedLessonId": "biz-l-6-1",
+          "tags": [
+            "汇报",
+            "金字塔原理"
+          ]
+        },
+        {
+          "id": "biz-e-6-1-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "下面哪些图表做法会误导读者？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "柱状图 y 轴从 120 开始，而不是 0"
+            },
+            {
+              "value": "B",
+              "text": "用 3D 饼图表现占比"
+            },
+            {
+              "value": "C",
+              "text": "双 y 轴把量纲不同的两条线画在一起"
+            },
+            {
+              "value": "D",
+              "text": "在图上标注数据来源与口径"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "截断轴会放大差异，3D 会扭曲面积感知，双轴容易制造虚假相关。标注来源与口径是正确做法，不是误导。",
+          "relatedLessonId": "biz-l-6-1",
+          "tags": [
+            "图表",
+            "误导"
+          ]
+        },
+        {
+          "id": "biz-e-6-1-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "金字塔原理的三条规则：结论先行、______、归类分组；汇报时先给答案，再给论据。",
+          "blanks": [
+            [
+              "以上统下",
+              "自上而下",
+              "以上统下、归类分组"
+            ]
+          ],
+          "explanation": "结论先行，以上统下，归类分组，逻辑递进。一页纸报告就是把这四条落到标题、三张图与行动清单上。",
+          "relatedLessonId": "biz-l-6-1",
+          "tags": [
+            "金字塔原理",
+            "结构"
+          ]
+        },
+        {
+          "id": "biz-e-6-1-4",
+          "type": "code",
+          "difficulty": 3,
+          "question": "计算 2024 年逐月 GMV，找出峰值月份 peak_month 与峰值 peak_gmv；若年度目标为 3,000,000 元，计算全年 GMV 与目标的差额 gap（目标 − 实际）。",
+          "starterCode": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv_m = base.groupby('month')['amount'].sum()\n\npeak_month = ___\npeak_gmv = ___\ngap = ___\n(peak_month, round(peak_gmv, 0), round(gap, 0))",
+          "expectedOutput": "峰值 2024-11，约 335,268；全年约 256 万，距 300 万目标约 -43.7 万",
+          "setupDataset": "biz",
+          "tests": "assert peak_month == '2024-11', peak_month\nassert abs(peak_gmv - 335268) < 5, peak_gmv\nassert 430000 < -gap < 445000, gap",
+          "answer": "base = orders[(orders['status'] == '已完成') & (orders['order_date'] >= '2024-01-01')].copy()\nbase['month'] = base['order_date'].dt.strftime('%Y-%m')\ngmv_m = base.groupby('month')['amount'].sum()\n\npeak_month = gmv_m.idxmax()\npeak_gmv = gmv_m.max()\ngap = 3_000_000 - gmv_m.sum()\n(peak_month, round(peak_gmv, 0), round(gap, 0))",
+          "explanation": "全年 GMV 约 256.3 万，距 300 万目标差约 43.7 万。汇报时不要只报「差 43.7 万」，还要给出「缺口来自哪里、还能怎么补」：例如修复支付故障可挽回多少、双11 增量是否可持续。",
+          "relatedLessonId": "biz-l-6-1",
+          "tags": [
+            "Python",
+            "目标",
+            "GMV"
+          ]
+        },
+        {
+          "id": "biz-e-6-1-5",
+          "type": "open",
+          "difficulty": 3,
+          "question": "把下面这段汇报开头改写成「结论先行」的三句话：「我先取了订单、用户、流量三张表，做了清洗，然后按渠道拆了 GMV，发现信息流有点问题，支付转化率下降了，可能是支付页的问题。」",
+          "referenceAnswer": "结论：8 月信息流 GMV 环比 -24%，主因是支付转化率从 0.55% 跌到 0.34%，流量并未减少。证据：漏斗前四步转化率稳定，只有「结算→支付」下降约 20 个百分点，指向支付页/支付通道/风控。建议：先修支付链路并做分设备排查，修复前暂停信息流放量；预计可挽回月 GMV 约 1.5 万元。",
+          "rubric": [
+            {
+              "point": "第一句就是结论，包含对象、变化与主因",
+              "score": 40
+            },
+            {
+              "point": "第二句给出关键证据",
+              "score": 30
+            },
+            {
+              "point": "第三句给出动作与预期收益",
+              "score": 30
+            }
+          ],
+          "keywords": [
+            "结论",
+            "信息流",
+            "支付",
+            "转化率",
+            "修复",
+            "暂停"
+          ],
+          "exemplar": "8 月信息流 GMV 环比 -24%，主因是支付转化率从 0.55% 跌到 0.34%。漏斗前四步稳定，只有结算→支付掉了约 20pp。建议先修支付链路、分设备排查，修复前暂停放量。",
+          "explanation": "汇报不是「我做了什么」的流水账，而是「发生了什么、为什么、怎么办」。把过程压缩成一句，把结论放到最前面。",
+          "relatedLessonId": "biz-l-6-1",
+          "tags": [
+            "汇报",
+            "改写"
+          ]
+        },
+        {
+          "id": "biz-e-6-2-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "用 STAR 法讲项目经历，正确的顺序是？",
+          "options": [
+            {
+              "value": "A",
+              "text": "Result → Situation → Task → Action"
+            },
+            {
+              "value": "B",
+              "text": "Situation → Task → Action → Result"
+            },
+            {
+              "value": "C",
+              "text": "Action → Result → Situation → Task"
+            },
+            {
+              "value": "D",
+              "text": "Task → Result → Action → Situation"
+            }
+          ],
+          "answer": "B",
+          "explanation": "STAR 的顺序是背景 → 任务 → 行动 → 结果。面试中可以先用一句话给结果（钩子），再展开 STAR，但完整结构仍是 STAR。",
+          "relatedLessonId": "biz-l-6-2",
+          "tags": [
+            "STAR",
+            "面试"
+          ]
+        },
+        {
+          "id": "biz-e-6-2-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "面试官追问「你这个结论可靠吗」，哪些回答能加分？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "说明口径、时间窗与样本量"
+            },
+            {
+              "value": "B",
+              "text": "区分相关证据与因果证据，并说明识别假设"
+            },
+            {
+              "value": "C",
+              "text": "主动指出结论的边界与未覆盖人群"
+            },
+            {
+              "value": "D",
+              "text": "「数据不会骗人，肯定对」"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 是减分项。成熟的分析师会主动暴露不确定性：口径、样本、识别假设、外部有效性。能说清「结论在什么条件下成立」，比拍胸脯更可信。",
+          "relatedLessonId": "biz-l-6-2",
+          "tags": [
+            "面试",
+            "追问"
+          ]
+        },
+        {
+          "id": "biz-e-6-2-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "数据故事的五个节拍：钩子（Hook）→ 冲突（Conflict）→ ______（Discovery）→ 决策（Decision）→ ______（Review）。",
+          "blanks": [
+            [
+              "发现",
+              "Discovery",
+              "洞察"
+            ],
+            [
+              "复盘",
+              "Review",
+              "结果"
+            ]
+          ],
+          "explanation": "好故事先制造张力（业务问题），再给发现（数据证据），然后给决策（动作），最后复盘（结果与边界）。没有冲突的故事，听众不会记住。",
+          "relatedLessonId": "biz-l-6-2",
+          "tags": [
+            "数据故事",
+            "结构"
+          ]
+        },
+        {
+          "id": "biz-e-6-2-4",
+          "type": "code",
+          "difficulty": 3,
+          "question": "为作品集算一组「结果数字」：修复支付故障后，CVR 从 0.34% 恢复到 0.55%；月 UV 32,700，AOV 400 元，毛利率 50%，修复成本 80,000 元。计算月增量 GMV inc_gmv、年增量毛利 inc_gp、净收益 net、ROI（net / 成本）。",
+          "starterCode": "uv = 32_700\ncvr_before, cvr_after = 0.0034, 0.0055\naov = 400\nmargin = 0.5\ncost = 80_000\n\ninc_gmv = ___\ninc_gp = ___\nnet = ___\nroi = ___\n(round(inc_gmv, 0), round(inc_gp, 0), round(net, 0), round(roi, 2))",
+          "expectedOutput": "月增量 GMV≈27,468；年增量毛利≈164,808；净收益≈84,808；ROI≈1.06",
+          "setupDataset": "biz",
+          "tests": "assert abs(inc_gmv - 27468) < 1, inc_gmv\nassert abs(inc_gp - 164808) < 5, inc_gp\nassert abs(net - 84808) < 5, net\nassert 1.0 < roi < 1.1, roi",
+          "answer": "uv = 32_700\ncvr_before, cvr_after = 0.0034, 0.0055\naov = 400\nmargin = 0.5\ncost = 80_000\n\ninc_gmv = uv * (cvr_after - cvr_before) * aov\ninc_gp = inc_gmv * 12 * margin\nnet = inc_gp - cost\nroi = net / cost\n(round(inc_gmv, 0), round(inc_gp, 0), round(net, 0), round(roi, 2))",
+          "explanation": "作品集里的数字要能自洽：增量 GMV 来自「UV × ΔCVR × AOV」，年增量毛利再乘 12 与毛利率，最后扣成本算 ROI。不要把「GMV 增量」直接说成「利润增量」，也不要把预期收益写成已实现收益。",
+          "relatedLessonId": "biz-l-6-2",
+          "tags": [
+            "Python",
+            "作品集",
+            "ROI"
+          ]
+        },
+        {
+          "id": "biz-e-6-2-5",
+          "type": "open",
+          "difficulty": 4,
+          "question": "请用 200 字以内讲一个你的数据分析项目故事（可用本课程项目）：背景、冲突、你的行动、结果、复盘。要求至少出现 3 个数字，并说明一个结论的边界。",
+          "referenceAnswer": "背景：2024 年 8 月公司信息流 GMV 环比 -24%，但大盘仅 -2%，团队一度认为「大盘没问题」。冲突：我拆漏斗发现 UV 持平、前四步转化稳定，唯一异常是结算→支付从 56.5% 跌到 36.0%。行动：按设备/支付方式拆分失败率，拉支付网关日志，定位到某支付通道限额；推动回滚并补监控。结果：CVR 恢复到 0.55%，月 GMV 挽回约 1.5 万元，ROI 约 1.06。复盘：结论只适用于该支付通道与当期版本；若同期有投放质量变化，需进一步排除。",
+          "rubric": [
+            {
+              "point": "背景与冲突清楚，有业务张力",
+              "score": 20
+            },
+            {
+              "point": "行动体现分析路径（漏斗/分群/验证）",
+              "score": 25
+            },
+            {
+              "point": "结果有数字且口径自洽",
+              "score": 25
+            },
+            {
+              "point": "复盘说明边界与未验证部分",
+              "score": 20
+            },
+            {
+              "point": "表达简洁、有结构",
+              "score": 10
+            }
+          ],
+          "keywords": [
+            "背景",
+            "冲突",
+            "漏斗",
+            "支付",
+            "CVR",
+            "ROI",
+            "边界",
+            "复盘"
+          ],
+          "explanation": "面试官记住的不是「你用了什么工具」，而是「你如何定义问题、如何排除干扰、如何推动动作」。数字是证据，边界是可信度。",
+          "relatedLessonId": "biz-l-6-2",
+          "tags": [
+            "面试",
+            "作品集",
+            "故事"
+          ]
+        },
+        {
+          "id": "biz-e-6-3-1",
+          "type": "single",
+          "difficulty": 2,
+          "question": "分析结论被业务方接受后，分析师下一步最应该做什么？",
+          "options": [
+            {
+              "value": "A",
+              "text": "立刻开始下一个分析"
+            },
+            {
+              "value": "B",
+              "text": "把结论转成有负责人、时间点、成功指标与回滚方案的行动计划，并建立监控"
+            },
+            {
+              "value": "C",
+              "text": "把报告发到群里，等别人执行"
+            },
+            {
+              "value": "D",
+              "text": "继续优化图表配色"
+            }
+          ],
+          "answer": "B",
+          "explanation": "分析的价值在「决策与行动」闭环。没有 owner、时间点、成功指标与监控的分析，最终只会变成一份没人执行的 PDF。",
+          "relatedLessonId": "biz-l-6-3",
+          "tags": [
+            "落地",
+            "行动计划"
+          ]
+        },
+        {
+          "id": "biz-e-6-3-2",
+          "type": "multiple",
+          "difficulty": 3,
+          "question": "一个功能上线前，下面哪些属于必须准备的事项？（多选）",
+          "options": [
+            {
+              "value": "A",
+              "text": "灰度策略与回滚方案"
+            },
+            {
+              "value": "B",
+              "text": "成功指标、护栏指标与监控告警"
+            },
+            {
+              "value": "C",
+              "text": "埋点验收与数据回收计划"
+            },
+            {
+              "value": "D",
+              "text": "上线后再补埋点"
+            }
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "explanation": "D 会导致「上线后无法评估」。埋点必须在上线前验收：事件是否上报、字段是否齐全、两组曝光是否合理。没有数据回收，就无法复盘。",
+          "relatedLessonId": "biz-l-6-3",
+          "tags": [
+            "上线",
+            "监控",
+            "埋点"
+          ]
+        },
+        {
+          "id": "biz-e-6-3-3",
+          "type": "fill",
+          "difficulty": 2,
+          "question": "上线策略通常先 ______（如 5% 流量），观察核心指标与 ______ 指标，确认无异常后再逐步放量；一旦触发阈值，按预案 ______。",
+          "blanks": [
+            [
+              "灰度",
+              "小流量",
+              "灰度发布"
+            ],
+            [
+              "护栏",
+              "guardrail",
+              "安全"
+            ],
+            [
+              "回滚",
+              "回退",
+              "停止放量"
+            ]
+          ],
+          "explanation": "灰度—监控—放量/回滚，是降低上线风险的標準流程。护栏指标（支付失败率、崩溃率、投诉率）比主指标更早暴露问题。",
+          "relatedLessonId": "biz-l-6-3",
+          "tags": [
+            "灰度",
+            "回滚"
+          ]
+        },
+        {
+          "id": "biz-e-6-3-4",
+          "type": "sql",
+          "difficulty": 4,
+          "question": "使用 biz 数据集，计算 2024 年 7 月以来各周的已完成 GMV 与订单数，并用窗口函数计算周环比变化 delta 与变化率 wow。按周升序。",
+          "dataset": "biz",
+          "starterSql": "WITH weekly AS (\n  SELECT\n    strftime('%Y-%W', order_date) AS week,\n    SUM(amount) AS gmv,\n    COUNT(*) AS orders\n  FROM orders\n  WHERE status = '已完成'\n    AND order_date >= '2024-07-01'\n  GROUP BY week\n)\nSELECT\n  week,\n  ROUND(gmv, 2) AS gmv,\n  orders,\n  ROUND(gmv - LAG(gmv) OVER (ORDER BY week), 2) AS delta,\n  ROUND(1.0 * gmv / LAG(gmv) OVER (ORDER BY week) - 1, 4) AS wow\nFROM weekly\nORDER BY week;",
+          "referenceSql": "WITH weekly AS (\n  SELECT\n    strftime('%Y-%W', order_date) AS week,\n    SUM(amount) AS gmv,\n    COUNT(*) AS orders\n  FROM orders\n  WHERE status = '已完成'\n    AND order_date >= '2024-07-01'\n  GROUP BY week\n)\nSELECT\n  week,\n  ROUND(gmv, 2) AS gmv,\n  orders,\n  ROUND(gmv - LAG(gmv) OVER (ORDER BY week), 2) AS delta,\n  ROUND(1.0 * gmv / LAG(gmv) OVER (ORDER BY week) - 1, 4) AS wow\nFROM weekly\nORDER BY week;",
+          "explanation": "strftime(\"%Y-%W\") 按周一为周首生成周编号；LAG 取上一周的 GMV。真实监控中还会加「阈值标记」列，例如 WoW < -10% 或支付成功率 < 90% 时告警。",
+          "relatedLessonId": "biz-l-6-3",
+          "tags": [
+            "SQL",
+            "监控",
+            "窗口函数"
+          ]
+        },
+        {
+          "id": "biz-e-6-3-5",
+          "type": "open",
+          "difficulty": 5,
+          "question": "【毕业项目】请交付一个完整的「电商增长分析」作品集项目：① 一页纸结论；② 指标字典（至少 5 个指标）；③ 一段可复现的 SQL/Python 分析；④ 3 张关键图表；⑤ 复盘与边界。请写出你的项目 README 结构，并说明每一部分要放什么、为什么。",
+          "referenceAnswer": "README 结构：1）项目背景与目标：一句话说明业务问题、时间窗、决策对象；2）数据与口径：四张表、粒度、清洗规则、指标字典（GMV、CVR、AOV、D30 二单率、LTV/CAC 等）；3）分析路径：整体→渠道→漏斗→分群→归因，附 SQL/Python 文件说明；4）关键发现：3 条结论，每条含数字、图表与证据等级；5）行动与结果：动作、owner、时间点、预期收益、实际回收；6）复盘与边界：哪些结论可靠、哪些未验证、下一步。图表：月度趋势（标注大促）、渠道漏斗对比、cohort 留存热力图或 RFM 分层。为什么：让读者能在 5 分钟内判断「问题是否真实、方法是否可信、结论是否能落地」。",
+          "rubric": [
+            {
+              "point": "README 结构完整，覆盖背景/数据/方法/发现/行动/复盘",
+              "score": 30
+            },
+            {
+              "point": "指标字典 ≥5 个，口径、公式、时间窗齐全",
+              "score": 20
+            },
+            {
+              "point": "分析路径可复现，SQL/Python 有注释与校验",
+              "score": 20
+            },
+            {
+              "point": "图表能支撑结论，且没有误导性做法",
+              "score": 15
+            },
+            {
+              "point": "复盘包含证据等级、边界与下一步",
+              "score": 15
+            }
+          ],
+          "keywords": [
+            "README",
+            "指标字典",
+            "SQL",
+            "图表",
+            "复盘",
+            "边界",
+            "行动"
+          ],
+          "explanation": "作品集不是「代码堆砌」，而是「一次完整决策的证据链」。能让面试官在 5 分钟内看懂问题、方法、结论与边界，就是合格的交付。",
+          "relatedLessonId": "biz-l-6-3",
+          "tags": [
+            "作品集",
+            "毕业项目"
+          ]
+        }
+      ]
+    }
+  ],
+  "createdAt": 1795326529272,
+  "updatedAt": 1795327287807
+}

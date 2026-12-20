@@ -292,7 +292,8 @@ while len(tour) < n:
     total += d2[nxt]; tour.append(nxt); cur = nxt
 total += np.linalg.norm(pts[tour[-1]] - pts[tour[0]])
 print("指针路径:", tour, "| 总长:", round(total, 2))
-print("指针分布维度 =", n, "(=输入长度, 与词表无关)")\`\`\`
+print("指针分布维度 =", n, "(=输入长度, 与词表无关)")
+\`\`\`
 
 预期输出（实测）：实测：6 城市指针路径 [0, 1, 2, 5, 3, 4]（每步取指针分布的 argmax 指向最近未访问城市），闭合总长 29.2；指针分布维度 = 6 = 输入长度，与词表无关；已访问城市打分置 -inf 后 softmax 自动把概率让给未访问者。
 

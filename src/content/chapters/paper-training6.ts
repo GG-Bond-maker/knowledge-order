@@ -298,7 +298,8 @@ for _ in range(300):
 xs = np.linspace(-1, 3, 41)
 print(f"学到的线性奖励 r=w·x, w={w:.3f}; 与真实奖励相关 {np.corrcoef(w*xs, r_true(xs))[0,1]:.3f}")
 best = xs[int(np.argmax(w*xs))]
-print(f"RM 最优点 x={best:.1f}(边界) vs 真实最优 x=2.0 -> 分布外盲点=reward hacking 风险")\`\`\`
+print(f"RM 最优点 x={best:.1f}(边界) vs 真实最优 x=2.0 -> 分布外盲点=reward hacking 风险")
+\`\`\`
 
 预期输出（实测）：实测：300 轮两两比较训练后，线性奖励模型 w=0.857，与真实奖励的相关 0.884——偏好数据足以还原奖励的大形状；但 RM 的最优点落在采样边界 x=3.0，而真实最优在 x=2.0（r(3)=1.5<r(2)=2.0）——模型分布外的外推盲点正是 reward hacking 的温床，KL 惩罚与集成是标准护栏。
 

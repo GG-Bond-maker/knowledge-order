@@ -392,7 +392,8 @@ p3 = conv_out(conv_out(p2, 3, 1, 1), 3, 0, 2)
 tot_c = sum(cparams(c, o, k) for c, o, k in [(3,96,11),(96,256,5),(256,384,3),(384,384,3),(384,256,3)])
 tot_f = 9216*4096 + 4096 + 4096*4096 + 4096 + 4096*1000 + 1000
 print(f"特征图: 224 -> {s1} -> {p1} -> {p2}(conv2+pool) -> ... -> {p3}x256, flatten={p3*p3*256}")
-print(f"卷积参数 {tot_c/1e6:.2f}M ({tot_c/(tot_c+tot_f):.1%}) vs 全连接 {tot_f/1e6:.2f}M ({tot_f/(tot_c+tot_f):.1%})")\`\`\`
+print(f"卷积参数 {tot_c/1e6:.2f}M ({tot_c/(tot_c+tot_f):.1%}) vs 全连接 {tot_f/1e6:.2f}M ({tot_f/(tot_c+tot_f):.1%})")
+\`\`\`
 
 预期输出（实测）：实测：特征图 224→55→27→13（conv2+pool）→…→6×6×256（flatten=9216），逐层符合 out=⌊(in+2pad-k)/stride⌋+1；卷积层参数合计 3.75M（6.0%），全连接 58.63M（94.0%）——参数几乎全在分类头，这正是后来 ResNet 用 GAP 替代 FC 的动机。
 

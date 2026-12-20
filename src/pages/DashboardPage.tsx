@@ -11,14 +11,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import { getCourses, courseStats, siteStats } from '../content';
 import { useContent } from '../store/contentStore';
-import {
-  overallAccuracy,
-  recentDays,
-  todayStr,
-  useStudyState,
-} from '../store/studyState';
+import { overallAccuracy, recentDays, todayStr, useStudyState } from '../store/studyState';
 import { TYPE_META } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
+import { CourseRoadmap } from '../components/CourseRoadmap';
 import { dueExerciseIds } from '../store/reviewScheduler';
 
 /** 每秒刷新的时钟 */
@@ -69,11 +65,57 @@ export function DashboardPage() {
         );
         return { course: c, done, total: s.exercises, pct: s.exercises ? (done / s.exercises) * 100 : 0 };
       }),
-    [state.mastery],
+    [courseList, state.mastery],
   );
 
   const totalDone = courseProgress.reduce((s, c) => s + c.done, 0);
   const totalPct = stats.exercises ? (totalDone / stats.exercises) * 100 : 0;
+
+  const learningTarget = useMemo(() => {
+    const latestActivity = [
+      ...Object.values(state.lessons)
+        .filter((lesson) => lesson.read)
+        .map((lesson) => ({
+          courseId: lesson.courseId,
+          chapterId: lesson.chapterId,
+          at: lesson.readAt ?? 0,
+        })),
+      ...Object.values(state.mastery)
+        .filter((item) => item.lastAttemptAt > 0)
+        .map((item) => ({
+          courseId: item.courseId,
+          chapterId: item.chapterId,
+          at: item.lastAttemptAt,
+        })),
+    ]
+      .filter((item) => item.at > 0)
+      .sort((a, b) => b.at - a.at)[0];
+
+    const course =
+      (latestActivity && courseList.find((item) => item.id === latestActivity.courseId)) ||
+      courseList.find((item) => item.id === 'python') ||
+      courseList[0];
+    if (!course) return null;
+
+    const chapter =
+      (latestActivity && course.chapters.find((item) => item.id === latestActivity.chapterId)) || course.chapters[0];
+    if (!chapter) return null;
+
+    const chapterIdx = Math.max(1, course.chapters.findIndex((item) => item.id === chapter.id) + 1);
+    const chapterDone = chapter.exercises.filter((exercise) => state.mastery[exercise.id]?.lastCorrect).length;
+    const chapterTotal = chapter.exercises.length;
+    const chapterPct = chapterTotal ? (chapterDone / chapterTotal) * 100 : 0;
+
+    return {
+      course,
+      chapter,
+      chapterIdx,
+      chapterDone,
+      chapterTotal,
+      chapterPct,
+      isResume: Boolean(latestActivity),
+    };
+  }, [courseList, state.lessons, state.mastery]);
 
   const days30 = useMemo(() => recentDays(30), [state]);
   const today = state.daily[todayStr()];
@@ -167,7 +209,13 @@ export function DashboardPage() {
       borderColor: 'rgba(79,172,254,0.4)',
       textStyle: { color: '#dff1ff', fontSize: 12 },
     },
-    xAxis: { type: 'category', boundaryGap: false, data: days30.map((d) => d.date.slice(5)), ...AXIS_STYLE, axisLabel: { ...AXIS_STYLE.axisLabel, fontSize: 9 } },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: days30.map((d) => d.date.slice(5)),
+      ...AXIS_STYLE,
+      axisLabel: { ...AXIS_STYLE.axisLabel, fontSize: 9 },
+    },
     yAxis: [
       { type: 'value', name: '次数', ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
       { type: 'value', name: '正确率%', max: 100, ...AXIS_STYLE, nameTextStyle: { color: '#8fb8e6', fontSize: 10 } },
@@ -386,7 +434,13 @@ export function DashboardPage() {
 
   const kpis = [
     { label: '已掌握习题', value: `${totalDone}`, unit: `/ ${stats.exercises}`, color: '#00eaff', icon: '🎯' },
-    { label: '总正确率', value: totalAttempts ? `${Math.round(overallAccuracy(state) * 100)}` : '—', unit: '%', color: '#7cf58a', icon: '✅' },
+    {
+      label: '总正确率',
+      value: totalAttempts ? `${Math.round(overallAccuracy(state) * 100)}` : '—',
+      unit: '%',
+      color: '#7cf58a',
+      icon: '✅',
+    },
     { label: '累计作答', value: `${totalAttempts}`, unit: '次', color: '#4facfe', icon: '📝' },
     { label: '今日待复习', value: `${dueToday}`, unit: '题', color: '#ff4d6d', icon: '⏰' },
     { label: '待复习错题', value: `${wrongPending}`, unit: '题', color: '#ff6b81', icon: '🔁' },
@@ -409,11 +463,10 @@ export function DashboardPage() {
         </div>
         <div className="dash-header-right">
           <div className="dash-clock">
-            <span className="dash-clock-time">
-              {now.toLocaleTimeString('zh-CN', { hour12: false })}
-            </span>
+            <span className="dash-clock-time">{now.toLocaleTimeString('zh-CN', { hour12: false })}</span>
             <span className="dash-clock-date">
-              {now.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })} 星期{WEEK[now.getDay()]}
+              {now.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })} 星期
+              {WEEK[now.getDay()]}
             </span>
           </div>
           <button className="dash-btn" onClick={() => navigate('/')}>
@@ -437,6 +490,8 @@ export function DashboardPage() {
           </div>
         ))}
       </section>
+
+      <CourseRoadmap courses={courseList} domains={content.domains} />
 
       {/* 主体网格 */}
       <section className="dash-grid">
@@ -502,28 +557,100 @@ export function DashboardPage() {
 
           <div className="dash-panel dash-panel-lg">
             <div className="dash-panel-head">
-              <span className="dash-panel-title">快速继续</span>
-              <span className="dash-panel-tag">点击直达</span>
+              <span className="dash-panel-title">学习导航</span>
+              <span className="dash-panel-tag">
+                {courseList.length} 门课程 · {content.domains.length} 个学科
+              </span>
             </div>
-            <div className="dash-quick">
-              {courseList.map((c) => {
-                const p = courseProgress.find((x) => x.course.id === c.id)!;
-                return (
-                  <Link key={c.id} to={`/course/${c.id}`} className="dash-quick-item" style={{ ['--qc' as string]: c.color }}>
-                    <span className="dash-quick-icon">
-                      <CourseIcon icon={c.icon} courseId={c.id} color={c.color} size={18} />
-                    </span>
-                    <div className="dash-quick-body">
-                      <div className="dash-quick-name">{c.title}</div>
-                      <div className="dash-quick-bar">
-                        <i style={{ width: `${p.pct}%`, background: c.color }} />
-                      </div>
+            {learningTarget ? (
+              <>
+                <div
+                  className="dash-learning-focus"
+                  style={{ ['--learning-color' as string]: learningTarget.course.color }}
+                >
+                  <span className="dash-learning-icon" aria-hidden="true">
+                    <CourseIcon
+                      icon={learningTarget.course.icon}
+                      courseId={learningTarget.course.id}
+                      color={learningTarget.course.color}
+                      size={24}
+                    />
+                  </span>
+                  <div className="dash-learning-copy">
+                    <div className="dash-learning-kicker">{learningTarget.isResume ? '继续上次学习' : '推荐起点'}</div>
+                    <div className="dash-learning-title" title={learningTarget.course.title}>
+                      {learningTarget.course.title}
                     </div>
-                    <span className="dash-quick-pct">{p.pct.toFixed(0)}%</span>
+                    <div
+                      className="dash-learning-chapter"
+                      title={`第 ${learningTarget.chapterIdx} 章 · ${learningTarget.chapter.title}`}
+                    >
+                      第 {learningTarget.chapterIdx} 章 · {learningTarget.chapter.title}
+                    </div>
+                    <div className="dash-learning-progress">
+                      <div
+                        className="dash-learning-bar"
+                        role="progressbar"
+                        aria-label={`${learningTarget.course.title} 本章完成度`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(learningTarget.chapterPct)}
+                        aria-valuetext={`${learningTarget.chapterDone} / ${learningTarget.chapterTotal} 题`}
+                      >
+                        <i
+                          style={{ width: `${learningTarget.chapterPct}%`, background: learningTarget.course.color }}
+                        />
+                      </div>
+                      <span className="dash-learning-count">
+                        {learningTarget.chapterDone}/{learningTarget.chapterTotal} 题
+                      </span>
+                      <span className="dash-learning-pct">{Math.round(learningTarget.chapterPct)}%</span>
+                    </div>
+                  </div>
+                  <Link
+                    to={`/course/${learningTarget.course.id}/chapter/${learningTarget.chapter.id}`}
+                    className="dash-btn dash-btn-primary dash-learning-action"
+                    aria-label={`${learningTarget.isResume ? '继续学习' : '开始学习'} ${learningTarget.course.title} 第 ${learningTarget.chapterIdx} 章`}
+                  >
+                    {learningTarget.isResume ? '继续本章' : '开始第一章'}
+                    <span aria-hidden="true">→</span>
                   </Link>
-                );
-              })}
-            </div>
+                </div>
+                <nav className="dash-learning-shortcuts" aria-label="学习快捷入口">
+                  <Link to="/learning-map" className="dash-learning-link">
+                    <span className="dash-learning-link-copy">
+                      <span className="dash-learning-link-label">全站学习地图</span>
+                      <span className="dash-learning-link-meta">{content.domains.length} 条学科航线</span>
+                    </span>
+                    <span className="dash-learning-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </Link>
+                  <Link to="/" className="dash-learning-link">
+                    <span className="dash-learning-link-copy">
+                      <span className="dash-learning-link-label">课程目录</span>
+                      <span className="dash-learning-link-meta">按学科查找</span>
+                    </span>
+                    <span className="dash-learning-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </Link>
+                  <Link to="/spaced-review" className="dash-learning-link">
+                    <span className="dash-learning-link-copy">
+                      <span className="dash-learning-link-label">今日复习</span>
+                      <span className="dash-learning-link-meta">
+                        {dueToday > 0 ? `${dueToday} 题待复习` : '当前无到期'}
+                      </span>
+                    </span>
+                    <span className="dash-learning-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </Link>
+                </nav>
+              </>
+            ) : (
+              <p className="dash-learning-empty">课程正在加载，请稍候。</p>
+            )}
           </div>
         </div>
 
@@ -620,7 +747,8 @@ export function DashboardPage() {
       </section>
 
       <footer className="dash-footer">
-        数据实时来自本地学习记录（localStorage） · 每完成一道题即时刷新 · {stats.exercises} 道习题 · {stats.lessons} 个知识点
+        数据实时来自本地学习记录（localStorage） · 每完成一道题即时刷新 · {stats.exercises} 道习题 · {stats.lessons}{' '}
+        个知识点
       </footer>
     </div>
   );

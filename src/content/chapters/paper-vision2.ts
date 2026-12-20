@@ -313,7 +313,8 @@ def grad_norm(residual, eps=1e-5):
         g[i] = (loss(x0 + e, residual) - loss(x0 - e, residual)) / (2*eps)
     return float(np.linalg.norm(g))
 for res in (False, True):
-    print(f"{'残差' if res else '普通'}网络: 30 层后第 1 层输入梯度范数 = {grad_norm(res):.3e}")\`\`\`
+    print(f"{'残差' if res else '普通'}网络: 30 层后第 1 层输入梯度范数 = {grad_norm(res):.3e}")
+\`\`\`
 
 预期输出（实测）：实测：同样 30 层 tanh 堆叠，普通网络第 1 层输入的（有限差分）梯度范数 9.454e-02，残差版 6.412e+02——相差近四个数量级。「+1 直通」让梯度穿过 30 层仍有信号，这就是梯度高速公路。
 

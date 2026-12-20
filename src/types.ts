@@ -112,18 +112,13 @@ export interface Demo {
   code: string;
   /** SQL 演示使用的数据集 id，见 engine/dataSource.ts */
   dataset?: string;
+  /** Python 演示预置数据集 id（如 'biz'）：执行前自动注入 DataFrame */
+  setupDataset?: string;
 }
 
 /* ─────────────────────────── 习题 ─────────────────────────── */
 
-export type ExerciseType =
-  | 'single'
-  | 'multiple'
-  | 'judge'
-  | 'fill'
-  | 'code'
-  | 'sql'
-  | 'open';
+export type ExerciseType = 'single' | 'multiple' | 'judge' | 'fill' | 'code' | 'sql' | 'open';
 
 interface ExerciseBase {
   id: string;
@@ -190,6 +185,8 @@ export interface CodeExercise extends ExerciseBase {
   /** 允许用户使用的模块 */
   allowedModules?: string[];
   setupCode?: string;
+  /** 预置数据集 id（如 'biz'）：判分/运行时自动注入对应 DataFrame */
+  setupDataset?: string;
 }
 
 /** SQL 查询题：对结果集判分 */
@@ -318,6 +315,26 @@ export interface Note {
   updatedAt: number;
 }
 
+export interface KnowledgeSource {
+  kind: 'lesson' | 'exercise';
+  courseId: CourseId;
+  chapterId: string;
+  targetId: string;
+  title: string;
+}
+
+export interface KnowledgeEntry {
+  id: string;
+  title: string;
+  content: string;
+  tags: string[];
+  links: string[];
+  source?: KnowledgeSource;
+  originNoteId?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /* ─────────────────── 学习计划 ─────────────────── */
 
 export interface StudyPlan {
@@ -348,6 +365,7 @@ export interface AppState {
   daily: Record<string, DailyStat>;
   lessons: Record<string, LessonProgress>;
   notes: Record<string, Note>;
+  knowledge: Record<string, KnowledgeEntry>;
   plan: StudyPlan;
   /** 当前进行中的挑战会话 */
   favoriteCourse?: CourseId;

@@ -236,7 +236,8 @@ def refund(order_id, action, amount_cents, idem_key):
     if idem_key in _seen: return f"幂等命中, 不重复执行: {_seen[idem_key]}"
     _seen[idem_key] = f"{action} {order_id} {amount_cents}分"
     return "执行成功: " + _seen[idem_key]
-print(refund("ORD1", "create", 29900, "k1")); print(refund("ORD1", "create", 29900, "k1"))\`\`\`
+print(refund("ORD1", "create", 29900, "k1")); print(refund("ORD1", "create", 29900, "k1"))
+\`\`\`
 
 预期输出（实测）：实测：非法参数 {order_id:'12345', amount_cents:29.9} 被两条可操作错误拦下（指出期望格式与单位）；幂等键 k1 第二次调用返回「幂等命中, 不重复执行」——模型重试或陷入循环也不会重复扣款。
 
@@ -1110,7 +1111,8 @@ print(f"Voting: 单次 {single:.0%} -> 3 票多数投票 {p_majority:.1%} (代�
 acc = 0.7
 for it in range(1, 3):
     acc += (1 - acc) * 0.6
-    print(f"Evaluator-Optimizer 第 {it} 轮改进后: {acc:.1%}")\`\`\`
+    print(f"Evaluator-Optimizer 第 {it} 轮改进后: {acc:.1%}")
+\`\`\`
 
 预期输出（实测）：实测：80% 简单问题路由给小模型后总成本 2791 元 vs 全大模型 10000 元（省 72%）；单次 85% 的判别升级为 3 票多数投票后达 93.9%（代价 3 倍 token）；Evaluator-Optimizer 每轮修复 60% 残余错误，2 轮后 70%→95.2%。
 

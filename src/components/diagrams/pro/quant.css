@@ -1,0 +1,794 @@
+/* ═══════════════════════════════════════════════════════════
+   量化机制图示 · 扩展样式（沿用 pro.css 视觉语言）
+   ═══════════════════════════════════════════════════════════ */
+
+.q-sub {
+  font-size: 11px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-inline-note {
+  margin-top: 10px;
+  font-size: 11.8px;
+  line-height: 1.7;
+  color: var(--pro-muted);
+}
+
+.q-inline-note b {
+  color: var(--pro-ink);
+}
+
+/* ─────────── 流水线步进器 ─────────── */
+
+.q-pipe {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.q-pipe-step {
+  appearance: none;
+  text-align: left;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 9px 7px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  min-width: 0;
+}
+
+.q-pipe-step:hover {
+  border-color: #b9c9f5;
+  transform: translateY(-1px);
+}
+
+.q-pipe-step.on {
+  border-color: #2f6bff;
+  background: #eef3ff;
+  box-shadow: 0 0 0 2px rgba(47, 107, 255, 0.1);
+}
+
+.q-pipe-idx {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #8b95a7;
+}
+
+.q-pipe-step.on .q-pipe-idx {
+  color: #1e4fd8;
+}
+
+.q-pipe-step b {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--pro-ink);
+}
+
+.q-pipe-step em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-pipe-step.on em {
+  color: #1e4fd8;
+}
+
+/* ─────────── 通用面板 / 表格 ─────────── */
+
+.q-panel {
+  position: relative;
+  border: 1px solid var(--pro-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 13px 14px;
+}
+
+.q-panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.q-panel-head b {
+  font-size: 12.5px;
+  color: var(--pro-ink);
+}
+
+.q-panel-head span {
+  font-size: 11px;
+  color: var(--pro-faint);
+}
+
+.q-grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.q-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.q-table th {
+  text-align: left;
+  padding: 5px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pro-faint);
+  border-bottom: 1px solid var(--pro-line);
+  white-space: nowrap;
+}
+
+.q-table td {
+  padding: 6px;
+  border-bottom: 1px dashed rgba(230, 234, 242, 0.9);
+  color: var(--pro-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-table tr:last-child td {
+  border-bottom: none;
+}
+
+.q-table tr.hl td {
+  background: rgba(47, 107, 255, 0.05);
+  color: var(--pro-ink);
+  font-weight: 600;
+}
+
+.q-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+
+.q-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pro-line);
+  background: #fff;
+  font-size: 10.5px;
+  color: var(--pro-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.q-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--pro-faint);
+}
+
+.q-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.q-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* ─────────── 垂直事件流 ─────────── */
+
+.q-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 2px 0 2px;
+}
+
+.q-flow-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--pro-line);
+  border-radius: 10px;
+  background: #fff;
+  opacity: 0.55;
+  transition: all 0.18s ease;
+}
+
+.q-flow-node.done {
+  opacity: 1;
+  border-color: #c7d7fb;
+  background: #f8faff;
+}
+
+.q-flow-node.on {
+  opacity: 1;
+  border-color: #2f6bff;
+  background: #eef3ff;
+  box-shadow: 0 6px 18px -14px rgba(47, 107, 255, 0.8);
+}
+
+.q-flow-arrow {
+  height: 13px;
+  width: 2px;
+  margin-left: 25px;
+  background: linear-gradient(180deg, #c7d7fb, #e6eaf2);
+}
+
+.q-flow-idx {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #8b95a7;
+  background: #f1f4fa;
+}
+
+.q-flow-node.on .q-flow-idx {
+  background: #2f6bff;
+  color: #fff;
+}
+
+.q-flow-main b {
+  display: block;
+  font-size: 12px;
+  color: var(--pro-ink);
+  line-height: 1.4;
+}
+
+.q-flow-main span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--pro-faint);
+  margin-top: 1px;
+  line-height: 1.45;
+}
+
+.q-flow-side {
+  text-align: right;
+  font-size: 10.5px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.q-flow-side b {
+  display: block;
+  color: var(--pro-ink);
+  font-size: 11.5px;
+}
+
+/* ─────────── 订单状态机 ─────────── */
+
+.q-state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.q-state {
+  border: 1px solid var(--pro-line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 9px 10px;
+  min-height: 58px;
+  transition: all 0.18s ease;
+}
+
+.q-state code {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--pro-faint);
+  margin-bottom: 3px;
+}
+
+.q-state b {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pro-ink);
+  line-height: 1.35;
+}
+
+.q-state span {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  color: var(--pro-faint);
+  line-height: 1.4;
+}
+
+.q-state.on {
+  border-color: #2f6bff;
+  background: #eef3ff;
+  box-shadow: 0 0 0 2px rgba(47, 107, 255, 0.12);
+}
+
+.q-state.on code {
+  color: #1e4fd8;
+}
+
+.q-state.terminal {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.q-state.dead {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.q-state.pending {
+  border-style: dashed;
+}
+
+.q-log {
+  margin-top: 10px;
+  border-radius: 10px;
+  background: #0f172a;
+  padding: 9px 11px;
+  max-height: 132px;
+  overflow: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  line-height: 1.75;
+  color: #93c5fd;
+}
+
+.q-log div {
+  white-space: pre-wrap;
+}
+
+.q-log .ok {
+  color: #86efac;
+}
+
+.q-log .warn {
+  color: #fcd34d;
+}
+
+.q-log .bad {
+  color: #fca5a5;
+}
+
+.q-log .dim {
+  color: #64748b;
+}
+
+/* ─────────── 三表联动 ─────────── */
+
+.q-stmt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  align-items: stretch;
+}
+
+.q-stmt {
+  border: 1px solid var(--pro-line);
+  border-radius: 11px;
+  background: #fff;
+  padding: 11px 12px;
+  min-width: 0;
+}
+
+.q-stmt h4 {
+  margin: 0 0 7px;
+  font-size: 11.5px;
+  color: var(--pro-ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.q-stmt h4 span {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--pro-faint);
+}
+
+.q-stmt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 10.8px;
+  color: var(--pro-muted);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed rgba(230, 234, 242, 0.8);
+}
+
+.q-stmt-line:last-child {
+  border-bottom: none;
+}
+
+.q-stmt-line b {
+  color: var(--pro-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.q-stmt-line.total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--pro-line);
+  border-bottom: none;
+  color: var(--pro-ink);
+  font-weight: 700;
+}
+
+.q-stmt-line.total b {
+  color: #1e4fd8;
+}
+
+.q-stmt-line.neg b {
+  color: #b45309;
+}
+
+.q-balance {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: 11.5px;
+  color: #166534;
+}
+
+.q-balance.bad {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.q-balance b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─────────── 杜邦树 ─────────── */
+
+.q-tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+
+.q-tree-op {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 300;
+  color: #b9c9f5;
+}
+
+.q-tree-node {
+  border: 1px solid var(--pro-line);
+  border-radius: 11px;
+  background: #fff;
+  padding: 10px 11px;
+  text-align: center;
+}
+
+.q-tree-node em {
+  display: block;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--pro-faint);
+}
+
+.q-tree-node b {
+  display: block;
+  margin: 3px 0 1px;
+  font-size: 20px;
+  color: var(--pro-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-tree-node span {
+  display: block;
+  font-size: 10px;
+  color: var(--pro-muted);
+}
+
+.q-tree-node.result {
+  border-color: #2f6bff;
+  background: #eef3ff;
+}
+
+.q-tree-node.result b {
+  color: #1e4fd8;
+}
+
+.q-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.q-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.q-slider {
+  border: 1px solid var(--pro-line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 10px;
+}
+
+.q-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.8px;
+  color: var(--pro-muted);
+  margin-bottom: 5px;
+}
+
+.q-slider-head b {
+  color: var(--pro-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-slider input[type='range'] {
+  width: 100%;
+  accent-color: #2f6bff;
+  cursor: pointer;
+}
+
+/* ─────────── 数据分层 ─────────── */
+
+.q-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.q-layer-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.q-layer {
+  appearance: none;
+  border: 1px solid var(--pro-line);
+  background: linear-gradient(180deg, #fff, #f7f9fe);
+  border-radius: 9px;
+  padding: 7px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--pro-muted);
+  transition: all 0.16s ease;
+  min-width: 190px;
+}
+
+.q-layer:hover {
+  border-color: #b9c9f5;
+}
+
+.q-layer.on {
+  border-color: #2f6bff;
+  background: #eef3ff;
+  color: #1e4fd8;
+  box-shadow: 0 0 0 2px rgba(47, 107, 255, 0.1);
+}
+
+.q-layer b {
+  font-size: 11.5px;
+  color: var(--pro-ink);
+}
+
+.q-layer.on b {
+  color: #1e4fd8;
+}
+
+.q-layer span {
+  font-size: 10px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ─────────── 股票池漏斗 ─────────── */
+
+.q-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 0 2px;
+}
+
+.q-funnel-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 84px;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--pro-muted);
+}
+
+.q-funnel-row > span {
+  line-height: 1.4;
+}
+
+.q-funnel-row > b {
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--pro-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.q-funnel-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: #eef1f7;
+  overflow: hidden;
+}
+
+.q-funnel-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c5cff, #2f6bff);
+}
+
+/* ─────────── 风险贡献条形 ─────────── */
+
+.q-rb-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 96px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(230, 234, 242, 0.85);
+}
+
+.q-rb-row:last-child {
+  border-bottom: none;
+}
+
+.q-rb-name {
+  font-size: 11px;
+  color: var(--pro-muted);
+}
+
+.q-rb-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.q-rb-bars i {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  transition: width 0.25s ease;
+}
+
+.q-rb-val {
+  text-align: right;
+  font-size: 10.5px;
+  color: var(--pro-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.q-rb-val b {
+  color: var(--pro-ink);
+}
+
+/* ─────────── 响应式 ─────────── */
+
+@media (max-width: 760px) {
+  .q-pipe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .q-grid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .q-tree {
+    grid-template-columns: 1fr;
+  }
+
+  .q-tree-op {
+    padding: 1px 0;
+  }
+
+  .q-stmt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .q-sliders {
+    grid-template-columns: 1fr;
+  }
+
+  .q-layer {
+    min-width: 0;
+    width: 100% !important;
+  }
+
+  .q-layer-row {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .q-pipe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .q-state-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .q-flow-node {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .q-flow-side {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .q-flow-arrow {
+    margin-left: 23px;
+  }
+}

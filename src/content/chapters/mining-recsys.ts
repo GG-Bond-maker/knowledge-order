@@ -151,7 +151,8 @@ den = sum(abs(S[u, v]) for v in neigh if R[v, it] > 0)
 print(f"User-CF 预测 U0 对 I2 评分: {num/den:.2f}")
 # Item-CF 相似度
 Si = np.array([[cos_sim(R[:, i], R[:, j]) for j in range(4)] for i in range(4)])
-print("Item 相似度 I2 与:", np.round(Si[2], 2))\`\`\`
+print("Item 相似度 I2 与:", np.round(Si[2], 2))
+\`\`\`
 
 预期输出（实测）：用户 0 的相似度 [1,1,0.42,1,1]；User-CF 预测 U0 对 I2 评分 4.50；Item 相似度向量（小矩阵上共现少，需 MF 补强）。
 
@@ -159,7 +160,7 @@ print("Item 相似度 I2 与:", np.round(Si[2], 2))\`\`\`
 
 ### 常见误区
 
-1. **『User-CF 与 Item-CF 等价可互换』**——用户数≫物品数时 Item-CF 的相似度矩阵小得多且更稳定；\\n2. **『隐式反馈可用评分公式』**——没有负样本，需要 BPR/ALS 置信度加权；\\n3. **『相似度高就该推』**——还要排除已购/已曝光，并考虑流行度修正。
+1. **『User-CF 与 Item-CF 等价可互换』**——用户数≫物品数时 Item-CF 的相似度矩阵小得多且更稳定；\n2. **『隐式反馈可用评分公式』**——没有负样本，需要 BPR/ALS 置信度加权；\n3. **『相似度高就该推』**——还要排除已购/已曝光，并考虑流行度修正。
 
 ### 知识关联
 

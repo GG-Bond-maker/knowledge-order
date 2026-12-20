@@ -247,7 +247,8 @@ def run_loop(max_attempts=2):
         print(f"第 {i} 次尝试: 失败")
         print("\\n".join(fails))
         print("  (把失败输出喂回模型, 回滚后重试)")
-run_loop()\`\`\`
+run_loop()
+\`\`\`
 
 预期输出（实测）：实测：第 1 次尝试（只支持横线日期）在输入 '2026/01/15' 上失败，失败明细（期望 True 得到 False）被「喂回」；第 2 次尝试修复后全部测试通过 → success——「失败信息完整+回滚重试」正是 SWE-agent 式循环的最小骨架。
 
@@ -1106,7 +1107,8 @@ weak = lambda impl: all(impl(*a) is not None for a in [(5, 0, 10), (50, 0, 10)])
 strong = lambda impl: (impl(5, 0, 10) == 0 and impl(50, 0, 10) == 10 and impl(7, 0, 10) == 7)
 print(f"弱测试(只查非 None)变异得分: {mutation_score(weak):.0%}")
 print(f"强测试(断言具体值)变异得分: {mutation_score(strong):.0%}")
-print("两者行覆盖率都是 100% —— 变异得分才区分测试质量")\`\`\`
+print("两者行覆盖率都是 100% —— 变异得分才区分测试质量")
+\`\`\`
 
 预期输出（实测）：实测：只查「非 None」的弱测试变异得分 33%（3 个变异只杀死 1 个——删语句那个），断言具体值的强测试得分 100%——两者行覆盖率都是 100%，变异得分才暴露测试质量的差距。
 

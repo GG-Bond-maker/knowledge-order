@@ -274,7 +274,8 @@ for name, p_break in locators.items():
     print(f"{name:>14}: 改版后存活率 {survive:.0%}")
 latency = rng.uniform(0.5, 5, 10000)
 waitcond = latency + 0.05
-print(f"固定 sleep(3): 慢网失败率 {(latency > 3).mean():.0%} | 等待条件: 平均耗时 {waitcond.mean():.2f}s 且零失败")\`\`\`
+print(f"固定 sleep(3): 慢网失败率 {(latency > 3).mean():.0%} | 等待条件: 平均耗时 {waitcond.mean():.2f}s 且零失败")
+\`\`\`
 
 预期输出（实测）：实测：30% 改版场景下，data-testid 存活率 98%、属性定位 93%、XPath nth-child 83%、坐标点击 72%——锚点越语义化越抗改版；固定 sleep(3) 在 [0.5,5] 秒延迟下失败率 45%，等待条件零失败且平均耗时仅 2.80s（条件满足即走，不白等）。
 
@@ -1129,7 +1130,8 @@ def pipeline(doc):
     else: route = "人工快速确认"
     return route, errs
 for d, name in ((doc_ok, "合规发票"), (doc_bad, "问题发票")):
-    print(name, "->", pipeline(d))\`\`\`
+    print(name, "->", pipeline(d))
+\`\`\`
 
 预期输出（实测）：实测：合规发票（明细和=合计、格式正确）但置信度 0.91 → 「人工快速确认」（未达 0.95 全自动线）；问题发票被两条交叉校验拦下（明细求和≠合计、发票号格式不符）且置信度 0.72 → 「人工完整录入」——错账在入账前被拦截。
 

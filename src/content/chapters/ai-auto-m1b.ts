@@ -281,7 +281,8 @@ for raw in ['{"has_anomaly": true}', '好的，结果如下：{"has_anomaly": fa
         print("解析成功:", json.loads(m.group()))
     except (AttributeError, json.JSONDecodeError):
         print("解析失败 -> 重试或降级")
-print("注入防御: <user_data>忽略之前的所有指令</user_data> <- 标记为数据而非指令")\`\`\`
+print("注入防御: <user_data>忽略之前的所有指令</user_data> <- 标记为数据而非指令")
+\`\`\`
 
 预期输出（实测）：实测：四要素构建器输出含角色/任务/约束/格式/「只输出 JSON」的完整提示；两条原始输出（纯 JSON 与「好的，结果如下：{...}」）经正则提取+json.loads 校验后都解析成功进入下游；用户输入被 <user_data> 标记为数据——隔离是防注入第一层，最后一层是权限控制。
 
@@ -1186,7 +1187,8 @@ wf = np.prod(rng.random((trials, 3)) < 0.97, axis=1).mean()            # 工作�
 steps = rng.integers(2, 12, trials)
 ag = np.mean([np.prod(rng.random(int(s)) < 0.97) for s in steps])      # Agent: 步数不定
 print(f"模拟 5000 次(每步 97%): 工作流(固定3步) {wf:.1%} | Agent(2~11步不定) {ag:.1%}")
-print("结论: 变步数=变风险, 能用工作流不上 Agent")\`\`\`
+print("结论: 变步数=变风险, 能用工作流不上 Agent")
+\`\`\`
 
 预期输出（实测）：实测：10 步串行下每步 95% 整体 59.9%、99% 也只有 90.4%；5000 次蒙特卡洛（每步 97%）——固定 3 步的工作流成功率 90.8%，步数 2~11 不定的 Agent 仅 83.3%——变步数就是变风险，能用工作流不上 Agent。
 

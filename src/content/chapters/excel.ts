@@ -5,7 +5,8 @@ import type { Chapter } from '../../types';
  *  约定：
  *  - 章节 id：excel-<章>；小节 id：excel-l-<章>-<节>；习题 id：excel-<章>-e<号>
  *  - 纯网页课程，无 Excel 执行环境：习题只有 single / multiple / judge / fill / open
- *  - 正文中的行内公式统一写成转义反引号 \`=公式\`，Markdown 围栏写成 \`\`\`
+ *  - 正文中的行内公式统一写成转义反引号 \`=公式\`，Markdown 围栏写成 
+\`\`\`
  *  - demos 使用 lang: 'text'，content 为纯文本（步骤或公式对照表）
  * ============================================================ */
 
@@ -458,6 +459,9 @@ C2 填公式后向下拖一格：
 > **来源类型：商学院经典教材 · 微软技术规范 (A 类)**
 > - Wayne L. Winston (2016). *Microsoft Excel 2016: Data Analysis and Business Modeling* (5th ed.). Microsoft Press / Indiana University Kelley School of Business. (商学院数据建模经典标准)
 > - Rob Collie & Avichal Singh (2016). *Power Pivot and Power BI: The Excel User's Guide to DAX*. Holy Macro! Books. (现代化数仓维度建模与 xVelocity 引擎原理)
+
+
+<ExcelRefTrackerDemo />
 `,
         tips: [
           {

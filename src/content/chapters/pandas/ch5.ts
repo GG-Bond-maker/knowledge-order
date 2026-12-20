@@ -160,6 +160,9 @@ print(long.pivot_table(index="city", columns="m", values="v", aggfunc="sum", fil
 > - Wes McKinney (2017). *Python for Data Analysis: Data Wrangling with Pandas, NumPy, and IPython* (2nd ed.). O'Reilly Media / Ursa Labs. (Pandas 创始人权威原著)
 > - Travis E. Oliphant (2006). *Guide to NumPy*. Trelgol Publishing. (NumPy 连续内存块与向量化广播理论基石)
 > - Pandas Development Team. *pandas: powerful Python data analysis toolkit*. https://pandas.pydata.org/docs/
+
+
+<GroupByPipelineDemo />
 `,
       tips: [
         {

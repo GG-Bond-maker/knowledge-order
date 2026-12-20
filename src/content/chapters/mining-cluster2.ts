@@ -154,7 +154,8 @@ db = DBSCAN(eps=0.18, min_samples=5).fit(X)
 print(f"DBSCAN: 簇数={len(set(db.labels_))-( -1 in db.labels_)}, 噪声点 {(db.labels_==-1).sum()}")
 Xb = np.r_[np.c_[rng.normal(0,0.3,(50,2))], np.c_[[9,9]+rng.normal(0,0.3,(2,2)).sum(0)*0]] if False else X
 core = (db.labels_[:6])
-print("核心/边界/噪声 由 eps 邻域内点数决定（minPts=5）")\`\`\`
+print("核心/边界/噪声 由 eps 邻域内点数决定（minPts=5）")
+\`\`\`
 
 预期输出（实测）：月牙数据+桥接点：single 链接把 299/300 连成一簇（链式效应），complete 123，ward 201；DBSCAN(eps=0.18,minPts=5) 找到 2 个月牙 + 3 个噪声点。
 
@@ -162,7 +163,7 @@ print("核心/边界/噪声 由 eps 邻域内点数决定（minPts=5）")\`\`\`
 
 ### 常见误区
 
-1. **『层次聚类能找任意形状』**——单链接可以但链式效应危险，Ward 仍偏向凸簇；\\n2. **『DBSCAN 不需要参数』**——eps/minPts 敏感，用 k-距离图肘点选 eps；\\n3. **『DBSCAN 的噪声=异常值检测』**——它只判『密度之外』，低密度真实簇会被误杀。
+1. **『层次聚类能找任意形状』**——单链接可以但链式效应危险，Ward 仍偏向凸簇；\n2. **『DBSCAN 不需要参数』**——eps/minPts 敏感，用 k-距离图肘点选 eps；\n3. **『DBSCAN 的噪声=异常值检测』**——它只判『密度之外』，低密度真实簇会被误杀。
 
 ### 知识关联
 
@@ -742,7 +743,8 @@ print("累计方差贡献率:", np.round(np.cumsum(lam)/lam.sum(), 3))
 U, S, Vt = np.linalg.svd(X, full_matrices=False)
 print("SVD 奇异值²/(n-1) 与特征值一致:", np.allclose(S**2/(n-1), lam))
 Z = X @ V[:, ::-1][:, :2]
-print(f"投影到前 2 主成分: {X.shape} -> {Z.shape}，保留方差 {np.cumsum(lam)[1]/lam.sum():.0%}")\`\`\`
+print(f"投影到前 2 主成分: {X.shape} -> {Z.shape}，保留方差 {np.cumsum(lam)[1]/lam.sum():.0%}")
+\`\`\`
 
 预期输出（实测）：特征值（方差）[40.3, 0.95, 0.61, 0.28, 0.01]，PC1 贡献 95.6%；SVD 奇异值²/(n−1) 与特征值完全一致（True）；投影 (200,5)→(200,2) 保留 98% 方差。
 
@@ -750,7 +752,7 @@ print(f"投影到前 2 主成分: {X.shape} -> {Z.shape}，保留方差 {np.cums
 
 ### 常见误区
 
-1. **『PCA 找的是『重要的』特征』**——它找的是原特征的线性组合方向，不等于特征选择；\\n2. **『主成分一定可解释』**——PC1 是抽象组合，业务含义常常模糊；\\n3. **『PCA 能去掉异常值影响』**——恰恰相反，方差最大化对离群点极其敏感。
+1. **『PCA 找的是『重要的』特征』**——它找的是原特征的线性组合方向，不等于特征选择；\n2. **『主成分一定可解释』**——PC1 是抽象组合，业务含义常常模糊；\n3. **『PCA 能去掉异常值影响』**——恰恰相反，方差最大化对离群点极其敏感。
 
 ### 知识关联
 
@@ -1342,7 +1344,8 @@ print(f"t-SNE 形状: {Z.shape} | 同一数据换 perplexity=5 结论可能不�
 print(f"KMeans(k=10) 在原始 64 维: 轮廓系数 {silhouette_score(Xs, lab):.3f} | ARI vs 真实标签 {adjusted_rand_score(ys, lab):.2f}")
 for p in (5, 30, 50):
     Zp = TSNE(2, perplexity=p, random_state=0, init="pca").fit_transform(Xs)
-    print(f"perplexity={p}: 低维 KMeans ARI={adjusted_rand_score(ys, KMeans(10, n_init=5, random_state=0).fit_predict(Zp)):.2f}")\`\`\`
+    print(f"perplexity={p}: 低维 KMeans ARI={adjusted_rand_score(ys, KMeans(10, n_init=5, random_state=0).fit_predict(Zp)):.2f}")
+\`\`\`
 
 预期输出（实测）：t-SNE(400 样本) 可视化；原始 64 维 KMeans(10) 轮廓 0.233、ARI 0.75；perplexity=5/30/50 的低维 ARI 0.82/0.81/0.85（结论随超参漂移，必须多跑）。
 
@@ -1350,7 +1353,7 @@ for p in (5, 30, 50):
 
 ### 常见误区
 
-1. **『t-SNE 图上分得开=真的可分』**——它几乎总能『挤出』簇状结构，必须配合定量指标；\\n2. **『t-SNE 可当特征工程』**——无 transform 能力，是可视化工具；\\n3. **『UMAP 完全取代 t-SNE』**——UMAP 更快且保全局更好，但同样是参数敏感的可视化工具。
+1. **『t-SNE 图上分得开=真的可分』**——它几乎总能『挤出』簇状结构，必须配合定量指标；\n2. **『t-SNE 可当特征工程』**——无 transform 能力，是可视化工具；\n3. **『UMAP 完全取代 t-SNE』**——UMAP 更快且保全局更好，但同样是参数敏感的可视化工具。
 
 ### 知识关联
 

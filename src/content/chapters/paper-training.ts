@@ -296,7 +296,8 @@ for C in (1e19, 1e21, 1e23):
     Nk = 10**(0.73*lg - 5.87); Dk = C/(6*Nk)          # Kaplan 分配(按论文表定标)
     Nc = math.sqrt(C/120); Dc = 20*Nc                 # Chinchilla: C=6ND=120N^2
     print(f"  {C:.0e} | N={Nk:.1e} D={Dk:.1e} D/N={Dk/Nk:5.1f} L={L(Nk,Dk):.3f} | "
-          f"N={Nc:.1e} D={Dc:.1e} L={L(Nc,Dc):.3f}")\`\`\`
+          f"N={Nc:.1e} D={Dc:.1e} L={L(Nc,Dc):.3f}")
+\`\`\`
 
 预期输出（实测）：实测：C=1e19 时 Kaplan 分配 N=1.0e8/D=1.7e10（D/N=167）损失 3.029，Chinchilla N=2.9e8 损失 2.989；C=1e21 两者巧合重合（N=2.9e9，D/N=20，L=2.335）；C=1e23 时 Kaplan D/N 跌到 2.4（数据饥饿）、损失 2.050，Chinchilla 保持 D/N=20、损失 2.012——预算越大，「参数优先」越吃亏。
 

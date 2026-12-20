@@ -72,6 +72,10 @@ Marcos López de Prado 在《Advances in Financial Machine Learning》（Chapter
 
 <ResampleDemo />
 
+
+
+<DataLakeLayersDemo />
+
 ### 完整案例（含手算）
 
 以下代码完整演算本章主题的核心流程：
@@ -101,7 +105,8 @@ for d, v in close.items():
     if v is None:
         print(f"{d}: 停牌 ffill={last:.2f}，is_suspended=True 拦截一切信号")
     else:
-        last = v\`\`\`
+        last = v
+\`\`\`
 
 预期输出（实测）：Tick→1min Bar：O=10.0 H=10.05 L=9.98 C=10.01 V=2200；REST 轮询模拟 ~1ms（真实 20-200ms 且有限流），WS 推送 <5ms；MAD 过滤剔除乌龙指 105.0 保留其余 5 笔；停牌日 ffill=10.20 且 is_suspended=True 拦截一切信号（周三/周四）。
 
@@ -109,7 +114,7 @@ for d, v in close.items():
 
 ### 常见误区
 
-1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
+1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
 
 ### 知识关联
 
@@ -244,7 +249,8 @@ for d, v in close.items():
     if v is None:
         print(f"{d}: 停牌 ffill={last:.2f}，is_suspended=True 拦截一切信号")
     else:
-        last = v\`\`\`
+        last = v
+\`\`\`
 
 预期输出（实测）：Tick→1min Bar：O=10.0 H=10.05 L=9.98 C=10.01 V=2200；REST 轮询模拟 ~1ms（真实 20-200ms 且有限流），WS 推送 <5ms；MAD 过滤剔除乌龙指 105.0 保留其余 5 笔；停牌日 ffill=10.20 且 is_suspended=True 拦截一切信号（周三/周四）。
 
@@ -252,7 +258,7 @@ for d, v in close.items():
 
 ### 常见误区
 
-1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
+1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
 
 ### 知识关联
 
@@ -354,7 +360,8 @@ for d, v in close.items():
     if v is None:
         print(f"{d}: 停牌 ffill={last:.2f}，is_suspended=True 拦截一切信号")
     else:
-        last = v\`\`\`
+        last = v
+\`\`\`
 
 预期输出（实测）：Tick→1min Bar：O=10.0 H=10.05 L=9.98 C=10.01 V=2200；REST 轮询模拟 ~1ms（真实 20-200ms 且有限流），WS 推送 <5ms；MAD 过滤剔除乌龙指 105.0 保留其余 5 笔；停牌日 ffill=10.20 且 is_suspended=True 拦截一切信号（周三/周四）。
 
@@ -362,7 +369,7 @@ for d, v in close.items():
 
 ### 常见误区
 
-1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
+1. **『数据越细越好』**——Tick 信噪比极低且存储成本高，按研究粒度选层级；\n2. **『REST 轮询可以替代推送』**——高频场景轮询 RTT 20-200ms 且触发限流，实时盘口必须 WebSocket；\n3. **『CSV 够用』**——千万级 Tick 用 CSV 解析慢数十倍，Parquet 列存是研究标配。
 
 ### 知识关联
 
@@ -750,7 +757,8 @@ print("后复权因子:", np.round(A_hfq, 4), "| 前复权因子:", np.round(A_q
 print("raw 收益率:", np.round(np.diff(raw)/raw[:-1], 4), "（除权日假暴跌）")
 hfq = raw * A_hfq
 print("hfq 收益率:", np.round(np.diff(hfq)/hfq[:-1], 4), "（连续真实）")
-print("qfq 序列:", np.round(raw*A_qfq, 2), "最新日 = 原始价", raw[-1])\`\`\`
+print("qfq 序列:", np.round(raw*A_qfq, 2), "最新日 = 原始价", raw[-1])
+\`\`\`
 
 预期输出（实测）：1 拆 2 除权：后复权因子 [1,1,1.991,1.991,1.991]、前复权因子 [0.502,0.502,1,1,1]；raw 收益率除权日 -49.8% 假暴跌；hfq 收益率 [0.023,0,0.018,0.026] 连续真实；qfq 序列最新日 = 原始价 11.8。
 
@@ -758,7 +766,7 @@ print("qfq 序列:", np.round(raw*A_qfq, 2), "最新日 = 原始价", raw[-1])\`
 
 ### 常见误区
 
-1. **『复权只是画图美观』**——它决定收益率计算的正确性，未复权数据的动量/回撤全是错的；\\n2. **『前复权永远适用』**——前复权价格会随每次新除权整体变化，历史因子需重算；生产库通常存 raw+因子；\\n3. **『复权因子只有拆股』**——分红送股配股都进因子，f_t = P_ex/P_close 涵盖全部除权事件。
+1. **『复权只是画图美观』**——它决定收益率计算的正确性，未复权数据的动量/回撤全是错的；\n2. **『前复权永远适用』**——前复权价格会随每次新除权整体变化，历史因子需重算；生产库通常存 raw+因子；\n3. **『复权因子只有拆股』**——分红送股配股都进因子，f_t = P_ex/P_close 涵盖全部除权事件。
 
 ### 知识关联
 
