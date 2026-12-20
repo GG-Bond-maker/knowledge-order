@@ -14,6 +14,7 @@ import { DiagramRenderer, type DiagramKind } from './diagrams/DiagramRenderer';
 import { WEB_CRAWLING_DIAGRAM_KINDS } from './diagrams/webCrawlingDiagramKinds';
 import { AttentionWorkbench } from './AttentionWorkbench';
 import { CrossEntropyLab } from './CrossEntropyLab';
+import { escapeHtml, sanitizeHref } from '../utils/markdownSafety';
 import {
   BizWorkflowDemo,
   FunnelDemo,
@@ -122,9 +123,11 @@ function renderKatex(math: string, displayMode: boolean): string {
     return katex.renderToString(math.trim(), {
       displayMode,
       throwOnError: false,
+      trust: false,
     });
   } catch {
-    return math;
+    // 兜底必须转义，避免原文被 dangerouslySetInnerHTML 当作 HTML 注入
+    return escapeHtml(math);
   }
 }
 
@@ -994,11 +997,17 @@ function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
     } else if (tok.startsWith('[')) {
       const mm = tok.match(/\[([^\]]+)\]\(([^)]+)\)/);
       if (mm) {
-        nodes.push(
-          <a key={key} href={mm[2]} target="_blank" rel="noreferrer">
-            {mm[1]}
-          </a>,
-        );
+        const href = sanitizeHref(mm[2]);
+        if (href) {
+          nodes.push(
+            <a key={key} href={href} target="_blank" rel="noopener noreferrer">
+              {mm[1]}
+            </a>,
+          );
+        } else {
+          // 不安全协议（javascript:/data: 等）降级为纯文本
+          nodes.push(<span key={key}>{mm[1]}</span>);
+        }
       } else nodes.push(tok);
     } else {
       nodes.push(tok);

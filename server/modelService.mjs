@@ -27,6 +27,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildChildEnv } from './pythonRunner.mjs';
 
 /** 常驻进程配置 */
 const CONFIG = {
@@ -280,8 +281,7 @@ async function ensureChild(interpreter, projectRoot) {
   if (starting) return starting;
 
   starting = new Promise((resolvePromise, rejectPromise) => {
-    const env = {
-      ...process.env,
+    const env = buildChildEnv({
       PYTHONIOENCODING: 'utf-8',
       PYTHONUNBUFFERED: '1',
       HF_HUB_DISABLE_PROGRESS_BARS: '1',
@@ -290,7 +290,7 @@ async function ensureChild(interpreter, projectRoot) {
       // 模型缓存目录（与下载时一致）
       HF_HOME: process.env.HF_HOME || join(projectRoot, '.models', 'hf'),
       XQ_MODEL_ID: CONFIG.models[CONFIG.defaultModel],
-    };
+    });
     // torch 缓存目录需可写
     const torchCache = join(projectRoot, '.cache', 'torch');
     try {

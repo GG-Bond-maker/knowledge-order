@@ -51,6 +51,41 @@ let probeCacheAt = 0;
 const PROBE_TTL_MS = 5 * 60_000;
 
 /**
+ * 子进程环境变量白名单：不透传父进程的密钥/令牌等敏感变量。
+ * 仅保留 Python / PyTorch / HuggingFace / matplotlib 运行所需的最小集合。
+ */
+const CHILD_ENV_KEYS = [
+  'PATH',
+  'SystemRoot',
+  'windir',
+  'SystemDrive',
+  'ComSpec',
+  'PATHEXT',
+  'TEMP',
+  'TMP',
+  'TMPDIR',
+  'USERPROFILE',
+  'HOME',
+  'APPDATA',
+  'LOCALAPPDATA',
+  'LANG',
+  'LC_ALL',
+  'OS',
+  'NUMBER_OF_PROCESSORS',
+  'PROCESSOR_ARCHITECTURE',
+];
+
+export function buildChildEnv(extra = {}) {
+  const env = {};
+  for (const key of CHILD_ENV_KEYS) {
+    const value = process.env[key];
+    if (value !== undefined) env[key] = value;
+  }
+  env.PYTHONUTF8 = '1';
+  return { ...env, ...extra };
+}
+
+/**
  * 定位可用的 Python 解释器。
  *
  * 优先级：
@@ -112,6 +147,7 @@ print(json.dumps(info))
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: timeoutMs,
       windowsHide: true,
+      env: buildChildEnv(),
     });
 
     let out = '';
@@ -210,8 +246,7 @@ export async function runPython(interpreter, code, options = {}) {
         cwd: workDir,
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
-        env: {
-          ...process.env,
+        env: buildChildEnv({
           MPLBACKEND: 'Agg',
           PYTHONIOENCODING: 'utf-8',
           // HuggingFace 模型缓存：优先环境变量，否则用项目内 .models/hf。
@@ -232,7 +267,7 @@ export async function runPython(interpreter, code, options = {}) {
           TMPDIR: workDir,
           TEMP: workDir,
           TMP: workDir,
-        },
+        }),
       });
 
       let stdout = '';

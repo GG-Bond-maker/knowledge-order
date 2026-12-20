@@ -17,7 +17,7 @@
 import express from 'express';
 import cors from 'cors';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import {
   readFileSync,
   writeFileSync,
@@ -26,6 +26,8 @@ import {
   readdirSync,
   renameSync,
   copyFileSync,
+  statSync,
+  rmSync,
 } from 'node:fs';
 import { resolveInterpreter, probeInterpreter, runPython, getRunnerStatus } from './pythonRunner.mjs';
 import {
@@ -45,6 +47,43 @@ const BACKUP_DIR = join(DATA_DIR, 'backups');
 const DIST_DIR = join(ROOT, 'dist');
 
 const PORT = Number(process.env.PORT || process.argv.find((a) => a.startsWith('--port='))?.split('=')[1] || 3001);
+
+/* ─────────────────── 安全策略 ─────────────────── */
+
+/** 仅允许本机来源；可通过 ALLOWED_ORIGINS（逗号分隔）追加可信来源 */
+const ENV_ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  return ENV_ALLOWED_ORIGINS.includes(origin) || LOCAL_ORIGIN_RE.test(origin);
+}
+
+/** 课程 id 只允许安全字符，同时杜绝路径穿越（..%2F 等） */
+const COURSE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,99}$/i;
+
+function assertValidCourseId(id) {
+  if (typeof id !== 'string' || !COURSE_ID_RE.test(id)) {
+    const err = new Error('无效的课程 id（仅允许字母、数字、下划线和连字符）');
+    err.status = 400;
+    throw err;
+  }
+  return id;
+}
+
+function courseFilePath(id) {
+  assertValidCourseId(id);
+  const file = resolve(COURSES_DIR, `${id}.json`);
+  if (!file.startsWith(COURSES_DIR + sep)) {
+    const err = new Error('非法课程路径');
+    err.status = 400;
+    throw err;
+  }
+  return file;
+}
 
 /* ─────────────────── 存储工具 ─────────────────── */
 
@@ -70,11 +109,20 @@ function ensureDirs() {
   }
 }
 
-/** 原子写：先写临时文件再改名，避免写入中断导致文件损坏 */
+/** 原子写：先写唯一临时文件再改名，避免写入中断/并发写导致文件损坏 */
 function atomicWrite(filePath, content) {
-  const tmp = `${filePath}.tmp`;
-  writeFileSync(tmp, content, 'utf8');
-  renameSync(tmp, filePath);
+  const tmp = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  try {
+    writeFileSync(tmp, content, 'utf8');
+    renameSync(tmp, filePath);
+  } catch (e) {
+    try {
+      rmSync(tmp, { force: true });
+    } catch {
+      /* ignore */
+    }
+    throw e;
+  }
 }
 
 function listCourseFiles() {
@@ -83,26 +131,26 @@ function listCourseFiles() {
 }
 
 function readCourse(id) {
-  const file = join(COURSES_DIR, `${id}.json`);
+  const file = courseFilePath(id);
   if (!existsSync(file)) return null;
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
 function writeCourse(course) {
   if (!course?.id) throw new Error('课程缺少 id');
-  if (!/^[a-z0-9][a-z0-9_-]*$/i.test(course.id)) throw new Error('课程 id 只能包含字母、数字、下划线和连字符');
+  assertValidCourseId(course.id);
   course.updatedAt = Date.now();
   if (!course.createdAt) course.createdAt = course.updatedAt;
-  atomicWrite(join(COURSES_DIR, `${course.id}.json`), JSON.stringify(course, null, 2));
+  atomicWrite(courseFilePath(course.id), JSON.stringify(course, null, 2));
   return course;
 }
 
 function deleteCourse(id) {
-  const file = join(COURSES_DIR, `${id}.json`);
+  const file = courseFilePath(id);
   if (!existsSync(file)) return false;
-  // 删除前先备份到 backups/
+  // 删除前重命名到 backups/（只保留一份备份）
+  mkdirSync(BACKUP_DIR, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  copyFileSync(file, join(BACKUP_DIR, `${id}-${stamp}.json`));
   renameSync(file, join(BACKUP_DIR, `${id}-deleted-${stamp}.json`));
   return true;
 }
@@ -115,6 +163,7 @@ function validateCourse(course) {
   const errors = [];
   if (!course || typeof course !== 'object') return ['课程数据格式不正确'];
   if (!course.id) errors.push('缺少 id');
+  else if (!COURSE_ID_RE.test(course.id)) errors.push('课程 id 只能包含字母、数字、下划线和连字符');
   if (!course.title) errors.push('缺少 title');
   if (!course.icon) errors.push('缺少 icon');
   if (!course.color) errors.push('缺少 color');
@@ -149,8 +198,40 @@ function validateCourse(course) {
 
 ensureDirs();
 const app = express();
-app.use(cors());
+
+// 纵深防御：仅接受本机 Host，拒绝带外站 Origin 的跨域请求
+app.use((req, res, next) => {
+  const hostHeader = req.headers.host;
+  if (hostHeader) {
+    const hostname = hostHeader.replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+    if (hostname !== '127.0.0.1' && hostname !== 'localhost' && hostname !== '::1') {
+      return res.status(403).json({ error: '仅允许本机访问内容服务' });
+    }
+  }
+  const origin = req.headers.origin;
+  if (origin && !isAllowedOrigin(origin)) {
+    return res.status(403).json({ error: '拒绝未授权的跨域来源' });
+  }
+  return next();
+});
+
+app.use(
+  cors({
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type'],
+    maxAge: 600,
+  }),
+);
 app.use(express.json({ limit: '20mb' }));
+
+// 所有课程路由统一先校验 id，阻止路径穿越
+app.param('id', (req, res, next, id) => {
+  if (typeof id !== 'string' || !COURSE_ID_RE.test(id)) {
+    return res.status(400).json({ error: '无效的课程 id' });
+  }
+  return next();
+});
 
 /** 健康检查 */
 app.get('/api/health', (_req, res) => {
@@ -389,7 +470,11 @@ app.post('/api/import', (req, res) => {
       failed.push({ id: c.id, errors });
       continue;
     }
-    writeCourse(c);
+    try {
+      writeCourse(c);
+    } catch (e) {
+      failed.push({ id: c.id, errors: [e instanceof Error ? e.message : String(e)] });
+    }
   }
   return res.json({ ok: true, imported: courses.length - failed.length, failed });
 });
@@ -399,7 +484,14 @@ app.get('/api/backups', (_req, res) => {
   if (!existsSync(BACKUP_DIR)) return res.json([]);
   const files = readdirSync(BACKUP_DIR)
     .filter((f) => f.endsWith('.json'))
-    .map((f) => ({ name: f, size: readFileSync(join(BACKUP_DIR, f)).length }))
+    .map((f) => {
+      try {
+        return { name: f, size: statSync(join(BACKUP_DIR, f)).size };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean)
     .sort((a, b) => b.name.localeCompare(a.name));
   return res.json(files);
 });
