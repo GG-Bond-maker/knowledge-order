@@ -40,6 +40,7 @@ import {
 } from './modelService.mjs';
 import { buildCatalog } from './catalog.mjs';
 import { buildSearchDocs, searchDocs } from './search.mjs';
+import { createUserStore, validateProgressData, validateNotesData } from './userStore.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -47,6 +48,9 @@ const DATA_DIR = join(ROOT, 'content-data');
 const COURSES_DIR = join(DATA_DIR, 'courses');
 const BACKUP_DIR = join(DATA_DIR, 'backups');
 const DIST_DIR = join(ROOT, 'dist');
+/** 用户学习状态目录（默认 content-data/user，可用 USER_DATA_DIR 覆盖，测试隔离用） */
+const USER_DATA_DIR = process.env.USER_DATA_DIR ? resolve(ROOT, process.env.USER_DATA_DIR) : join(DATA_DIR, 'user');
+const userStore = createUserStore({ dir: USER_DATA_DIR });
 
 const PORT = Number(process.env.PORT || process.argv.find((a) => a.startsWith('--port='))?.split('=')[1] || 3001);
 
@@ -413,6 +417,36 @@ app.get('/api/search', (req, res) => {
   const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 8;
   res.setHeader('Cache-Control', 'no-store');
   return res.json({ query: q, results: q.trim() ? searchDocs(getSearchDocs(), q, limit) : [] });
+});
+
+/* ── 用户学习状态（本地持久化，拆分 progress / notes 两个文件） ── */
+app.get('/api/user/state', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(userStore.getState());
+});
+
+app.put('/api/user/progress', (req, res) => {
+  const { baseRevision, data } = req.body ?? {};
+  if (!Number.isInteger(baseRevision) || baseRevision < 0) {
+    return res.status(400).json({ error: 'baseRevision 必须是非负整数' });
+  }
+  const errors = validateProgressData(data);
+  if (errors.length) return res.status(400).json({ error: '校验失败', details: errors });
+  const r = userStore.putProgress(baseRevision, data);
+  if (r.conflict) return res.status(409).json({ error: 'revision_conflict', progress: r.current });
+  return res.json({ revision: r.revision, updatedAt: r.updatedAt });
+});
+
+app.put('/api/user/notes', (req, res) => {
+  const { baseRevision, data } = req.body ?? {};
+  if (!Number.isInteger(baseRevision) || baseRevision < 0) {
+    return res.status(400).json({ error: 'baseRevision 必须是非负整数' });
+  }
+  const errors = validateNotesData(data);
+  if (errors.length) return res.status(400).json({ error: '校验失败', details: errors });
+  const r = userStore.putNotes(baseRevision, data);
+  if (r.conflict) return res.status(409).json({ error: 'revision_conflict', notes: r.current });
+  return res.json({ revision: r.revision, updatedAt: r.updatedAt });
 });
 
 /* ── 课程列表（轻量：不含章节明细） ── */
