@@ -1,491 +1,378 @@
 /**
- * 地铁图式学习路径：把某个学科下的子课程按依赖关系画成一张地图。
+ * 学习地图：把某个学科下的课程按前置依赖串成一条可解锁的路线。
  *
- * 数据来源：
- *  - 大模型学科：COURSE_SERIES 中 domainId='ai' 的 9 门子课程
- *  - 数据挖掘学科：domainId='mining' 的 5 门子课程
- *
- * 每门子课程是一个「站点」，显示进度环与题量；
- * 前置课程未完成时站点灰显；用 SVG 曲线连接成「地铁线路」。
+ * 数据驱动（覆盖全部 12 个学科）：
+ *  - 学科若在 COURSE_SERIES 中定义了系列且能匹配到课程，按系列顺序生成站点；
+ *    该学科中未匹配到系列/无 seriesId 的课程追加为「补充课程」站点；
+ *  - 学科没有可用系列（data / coding / crawling / python-track 等）时，
+ *    直接以学科课程为站点；
+ *  - 布局为响应式纵向时间线（无固定高度、无绝对定位、无裁切）；
+ *  - 进度实时订阅 useStudyState()，前置课程完成 60% 解锁下一站，
+ *    锁定原因展示中文课程名与当前进度（不输出原始 ID）。
  */
 
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getCourses, courseStats } from '../content';
-import { mineSeriesByDomain, seriesByGroup } from '../content/series';
+import { getCourses } from '../content';
+import { mineSeriesByDomain } from '../content/series';
 import { useContent } from '../store/contentStore';
-import { chapterProgress } from '../store/studyState';
+import { chapterProgress, useStudyState } from '../store/studyState';
 import type { Course } from '../types';
 import './learning-map.css';
 
+interface LockedBy {
+  title: string;
+  pct: number;
+}
+
 interface Station {
-  seriesId: string;
+  key: string;
   course?: Course;
   title: string;
   icon: string;
   color: string;
-  x: number;
-  y: number;
+  group: string;
+  stage: number;
+  goal: string;
   done: number;
   total: number;
   ratio: number;
   locked: boolean;
-  lockedBy: string[];
-  goal: string;
-  hours: number;
+  lockedBy: LockedBy[];
+  prereqTitles: string[];
 }
 
-/** 各学科的地铁图布局（百分比坐标） */
-const LAYOUTS: Record<string, Record<string, { x: number; y: number }>> = {
-  // 大模型：地基(左) → 进阶(中) → 应用(右)
-  ai: {
-    'deep-learning': { x: 5, y: 42 },
-    'llm-a1': { x: 10, y: 22 },
-    'llm-a2': { x: 10, y: 62 },
-    'llm-a3': { x: 30, y: 42 },
-    'llm-a4': { x: 47, y: 16 },
-    'llm-a5': { x: 47, y: 70 },
-    'llm-b1': { x: 64, y: 60 },
-    'llm-b2': { x: 83, y: 24 },
-    'llm-b3': { x: 83, y: 78 },
-    'llm-b4': { x: 64, y: 18 },
-  },
-  // AI 自动化：基础(左) → 进阶(中) → 应用(右)
-  'ai-auto': {
-    'ai-auto-m1': { x: 12, y: 30 },
-    'ai-auto-m2': { x: 12, y: 72 },
-    'ai-auto-m3': { x: 42, y: 22 },
-    'ai-auto-m4': { x: 42, y: 70 },
-    'ai-auto-m5': { x: 76, y: 46 },
-  },
-  // 数据挖掘：基础(左) → 进阶(中) → 应用(右)
-  mining: {
-    'mining-prep': { x: 12, y: 26 },
-    'mining-freq': { x: 12, y: 70 },
-    'mining-cluster': { x: 40, y: 20 },
-    'mining-recsys': { x: 40, y: 68 },
-    'mining-graph': { x: 76, y: 44 },
-  },
-  // 量化交易：入门(最左) → 基础 → 核心策略 → 实战
-  quant: {
-    'quant-xquant': { x: 10, y: 48 },
-    'quant-market': { x: 21, y: 24 },
-    'quant-math': { x: 21, y: 72 },
-    'quant-python': { x: 33, y: 24 },
-    'quant-data': { x: 33, y: 72 },
-    'quant-strategy': { x: 45, y: 24 },
-    'quant-backtest': { x: 45, y: 72 },
-    'quant-portfolio': { x: 60, y: 24 },
-    'quant-ml': { x: 60, y: 72 },
-    'quant-live': { x: 80, y: 26 },
-    'quant-project': { x: 80, y: 70 },
-  },
-  // 论文导读：基础(左) → 进阶(中) → 应用(右)
-  paper: {
-    'paper-foundation': { x: 10, y: 26 },
-    'paper-vision': { x: 10, y: 72 },
-    'paper-transformer': { x: 36, y: 26 },
-    'paper-reasoning': { x: 36, y: 72 },
-    'paper-training': { x: 72, y: 26 },
-    'paper-theory': { x: 72, y: 72 },
-  },
-  // AI 原生软件工程：基础 → 工具与协作(上/下双排) → 组织级工程 → 收官
-  'ai-native': {
-    'cs146s-w1': { x: 7, y: 26 },
-    'cs146s-w2': { x: 17, y: 72 },
-    'cs146s-w3': { x: 26, y: 26 },
-    'cs146s-w4': { x: 36, y: 72 },
-    'cs146s-w5': { x: 45, y: 26 },
-    'cs146s-w6': { x: 55, y: 72 },
-    'cs146s-w7': { x: 63, y: 26 },
-    'cs146s-w8': { x: 74, y: 72 },
-    'cs146s-w9': { x: 80, y: 26 },
-    'cs146s-w10': { x: 92, y: 26 },
-    'cs146s-final': { x: 92, y: 72 },
-  },
-};
+interface MapMeta {
+  title: string;
+  icon: string;
+  desc: string;
+  highlight: string;
+}
 
-/** 线路连接关系 */
-const LINKS: Record<string, [string, string][]> = {
-  ai: [
-    ['deep-learning', 'llm-a1'],
-    ['deep-learning', 'llm-a2'],
-    ['llm-a1', 'llm-a3'],
-    ['llm-a2', 'llm-a3'],
-    ['llm-a3', 'llm-a4'],
-    ['llm-a3', 'llm-b1'],
-    ['llm-a1', 'llm-a5'],
-    ['llm-a3', 'llm-b4'],
-    ['llm-b1', 'llm-b2'],
-    ['llm-a3', 'llm-b2'],
-    ['llm-b1', 'llm-b3'],
-    ['llm-b2', 'llm-b3'],
-  ],
-  'ai-auto': [
-    ['ai-auto-m1', 'ai-auto-m3'],
-    ['ai-auto-m1', 'ai-auto-m4'],
-    ['ai-auto-m2', 'ai-auto-m3'],
-    ['ai-auto-m2', 'ai-auto-m4'],
-    ['ai-auto-m3', 'ai-auto-m5'],
-    ['ai-auto-m4', 'ai-auto-m5'],
-  ],
-  mining: [
-    ['mining-prep', 'mining-cluster'],
-    ['mining-prep', 'mining-recsys'],
-    ['mining-freq', 'mining-cluster'],
-    ['mining-freq', 'mining-recsys'],
-    ['mining-cluster', 'mining-graph'],
-    ['mining-recsys', 'mining-graph'],
-  ],
-  quant: [
-    // 入口站：量化入门直通基础层两门（市场机制 / 金融数理）
-    ['quant-xquant', 'quant-market'],
-    ['quant-xquant', 'quant-math'],
-    ['quant-market', 'quant-python'],
-    ['quant-math', 'quant-data'],
-    ['quant-python', 'quant-data'],
-    ['quant-data', 'quant-strategy'],
-    ['quant-strategy', 'quant-backtest'],
-    ['quant-backtest', 'quant-portfolio'],
-    ['quant-strategy', 'quant-ml'],
-    ['quant-portfolio', 'quant-live'],
-    ['quant-ml', 'quant-project'],
-    ['quant-live', 'quant-project'],
-  ],
-  paper: [
-    // 基础 → 进阶
-    ['paper-foundation', 'paper-transformer'],
-    ['paper-foundation', 'paper-reasoning'],
-    ['paper-vision', 'paper-transformer'],
-    ['paper-vision', 'paper-reasoning'],
-    // 进阶 → 应用
-    ['paper-transformer', 'paper-training'],
-    ['paper-transformer', 'paper-theory'],
-    ['paper-reasoning', 'paper-training'],
-    ['paper-reasoning', 'paper-theory'],
-    // 进阶内部互连
-    ['paper-transformer', 'paper-reasoning'],
-  ],
-  'ai-native': [
-    // 官方周序主线（prerequisites 链）
-    ['cs146s-w1', 'cs146s-w2'],
-    ['cs146s-w2', 'cs146s-w3'],
-    ['cs146s-w3', 'cs146s-w4'],
-    ['cs146s-w4', 'cs146s-w5'],
-    ['cs146s-w5', 'cs146s-w6'],
-    ['cs146s-w6', 'cs146s-w7'],
-    ['cs146s-w7', 'cs146s-w8'],
-    ['cs146s-w8', 'cs146s-w9'],
-    ['cs146s-w9', 'cs146s-w10'],
-    ['cs146s-w10', 'cs146s-final'],
-    // 换乘线：上下文工程(W3) 直通安全(W6) —— 投毒失效是注入威胁的机制基础
-    ['cs146s-w3', 'cs146s-w6'],
-  ],
-};
-
-/** 各学科地图的展示信息 */
-const MAP_META: Record<
-  string,
-  { title: string; icon: string; badge: string; desc: string; entry: string; groups: string[] }
-> = {
+/** 已有专属文案的 6 个学科（数量、徽章等由实际站点动态生成） */
+const MAP_META: Record<string, MapMeta> = {
   ai: {
     title: '深度学习与大模型学习地图',
     icon: '🗺️',
-    badge: '10 门课程 · 依次解锁',
-    desc: '从深度学习基石到大模型前沿架构，知识层层递进。这张图把 10 门课程按依赖关系串成一条路线——',
-    entry: 'deep-learning',
-    groups: ['地基', '进阶', '应用'],
+    desc: '从深度学习基石到大模型前沿架构，知识层层递进。这张图把全部课程按依赖关系串成一条路线——',
+    highlight:
+      '先打好地基（A1 从零手写 / A2 训练原理），再进入进阶（A3 LLaMA / A4 MoE / A5 数据工程），最后是应用（RAG / Agent / 部署 / 后训练）',
   },
   'ai-auto': {
     title: 'AI 自动化学习地图',
     icon: '⚡',
-    badge: '5 条线路 · 依次解锁',
-    desc: 'AI 自动化的核心是「让模型可靠地完成任务」。这张图把 5 门子课程按依赖关系串成一条路线——',
-    entry: 'ai-auto-m1',
-    groups: ['基础', '进阶', '应用'],
-
+    desc: 'AI 自动化的核心是「让模型可靠地完成任务」。这张图把全部子课程按依赖关系串成一条路线——',
+    highlight: '先建立认知（M1 基础 / M2 Agent 架构），再进入进阶（M3 业务流程 / M4 代码与文档），最后到生产化（M5 评估安全运维）',
   },
   mining: {
     title: '数据挖掘学习地图',
     icon: '⛏️',
-    badge: '5 条线路 · 依次解锁',
-    desc: '数据挖掘的核心是「从数据里找模式」。这张图把 5 门子课程按依赖关系串成一条路线——',
-    entry: 'mining-prep',
-    groups: ['基础', '进阶', '应用'],
-
+    desc: '数据挖掘的核心是「从数据里找模式」。这张图把全部子课程按依赖关系串成一条路线——',
+    highlight: '先打好基础（M1 预处理 / M2 频繁模式），再进入进阶（M3 聚类降维 / M4 推荐系统），最后到应用（M5 图挖掘与异常检测）',
   },
   quant: {
     title: '量化交易学习地图',
     icon: '📈',
-    badge: '11 条线路 · 循序渐进',
     desc: '从市场机制与金融数理出发，打牢数据与策略底座，最终贯通组合风控与实盘系统——',
-    entry: 'quant-market',
-    groups: ['基础', '进阶', '实战'],
-
+    highlight:
+      '先从「量化入门」建立四个阶段 × 做/看/疑的心智模型并跑通第一个策略（第 0 站），再打牢基础（市场机制 / 金融数理 / Python 编程 / 数据治理），转入进阶（策略因子 / 回测绩效 / 组合风控 / 机器学习），最后到实战（实盘系统 / 项目实战）',
   },
   paper: {
     title: 'AI 论文导读学习地图',
     icon: '📚',
-    badge: '6 条线路 · 30 篇经典论文',
-    desc: '从 30 篇奠定现代 AI 的经典论文中提炼主线。这张图把 6 个系列按依赖关系串成一条路线——',
-    entry: 'paper-foundation',
-    groups: ['基础', '进阶', '应用'],
+    desc: '从 30 篇奠定现代 AI 的经典论文中提炼主线。这张图把各系列按依赖关系串成一条路线——',
+    highlight:
+      '先读基础（基础与表征 RNN/Attention / 视觉架构 AlexNet→ResNet），再进入进阶（Transformer 家族 / 记忆与推理 NTM/指针网络），最后是应用（训练与规模 Scaling Laws/RLHF / 理论与复杂度 MDL/柯尔莫哥洛夫）',
   },
   'ai-native': {
     title: 'AI 原生软件工程学习地图',
     icon: '🧑‍💻',
-    badge: '11 门课程 · 官方 10 周 + 毕业项目',
     desc: 'Stanford CS146S Fall 2026 同构路线：从 LLM 基础到 Agent 工具链与规范驱动开发，再到组织级的安全、审查与运维，最终建成 Software Factory——',
-    entry: 'cs146s-w1',
-    groups: ['基础', '工具与协作', '组织级工程', '收官'],
+    highlight:
+      '先用一周打好 LLM 与提示词地基（W1），再掌握 Agent 工具链（W2 解剖 / W3 上下文 / W4 协作 / W5 终端），转入组织级工程（W6 安全 / W7 审查 / W8 构建 / W9 运维），最后以 Software Factory 毕业项目收官（对应官方占分 80% 的 Final Project）',
   },
 };
+
+function courseTotals(course: Course): { done: number; total: number; ratio: number } {
+  let done = 0;
+  let total = 0;
+  for (const ch of course.chapters) {
+    const p = chapterProgress(ch);
+    done += p.done;
+    total += p.total;
+  }
+  return { done, total, ratio: total ? done / total : 0 };
+}
 
 export function LearningMapPage() {
   // 学科由路由参数决定：/learning-map 默认 ai，/learning-map/:domain 指定
   const { domain } = useParams<{ domain?: string }>();
-  const domainId = domain && MAP_META[domain] ? domain : 'ai';
-  const meta = MAP_META[domainId];
-
   const content = useContent();
+  const state = useStudyState();
   const courses = useMemo(() => getCourses(), [content]);
+  const domains = useMemo(() => [...content.domains].sort((a, b) => a.order - b.order), [content.domains]);
 
+  const requested = domain?.trim();
+  const isValidDomain = Boolean(requested && domains.some((d) => d.id === requested));
+  const fallbackDomainId = domains.find((d) => d.id === 'ai')?.id ?? domains[0]?.id ?? 'ai';
+  const domainId = isValidDomain ? requested! : fallbackDomainId;
+  const showInvalidNotice = Boolean(requested && !isValidDomain);
+  const domainInfo = domains.find((d) => d.id === domainId);
+
+  const domainColor = domainInfo?.color ?? '#2f6bff';
+  const customMeta = MAP_META[domainId];
+  const meta: MapMeta = customMeta ?? {
+    title: `${domainInfo?.title ?? '学科'}学习地图`,
+    icon: domainInfo?.icon ?? '🗺️',
+    desc: domainInfo?.description ? `${domainInfo.description}。` : '按课程前置关系串联本学科的学习路线。',
+    highlight: '先完成无前置的起点课程，再按前置依赖逐站推进',
+  };
+
+  const courseMap = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
+  const domainCourses = useMemo(
+    () => courses.filter((c) => (c.domainId ?? 'data') === domainId),
+    [courses, domainId],
+  );
   const seriesList = useMemo(() => mineSeriesByDomain(domainId), [domainId]);
 
-  const stations: Station[] = useMemo(() => {
-    const bySeries = new Map(courses.filter((c) => c.seriesId).map((c) => [c.seriesId!, c]));
-    const layout = LAYOUTS[domainId] ?? {};
-
-    return seriesList.map((s) => {
-      const course = bySeries.get(s.id);
-      const pos = layout[s.id] ?? { x: 50, y: 50 };
-      let done = 0;
-      let total = 0;
-      if (course) {
-        for (const ch of course.chapters) {
-          const p = chapterProgress(ch);
-          done += p.done;
-          total += p.total;
-        }
+  const stations = useMemo<Station[]>(() => {
+    const totalsByCourse = new Map<string, { done: number; total: number; ratio: number }>();
+    const getTotals = (course: Course) => {
+      let t = totalsByCourse.get(course.id);
+      if (!t) {
+        t = courseTotals(course);
+        totalsByCourse.set(course.id, t);
       }
-      // stage 1 的课程不锁，保证新用户能进第一站
-      const isEntry = s.stage === 1;
-      const prereqs = course?.prerequisites ?? [];
-      const lockedBy = isEntry
+      return t;
+    };
+
+    interface Draft {
+      key: string;
+      course?: Course;
+      title: string;
+      icon: string;
+      color: string;
+      group: string;
+      stage: number;
+      goal: string;
+      seriesMode: boolean;
+    }
+
+    const drafts: Draft[] = [];
+    const matchedCourseIds = new Set<string>();
+
+    // 1) 系列站点：一个系列可能对应多门课程（如数据工程），每门课程各占一站
+    for (const s of seriesList) {
+      const matched = domainCourses.filter((c) => c.seriesId === s.id);
+      for (const course of matched) {
+        matchedCourseIds.add(course.id);
+        drafts.push({
+          key: course.id,
+          course,
+          title: course.title || s.title,
+          icon: course.icon || s.icon,
+          color: course.color || s.color || domainColor,
+          group: s.group,
+          stage: s.stage,
+          goal: s.goal || course.description || '',
+          seriesMode: true,
+        });
+      }
+    }
+
+    // 2) 未匹配系列的课程（或没有可用系列的学科）：直接以课程为站点
+    const extras = domainCourses.filter((c) => !matchedCourseIds.has(c.id));
+    const hasSeriesStations = drafts.length > 0;
+    for (const course of extras) {
+      drafts.push({
+        key: course.id,
+        course,
+        title: course.title,
+        icon: course.icon || domainInfo?.icon || '📘',
+        color: course.color || domainColor,
+        group: hasSeriesStations ? '补充课程' : '',
+        stage: hasSeriesStations ? 9 : 1,
+        goal: course.description || '',
+        seriesMode: hasSeriesStations,
+      });
+    }
+
+    // 3) 计算进度、前置与锁定状态（前置课程存在即可参与判断，不要求 seriesId）
+    return drafts.map((d, index) => {
+      const totals = d.course ? getTotals(d.course) : { done: 0, total: 0, ratio: 0 };
+      const prereqIds = Array.isArray(d.course?.prerequisites) ? d.course!.prerequisites.map(String) : [];
+      const prereqCourses = prereqIds.map((id) => courseMap.get(id)).filter((c): c is Course => Boolean(c));
+      // 只展示可映射到中文课程名的前置，绝不输出原始 ID
+      const prereqTitles = prereqIds.map((id) => courseMap.get(id)?.title).filter((t): t is string => Boolean(t));
+      // 起点站不锁：系列地图 stage 1，课程地图第一站
+      const isEntry = d.seriesMode ? d.stage === 1 : index === 0;
+      const lockedBy: LockedBy[] = isEntry
         ? []
-        : prereqs.filter((pid) => {
-            const pc = courses.find((c) => c.id === pid);
-            if (!pc || !pc.seriesId) return false;
-            const st = courseStats(pc);
-            const d = pc.chapters.reduce((acc, ch) => acc + chapterProgress(ch).done, 0);
-            return d < st.exercises * 0.6;
-          });
+        : prereqCourses
+            .map((pc) => ({ title: pc.title, pct: Math.round(getTotals(pc).ratio * 100) }))
+            .filter((p) => p.pct < 60);
 
       return {
-        seriesId: s.id,
-        course,
-        title: course?.title ?? s.title,
-        icon: s.icon,
-        color: s.color,
-        x: pos.x,
-        y: pos.y,
-        done,
-        total,
-        ratio: total ? done / total : 0,
+        key: d.key,
+        course: d.course,
+        title: d.title,
+        icon: d.icon,
+        color: d.color,
+        group: d.group,
+        stage: d.stage,
+        goal: d.goal,
+        done: totals.done,
+        total: totals.total,
+        ratio: totals.ratio,
         locked: lockedBy.length > 0,
         lockedBy,
-        goal: s.goal,
-        hours: course?.estimatedHours ?? 0,
+        prereqTitles,
       };
     });
-  }, [courses, seriesList, domainId]);
+    // state 变化时重新计算进度与解锁状态（chapterProgress 读取当前快照）
+  }, [seriesList, domainCourses, courseMap, domainColor, domainInfo?.icon, state]);
 
-  const stationMap = useMemo(() => new Map(stations.map((s) => [s.seriesId, s])), [stations]);
-  const links = LINKS[domainId] ?? [];
+  const entryStation = stations.find((s) => s.course && !s.locked) ?? stations.find((s) => s.course);
+  const badge = `${stations.length} 门课程 · ${seriesList.length > 0 && stations.some((s) => s.group !== '补充课程' && s.group !== '') ? '依次解锁' : '按前置解锁'}`;
 
   return (
     <div className="learning-map-page">
-      <div className="row" style={{ marginBottom: 6 }}>
-        <h1 className="practice-title" style={{ margin: 0 }}>
-          {meta.icon} {meta.title}
-        </h1>
-        <span className="badge badge-blue">{meta.badge}</span>
-        <div className="spacer" />
-        <Link to={`/course/${meta.entry}`} className="btn btn-sm btn-primary">
-          从第一站开始 →
-        </Link>
-      </div>
-      <p className="section-desc">
-        {meta.desc}
-        {domainId === 'ai' ? (
-          <>
-            <b>先打好地基（A1 从零手写 / A2 训练原理），再进入进阶（A3 LLaMA / A4 MoE / A5 数据工程），
-            最后是应用（RAG / Agent / 部署 / 后训练）</b>。
-          </>
-        ) : domainId === 'ai-native' ? (
-          <>
-            <b>先用一周打好 LLM 与提示词地基（W1），再掌握 Agent 工具链（W2 解剖 / W3 上下文 / W4 协作 /
-            W5 终端），转入组织级工程（W6 安全 / W7 审查 / W8 构建 / W9 运维），最后以 Software Factory
-            毕业项目收官（对应官方占分 80% 的 Final Project）</b>。
-          </>
-        ) : domainId === 'mining' ? (
-          <>
-            <b>先打好基础（M1 预处理 / M2 频繁模式），再进入进阶（M3 聚类降维 / M4 推荐系统），
-            最后到应用（M5 图挖掘与异常检测）</b>。
-          </>
-        ) : domainId === 'paper' ? (
-          <>
-            <b>先读基础（基础与表征 RNN/Attention / 视觉架构 AlexNet→ResNet），
-            再进入进阶（Transformer 家族 / 记忆与推理 NTM/指针网络），
-            最后是应用（训练与规模 Scaling Laws/RLHF / 理论与复杂度 MDL/柯尔莫哥洛夫）</b>。
-            每条线路都配可运行代码与交互图示。
-          </>
-        ) : domainId === 'quant' ? (
-          <>
-            <b>先从「量化入门」建立四个阶段 × 做/看/疑的心智模型并跑通第一个策略（第 0 站），
-            再打牢基础（市场机制 / 金融数理 / Python 编程 / 数据治理），转入进阶（策略因子 / 回测绩效 /
-            组合风控 / 机器学习），最后到实战（实盘系统 / 项目实战）</b>。
-          </>
-        ) : (
-          <>
-            <b>先建立认知（M1 基础 / M2 Agent 架构），再进入进阶（M3 业务流程 / M4 代码与文档），
-            最后到生产化（M5 评估安全运维）</b>。
-          </>
-        )}
-        前置课程完成 60% 后自动解锁下一站。
-      </p>
-
-      {/* 地铁图主体 */}
-      <div className="metro-map">
-        <svg className="metro-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#22c55e" />
-              <stop offset="50%" stopColor="#7c5cff" />
-              <stop offset="100%" stopColor="#0891b2" />
-            </linearGradient>
-          </defs>
-          {links.map(([a, b], i) => {
-            const sa = stationMap.get(a);
-            const sb = stationMap.get(b);
-            if (!sa || !sb) return null;
-            const bothUnlocked = !sa.locked && !sb.locked;
-            const active = sa.ratio > 0.6 || sb.ratio > 0.6;
-            const mx = (sa.x + sb.x) / 2;
-            const my = (sa.y + sb.y) / 2 - 8;
-            return (
-              <path
-                key={i}
-                d={`M ${sa.x} ${sa.y} Q ${mx} ${my} ${sb.x} ${sb.y}`}
-                className={`metro-link ${bothUnlocked ? 'unlocked' : ''} ${active ? 'active' : ''}`}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-        </svg>
-
-        {stations.map((s) => (
-          <MetroStation key={s.seriesId} station={s} />
-        ))}
-      </div>
-
-      {/* 系列分组说明 */}
-      <div className="metro-legend">
-        {seriesByGroup(domainId).map(({ group, items }) => (
-          <div key={group} className="metro-legend-group">
-            <div className="metro-legend-title">{group}</div>
-            <div className="metro-legend-items">
-              {items.map((s) => {
-                const st = stationMap.get(s.id);
-                return (
-                  <Link
-                    key={s.id}
-                    to={st?.course ? `/course/${st.course.id}` : '#'}
-                    className="metro-legend-item"
-                  >
-                    <span className="metro-legend-dot" style={{ background: s.color }} />
-                    <span>
-                      {s.icon} {s.title}
-                    </span>
-                    {st && st.total > 0 && (
-                      <span className="muted" style={{ fontSize: 11 }}>
-                        {Math.round(st.ratio * 100)}%
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* 学科切换 */}
-      <div className="row" style={{ marginTop: 22, gap: 10 }}>
-        <span className="muted" style={{ fontSize: 13 }}>
-          其他学科地图：
-        </span>
-        {Object.entries(MAP_META)
-          .filter(([id]) => id !== domainId)
-          .map(([id, m]) => (
-            <Link key={id} to={id === 'ai' ? '/learning-map' : `/learning-map/${id}`} className="btn btn-sm">
-              {m.icon} {m.title}
+      <div className="map-header">
+        <div className="map-header-row">
+          <h1 className="practice-title map-title">
+            {meta.icon} {meta.title}
+          </h1>
+          <span className="badge badge-blue">{badge}</span>
+          <div className="spacer" />
+          {entryStation?.course && (
+            <Link to={`/course/${entryStation.course.id}`} className="btn btn-sm btn-primary">
+              从第一站开始 →
             </Link>
-          ))}
+          )}
+        </div>
+        <p className="section-desc map-desc">
+          {meta.desc}
+          <b>{meta.highlight}</b>。前置课程完成 60% 后自动解锁下一站。
+        </p>
       </div>
+
+      {/* 学科切换（12 个学科全部可选） */}
+      <nav className="map-domain-switch" aria-label="切换学科学习地图">
+        {domains.map((d) => {
+          const active = d.id === domainId;
+          return (
+            <Link
+              key={d.id}
+              to={`/learning-map/${d.id}`}
+              className={`map-domain-tab ${active ? 'active' : ''}`}
+              aria-current={active ? 'page' : undefined}
+              data-map-domain={d.id}
+            >
+              <span aria-hidden="true">{d.icon}</span>
+              <span>{d.title}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {showInvalidNotice && (
+        <div className="map-notice" role="status">
+          未找到「{requested}」对应的学科地图，已为你显示「{domainInfo?.title ?? '人工智能'}」学习地图。
+        </div>
+      )}
+
+      {stations.length === 0 ? (
+        <div className="map-empty">该学科暂未配置课程。</div>
+      ) : (
+        <ol className="map-timeline" aria-label={`${domainInfo?.title ?? ''}学习路线`}>
+          {stations.map((s, index) => (
+            <StationCard key={s.key} station={s} index={index} />
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
 
-function MetroStation({ station }: { station: Station }) {
-  const { course, ratio, locked, lockedBy } = station;
+function StationCard({ station, index }: { station: Station; index: number }) {
+  const { course, ratio, locked, lockedBy, prereqTitles, done, total } = station;
   const pct = Math.round(ratio * 100);
   const circumference = 2 * Math.PI * 16;
   const dash = (pct / 100) * circumference;
 
-  const inner = (
-    <div className={`metro-station ${locked ? 'locked' : ''}`}>
-      <div className="metro-ring">
+  return (
+    <li
+      className={`map-station ${locked ? 'locked' : ''}`}
+      style={{ ['--station-color' as string]: station.color }}
+      data-station-index={index}
+    >
+      <div className="map-ring" aria-hidden="true">
         <svg viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="16" className="metro-ring-bg" />
+          <circle cx="20" cy="20" r="16" className="map-ring-bg" />
           <circle
             cx="20"
             cy="20"
             r="16"
-            className="metro-ring-fg"
+            className="map-ring-fg"
             stroke={station.color}
             strokeDasharray={`${dash} ${circumference}`}
             transform="rotate(-90 20 20)"
           />
         </svg>
-        <span className="metro-icon">{locked ? '🔒' : station.icon}</span>
+        <span className="map-icon">{locked ? '🔒' : station.icon}</span>
       </div>
-      <div className="metro-label">
-        <div className="metro-label-title">{station.title}</div>
-        <div className="metro-label-meta">
-          {locked
-            ? `需先完成：${lockedBy.join('、')}`
-            : station.total > 0
-              ? `${pct}% · ${station.done}/${station.total} 题`
-              : '内容准备中'}
+
+      <div className="map-station-main">
+        <div className="map-station-title-row">
+          <h2 className="map-station-title">{station.title}</h2>
+          {station.group && <span className="map-station-group">{station.group}</span>}
+          {station.stage === 1 && <span className="map-station-tag is-entry">起点</span>}
+        </div>
+
+        {station.goal && <p className="map-station-goal">{station.goal}</p>}
+
+        {prereqTitles.length > 0 && (
+          <div className="map-station-prereq">前置：{prereqTitles.join('、')}</div>
+        )}
+
+        <div className="map-station-meta">
+          {locked ? (
+            <span className="map-station-lock">
+              🔒 需先完成：
+              {lockedBy.map((p, i) => (
+                <span key={p.title}>
+                  {i > 0 ? '、' : ''}
+                  {p.title}（{p.pct}%）
+                </span>
+              ))}
+            </span>
+          ) : total > 0 ? (
+            <>
+              <div
+                className="map-station-progress"
+                role="progressbar"
+                aria-label={`${station.title} 已答对进度`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+              >
+                <i style={{ width: `${pct}%` }} />
+              </div>
+              <span className="map-station-count">
+                已答对 {done}/{total} 题 · {pct}%
+              </span>
+            </>
+          ) : (
+            <span className="map-station-count">内容准备中</span>
+          )}
         </div>
       </div>
-    </div>
-  );
 
-  return (
-    <div
-      className="metro-station-wrap"
-      style={{ left: `${station.x}%`, top: `${station.y}%` }}
-      title={station.goal}
-    >
-      {course && !locked ? (
-        <Link to={`/course/${course.id}`} className="metro-station-link">
-          {inner}
+      {course && !locked && (
+        <Link to={`/course/${course.id}`} className="btn btn-sm map-station-action">
+          进入课程 →
         </Link>
-      ) : (
-        inner
       )}
-    </div>
+    </li>
   );
 }
