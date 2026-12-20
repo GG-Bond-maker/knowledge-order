@@ -23,6 +23,7 @@ const expectedDataCourses = [
   '数据分析方法论',
   '概率统计：从直觉到推断',
   '因果推断：从问题到可信识别',
+  '电商增长分析实战',
 ];
 const expectedLlmItems = [
   '学习地图',
@@ -38,6 +39,11 @@ const expectedLlmItems = [
   '推理与部署工程',
 ];
 const expectedLlmGroups = ['地基', '进阶', '应用'];
+const expectedMlUngrouped = [
+  'Transformer 与大语言模型基础：从注意力机制到预训练架构',
+  '大语言模型应用与进阶：RAG、微调与智能体系统',
+];
+const expectedQuantUngrouped = ['财务报表分析：从会计到企业估值'];
 
 const browser = await chromium.launch({
   executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -122,6 +128,35 @@ const llmItems = [...llmMapTitles.map((text) => text.split('\n')[0].trim()), ...
 const llmGroups = await llmGroup.locator('.nav-sub-group-title').allInnerTexts();
 check('大模型展开后学习地图与课程清单完整', sameItems(llmItems, expectedLlmItems), llmItems.join(' / '));
 check('大模型三级分组仍在', sameItems(llmGroups, expectedLlmGroups), llmGroups.join(' / '));
+
+// 5b. 无 seriesId 的课程不再被静默丢弃，归入末组「其他课程」
+const mlGroup = groupByTitle('机器学习');
+await mlGroup.locator('.nav-group-head').click();
+await page.waitForTimeout(300);
+const mlGroups = await mlGroup.locator('.nav-sub-group-title').allInnerTexts();
+const mlTitles = await mlGroup.locator('.nav-sub-label').allInnerTexts();
+const mlOther = mlGroup.locator('.nav-sub-group').filter({
+  has: page.locator('.nav-sub-group-title', { hasText: /^其他课程$/ }),
+ });
+const mlOtherTitles = await mlOther.locator('.nav-sub-label').allInnerTexts();
+check('机器学习包含末尾「其他课程」分组', mlGroups[mlGroups.length - 1] === '其他课程', mlGroups.join(' / '));
+check('机器学习无系列课程完整可见', sameItems(mlOtherTitles, expectedMlUngrouped), mlOtherTitles.join(' / '));
+check(
+  '机器学习全部 8 门课程均可见',
+  mlTitles.length === 8 && expectedMlUngrouped.every((t) => mlTitles.includes(t)),
+  `${mlTitles.length} 门`,
+);
+
+const quantGroup = groupByTitle('量化交易');
+await quantGroup.locator('.nav-group-head').click();
+await page.waitForTimeout(300);
+const quantGroups = await quantGroup.locator('.nav-sub-group-title').allInnerTexts();
+const quantOther = quantGroup.locator('.nav-sub-group').filter({
+  has: page.locator('.nav-sub-group-title', { hasText: /^其他课程$/ }),
+});
+const quantOtherTitles = await quantOther.locator('.nav-sub-label').allInnerTexts();
+check('量化交易包含末尾「其他课程」分组', quantGroups[quantGroups.length - 1] === '其他课程', quantGroups.join(' / '));
+check('财务报表分析课程不再丢失', sameItems(quantOtherTitles, expectedQuantUngrouped), quantOtherTitles.join(' / '));
 
 await page.screenshot({
   path: 'qa/90-nav-data.png',

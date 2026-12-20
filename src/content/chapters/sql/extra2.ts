@@ -759,6 +759,7 @@ con.close()
         question:
           '找出**从未被任何订单引用**的客户编号与姓名（反连接）。当前数据中所有客户都有订单，因此**返回空结果即正确**。\n\n**期望列**：`customer_id`、`name`',
         starterSql: '-- 提示：NOT EXISTS 写法最简单',
+        allowEmpty: true,
         referenceSql:
           'SELECT c.customer_id AS customer_id, c.name AS name FROM customers AS c WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.customer_id)',
         explanation:

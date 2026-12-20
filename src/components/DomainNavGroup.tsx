@@ -61,23 +61,37 @@ export function DomainNavGroup({
 
   const anyActive = courses.some(isCourseActive) || Boolean(extraLink && pathname.includes(extraLink.to));
 
-  /** 按子系列分组（仅 useSeriesSubgroups 时使用） */
+  /**
+   * 按子系列分组（仅 useSeriesSubgroups 时使用）。
+   * 没有匹配 seriesId 的课程不再静默丢弃，而是归入末尾的「其他课程」。
+   */
   const groups = useMemo(() => {
     if (!useSeriesSubgroups) return null;
     // 「入门」在最前（量化入门第 0 站）；其余按语义深浅排列
     const KNOWN_ORDER = ['入门', '地基', '基础', '进阶', '应用', '实战', '工具与协作', '组织级工程', '收官'];
-    const map = new Map<string, { course: Course; series: NonNullable<ReturnType<typeof findSeries>> }[]>();
+    const map = new Map<string, { course: Course; order: number; color?: string }[]>();
+    const ungrouped: Course[] = [];
     for (const c of courses) {
       const series = findSeries(c.seriesId);
-      if (!series) continue;
+      if (!series) {
+        ungrouped.push(c);
+        continue;
+      }
       if (!map.has(series.group)) map.set(series.group, []);
-      map.get(series.group)!.push({ course: c, series });
+      map.get(series.group)!.push({ course: c, order: series.order, color: series.color });
     }
-    for (const list of map.values()) list.sort((a, b) => a.series.order - b.series.order);
+    for (const list of map.values()) list.sort((a, b) => a.order - b.order);
     // 已知分组按语义顺序在前，未知分组按出现顺序追加
     const known = KNOWN_ORDER.filter((g) => map.has(g));
     const rest = [...map.keys()].filter((g) => !KNOWN_ORDER.includes(g));
-    return [...known, ...rest].map((g) => ({ group: g, items: map.get(g)! }));
+    const result = [...known, ...rest].map((g) => ({ group: g, items: map.get(g)! }));
+    if (ungrouped.length) {
+      result.push({
+        group: '其他课程',
+        items: ungrouped.map((course) => ({ course, order: 0, color: course.color })),
+      });
+    }
+    return result;
   }, [courses, useSeriesSubgroups]);
 
   const renderCourse = (c: Course, color?: string) => {
@@ -128,7 +142,7 @@ export function DomainNavGroup({
             ? groups.map(({ group, items }) => (
                 <div key={group} className="nav-sub-group">
                   <div className="nav-sub-group-title">{group}</div>
-                  {items.map(({ course, series }) => renderCourse(course, series.color))}
+                  {items.map(({ course, color }) => renderCourse(course, color))}
                 </div>
               ))
             : courses.map((c) => renderCourse(c))}

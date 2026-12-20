@@ -9,7 +9,7 @@ import { useContent } from '../store/contentStore';
 import { ExerciseRunner, TYPE_META } from '../components/ExerciseRunner';
 import { NotePanel } from '../components/NotePanel';
 import { recordAttempt, toggleBookmark, useStudyState } from '../store/studyState';
-import type { JudgeResult } from '../types';
+import type { Exercise, JudgeResult } from '../types';
 import { chapterDifficulty, orderByTier, tierOf, TIERS, type TierKey } from '../content/difficulty';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -33,8 +33,10 @@ export function PracticePage() {
   const [ladder, setLadder] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [sessionResult, setSessionResult] = useState<Record<string, JudgeResult>>({});
-  const [startTime] = useState(() => Date.now());
+  const [startTime, setStartTime] = useState(() => Date.now());
   const [finished, setFinished] = useState(false);
+  /** 作答反馈期间冻结可见题目列表，避免 mastery 更新导致当前题/解析瞬间消失 */
+  const [frozenList, setFrozenList] = useState<Exercise[] | null>(null);
 
   const profile = useMemo(() => (chapter ? chapterDifficulty(chapter) : null), [chapter]);
 
@@ -52,19 +54,35 @@ export function PracticePage() {
     return list;
   }, [chapter, filter, tier, ladder, state.mastery]);
 
+  // 切换课程/章节时重置整轮练习状态
+  useEffect(() => {
+    setFilter('all');
+    setTier('all');
+    setLadder(false);
+    setCursor(0);
+    setSessionResult({});
+    setFrozenList(null);
+    setFinished(false);
+    setStartTime(Date.now());
+  }, [courseId, chapterId]);
+
   useEffect(() => {
     setCursor(0);
-  }, [filter, tier, ladder, chapterId]);
+    setFrozenList(null);
+  }, [filter, tier, ladder]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [cursor]);
 
-  const current = visible[Math.min(cursor, Math.max(visible.length - 1, 0))];
+  const shown = frozenList ?? visible;
+  const safeCursor = Math.min(cursor, Math.max(shown.length - 1, 0));
+  const current = shown[safeCursor];
 
   const onJudged = useCallback(
     (result: JudgeResult, answer: unknown, durationMs: number) => {
       if (!chapter || !course || !current) return;
+      setFrozenList((prev) => prev ?? visible);
       recordAttempt({
         exercise: current,
         courseId: course.id,
@@ -76,8 +94,38 @@ export function PracticePage() {
       });
       setSessionResult((prev) => ({ ...prev, [current.id]: result }));
     },
-    [chapter, course, current],
+    [chapter, course, current, visible],
   );
+
+  /** 显式切换题目时解除冻结，并按最新 mastery 刷新列表与游标 */
+  const selectExercise = (id: string, fallbackIdx: number) => {
+    setFrozenList(null);
+    const idx = visible.findIndex((e) => e.id === id);
+    if (idx >= 0) setCursor(idx);
+    else setCursor(Math.min(fallbackIdx, Math.max(visible.length - 1, 0)));
+  };
+
+  const moveExercise = (dir: 1 | -1) => {
+    const base = frozenList ?? visible;
+    const baseIdx = Math.min(cursor, Math.max(base.length - 1, 0));
+    const targetId = base[baseIdx + dir]?.id;
+    setFrozenList(null);
+    if (!visible.length) {
+      setCursor(0);
+      return;
+    }
+    if (targetId) {
+      const idx = visible.findIndex((e) => e.id === targetId);
+      if (idx >= 0) {
+        setCursor(idx);
+        return;
+      }
+    }
+    const currentId = base[baseIdx]?.id;
+    const latestCurrent = currentId ? visible.findIndex((e) => e.id === currentId) : -1;
+    const nextCursor = latestCurrent >= 0 ? latestCurrent + dir : baseIdx + (dir > 0 ? 0 : -1);
+    setCursor(Math.min(Math.max(nextCursor, 0), visible.length - 1));
+  };
 
   if (!course || !chapter) return <NotFoundPage />;
 
@@ -138,9 +186,14 @@ export function PracticePage() {
     <div>
       <div className="practice-head">
         <div>
-          <Link to={`/course/${course.id}`} className="muted" style={{ fontSize: 12 }}>
-            ← {course.title}
-          </Link>
+          <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+            <Link to={`/course/${course.id}`} className="muted" style={{ fontSize: 12 }}>
+              ← {course.title}
+            </Link>
+            <Link to={`/course/${course.id}/chapter/${chapterId}`} className="muted" style={{ fontSize: 12 }}>
+              ← 返回本章知识点
+            </Link>
+          </div>
           <h1 className="practice-title">
             练习：{chapter.title}
           </h1>
@@ -242,7 +295,7 @@ export function PracticePage() {
           </div>
 
           <div className="exercise-nav">
-            {visible.map((e, i) => {
+            {shown.map((e, i) => {
               const m = state.mastery[e.id];
               let cls = 'exercise-dot';
               if (m?.lastCorrect) cls += ' solved';
@@ -252,7 +305,7 @@ export function PracticePage() {
                 <button
                   key={e.id}
                   className={cls}
-                  onClick={() => setCursor(i)}
+                  onClick={() => selectExercise(e.id, i)}
                   title={`${TYPE_META[e.type].label} · 难度 ${e.difficulty}`}
                 >
                   {i + 1}
@@ -261,7 +314,7 @@ export function PracticePage() {
             })}
           </div>
 
-          {visible.length === 0 && <div className="muted" style={{ padding: 12 }}>该分类下没有题目 🎉</div>}
+          {shown.length === 0 && <div className="muted" style={{ padding: 12 }}>该分类下没有题目 🎉</div>}
 
           <div className="side-note">
             <div className="out-value-label">图例</div>
@@ -293,12 +346,12 @@ export function PracticePage() {
               <ExerciseRunner
                 key={current.id}
                 exercise={current}
-                index={visible.indexOf(current)}
-                total={visible.length}
+                index={safeCursor}
+                total={shown.length}
                 onJudged={onJudged}
-                onNext={() => setCursor((c) => Math.min(c + 1, visible.length - 1))}
-                onPrev={() => setCursor((c) => Math.max(c - 1, 0))}
-                isLast={cursor >= visible.length - 1}
+                onNext={() => moveExercise(1)}
+                onPrev={() => moveExercise(-1)}
+                isLast={safeCursor >= shown.length - 1}
               />
               <div className="practice-actions">
                 <button
@@ -323,7 +376,7 @@ export function PracticePage() {
                   targetId={current.id}
                   courseId={course.id}
                   chapterId={chapter.id}
-                  targetTitle={`第 ${cursor + 1} 题`}
+                  targetTitle={`第 ${safeCursor + 1} 题`}
                 />
               </div>
             </>

@@ -8,7 +8,7 @@ import { findExercise } from '../content';
 import { ExerciseRunner } from '../components/ExerciseRunner';
 import { CourseIcon } from '../components/CourseIcon';
 import { recordAttempt, toggleBookmark, useStudyState } from '../store/studyState';
-import type { JudgeResult } from '../types';
+import type { ExerciseMastery, JudgeResult } from '../types';
 
 type Tab = 'wrong' | 'bookmarked';
 
@@ -16,6 +16,13 @@ export function ReviewPage() {
   const state = useStudyState();
   const [tab, setTab] = useState<Tab>('wrong');
   const [activeId, setActiveId] = useState<string | null>(null);
+  /** 作答反馈期间快照当前题与列表顺序，直到用户显式切换下一题/上一题 */
+  const [snapshot, setSnapshot] = useState<{
+    itemId: string;
+    ids: string[];
+    idx: number;
+    mastery: ExerciseMastery;
+  } | null>(null);
 
   const list = useMemo(() => {
     const items = Object.values(state.mastery).filter((m) =>
@@ -27,10 +34,26 @@ export function ReviewPage() {
       .sort((a, b) => b.m.lastAttemptAt - a.m.lastAttemptAt);
   }, [state.mastery, tab]);
 
-  const active = list.find((x) => x.m.exerciseId === activeId) ?? list[0];
+  const liveActive = list.find((x) => x.m.exerciseId === activeId) ?? list[0];
+  const snapFound = snapshot ? findExercise(snapshot.itemId) : undefined;
+  const snapMastery = snapshot ? state.mastery[snapshot.itemId] : undefined;
+  const active =
+    snapshot && snapFound
+      ? { m: snapMastery ?? snapshot.mastery, found: snapFound }
+      : liveActive;
+  const activeIdx = snapshot ? snapshot.idx : active ? Math.max(0, list.indexOf(active)) : 0;
+  const activeTotal = snapshot ? snapshot.ids.length : list.length;
 
   const onJudged = (result: JudgeResult, answer: unknown, durationMs: number) => {
     if (!active) return;
+    if (!snapshot) {
+      setSnapshot({
+        itemId: active.m.exerciseId,
+        ids: list.map((x) => x.m.exerciseId),
+        idx: Math.max(0, list.indexOf(active)),
+        mastery: active.m,
+      });
+    }
     recordAttempt({
       exercise: active.found!.exercise,
       courseId: active.found!.course.id,
@@ -42,6 +65,38 @@ export function ReviewPage() {
     });
   };
 
+  const switchTo = (id: string | null) => {
+    setSnapshot(null);
+    setActiveId(id);
+  };
+
+  const moveBy = (dir: 1 | -1) => {
+    if (snapshot) {
+      const targetId = snapshot.ids[snapshot.idx + dir];
+      const target = targetId ? list.find((x) => x.m.exerciseId === targetId) : undefined;
+      setSnapshot(null);
+      if (target) {
+        setActiveId(target.m.exerciseId);
+        return;
+      }
+      if (!list.length) {
+        setActiveId(null);
+        return;
+      }
+      const currentPos = list.findIndex((x) => x.m.exerciseId === snapshot.itemId);
+      const fallbackPos =
+        currentPos >= 0
+          ? currentPos + dir
+          : snapshot.idx + (dir > 0 ? 0 : -1);
+      setActiveId(list[Math.min(Math.max(fallbackPos, 0), list.length - 1)].m.exerciseId);
+      return;
+    }
+    if (!liveActive || !list.length) return;
+    const pos = Math.max(0, list.indexOf(liveActive));
+    const next = list[Math.min(Math.max(pos + dir, 0), list.length - 1)];
+    setActiveId(next.m.exerciseId);
+  };
+
   return (
     <div>
       <h1 className="practice-title">错题本与收藏</h1>
@@ -50,12 +105,21 @@ export function ReviewPage() {
       </p>
 
       <div className="filter-tabs" style={{ marginBottom: 16 }}>
-        <button className={`filter-tab ${tab === 'wrong' ? 'active' : ''}`} onClick={() => setTab('wrong')}>
+        <button
+          className={`filter-tab ${tab === 'wrong' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('wrong');
+            switchTo(null);
+          }}
+        >
           错题本（{Object.values(state.mastery).filter((m) => m.everWrong && !m.lastCorrect).length}）
         </button>
         <button
           className={`filter-tab ${tab === 'bookmarked' ? 'active' : ''}`}
-          onClick={() => setTab('bookmarked')}
+          onClick={() => {
+            setTab('bookmarked');
+            switchTo(null);
+          }}
         >
           收藏（{Object.values(state.mastery).filter((m) => m.bookmarked).length}）
         </button>
@@ -72,7 +136,7 @@ export function ReviewPage() {
             <button
               key={m.exerciseId}
               className={`review-item ${active?.m.exerciseId === m.exerciseId ? 'active' : ''}`}
-              onClick={() => setActiveId(m.exerciseId)}
+              onClick={() => switchTo(m.exerciseId)}
             >
               <div className="row" style={{ gap: 6 }}>
                 <span className="badge">
@@ -112,12 +176,12 @@ export function ReviewPage() {
               <ExerciseRunner
                 key={active.m.exerciseId}
                 exercise={active.found!.exercise}
-                index={list.indexOf(active)}
-                total={list.length}
+                index={activeIdx}
+                total={activeTotal}
                 onJudged={onJudged}
-                onNext={() => setActiveId(list[Math.min(list.indexOf(active) + 1, list.length - 1)].m.exerciseId)}
-                onPrev={() => setActiveId(list[Math.max(list.indexOf(active) - 1, 0)].m.exerciseId)}
-                isLast={list.indexOf(active) >= list.length - 1}
+                onNext={() => moveBy(1)}
+                onPrev={() => moveBy(-1)}
+                isLast={activeIdx >= activeTotal - 1}
               />
             </>
           ) : (

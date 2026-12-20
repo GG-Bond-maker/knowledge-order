@@ -77,6 +77,26 @@ export function judgeChoice(ex: Exercise, answer: unknown): JudgeResult {
   return { correct: false, score: 0, details: [], message: '题型不匹配' };
 }
 
+/**
+ * 将填空候选解析为合法的 /pattern/flags 正则。
+ * 仅当 pattern 非空、flags 合法且可编译时返回正则；`//`、`/a` 等回退为字面量比较。
+ */
+export function parseRegexBlank(candidate: string): { pattern: string; flags: string } | null {
+  if (!candidate.startsWith('/')) return null;
+  const lastSlash = candidate.lastIndexOf('/');
+  if (lastSlash <= 1) return null;
+  const pattern = candidate.slice(1, lastSlash);
+  const flags = candidate.slice(lastSlash + 1);
+  if (!pattern || !/^[dgimsuvy]*$/.test(flags)) return null;
+  try {
+    // 验证 flags 组合合法（重复 flag 等会抛 SyntaxError）
+    new RegExp(pattern, flags);
+  } catch {
+    return null;
+  }
+  return { pattern, flags };
+}
+
 /** 填空题判分：每个空独立计分，全部正确才算通过 */
 export function judgeFill(ex: FillExercise, answers: string[]): JudgeResult {
   const details: JudgeDetail[] = [];
@@ -85,12 +105,10 @@ export function judgeFill(ex: FillExercise, answers: string[]): JudgeResult {
     const raw = answers[i] ?? '';
     const norm = normalizeText(raw, ex.caseSensitive, ex.ignoreWhitespace);
     const ok = candidates.some((c) => {
-      if (c.startsWith('/') && c.lastIndexOf('/') > 0) {
-        const lastSlash = c.lastIndexOf('/');
-        const pattern = c.slice(1, lastSlash);
-        const flags = c.slice(lastSlash + 1);
+      const parsed = parseRegexBlank(c);
+      if (parsed) {
         try {
-          return new RegExp(pattern, flags).test(raw.trim());
+          return new RegExp(parsed.pattern, parsed.flags).test(raw.trim());
         } catch {
           return false;
         }
@@ -102,7 +120,7 @@ export function judgeFill(ex: FillExercise, answers: string[]): JudgeResult {
       label: `第 ${i + 1} 空`,
       passed: ok,
       actual: raw.trim() || '（空）',
-      expected: ok ? undefined : candidates.filter((c) => !c.startsWith('/')).join(' / ') || '见解析',
+      expected: ok ? undefined : candidates.filter((c) => !parseRegexBlank(c)).join(' / ') || '见解析',
     });
   });
   return { correct: hit === ex.blanks.length, score: hit / ex.blanks.length, details };

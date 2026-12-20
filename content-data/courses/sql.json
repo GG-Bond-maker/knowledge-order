@@ -3465,6 +3465,7 @@
           "dataset": "retail",
           "question": "找出**从未被任何订单引用**的客户编号与姓名（反连接）。当前数据中所有客户都有订单，因此**返回空结果即正确**。\n\n**期望列**：`customer_id`、`name`",
           "starterSql": "-- 提示：NOT EXISTS 写法最简单",
+          "allowEmpty": true,
           "referenceSql": "SELECT c.customer_id AS customer_id, c.name AS name FROM customers AS c WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.customer_id)",
           "explanation": "`NOT EXISTS` 是相关子查询：对每位客户检查是否存在订单。结果为空说明\"没有从未下单的客户\"，这本身就是有价值的结论。",
           "tags": [
@@ -5418,5 +5419,5 @@
     }
   ],
   "createdAt": 1792483298568,
-  "updatedAt": 1797745947432
+  "updatedAt": 1797746588608
 }

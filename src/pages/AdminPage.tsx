@@ -107,6 +107,8 @@ export function AdminPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Course | null>(null);
   const [tab, setTab] = useState<Tab>('course');
+  const [jsonText, setJsonText] = useState('');
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [openChapter, setOpenChapter] = useState<string | null>(null);
 
@@ -116,7 +118,10 @@ export function AdminPage() {
 
   useEffect(() => {
     const c = courses.find((x) => x.id === selectedId);
-    setDraft(c ? structuredClone(c) : null);
+    const next = c ? structuredClone(c) : null;
+    setDraft(next);
+    setJsonText(next ? JSON.stringify(next, null, 2) : '');
+    setJsonError(null);
   }, [selectedId, content]);
 
   const flash = (type: 'ok' | 'err', text: string) => {
@@ -124,10 +129,63 @@ export function AdminPage() {
     window.setTimeout(() => setMsg(null), 3500);
   };
 
+  const parseJsonDraft = (text: string): Course => {
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('顶层必须是课程 JSON 对象');
+    }
+    return parsed as Course;
+  };
+
+  const onJsonChange = (raw: string) => {
+    setJsonText(raw);
+    try {
+      const parsed = parseJsonDraft(raw);
+      setDraft(parsed);
+      setJsonError(null);
+      setMsg(null);
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      setJsonError(`JSON 格式有误：${detail}`);
+      setMsg({ type: 'err', text: 'JSON 格式有误，暂未应用（编辑内容已保留）' });
+    }
+  };
+
+  const changeTab = (next: Tab) => {
+    if (next === tab) return;
+    if (tab === 'json') {
+      // 离开 JSON 源码页：若当前文本非法则显式放弃该草稿，避免旧文本残留
+      if (jsonError) {
+        setJsonText(draft ? JSON.stringify(draft, null, 2) : '');
+        setJsonError(null);
+        setMsg(null);
+      }
+    }
+    if (next === 'json' && draft) {
+      setJsonText(JSON.stringify(draft, null, 2));
+      setJsonError(null);
+    }
+    setTab(next);
+  };
+
   const save = async () => {
     if (!draft) return;
+    let courseToSave = draft;
+    if (tab === 'json') {
+      try {
+        courseToSave = parseJsonDraft(jsonText);
+        setDraft(courseToSave);
+        setJsonError(null);
+      } catch (e) {
+        const detail = e instanceof Error ? e.message : String(e);
+        const text = `JSON 格式有误：${detail}`;
+        setJsonError(text);
+        flash('err', `保存失败：${text}`);
+        return;
+      }
+    }
     try {
-      await apiSaveCourse(draft);
+      await apiSaveCourse(courseToSave);
       flash('ok', '✓ 已保存，全站内容已更新');
     } catch (e) {
       flash('err', `保存失败：${e instanceof Error ? e.message : String(e)}`);
@@ -280,13 +338,13 @@ export function AdminPage() {
             <>
               <div className="admin-toolbar">
                 <div className="filter-tabs" style={{ marginRight: 'auto' }}>
-                  <button className={`filter-tab ${tab === 'course' ? 'active' : ''}`} onClick={() => setTab('course')}>
+                  <button className={`filter-tab ${tab === 'course' ? 'active' : ''}`} onClick={() => changeTab('course')}>
                     课程信息
                   </button>
-                  <button className={`filter-tab ${tab === 'chapters' ? 'active' : ''}`} onClick={() => setTab('chapters')}>
+                  <button className={`filter-tab ${tab === 'chapters' ? 'active' : ''}`} onClick={() => changeTab('chapters')}>
                     章节与习题（{draft.chapters.length}）
                   </button>
-                  <button className={`filter-tab ${tab === 'json' ? 'active' : ''}`} onClick={() => setTab('json')}>
+                  <button className={`filter-tab ${tab === 'json' ? 'active' : ''}`} onClick={() => changeTab('json')}>
                     JSON 源码
                   </button>
                 </div>
@@ -488,16 +546,23 @@ export function AdminPage() {
                   <textarea
                     className="note-textarea"
                     style={{ minHeight: 520, fontFamily: 'var(--font-mono)', fontSize: 12 }}
-                    value={JSON.stringify(draft, null, 2)}
-                    onChange={(e) => {
-                      try {
-                        setDraft(JSON.parse(e.target.value));
-                        setMsg(null);
-                      } catch {
-                        setMsg({ type: 'err', text: 'JSON 格式有误，暂未应用' });
-                      }
-                    }}
+                    value={jsonText}
+                    onChange={(e) => onJsonChange(e.target.value)}
+                    spellCheck={false}
                   />
+                  {jsonError && (
+                    <div
+                      className="content-hint"
+                      style={{
+                        marginTop: 10,
+                        background: 'var(--danger-soft)',
+                        borderColor: '#fecaca',
+                        color: '#7f1d1d',
+                      }}
+                    >
+                      {jsonError}
+                    </div>
+                  )}
                 </div>
               )}
             </>

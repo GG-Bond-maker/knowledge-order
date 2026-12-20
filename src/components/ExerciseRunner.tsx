@@ -17,7 +17,7 @@ import type {
   OpenExercise,
   SqlExercise,
 } from '../types';
-import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS } from '../engine/judge';
+import { judgeCode, judgeFill, judgeChoice, judgeSql, autoScoreOpen, SQL_DATASETS, parseRegexBlank } from '../engine/judge';
 import { getBizPythonSetup } from '../engine/bizData';
 import { runSql } from '../engine/sqlRunner';
 import { runPython } from '../engine/pyodideRunner';
@@ -63,7 +63,12 @@ export function answerText(ex: Exercise): string {
     case 'judge':
       return ex.answer ? '正确' : '错误';
     case 'fill':
-      return ex.blanks.map((b, i) => `空 ${i + 1}：${b.filter((x) => !x.startsWith('/')).join(' 或 ')}`).join('\n');
+      return ex.blanks
+        .map((b, i) => {
+          const literals = b.filter((x) => !parseRegexBlank(x));
+          return `空 ${i + 1}：${literals.length ? literals.join(' 或 ') : '见解析'}`;
+        })
+        .join('\n');
     case 'code':
       return ex.answer ?? (ex.starterCode.includes('___') ? '（见解析中的完整代码）' : ex.starterCode);
     case 'sql':
@@ -83,9 +88,22 @@ interface RunnerProps {
   onNext: () => void;
   onPrev: () => void;
   isLast: boolean;
+  /** 最后一题作答后允许用户显式结束当前轮次（如间隔复习） */
+  onFinish?: () => void;
+  finishLabel?: string;
 }
 
-export function ExerciseRunner({ exercise, index, total, onJudged, onNext, onPrev, isLast }: RunnerProps) {
+export function ExerciseRunner({
+  exercise,
+  index,
+  total,
+  onJudged,
+  onNext,
+  onPrev,
+  isLast,
+  onFinish,
+  finishLabel,
+}: RunnerProps) {
   const startedAt = useRef(Date.now());
   const [result, setResult] = useState<JudgeResult | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -95,8 +113,15 @@ export function ExerciseRunner({ exercise, index, total, onJudged, onNext, onPre
     startedAt.current = Date.now();
     setResult(null);
     setShowAnswer(false);
-    setAttemptKey((k) => k);
+    setAttemptKey(0);
   }, [exercise.id]);
+
+  const retry = () => {
+    startedAt.current = Date.now();
+    setResult(null);
+    setShowAnswer(false);
+    setAttemptKey((k) => k + 1);
+  };
 
   const meta = TYPE_META[exercise.type];
 
@@ -162,13 +187,17 @@ export function ExerciseRunner({ exercise, index, total, onJudged, onNext, onPre
         </button>
         <div className="spacer" />
         {result && !result.correct && (
-          <button className="btn btn-sm" onClick={() => setAttemptKey((k) => k + 1)}>
+          <button className="btn btn-sm" onClick={retry}>
             ↺ 再试一次
           </button>
         )}
         {result && (
-          <button className="btn btn-primary btn-sm" onClick={onNext} disabled={isLast}>
-            {isLast ? '本章最后一题' : '下一题 →'}
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={isLast && onFinish ? onFinish : onNext}
+            disabled={isLast && !onFinish}
+          >
+            {isLast ? (onFinish ? (finishLabel ?? '完成本轮') : '本章最后一题') : '下一题 →'}
           </button>
         )}
       </div>
@@ -423,17 +452,27 @@ ${code}` : code, { namespace: `ex_${exercise.id}` });
   );
 }
 
-function SqlAnswer({
-  exercise,
-  locked,
-  onJudged,
-}: {
+function SqlAnswer(props: {
   exercise: SqlExercise;
   locked: boolean;
   onJudged: (r: JudgeResult, answer: unknown) => void;
 }) {
-  const ds = exercise.dataset ? SQL_DATASETS[exercise.dataset] : SQL_DATASETS.retail;
-  if (!ds) return <div className="out-empty">未知数据集：{exercise.dataset}</div>;
+  const ds = props.exercise.dataset ? SQL_DATASETS[props.exercise.dataset] : SQL_DATASETS.retail;
+  if (!ds) return <div className="out-empty">未知数据集：{props.exercise.dataset}</div>;
+  return <SqlAnswerInner {...props} ds={ds} />;
+}
+
+function SqlAnswerInner({
+  exercise,
+  locked,
+  onJudged,
+  ds,
+}: {
+  exercise: SqlExercise;
+  locked: boolean;
+  onJudged: (r: JudgeResult, answer: unknown) => void;
+  ds: (typeof SQL_DATASETS)[string];
+}) {
   const [text, setText] = useLocalDraft(`knowledge-order:sql:${exercise.id}`, exercise.starterSql ?? '');
   const [running, setRunning] = useState(false);
   const [runOut, setRunOut] = useState<{
@@ -542,10 +581,17 @@ function SqlAnswer({
         <div style={{ marginTop: 10 }}>
           {!runOut.ok ? (
             <pre className="console error">{runOut.error}</pre>
-          ) : !runOut.data?.length ? (
-            <div className="out-empty">查询没有返回任何行</div>
+          ) : runOut.columns && runOut.data ? (
+            <>
+              <DataTable columns={runOut.columns} rows={runOut.data} maxRows={100} />
+              {!runOut.data.length && (
+                <div className="out-empty" style={{ marginTop: 6 }}>
+                  查询执行成功，返回 0 行（已保留列名）
+                </div>
+              )}
+            </>
           ) : (
-            <DataTable columns={runOut.columns ?? []} rows={runOut.data} maxRows={100} />
+            <div className="out-empty">查询没有返回结果集（只执行了 DML？）</div>
           )}
         </div>
       )}

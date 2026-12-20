@@ -77,6 +77,26 @@ async function acquireDb(dataset: string, initSql: string): Promise<SqlDatabase>
   return new (await loadSqlJs()).Database(baseSnapshots.get(dataset)!);
 }
 
+/**
+ * sql.js 的 db.exec() 在查询返回 0 行时返回空数组（丢失列名）。
+ * 通过 prepare().getColumnNames() 补回 SELECT 的列头，避免 0 行结果被判为「没有结果集」。
+ */
+function probeColumns(db: SqlDatabase, sql: string): string[] {
+  let stmt: SqlStatement | null = null;
+  try {
+    stmt = db.prepare(sql);
+    return stmt.getColumnNames();
+  } catch {
+    return [];
+  } finally {
+    try {
+      stmt?.free();
+    } catch {
+      // ignore
+    }
+  }
+}
+
 /** 执行 SQL 并返回最后一个有意义的结果集 */
 export async function runSql(dataset: string, initSql: string, sql: string): Promise<{
   ok: boolean;
@@ -100,6 +120,10 @@ export async function runSql(dataset: string, initSql: string, sql: string): Pro
         }),
       ),
     }));
+    if (!results.length) {
+      const columns = probeColumns(db, sql);
+      if (columns.length) results.push({ columns, rows: [] });
+    }
     return {
       ok: true,
       result: results.length ? results[results.length - 1] : undefined,

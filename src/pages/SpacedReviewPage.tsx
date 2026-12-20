@@ -21,11 +21,16 @@ import type { JudgeResult } from '../types';
 export function SpacedReviewPage() {
   const state = useStudyState();
   const [idx, setIdx] = useState(0);
-  const [sessionDone, setSessionDone] = useState<Record<string, boolean>>({});
+  /** 本轮开始时钉住的队列快照：避免 recordAttempt 更新 dueIds 后把刚作答的题挤走 */
+  const [queue, setQueue] = useState<string[] | null>(null);
+  const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const [answered, setAnswered] = useState<Record<string, boolean>>({});
 
   const dueIds = useMemo(() => dueExerciseIds(state.mastery), [state.mastery]);
-  const pending = dueIds.filter((id) => !sessionDone[id]);
-  const currentId = pending[idx] ?? pending[0];
+  const baseQueue = queue ?? dueIds;
+  const pending = baseQueue.filter((id) => !completed[id]);
+  const safeIdx = Math.min(idx, Math.max(pending.length - 1, 0));
+  const currentId = pending[safeIdx];
   const current = currentId ? findExercise(currentId) : undefined;
 
   const stats = useMemo(() => todayReviewStats(state.mastery), [state.mastery]);
@@ -41,7 +46,10 @@ export function SpacedReviewPage() {
       : 0;
 
   const onJudged = (result: JudgeResult, answer: unknown, durationMs: number) => {
-    if (!current) return;
+    if (!current || !currentId) return;
+    // 固定本轮队列：作答后保持当前题与解析可见，直到用户点击「下一题」
+    setQueue((prev) => prev ?? dueIds);
+    setAnswered((prev) => ({ ...prev, [currentId]: true }));
     recordAttempt({
       exercise: current.exercise,
       courseId: current.course.id,
@@ -51,8 +59,23 @@ export function SpacedReviewPage() {
       durationMs,
       answer,
     });
-    setSessionDone((prev) => ({ ...prev, [currentId]: true }));
-    setIdx(0);
+  };
+
+  /** 标记当前题已完成，并在剩余队列中切到下一题 */
+  const finishCurrent = () => {
+    if (!currentId) return;
+    setQueue((prev) => prev ?? dueIds);
+    setCompleted((prev) => ({ ...prev, [currentId]: true }));
+    setIdx(() => {
+      const remaining = pending.length - 1;
+      return remaining <= 0 ? 0 : Math.min(safeIdx, remaining - 1);
+    });
+  };
+
+  const goNext = () => {
+    if (!currentId) return;
+    if (answered[currentId]) finishCurrent();
+    else setIdx((v) => Math.min(v + 1, Math.max(pending.length - 1, 0)));
   };
 
   const maxLoad = Math.max(1, ...load.map((l) => l.count));
@@ -112,13 +135,13 @@ export function SpacedReviewPage() {
 
       {pending.length === 0 ? (
         <div className="panel panel-pad" style={{ textAlign: 'center', padding: 56 }}>
-          <div style={{ fontSize: 44 }}>{dueIds.length > 0 ? '🎉' : '☕'}</div>
+          <div style={{ fontSize: 44 }}>{Object.keys(completed).length > 0 ? '🎉' : '☕'}</div>
           <h2 style={{ margin: '12px 0 6px' }}>
-            {dueIds.length > 0 ? '今日复习全部完成！' : '今天没有需要复习的题'}
+            {Object.keys(completed).length > 0 ? '今日复习全部完成！' : '今天没有需要复习的题'}
           </h2>
           <p className="muted">
-            {dueIds.length > 0
-              ? `本次共完成 ${Object.keys(sessionDone).length} 道复习。`
+            {Object.keys(completed).length > 0
+              ? `本次共完成 ${Object.keys(completed).length} 道复习。`
               : '继续学习新内容，答对后会自动进入复习队列。'}
           </p>
           <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
@@ -143,7 +166,7 @@ export function SpacedReviewPage() {
                   return (
                     <button
                       key={id}
-                      className={`exercise-dot ${i === idx ? 'active' : ''}`}
+                      className={`exercise-dot ${i === safeIdx ? 'active' : ''}`}
                       onClick={() => setIdx(i)}
                       title={`逾期 ${overdueDays(m)} 天 · 阶段 ${(m.reviewStage ?? 0) + 1}`}
                       style={{ width: 32, height: 32, fontSize: 11 }}
@@ -188,18 +211,20 @@ export function SpacedReviewPage() {
                   </Link>
                   <div className="spacer" />
                   <span className="badge badge-orange">
-                    第 {idx + 1} / {pending.length} 题
+                    第 {safeIdx + 1} / {pending.length} 题
                   </span>
                 </div>
                 <ExerciseRunner
                   key={currentId}
                   exercise={current.exercise}
-                  index={idx}
+                  index={safeIdx}
                   total={pending.length}
                   onJudged={onJudged}
-                  onNext={() => setIdx((v) => Math.min(v + 1, pending.length - 1))}
+                  onNext={goNext}
                   onPrev={() => setIdx((v) => Math.max(v - 1, 0))}
-                  isLast={idx >= pending.length - 1}
+                  onFinish={finishCurrent}
+                  finishLabel="完成本轮"
+                  isLast={safeIdx >= pending.length - 1}
                 />
               </>
             ) : (
