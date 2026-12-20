@@ -21,6 +21,8 @@ import type {
 } from '../types';
 import { entryFromNote } from '../knowledge/model';
 import { scheduleFirst, scheduleNext } from './reviewScheduler';
+import { getDraft, pruneDrafts, setDraft } from './draftStore';
+import { clearStorageWarning, raiseStorageWarning } from './storageWarning';
 
 const STATE_VERSION = 2;
 
@@ -141,71 +143,31 @@ export function setStateChangeHook(fn: (() => void) | null): void {
   changeHook = fn;
 }
 
-/* ─────────────────── 存储配额告警 ─────────────────── */
+/* ─────────────────── 存储配额告警（实现见 storageWarning.ts，此处保持导出路径不变） ─────────────────── */
 
-let storageWarning = false;
-const warningListeners = new Set<() => void>();
-
-function emitWarning(): void {
-  warningListeners.forEach((fn) => fn());
-}
-
-export function getStorageWarning(): boolean {
-  return storageWarning;
-}
-
-export function subscribeStorageWarning(fn: () => void): () => void {
-  warningListeners.add(fn);
-  return () => {
-    warningListeners.delete(fn);
-  };
-}
-
-/** 关闭告警横幅（下一次写入失败会再次触发） */
-export function clearStorageWarning(): void {
-  if (!storageWarning) return;
-  storageWarning = false;
-  emitWarning();
-}
-
-function raiseStorageWarning(): void {
-  if (storageWarning) return;
-  storageWarning = true;
-  emitWarning();
-}
-
-/** 订阅「本地存储写入失败」告警（AppLayout 横幅用） */
-export function useStorageWarning(): boolean {
-  return useSyncExternalStore(subscribeStorageWarning, getStorageWarning, getStorageWarning);
-}
-
-/** 配额失败时的草稿清理钩子（由 draftStore 注册，避免与草稿模块循环依赖） */
-let quotaRecovery: (() => void) | null = null;
-export function setQuotaRecovery(fn: (() => void) | null): void {
-  quotaRecovery = fn;
-}
+export {
+  clearStorageWarning,
+  getStorageWarning,
+  subscribeStorageWarning,
+  useStorageWarning,
+} from './storageWarning';
 
 function persist(): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (storageWarning) {
-      storageWarning = false;
-      emitWarning();
-    }
+    clearStorageWarning();
     return true;
   } catch {
-    // 存储已满：先尝试清理草稿后重试一次；仍失败则告警（内存态继续可用）
-    if (quotaRecovery) {
-      try {
-        quotaRecovery();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        return true;
-      } catch {
-        /* fall through */
-      }
+    // 存储已满：先淘汰旧草稿后重试一次；仍失败则告警（内存态继续可用）
+    try {
+      pruneDrafts();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      clearStorageWarning();
+      return true;
+    } catch {
+      raiseStorageWarning();
+      return false;
     }
-    raiseStorageWarning();
-    return false;
   }
 }
 
@@ -374,8 +336,18 @@ export function markChapterLessonsRead(courseId: CourseId, chapterId: string, le
   }
 }
 
+/**
+ * 清空学习进度（mastery / daily / lessons / streak），保留学习计划、笔记与知识库。
+ * 同时写入 resetAt 墓碑：同步合并时早于该时间的进度记录视为已删除，避免冲突合并时被远端“复活”。
+ */
 export function resetProgress(): void {
-  commit({ ...emptyState(), plan: state.plan, knowledge: state.knowledge });
+  commit({
+    ...emptyState(),
+    plan: state.plan,
+    knowledge: state.knowledge,
+    notes: state.notes,
+    tombstones: { ...(state.tombstones ?? {}), resetAt: Date.now() },
+  });
 }
 
 export function exportState(): string {
@@ -644,24 +616,19 @@ export function totalAttempts(s: AppState = state): number {
   return Object.values(s.daily).reduce((x, d) => x + d.attempts, 0);
 }
 
-/** 草稿保存（代码编辑器内容、填空草稿），与主状态分离 */
+/**
+ * 草稿保存（代码编辑器内容、填空草稿），与主状态分离。
+ * 底层走 draftStore（单键聚合 + LRU 上限），签名保持不变。
+ */
 export function useLocalDraft<T>(key: string, initial: T): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : initial;
-    } catch {
-      return initial;
-    }
+    const stored = getDraft<T>(key);
+    return stored.found ? (stored.value as T) : initial;
   });
   const set = useCallback(
     (v: T) => {
       setValue(v);
-      try {
-        localStorage.setItem(key, JSON.stringify(v));
-      } catch {
-        /* ignore */
-      }
+      setDraft(key, v);
     },
     [key],
   );

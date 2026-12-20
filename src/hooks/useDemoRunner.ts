@@ -6,6 +6,7 @@ import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { runSql } from '../engine/sqlRunner';
 import { SQL_DATASETS } from '../engine/judge';
 import { getBizPythonSetup } from '../engine/bizData';
+import { getDraftRaw, setDraftRaw } from '../store/draftStore';
 
 const draftKey = (demo: Demo) => `knowledge-order:demo:${demo.lang}:${hash(demo.code)}`;
 
@@ -16,14 +17,7 @@ function hash(s: string): string {
 }
 
 export function useDemoRunner(demo: Demo) {
-  const [code, setCodeState] = useState(() => {
-    try {
-      const saved = localStorage.getItem(draftKey(demo));
-      return saved ?? demo.code;
-    } catch {
-      return demo.code;
-    }
-  });
+  const [code, setCodeState] = useState(() => getDraftRaw(draftKey(demo)) ?? demo.code);
   const [result, setResult] = useState<(RunResult & { images?: string[] }) | null>(null);
   const [running, setRunning] = useState(false);
   const [stage, setStage] = useState<string>('');
@@ -44,11 +38,7 @@ export function useDemoRunner(demo: Demo) {
   const setCode = useCallback(
     (v: string) => {
       setCodeState(v);
-      try {
-        localStorage.setItem(draftKey(demo), v);
-      } catch {
-        /* ignore */
-      }
+      setDraftRaw(draftKey(demo), v);
     },
     [demo],
   );

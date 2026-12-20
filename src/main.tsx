@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { loadContent } from './store/contentStore';
 import { initPersistence } from './store/persistence';
+import { initDraftStore } from './store/draftStore';
 import './styles/reset.css';
 // katex 样式随 Markdown.tsx（懒加载 chunk）按需引入，不再打进首屏 CSS
 import './styles/global.css';
@@ -19,6 +20,8 @@ function Bootstrap() {
     void loadContent();
     // 学习状态同步：本地后端在线时自动同步，无后端时静默降级为 localStorage
     initPersistence();
+    // 空闲时把旧版分散草稿键一次性迁移到聚合键（LRU 上限）
+    initDraftStore();
   }, []);
 
   return (
