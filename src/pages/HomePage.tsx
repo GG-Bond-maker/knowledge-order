@@ -461,6 +461,9 @@ export function HomePage() {
                 刷错题本 ({wrongCount})
               </Link>
             )}
+            <Link to="/weak-points" className="db-btn db-btn-outline" style={{ minHeight: 34, padding: '6px 14px', fontSize: 13 }}>
+              🎯 薄弱点诊断
+            </Link>
           </div>
         </aside>
       )}

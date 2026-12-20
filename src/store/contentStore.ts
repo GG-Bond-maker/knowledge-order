@@ -35,6 +35,10 @@ export interface CatalogExercise {
   id: string;
   type: ExerciseType;
   difficulty: Difficulty;
+  /** 归一小节 id（由目录构建器兼容 related_lesson_id 蛇形键后输出），用于薄弱点诊断分组 */
+  relatedLessonId?: string;
+  /** 有效 tag（目录侧已用 isUsefulTag 过滤噪声，每题最多 3 个） */
+  tags?: string[];
 }
 
 export interface CatalogChapter {

@@ -23,7 +23,7 @@ import { runPythonSmart, toRunResult } from '../engine/hybridRunner';
 import { useLocalDraft } from '../store/studyState';
 import { TYPE_META } from './exerciseMeta';
 import { HintLadder } from './HintLadder';
-import { answerText } from '../utils/hints';
+import { answerText, getRelatedLessonId } from '../utils/hints';
 import './ExerciseRunner.css';
 
 /** 兼容旧导入路径：题型元数据已抽离到 exerciseMeta.ts（避免首屏拉入整个作答器） */
@@ -734,9 +734,10 @@ function Feedback({ result, exercise }: { result: JudgeResult; exercise: Exercis
           <Markdown text={exercise.explanation} />
         </div>
       )}
-      {exercise.relatedLessonId && (() => {
-        const found = findLessonSync(exercise.relatedLessonId);
-        if (!found) return null;
+      {(() => {
+        const relatedId = getRelatedLessonId(exercise);
+        const found = relatedId ? findLessonSync(relatedId) : undefined;
+        if (!found || !relatedId) return null;
         return (
           <div
             className="feedback-related-lesson"
@@ -749,22 +750,34 @@ function Feedback({ result, exercise }: { result: JudgeResult; exercise: Exercis
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
               gap: 12,
             }}
           >
-            <div style={{ fontSize: 13, color: '#334155', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontSize: 13, color: '#334155', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
               <span>📖</span>
               <span>
                 关联知识点：<strong style={{ color: '#0f172a' }}>{found.lesson.title}</strong>
               </span>
             </div>
-            <Link
-              to={`/course/${found.course.id}/chapter/${found.chapter.id}?lesson=${encodeURIComponent(found.lesson.id)}`}
-              className="btn btn-sm btn-outline"
-              style={{ whiteSpace: 'nowrap', fontSize: 12 }}
-            >
-              温习小节 →
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              {!result.correct && (
+                <Link
+                  to={`/weak-practice?lesson=${encodeURIComponent(relatedId)}`}
+                  className="btn btn-sm btn-primary"
+                  style={{ whiteSpace: 'nowrap', fontSize: 12 }}
+                >
+                  🎯 强化这个知识点
+                </Link>
+              )}
+              <Link
+                to={`/course/${found.course.id}/chapter/${found.chapter.id}?lesson=${encodeURIComponent(found.lesson.id)}`}
+                className="btn btn-sm btn-outline"
+                style={{ whiteSpace: 'nowrap', fontSize: 12 }}
+              >
+                温习小节 →
+              </Link>
+            </div>
           </div>
         );
       })()}

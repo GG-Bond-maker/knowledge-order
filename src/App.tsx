@@ -20,6 +20,12 @@ const LearningMapPage = lazy(() =>
   import('./pages/LearningMapPage').then((m) => ({ default: m.LearningMapPage })),
 );
 const KnowledgePage = lazy(() => import('./pages/KnowledgePage').then((m) => ({ default: m.KnowledgePage })));
+const WeakPointsPage = lazy(() =>
+  import('./pages/WeakPointsPage').then((m) => ({ default: m.WeakPointsPage })),
+);
+const WeakPracticePage = lazy(() =>
+  import('./pages/WeakPracticePage').then((m) => ({ default: m.WeakPracticePage })),
+);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const GuppyProjectPage = lazy(() =>
   import('./pages/GuppyProjectPage').then((m) => ({ default: m.GuppyProjectPage })),
@@ -122,6 +128,22 @@ export default function App() {
           element={
             <Suspense fallback={<PageLoading label="正在加载知识库…" />}>
               <KnowledgePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/weak-points"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载薄弱点诊断…" />}>
+              <WeakPointsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/weak-practice"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载强化练…" />}>
+              <WeakPracticePage />
             </Suspense>
           }
         />

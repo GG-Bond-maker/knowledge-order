@@ -1,0 +1,481 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   薄弱点诊断（/weak-points）与一键强化练（/weak-practice）（Phase 4 B4，浅色页面）
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.weak-page {
+  min-width: 0;
+}
+
+.weak-head {
+  margin-bottom: 6px;
+}
+
+.weak-title {
+  margin: 0;
+}
+
+.weak-desc {
+  margin: 0 0 16px;
+}
+
+/* ─────────── 顶部统计 ─────────── */
+
+.weak-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.weak-stat {
+  --weak-accent: #2f6bff;
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border, #e6eaf2);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(16, 24, 40, 0.05));
+}
+
+.weak-stat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--weak-accent);
+}
+
+.weak-stat--red {
+  --weak-accent: #dc2626;
+}
+
+.weak-stat--orange {
+  --weak-accent: #d97706;
+}
+
+.weak-stat--purple {
+  --weak-accent: #7c3aed;
+}
+
+.weak-stat--blue {
+  --weak-accent: #2f6bff;
+}
+
+.weak-stat-value {
+  color: var(--text, #1f2733);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.weak-stat-label {
+  margin-top: 4px;
+  color: var(--text-2, #5b6779);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* ─────────── 空状态 ─────────── */
+
+.weak-empty {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.weak-empty--small {
+  padding: 28px 24px;
+}
+
+.weak-empty-icon {
+  font-size: 44px;
+  line-height: 1.2;
+}
+
+.weak-empty-title {
+  margin: 12px 0 6px;
+  color: var(--text, #1f2733);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.weak-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.weak-done-stats {
+  margin: 4px 0 8px;
+  color: var(--text, #1f2733);
+  font-size: 15px;
+}
+
+.weak-done-stats strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─────────── 常错标签 ─────────── */
+
+.weak-tags {
+  margin-bottom: 16px;
+}
+
+.weak-tags-sub {
+  margin: 0 0 10px;
+}
+
+.weak-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weak-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px 5px 12px;
+  color: var(--text, #1f2733);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  background: #f5f7fc;
+  border: 1px solid var(--border, #e6eaf2);
+  border-radius: 999px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  overflow-wrap: anywhere;
+}
+
+.weak-tag-chip:hover {
+  color: #1d4ed8;
+  background: var(--primary-soft, #eef3ff);
+  border-color: rgba(47, 107, 255, 0.4);
+}
+
+.weak-tag-chip:focus-visible {
+  outline: 2px solid var(--primary, #2f6bff);
+  outline-offset: 2px;
+}
+
+.weak-tag-count {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 0 6px;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--danger-soft, #fef2f2);
+  border-radius: 999px;
+}
+
+/* ─────────── 筛选栏 ─────────── */
+
+.weak-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.weak-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2, #5b6779);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.weak-select {
+  max-width: 240px;
+  padding: 6px 10px;
+  color: var(--text, #1f2733);
+  font-family: inherit;
+  font-size: 13px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong, #d5dbe8);
+  border-radius: 8px;
+}
+
+.weak-select:focus-visible {
+  outline: 2px solid var(--primary, #2f6bff);
+  outline-offset: 1px;
+}
+
+.weak-filter-count {
+  margin-left: auto;
+}
+
+/* ─────────── 薄弱点列表 ─────────── */
+
+.weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weak-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.weak-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weak-row-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.weak-row-title {
+  margin: 0;
+  color: var(--text, #1f2733);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.weak-kind-badge {
+  flex-shrink: 0;
+  padding: 0 7px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.7;
+  background: #eef2f8;
+  border-radius: 999px;
+}
+
+.weak-score-badge {
+  flex-shrink: 0;
+  padding: 0 8px;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75;
+  background: var(--primary-soft, #eef3ff);
+  border-radius: 999px;
+}
+
+.weak-score-badge.is-hot {
+  color: #b91c1c;
+  background: var(--danger-soft, #fef2f2);
+}
+
+.weak-row-loc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--text-2, #5b6779);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.weak-row-sep {
+  color: var(--text-3, #8b95a7);
+}
+
+.weak-row-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--text-2, #5b6779);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.weak-row-stats strong {
+  color: var(--text, #1f2733);
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-row-stats .weak-wrong-num,
+.weak-side-row .weak-wrong-num {
+  color: #b91c1c;
+}
+
+.weak-accuracy-bar {
+  flex: 1 1 90px;
+  max-width: 160px;
+  min-width: 60px;
+  height: 6px;
+  overflow: hidden;
+  background: #eef2f8;
+  border-radius: 999px;
+}
+
+.weak-accuracy-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #16a34a);
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.weak-row-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.weak-row-actions .btn {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* ─────────── 强化练页 ─────────── */
+
+.weak-practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 4px;
+}
+
+.weak-practice-title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.weak-queue-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weak-queue-dot.is-done {
+  color: #15803d;
+  background: var(--success-soft, #ecfdf3);
+  border-color: #86efac;
+  cursor: default;
+  opacity: 1;
+}
+
+.weak-queue-legend {
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+.weak-side-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weak-side-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2, #5b6779);
+  font-size: 12.5px;
+}
+
+.weak-side-row strong {
+  color: var(--text, #1f2733);
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-practice-crumb {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.weak-loading {
+  padding: 40px 0;
+  text-align: center;
+}
+
+/* ─────────── 响应式 ─────────── */
+
+@media (max-width: 960px) {
+  .weak-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weak-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .weak-row-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .weak-summary {
+    gap: 10px;
+  }
+
+  .weak-stat {
+    padding: 12px 14px 10px;
+  }
+
+  .weak-stat-value {
+    font-size: 22px;
+  }
+
+  .weak-filter-count {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .weak-select {
+    max-width: 100%;
+  }
+
+  .weak-filter {
+    flex: 1 1 100%;
+  }
+
+  .weak-filter .weak-select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weak-tag-chip,
+  .weak-accuracy-bar > i {
+    transition: none;
+  }
+}

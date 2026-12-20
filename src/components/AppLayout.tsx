@@ -310,6 +310,10 @@ export function AppLayout() {
             <span>错题本与收藏</span>
             <span className="progress-mini">{wrongCount + bookmarks}</span>
           </NavLink>
+          <NavLink to="/weak-points" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <span className="emoji">🎯</span>
+            <span>薄弱点诊断</span>
+          </NavLink>
           <NavLink to="/plan" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <span className="emoji">📅</span>
             <span>学习计划与笔记</span>

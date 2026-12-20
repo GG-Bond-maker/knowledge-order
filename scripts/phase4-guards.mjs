@@ -16,7 +16,13 @@ import { build } from 'esbuild';
 import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CATALOG_VERSION, toCatalogCourse } from '../server/catalog.mjs';
+import {
+  CATALOG_VERSION,
+  toCatalogCourse,
+  toCatalogExercise,
+  isUsefulTag as isUsefulTagServer,
+  filterUsefulTags as filterUsefulTagsServer,
+} from '../server/catalog.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.tmp-phase4-guards');
@@ -33,6 +39,8 @@ try {
 export { COURSE_META, COURSE_ROLE_META, getCourseRole, applyCourseMeta } from './src/data/courseMeta.ts';
 export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
 export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, stripSpoilerPrefixes, explanationClue, isValidHints } from './src/utils/hints.ts';
+export { isUsefulTag, filterUsefulTags } from './src/utils/tagFilter.ts';
+export { computeWeakPoints, buildReinforcementQueue, computeWrongTags, aggregateWeakPoint, lessonIdOf, usefulTagsOf, isMasteredMastery } from './src/store/weakPoints.ts';
 `,
       resolveDir: root,
       loader: 'ts',
@@ -64,6 +72,15 @@ export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, strip
     stripSpoilerPrefixes,
     explanationClue,
     isValidHints,
+    isUsefulTag: isUsefulTagTs,
+    filterUsefulTags: filterUsefulTagsTs,
+    computeWeakPoints,
+    buildReinforcementQueue,
+    computeWrongTags,
+    aggregateWeakPoint,
+    lessonIdOf,
+    usefulTagsOf,
+    isMasteredMastery,
   } = m;
 
   let pass = 0;
@@ -463,6 +480,258 @@ export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, strip
       answerText(hintFixtures.open) === '参考要点：偏差、方差与噪声。',
   );
 
+  /* ─────────────────── B4：薄弱点诊断 + 一键强化练 ─────────────────── */
+
+  const mWrong = (over = {}) => ({
+    attemptCount: 1,
+    correctCount: 0,
+    consecutiveCorrect: 0,
+    lastCorrect: false,
+    everWrong: true,
+    lastAttemptAt: 1000,
+    ...over,
+  });
+  const wpExercises = [
+    { id: 'e1', difficulty: 3, relatedLessonId: 'L1', tags: ['梯度下降', '开放题'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e2', difficulty: 1, relatedLessonId: 'L1', tags: ['梯度下降'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e3', difficulty: 2, relatedLessonId: 'L1', tags: ['学习率'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e4', difficulty: 1, relatedLessonId: 'L1', tags: ['梯度下降'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e5', difficulty: 2, related_lesson_id: 'L2', tags: ['过拟合'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e6', difficulty: 2, relatedLessonId: 'L2', tags: ['过拟合'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e7', difficulty: 2, tags: ['正则化', '开放题'], courseId: 'c1', chapterId: 'ch2' },
+    { id: 'e8', difficulty: 2, tags: ['U', 'K', '开放题'], courseId: 'c1', chapterId: 'ch2' },
+    { id: 'e9', difficulty: 1, relatedLessonId: 'L1', tags: ['梯度下降'], courseId: 'c1', chapterId: 'ch1' },
+    { id: 'e10', difficulty: 5, relatedLessonId: 'L9', tags: ['学习率'], courseId: 'c2', chapterId: 'ch9' },
+    { id: 'e11', difficulty: 2, relatedLessonId: 'L9', tags: ['梯度下降'], courseId: 'c2', chapterId: 'ch9' },
+  ];
+  const wpMastery = {
+    e1: mWrong({ attemptCount: 1, correctCount: 0, lastAttemptAt: 5000 }),
+    e2: mWrong({ attemptCount: 2, correctCount: 1, consecutiveCorrect: 1, lastCorrect: true }),
+    e3: mWrong({ attemptCount: 1, correctCount: 0, lastAttemptAt: 7000 }),
+    e5: mWrong({ attemptCount: 1, correctCount: 0 }),
+    e7: mWrong({ attemptCount: 2, correctCount: 0 }),
+    e9: { attemptCount: 3, correctCount: 2, consecutiveCorrect: 2, lastCorrect: true, everWrong: true, lastAttemptAt: 9000 },
+  };
+  const wpMeta = {
+    lessonTitles: { L1: '梯度下降', L2: '过拟合' },
+    lessonLocations: {
+      L1: { courseId: 'c1', courseTitle: '机器学习', chapterId: 'ch1', chapterTitle: '优化', lessonTitle: '梯度下降' },
+      L2: { courseId: 'c1', courseTitle: '机器学习', chapterId: 'ch1', chapterTitle: '优化', lessonTitle: '过拟合' },
+    },
+  };
+  const wp = computeWeakPoints({ mastery: wpMastery, exercises: wpExercises, ...wpMeta });
+  const pL1 = wp.find((p) => p.key === 'lesson:L1');
+  const pL2 = wp.find((p) => p.key === 'lesson:L2');
+  const pTag = wp.find((p) => p.key === 'tag:正则化');
+  check(
+    'computeWeakPoints：同 lesson 多题聚合（score 降序 lesson:L1 → tag:正则化 → lesson:L2），仅保留 score > 0',
+    wp.map((p) => p.key).join(',') === 'lesson:L1,tag:正则化,lesson:L2' && wp.every((p) => p.score > 0),
+    wp.map((p) => `${p.key}:${p.score.toFixed(2)}`).join(' | '),
+  );
+  check(
+    'computeWeakPoints：L1 聚合字段正确（attempts 7 / correct 3 / wrong 4 / unresolved 2 / mastered 1 / 标题与位置来自目录）',
+    Boolean(pL1) &&
+      pL1.attempts === 7 &&
+      pL1.correct === 3 &&
+      pL1.wrong === 4 &&
+      pL1.unresolved === 2 &&
+      pL1.mastered === 1 &&
+      Math.abs(pL1.accuracy - 3 / 7) < 1e-9 &&
+      pL1.exerciseIds.join(',') === 'e1,e2,e3,e9' &&
+      pL1.title === '梯度下降' &&
+      pL1.courseId === 'c1' &&
+      pL1.chapterId === 'ch1' &&
+      pL1.chapterTitle === '优化' &&
+      Math.abs(pL1.score - (4 * 2 + 2 * 3 + (1 - 3 / 7) * 4 - 1)) < 1e-9,
+    pL1 ? JSON.stringify({ a: pL1.attempts, c: pL1.correct, w: pL1.wrong, u: pL1.unresolved, m: pL1.mastered, s: Number(pL1.score.toFixed(3)) }) : 'missing',
+  );
+  check(
+    'computeWeakPoints：错后答对（everWrong && lastCorrect）unresolved = 0；蛇形键 related_lesson_id 归组正确',
+    Boolean(pL2) && pL2.unresolved === 1 && pL2.attempts === 1 && pL2.wrong === 1 && pL2.exerciseIds.join(',') === 'e5' && pL1.unresolved === 2,
+  );
+  check(
+    'computeWeakPoints：无 lesson 的题按首个有效 tag 归组；无有效 tag 的题（e8: U/K/开放题）被丢弃',
+    Boolean(pTag) &&
+      pTag.kind === 'tag' &&
+      pTag.tag === '正则化' &&
+      pTag.title === '正则化' &&
+      pTag.exerciseIds.join(',') === 'e7' &&
+      pTag.unresolved === 1 &&
+      !wp.some((p) => p.exerciseIds.includes('e8')),
+  );
+  const masteredOnly = computeWeakPoints({
+    mastery: { e9: wpMastery.e9 },
+    exercises: wpExercises,
+    ...wpMeta,
+  });
+  const singleMastered = computeWeakPoints({
+    mastery: { e1: { attemptCount: 3, correctCount: 2, consecutiveCorrect: 2, lastCorrect: true, everWrong: true, lastAttemptAt: 1 } },
+    exercises: [wpExercises[0]],
+  });
+  check(
+    'computeWeakPoints：已掌握题（consecutiveCorrect ≥ 2）不成项；空 mastery → []；limit 生效',
+    masteredOnly.length === 0 &&
+      singleMastered.length === 0 &&
+      computeWeakPoints({ mastery: {}, exercises: wpExercises, ...wpMeta }).length === 0 &&
+      computeWeakPoints({ mastery: wpMastery, exercises: wpExercises, ...wpMeta, limit: 2 }).length === 2,
+  );
+
+  const qL1 = buildReinforcementQueue({ kind: 'lesson', lessonId: 'L1' }, wpExercises, wpMastery);
+  check(
+    'buildReinforcementQueue：未解决错题 → 已解决错题 → 同单元未掌握（未作答）→ tag 相关题；难度升序 / id 升序；排除已掌握；无重复',
+    qL1.join(',') === 'e3,e1,e2,e4,e11,e10' &&
+      !qL1.includes('e9') &&
+      new Set(qL1).size === qL1.length,
+    qL1.join(','),
+  );
+  check(
+    'buildReinforcementQueue：limit 生效（limit 4 / 2），默认 10；tag 单元队列只含同 tag 题',
+    buildReinforcementQueue({ kind: 'lesson', lessonId: 'L1' }, wpExercises, wpMastery, { limit: 4 }).join(',') === 'e3,e1,e2,e4' &&
+      buildReinforcementQueue({ kind: 'lesson', lessonId: 'L1' }, wpExercises, wpMastery, { limit: 2 }).join(',') === 'e3,e1' &&
+      buildReinforcementQueue({ kind: 'tag', tag: '正则化' }, wpExercises, wpMastery).join(',') === 'e7',
+  );
+
+  const tagPool = [
+    { id: 't1', difficulty: 2, relatedLessonId: 'LT', tags: ['独角兽'] },
+    { id: 'u1', difficulty: 1, relatedLessonId: 'LU', tags: ['普通'] },
+    { id: 'u2', difficulty: 1, relatedLessonId: 'LU', tags: ['普通'] },
+    ...Array.from({ length: 31 }, (_, i) => ({ id: `g${String(i).padStart(2, '0')}`, difficulty: 1, relatedLessonId: 'LG', tags: ['太泛'] })),
+    { id: 'v1', difficulty: 2, relatedLessonId: 'LV', tags: ['太泛'] },
+    { id: 'w1', difficulty: 2, relatedLessonId: 'LW', tags: ['普通'] },
+  ];
+  const tagPoolMastery = { t1: mWrong(), v1: mWrong(), w1: mWrong() };
+  const qRare = buildReinforcementQueue({ kind: 'lesson', lessonId: 'LT' }, tagPool, tagPoolMastery);
+  const qBroad = buildReinforcementQueue({ kind: 'lesson', lessonId: 'LV' }, tagPool, tagPoolMastery);
+  const qOk = buildReinforcementQueue({ kind: 'lesson', lessonId: 'LW' }, tagPool, tagPoolMastery);
+  check(
+    'buildReinforcementQueue：tag 相关题只在「该 tag 全局出现 2–30 题」时补充（1 题过窄、32 题过泛都不补；3 题正常补充）',
+    qRare.join(',') === 't1' && qBroad.join(',') === 'v1' && qOk.join(',') === 'w1,u1,u2',
+    `rare=${qRare.join(',')} broad=${qBroad.join(',')} ok=${qOk.join(',')}`,
+  );
+
+  const capPool = Array.from({ length: 25 }, (_, i) => ({
+    id: `cap-${String(i).padStart(2, '0')}`,
+    difficulty: 1,
+    relatedLessonId: 'LCAP',
+  }));
+  const qCap = buildReinforcementQueue({ kind: 'lesson', lessonId: 'LCAP' }, capPool, {}, { limit: 100 });
+  check(
+    'buildReinforcementQueue：硬上限 20（limit 100 → 20 题），同难度按 id 升序',
+    qCap.length === 20 && qCap[0] === 'cap-00' && qCap[19] === 'cap-19',
+    String(qCap.length),
+  );
+
+  const wrongTags = computeWrongTags({ mastery: wpMastery, exercises: wpExercises });
+  check(
+    'computeWrongTags：按答错次数降序（2,2,1,1），只含有效 tag（无 开放题 / U / K），排除已掌握题',
+    wrongTags.map((t) => t.wrong).join(',') === '2,2,1,1' &&
+      wrongTags.length === 4 &&
+      wrongTags.some((t) => t.tag === '正则化' && t.wrong === 2) &&
+      wrongTags.some((t) => t.tag === '梯度下降' && t.wrong === 2) &&
+      !wrongTags.some((t) => ['开放题', 'U', 'K'].includes(t.tag)),
+    wrongTags.map((t) => `${t.tag}:${t.wrong}`).join(', '),
+  );
+
+  check(
+    'lessonIdOf / usefulTagsOf / isMasteredMastery：基础谓词正确',
+    lessonIdOf({ relatedLessonId: ' a ', related_lesson_id: 'b' }) === 'a' &&
+      lessonIdOf({ related_lesson_id: ' b ' }) === 'b' &&
+      lessonIdOf({}) === undefined &&
+      usefulTagsOf({ tags: ['U', '梯度下降', '开放题', 'RoPE', 'SwiGLU', '第四条'] }).join(',') === '梯度下降,RoPE,SwiGLU' &&
+      isMasteredMastery({ consecutiveCorrect: 2 }) &&
+      !isMasteredMastery({ consecutiveCorrect: 1 }) &&
+      !isMasteredMastery(undefined),
+  );
+
+  const usefulAccept = ['梯度下降', 'RoPE', 'SwiGLU', 'GROUP BY', 'NULL', '过拟合', 'LayerNorm', 'SHA-256', 'data-engineering-principles', '窗口函数'];
+  const usefulReject = ['U', 'K', 'D', 'x', '编程', '综合', '开放题', '填空题', '判断题', '多选题', '单选题', '简答题', 'SQL', 'sql', '429', '200', 'web-crawling-c11', 'llm-a1-c2', '  编程 ', '', ' ', '综合题', '代码实现'];
+  const tagBad = [
+    ...usefulAccept.filter((t) => !isUsefulTagTs(t)),
+    ...usefulReject.filter((t) => isUsefulTagTs(t)),
+  ];
+  check(
+    'isUsefulTag：拒绝单字母 / 纯数字 / 章节 id / 题型通用词，接受真实知识点标签',
+    tagBad.length === 0,
+    tagBad.join(',') || `${usefulAccept.length} 接受 / ${usefulReject.length} 拒绝`,
+  );
+
+  // 真实数据标签口径一致性：TS（src/utils/tagFilter.ts）与 server/catalog.mjs 内联实现逐项一致
+  const realTagSources = [readJson('content-data/courses/llm-a1.json'), readJson('content-data/courses/ml-classical-algorithms.json')];
+  const realTags = new Set([...usefulAccept, ...usefulReject]);
+  const realExerciseTagLists = [];
+  for (const c of realTagSources) {
+    for (const ch of c.chapters ?? []) {
+      for (const e of ch.exercises ?? []) {
+        if (Array.isArray(e.tags) && e.tags.length) {
+          realExerciseTagLists.push(e.tags);
+          for (const t of e.tags) realTags.add(t);
+        }
+      }
+    }
+  }
+  const tagParityBad = [...realTags].filter((t) => isUsefulTagTs(t) !== isUsefulTagServer(t));
+  const filterParityBad = realExerciseTagLists.filter((tags) => {
+    const a = filterUsefulTagsTs(tags, 3).join('|');
+    const b = filterUsefulTagsServer(tags, 3).join('|');
+    return a !== b;
+  });
+  check(
+    'tagFilter 口径一致：TS isUsefulTag / filterUsefulTags 与 server/catalog.mjs 内联实现在真实标签上逐项相同',
+    tagParityBad.length === 0 && filterParityBad.length === 0,
+    `realTags=${realTags.size} exercises=${realExerciseTagLists.length}${tagParityBad.length ? ` 分歧:${tagParityBad.slice(0, 5).join(',')}` : ''}`,
+  );
+
+  const proj1 = toCatalogExercise({
+    id: 'x1',
+    type: 'single',
+    difficulty: 2,
+    related_lesson_id: ' l1 ',
+    tags: ['U', '编程', '梯度下降', 'RoPE', '过拟合', '第四条'],
+  });
+  const proj2 = toCatalogExercise({ id: 'x2', type: 'judge', difficulty: 1, tags: ['U', 'K', 'D', '编程'] });
+  check(
+    'toCatalogExercise：归一 relatedLessonId（蛇形键 + trim）、有效 tag 去噪去重且最多 3 个；无有效字段时不输出该键',
+    proj1.relatedLessonId === 'l1' &&
+      proj1.tags.join(',') === '梯度下降,RoPE,过拟合' &&
+      !('relatedLessonId' in proj2) &&
+      !('tags' in proj2) &&
+      proj2.id === 'x2' &&
+      proj2.type === 'judge' &&
+      proj2.difficulty === 1,
+    JSON.stringify(proj1),
+  );
+  const catalogSample = toCatalogCourse({
+    id: 'sample-b4',
+    title: 'S',
+    icon: '',
+    color: '',
+    prerequisites: [],
+    targetAudience: '',
+    estimatedHours: 0,
+    chapters: [
+      {
+        id: 'ch1',
+        title: 'Ch',
+        goal: '',
+        lessons: [{ id: 'l1', title: 'L' }],
+        exercises: [
+          { id: 'ex1', type: 'single', difficulty: 2, related_lesson_id: 'l1', tags: ['开放题', '梯度下降'] },
+          { id: 'ex2', type: 'code', difficulty: 3, relatedLessonId: 'l1', tags: [] },
+        ],
+      },
+    ],
+  });
+  const catEx = catalogSample.chapters[0].exercises;
+  check(
+    'toCatalogCourse：章节题目投影带 relatedLessonId + 有效 tags（≤3）',
+    catEx.length === 2 &&
+      catEx[0].relatedLessonId === 'l1' &&
+      catEx[0].tags.join(',') === '梯度下降' &&
+      catEx[1].relatedLessonId === 'l1' &&
+      !('tags' in catEx[1]),
+    JSON.stringify(catEx),
+  );
+
   /* ─────────────────── 静态断言：接线 ─────────────────── */
 
   const contentIndex = read('src/content/index.ts');
@@ -578,6 +847,49 @@ export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, strip
       ['export function answerText', 'export function getRelatedLessonId', 'export function buildFallbackHints', 'export function resolveHints', 'export function stripSpoilerPrefixes'].every((s) =>
         hintsSrc.includes(s),
       ),
+  );
+
+  const appSrc = read('src/App.tsx');
+  check(
+    'App.tsx：/weak-points 与 /weak-practice 懒加载路由',
+    appSrc.includes("import('./pages/WeakPointsPage')") &&
+      appSrc.includes("import('./pages/WeakPracticePage')") &&
+      appSrc.includes('path="/weak-points"') &&
+      appSrc.includes('path="/weak-practice"'),
+  );
+  const layoutSrc = read('src/components/AppLayout.tsx');
+  check(
+    'AppLayout.tsx：「复盘与计划」新增 /weak-points 入口（薄弱点诊断）',
+    layoutSrc.includes('to="/weak-points"') && layoutSrc.includes('薄弱点诊断'),
+  );
+  check(
+    'ExerciseRunner.tsx：答错时 Feedback 显示「强化这个知识点」→ /weak-practice?lesson=…',
+    runnerSrc.includes('强化这个知识点') &&
+      runnerSrc.includes('/weak-practice?lesson=') &&
+      runnerSrc.includes('getRelatedLessonId(exercise)'),
+  );
+  check('HomePage.tsx：提醒条包含 /weak-points 链接', homeSrc.includes('to="/weak-points"'));
+
+  const wpPageSrc = read('src/pages/WeakPointsPage.tsx');
+  const wpPracticeSrc = read('src/pages/WeakPracticePage.tsx');
+  check(
+    '薄弱点页面：WeakPointsPage 渲染 .weak-row + 一键强化练；WeakPracticePage 懒加载课程 + 冻结队列快照',
+    wpPageSrc.includes('weak-row') &&
+      wpPageSrc.includes('computeWeakPoints') &&
+      wpPageSrc.includes('/weak-practice?lesson=') &&
+      wpPageSrc.includes('/weak-practice?tag=') &&
+      wpPracticeSrc.includes('ensureCoursesLoaded') &&
+      wpPracticeSrc.includes('setFrozen') &&
+      wpPracticeSrc.includes('<ExerciseRunner') &&
+      wpPracticeSrc.includes('recordAttempt('),
+  );
+  check(
+    'weak-points.css：不定义任何 --db-* token（浅色页面）',
+    !/^\s*--db-[\w-]+\s*:/m.test(read('src/pages/weak-points.css')),
+  );
+  check(
+    'contentStore.ts：CatalogExercise 镜像 relatedLessonId / tags',
+    storeSrc.includes('relatedLessonId?: string') && storeSrc.includes('tags?: string[]'),
   );
 
   const pkg = JSON.parse(read('package.json'));
