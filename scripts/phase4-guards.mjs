@@ -10,6 +10,11 @@
  *   - 静态断言：content/index.ts、sync-content.mjs、phase1-content-checks.mjs、contentStore.ts、
  *     CoursePage.tsx、package.json 中与元数据相关的接线存在
  *   - llm-a1.json 仍为 16 章 / 44 节 / 313 题（元数据补丁不得触碰章节）
+ *
+ * B6 覆盖：
+ *   - 速查卡：meta.ts 6 张卡 ↔ 6 份 .md 一一对应；每张 ≥ 3000 字、含「常见坑 / 自检清单 / 延伸阅读」、
+ *     ≥ 4 个 $$ 公式块、≥ 1 张表、≥ 1 个代码围栏、常见坑 ≥ 5 条、无控制字符、无未转义货币 $；
+ *     loaders.ts 仅含显式动态 import(...?raw)、meta.ts 不引用 ?raw；两个页面与路由/侧栏接线
  */
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
@@ -23,6 +28,7 @@ import {
   isUsefulTag as isUsefulTagServer,
   filterUsefulTags as filterUsefulTagsServer,
 } from '../server/catalog.mjs';
+import { findCurrencyDollarIssues } from './phase1-content-checks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.tmp-phase4-guards');
@@ -41,6 +47,7 @@ export { MAIN_TRACKS, tracksForDomain, findTrack } from './src/data/tracks.ts';
 export { answerText, getRelatedLessonId, buildFallbackHints, resolveHints, stripSpoilerPrefixes, explanationClue, isValidHints } from './src/utils/hints.ts';
 export { isUsefulTag, filterUsefulTags } from './src/utils/tagFilter.ts';
 export { computeWeakPoints, buildReinforcementQueue, computeWrongTags, aggregateWeakPoint, lessonIdOf, usefulTagsOf, isMasteredMastery } from './src/store/weakPoints.ts';
+export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet } from './src/cheatsheets/meta.ts';
 `,
       resolveDir: root,
       loader: 'ts',
@@ -81,6 +88,10 @@ export { computeWeakPoints, buildReinforcementQueue, computeWrongTags, aggregate
     lessonIdOf,
     usefulTagsOf,
     isMasteredMastery,
+    CHEAT_SHEETS,
+    CHEAT_CATEGORY_META,
+    CHEAT_CATEGORY_ORDER,
+    findCheatSheet,
   } = m;
 
   let pass = 0;
@@ -894,6 +905,186 @@ export { computeWeakPoints, buildReinforcementQueue, computeWrongTags, aggregate
 
   const pkg = JSON.parse(read('package.json'));
   check('package.json：audit 纳入 phase4-guards，提供 meta:apply', String(pkg.scripts.audit).includes('phase4-guards') && Boolean(pkg.scripts['meta:apply']));
+
+  /* ─────────────────── B6：速查卡 ─────────────────── */
+
+  const expectedSlugs = [
+    'python-advanced',
+    'numpy-pandas',
+    'sql-execution-plan',
+    'probability-causal',
+    'pytorch-autograd',
+    'transformer-llm',
+  ];
+  const sheetSlugs = CHEAT_SHEETS.map((s) => s.slug);
+  check(
+    'CHEAT_SHEETS：6 张速查卡，slug 与顺序符合约定且唯一',
+    CHEAT_SHEETS.length === 6 && sheetSlugs.every((s, i) => s === expectedSlugs[i]) && new Set(sheetSlugs).size === 6,
+    sheetSlugs.join(', '),
+  );
+  const catSet = new Set(CHEAT_CATEGORY_ORDER);
+  check(
+    'CHEAT_SHEETS：分类合法（python/data/stats/dl/llm），元数据字段完整',
+    CHEAT_CATEGORY_ORDER.length === 5 &&
+      ['python', 'data', 'stats', 'dl', 'llm'].every((c) => catSet.has(c) && Boolean(CHEAT_CATEGORY_META[c]?.label)) &&
+      CHEAT_SHEETS.every(
+        (s) =>
+          catSet.has(s.category) &&
+          typeof s.title === 'string' &&
+          s.title.trim() &&
+          typeof s.subtitle === 'string' &&
+          s.subtitle.trim() &&
+          typeof s.icon === 'string' &&
+          s.icon.trim() &&
+          /^#[0-9a-fA-F]{6}$/.test(s.color) &&
+          Array.isArray(s.tags) &&
+          s.tags.length >= 3 &&
+          Number.isFinite(s.estimatedMinutes) &&
+          s.estimatedMinutes > 0 &&
+          Array.isArray(s.sections) &&
+          s.sections.length >= 4,
+      ),
+  );
+  check(
+    'findCheatSheet：命中返回元数据，未知 slug 返回 undefined',
+    findCheatSheet('transformer-llm')?.slug === 'transformer-llm' && findCheatSheet('not-exist') === undefined,
+  );
+
+  const sheetsDir = join(root, 'src', 'cheatsheets', 'sheets');
+  const mdFiles = readdirSync(sheetsDir)
+    .filter((f) => f.endsWith('.md'))
+    .sort();
+  const sortedSlugs = [...sheetSlugs].sort();
+  check(
+    '速查卡文件：6 份 .md 与 CHEAT_SHEETS[].slug 一一对应',
+    mdFiles.length === 6 && mdFiles.every((f, i) => f === `${sortedSlugs[i]}.md`),
+    mdFiles.join(', '),
+  );
+
+  /** 统计一份速查卡 Markdown：$$ 块数、代码围栏、表格分隔行、常见坑条目数 */
+  const analyzeSheet = (text) => {
+    const lines = text.replace(/\r\n/g, '\n').split('\n');
+    let inFence = false;
+    let openMath = false;
+    let mathBlocks = 0;
+    let fences = 0;
+    let tableSep = false;
+    let inPitfalls = false;
+    let pitfallItems = 0;
+    let inChecklist = false;
+    let checklistItems = 0;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (/^\s*(```|~~~)/.test(line)) {
+        if (!inFence) fences += 1;
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence) continue;
+      if (trimmed.startsWith('$$')) {
+        if (openMath) {
+          openMath = false;
+          mathBlocks += 1;
+        } else if (trimmed.length > 4 && trimmed.endsWith('$$')) {
+          mathBlocks += 1;
+        } else {
+          openMath = true;
+        }
+        continue;
+      }
+      if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.includes('-') && line.includes('|')) tableSep = true;
+      if (/^##\s+/.test(trimmed)) {
+        inPitfalls = /^##\s*常见坑\s*$/.test(trimmed);
+        inChecklist = /^##\s*自检清单\s*$/.test(trimmed);
+        continue;
+      }
+      if (inPitfalls && /^\d+\.\s+/.test(trimmed)) pitfallItems += 1;
+      if (inChecklist && /^- (?:□|\[ \])\s+/.test(trimmed)) checklistItems += 1;
+    }
+    return { mathBlocks, fences, tableSep, pitfallItems, checklistItems, openMath };
+  };
+
+  const sheetIssues = [];
+  const sheetStats = [];
+  for (const sheet of CHEAT_SHEETS) {
+    const text = read(`src/cheatsheets/sheets/${sheet.slug}.md`);
+    const stat = analyzeSheet(text);
+    sheetStats.push(`${sheet.slug}:${text.length}字/${stat.mathBlocks}公式/${stat.pitfallItems}坑/${stat.checklistItems}清单`);
+    if (text.length < 3000) sheetIssues.push(`${sheet.slug} 字数 ${text.length} < 3000`);
+    for (const heading of ['## 常见坑', '## 自检清单', '## 延伸阅读']) {
+      if (!new RegExp(`^${heading}\\s*$`, 'm').test(text)) sheetIssues.push(`${sheet.slug} 缺少「${heading}」`);
+    }
+    if (stat.checklistItems < 6) sheetIssues.push(`${sheet.slug} 自检清单仅 ${stat.checklistItems} 条（< 6）`);
+    if (stat.mathBlocks < 4) sheetIssues.push(`${sheet.slug} $$ 公式块仅 ${stat.mathBlocks} 个（< 4）`);
+    if (stat.openMath) sheetIssues.push(`${sheet.slug} $$ 块未闭合`);
+    if (!stat.tableSep) sheetIssues.push(`${sheet.slug} 缺少 Markdown 表格`);
+    if (stat.fences < 1) sheetIssues.push(`${sheet.slug} 缺少代码围栏`);
+    if (stat.pitfallItems < 5) sheetIssues.push(`${sheet.slug} 常见坑仅 ${stat.pitfallItems} 条（< 5）`);
+    if (!/\$[^$\n]+\$/.test(text.replace(/\$\$[\s\S]*?\$\$/g, ''))) sheetIssues.push(`${sheet.slug} 缺少行内公式`);
+    for (let i = 0; i < text.length; i += 1) {
+      const code = text.charCodeAt(i);
+      const isCrlf = code === 13 && text.charCodeAt(i + 1) === 10;
+      if ((code < 32 && code !== 10 && !isCrlf) || code === 127) {
+        sheetIssues.push(`${sheet.slug} 含控制字符 0x${code.toString(16)}`);
+        break;
+      }
+    }
+    for (const issue of findCurrencyDollarIssues(text)) sheetIssues.push(`${sheet.slug}: ${issue}`);
+  }
+  check(
+    '速查卡正文：6 张均 ≥3000 字、≥4 个 $$ 公式块、含表格/代码/≥5 条常见坑/自检清单/延伸阅读、无控制字符与货币 $ 误配对',
+    sheetIssues.length === 0,
+    sheetIssues.slice(0, 5).join('; ') || sheetStats.join(' | '),
+  );
+
+  const metaSrc = read('src/cheatsheets/meta.ts');
+  check(
+    'meta.ts：不引用 ?raw / React / loaders，可被守卫直接打包',
+    !metaSrc.includes('?raw') &&
+      !/from\s+['"](react|.*loaders)/.test(metaSrc) &&
+      metaSrc.includes('export function findCheatSheet'),
+  );
+  const loadersSrc = read('src/cheatsheets/loaders.ts');
+  const rawImports = [...loadersSrc.matchAll(/import\('\.\/sheets\/([a-z-]+)\.md\?raw'\)/g)].map((mm) => mm[1]);
+  check(
+    'loaders.ts：每个 slug 一条显式动态 import(...?raw)，无静态导入',
+    rawImports.length === 6 &&
+      expectedSlugs.every((s) => rawImports.includes(s)) &&
+      !/^import\s/m.test(loadersSrc) &&
+      loadersSrc.includes('export async function loadCheatSheetBody'),
+    rawImports.join(', '),
+  );
+
+  const cheatListSrc = read('src/pages/CheatSheetsPage.tsx');
+  const cheatDetailSrc = read('src/pages/CheatSheetPage.tsx');
+  check(
+    '速查卡页面：列表页渲染 .cheat-card + .cheat-filter-tab 且不导入 Markdown；详情页懒加载正文 + Markdown + 打印 + 未找到兜底',
+    cheatListSrc.includes('cheat-card') &&
+      cheatListSrc.includes('cheat-filter-tab') &&
+      !cheatListSrc.includes('components/Markdown') &&
+      cheatDetailSrc.includes("from '../components/Markdown'") &&
+      cheatDetailSrc.includes('loadCheatSheetBody') &&
+      cheatDetailSrc.includes('className="cheat-body') &&
+      cheatDetailSrc.includes('window.print()') &&
+      cheatDetailSrc.includes('未找到该速查卡'),
+  );
+  check(
+    'App.tsx：/cheatsheets 与 /cheatsheets/:slug 懒加载路由',
+    appSrc.includes("import('./pages/CheatSheetsPage')") &&
+      appSrc.includes("import('./pages/CheatSheetPage')") &&
+      appSrc.includes('path="/cheatsheets"') &&
+      appSrc.includes('path="/cheatsheets/:slug"'),
+  );
+  check(
+    'AppLayout.tsx：「学习」分组新增 /cheatsheets 入口（速查卡）',
+    layoutSrc.includes('to="/cheatsheets"') && layoutSrc.includes('速查卡') && layoutSrc.includes('📇'),
+  );
+  const cheatCss = read('src/pages/cheatsheets.css');
+  check(
+    'cheatsheets.css：不定义 --db-* token，包含打印样式',
+    !/^\s*--db-[\w-]+\s*:/m.test(cheatCss) && cheatCss.includes('@media print'),
+  );
 
   console.log(`\nPhase 4 守卫：${pass} 通过，${fail} 失败`);
   process.exitCode = fail === 0 ? 0 : 1;

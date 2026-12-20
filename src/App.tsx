@@ -26,6 +26,12 @@ const WeakPointsPage = lazy(() =>
 const WeakPracticePage = lazy(() =>
   import('./pages/WeakPracticePage').then((m) => ({ default: m.WeakPracticePage })),
 );
+const CheatSheetsPage = lazy(() =>
+  import('./pages/CheatSheetsPage').then((m) => ({ default: m.CheatSheetsPage })),
+);
+const CheatSheetPage = lazy(() =>
+  import('./pages/CheatSheetPage').then((m) => ({ default: m.CheatSheetPage })),
+);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const GuppyProjectPage = lazy(() =>
   import('./pages/GuppyProjectPage').then((m) => ({ default: m.GuppyProjectPage })),
@@ -144,6 +150,22 @@ export default function App() {
           element={
             <Suspense fallback={<PageLoading label="正在加载强化练…" />}>
               <WeakPracticePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/cheatsheets"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载速查卡…" />}>
+              <CheatSheetsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/cheatsheets/:slug"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载速查卡…" />}>
+              <CheatSheetPage />
             </Suspense>
           }
         />

@@ -240,6 +240,10 @@ export function AppLayout() {
             <span>知识库</span>
             <span className="progress-mini">{Object.keys(state.knowledge).length}</span>
           </NavLink>
+          <NavLink to="/cheatsheets" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <span className="emoji">📇</span>
+            <span>速查卡</span>
+          </NavLink>
           {/* 各学科：一级导航，下挂该学科的全部课程（通用渲染，新增学科无需改代码） */}
           {domainGroups.map(({ domain, courses: groupCourses }) => {
             // 本组是否处于活跃状态：课程页 / 练习页 / 该学科的学习地图（按路径分段精确匹配）
