@@ -117,18 +117,18 @@
             },
             {
               "value": "B",
-              "text": "O(n log n)"
+              "text": "O(2ⁿ)"
             },
             {
               "value": "C",
-              "text": "O(n²)"
+              "text": "O(n log n)"
             },
             {
               "value": "D",
-              "text": "O(2ⁿ)"
+              "text": "O(n²)"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "两层循环各执行 n 次，总执行次数 n×n = n²，因此是 O(n²)。嵌套循环的复杂度是各层次数相乘。",
           "tags": [
             "复杂度"
@@ -159,18 +159,18 @@
             },
             {
               "value": "B",
-              "text": "O(log n)"
+              "text": "O(1)"
             },
             {
               "value": "C",
-              "text": "O(n²)"
+              "text": "O(log n)"
             },
             {
               "value": "D",
-              "text": "O(1)"
+              "text": "O(n²)"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "i 依次为 1, 2, 4, 8, …，执行次数是 log₂n，因此是 O(log n)。**循环变量每次乘/除以常数**都是 O(log n)。",
           "tags": [
             "复杂度"
@@ -295,11 +295,11 @@
             },
             {
               "value": "C",
-              "text": "O(n²)"
+              "text": "O(log n)"
             },
             {
               "value": "D",
-              "text": "O(log n)"
+              "text": "O(n²)"
             }
           ],
           "answer": "B",
@@ -569,22 +569,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`lst[i]` 按下标访问"
-            },
-            {
-              "value": "B",
               "text": "`lst.append(x)` 尾部追加"
             },
             {
+              "value": "B",
+              "text": "`lst[i]` 按下标访问"
+            },
+            {
               "value": "C",
-              "text": "`lst.insert(0, x)` 头部插入"
+              "text": "`len(lst)`"
             },
             {
               "value": "D",
-              "text": "`len(lst)`"
+              "text": "`lst.insert(0, x)` 头部插入"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "头部插入需要把后面所有元素后移一位，因此是 O(n)。这解释了为什么需要频繁头部操作时应使用 `collections.deque`。",
           "tags": [
             "数组"
@@ -611,22 +611,22 @@
           "options": [
             {
               "value": "A",
-              "text": "fast 扫描，slow 记录下一个写入位置"
-            },
-            {
-              "value": "B",
               "text": "两个指针从两端相向移动"
             },
             {
+              "value": "B",
+              "text": "用一个新数组存储结果"
+            },
+            {
               "value": "C",
-              "text": "先排序再删除"
+              "text": "fast 扫描，slow 记录下一个写入位置"
             },
             {
               "value": "D",
-              "text": "用一个新数组存储结果"
+              "text": "先排序再删除"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "fast 负责扫描全部元素，遇到不等于 val 的就写到 slow 位置并把 slow 后移。这样 O(n) 时间、O(1) 额外空间完成\"原地\"删除。",
           "tags": [
             "双指针"
@@ -956,22 +956,22 @@
           "options": [
             {
               "value": "A",
-              "text": "提高访问速度"
+              "text": "让链表变成双向链表"
             },
             {
               "value": "B",
-              "text": "统一处理头节点被删除的情况，避免边界特判"
+              "text": "提高访问速度"
             },
             {
               "value": "C",
-              "text": "节省内存"
+              "text": "统一处理头节点被删除的情况，避免边界特判"
             },
             {
               "value": "D",
-              "text": "让链表变成双向链表"
+              "text": "节省内存"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "没有虚拟头节点时，删除 head 需要单独修改返回值。加上 dummy 后，所有删除操作都变成\"修改前一个节点的 next\"，代码统一。",
           "tags": [
             "链表"
@@ -1003,19 +1003,19 @@
             },
             {
               "value": "B",
-              "text": "快慢指针（Floyd 判圈算法）"
-            },
-            {
-              "value": "C",
               "text": "哈希表记录访问过的地址"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "排序后检查重复"
+            },
+            {
+              "value": "D",
+              "text": "快慢指针（Floyd 判圈算法）"
             }
           ],
-          "answer": "B",
-          "explanation": "快慢指针：慢指针每次 1 步、快指针每次 2 步，如果有环必然相遇。时间 O(n)、空间 O(1)，优于哈希表的 O(n) 空间方案。C 也能解决但不满足 O(1) 空间。",
+          "answer": "D",
+          "explanation": "快慢指针：慢指针每次 1 步、快指针每次 2 步，如果有环必然相遇。时间 O(n)、空间 O(1)，优于哈希表的 O(n) 空间方案。B 也能解决但不满足 O(1) 空间。",
           "tags": [
             "链表",
             "双指针"
@@ -1248,22 +1248,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为栈的操作本身是 O(1)"
-            },
-            {
-              "value": "B",
               "text": "因为每个元素最多被从入队栈搬到出队栈一次"
             },
             {
+              "value": "B",
+              "text": "因为栈的操作本身是 O(1)"
+            },
+            {
               "value": "C",
-              "text": "因为搬移时只搬一半元素"
+              "text": "因为使用了哈希表加速"
             },
             {
               "value": "D",
-              "text": "因为使用了哈希表加速"
+              "text": "因为搬移时只搬一半元素"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "单个元素在整个生命周期中只可能被搬移一次，因此 n 次操作总共的搬移次数不超过 n，均摊到每次是 O(1)。这是\"均摊分析\"的典型应用。",
           "tags": [
             "栈",
@@ -1383,22 +1383,22 @@
           "options": [
             {
               "value": "A",
-              "text": "O(1)"
-            },
-            {
-              "value": "B",
-              "text": "O(log n)"
-            },
-            {
-              "value": "C",
               "text": "O(n)"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "O(n log n)"
+            },
+            {
+              "value": "C",
+              "text": "O(1)"
+            },
+            {
+              "value": "D",
+              "text": "O(log n)"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "哈希表通过哈希函数直接定位下标，平均 O(1)。最坏情况（极端冲突）是 O(n)，但实践中极少发生。",
           "tags": [
             "哈希"
@@ -1460,22 +1460,22 @@
           "options": [
             {
               "value": "A",
-              "text": "O(n log n)"
-            },
-            {
-              "value": "B",
               "text": "O(n²)"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "O(n)"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "O(log n)"
+            },
+            {
+              "value": "D",
+              "text": "O(n log n)"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "当每次分区极不均衡（如数组已有序且固定选端点作 pivot），递归深度变为 n，每次分区 O(n)，总计 O(n²)。随机化 pivot 可避免。",
           "tags": [
             "排序",
@@ -1800,11 +1800,11 @@
             },
             {
               "value": "C",
-              "text": "后序遍历"
+              "text": "层序遍历"
             },
             {
               "value": "D",
-              "text": "层序遍历"
+              "text": "后序遍历"
             }
           ],
           "answer": "B",
@@ -1840,15 +1840,15 @@
             },
             {
               "value": "B",
-              "text": "3"
+              "text": "5"
             },
             {
               "value": "C",
-              "text": "4"
+              "text": "3"
             },
             {
               "value": "D",
-              "text": "5"
+              "text": "4"
             }
           ],
           "answer": "A",
@@ -2044,18 +2044,18 @@
             },
             {
               "value": "B",
-              "text": "7"
-            },
-            {
-              "value": "C",
               "text": "8"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "9"
+            },
+            {
+              "value": "D",
+              "text": "7"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "【解题思路】对于从 0 开始计数的完全二叉树数组表示，节点 i 的左孩子下标计算公式为 2*i + 1。当 i = 3 时，左孩子下标为 2*3 + 1 = 7。",
           "relatedLessonId": "algo-l-6-1",
           "tags": [
@@ -2088,18 +2088,18 @@
             },
             {
               "value": "B",
-              "text": "维护容量为 100 的小顶堆"
+              "text": "全量数据建立大顶堆再弹出 100 次"
             },
             {
               "value": "C",
-              "text": "全量数据建立大顶堆再弹出 100 次"
+              "text": "维护容量为 100 的小顶堆"
             },
             {
               "value": "D",
               "text": "维护无界小顶堆"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "【解题思路】维护容量为 100 的小顶堆，堆顶保存当前前 100 大集合中的最小值（守门员）。新元素只要大于堆顶就替换堆顶下沉，空间复杂度仅为 O(K)。",
           "relatedLessonId": "algo-l-6-2",
           "tags": [
@@ -2293,11 +2293,11 @@
           "options": [
             {
               "value": "A",
-              "text": "O(V)"
+              "text": "O(V + E)"
             },
             {
               "value": "B",
-              "text": "O(V + E)"
+              "text": "O(V)"
             },
             {
               "value": "C",
@@ -2308,7 +2308,7 @@
               "text": "O(V * E)"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "【解题思路】邻接表需要为每个顶点维护一个头节点指针（大小为 V），并在所有列表中总共存储 2E（无向图）或 E（有向图）个边节点，因此总空间复杂度为 O(V + E)。",
           "relatedLessonId": "algo-l-7-1",
           "tags": [
@@ -2337,7 +2337,7 @@
           "options": [
             {
               "value": "A",
-              "text": "抛出 RecursionError 异常死循环"
+              "text": "返回包含所有逆向边的列表"
             },
             {
               "value": "B",
@@ -2349,7 +2349,7 @@
             },
             {
               "value": "D",
-              "text": "返回包含所有逆向边的列表"
+              "text": "抛出 RecursionError 异常死循环"
             }
           ],
           "answer": "B",
@@ -2564,11 +2564,11 @@
           "options": [
             {
               "value": "A",
-              "text": "重叠子问题的重复计算"
+              "text": "无后效性"
             },
             {
               "value": "B",
-              "text": "贪心选择性质"
+              "text": "重叠子问题的重复计算"
             },
             {
               "value": "C",
@@ -2576,10 +2576,10 @@
             },
             {
               "value": "D",
-              "text": "无后效性"
+              "text": "贪心选择性质"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "【解题思路】动态规划通过「以空间换时间」的策略，将已经求解过的子问题的答案保存在表格（备忘录）中，彻底消除了重叠子问题的大量重复递归展开。",
           "relatedLessonId": "algo-l-8-1",
           "tags": [
@@ -2612,7 +2612,7 @@
             },
             {
               "value": "B",
-              "text": "以 nums[i] 为结尾的最长递增子序列的长度"
+              "text": "整个数组的递增子序列总个数"
             },
             {
               "value": "C",
@@ -2620,10 +2620,10 @@
             },
             {
               "value": "D",
-              "text": "整个数组的递增子序列总个数"
+              "text": "以 nums[i] 为结尾的最长递增子序列的长度"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "【解题思路】单串序列型 DP 的经典破局状态定义是以 nums[i] 结尾的最优解。只有明确以当前元素结尾，后续元素 nums[k]（k > i）在进行大小比较时才有清晰的锚点。",
           "relatedLessonId": "algo-l-8-3",
           "tags": [

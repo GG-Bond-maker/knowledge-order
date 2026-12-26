@@ -244,18 +244,18 @@
             },
             {
               "value": "B",
-              "text": "`[1, 2, 3, 4]`"
-            },
-            {
-              "value": "C",
               "text": "`None`"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "抛出异常，列表不可修改"
+            },
+            {
+              "value": "D",
+              "text": "`[1, 2, 3, 4]`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`b = a` 只是让 `b` 指向同一个列表对象，`append` 修改的是对象本身，因此 `a` 和 `b` 看到的内容都会变化。如果要独立副本，应使用 `b = a.copy()` 或 `b = a[:]`。",
           "tags": [
             "变量",
@@ -348,18 +348,18 @@
             },
             {
               "value": "B",
-              "text": "`False`"
+              "text": "抛出 `ValueError`"
             },
             {
               "value": "C",
-              "text": "`0.30000000000000004`"
+              "text": "`False`"
             },
             {
               "value": "D",
-              "text": "抛出 `ValueError`"
+              "text": "`0.30000000000000004`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`0.1 + 0.2` 实际得到 `0.30000000000000004`，与字面量 `0.3` 不相等。浮点比较应使用 `math.isclose(0.1 + 0.2, 0.3)`。",
           "tags": [
             "浮点数"
@@ -391,7 +391,8 @@
           "tags": [
             "Decimal",
             "浮点数"
-          ]
+          ],
+          "answer": "from decimal import Decimal, ROUND_HALF_UP\n\nprices = [Decimal(\"19.99\"), Decimal(\"5.49\"), Decimal(\"23.75\"), Decimal(\"0.99\")]\n\ntotal = sum(prices).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\nfinal_price = (total * Decimal(\"0.85\")).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n"
         },
         {
           "id": "py-1-e8",
@@ -406,7 +407,8 @@
           "tags": [
             "字符串",
             "切片"
-          ]
+          ],
+          "answer": "s = \"Order_2024_Q1.xlsx\"\n\next = s.rsplit(\".\", 1)[1]\nyear = s[6:10]\nstem = s.rsplit(\".\", 1)[0]\n"
         },
         {
           "id": "py-1-e9",
@@ -417,22 +419,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`\"yt\"`"
+              "text": "`\"Pyt\"`"
             },
             {
               "value": "B",
-              "text": "`\"yth\"`"
-            },
-            {
-              "value": "C",
               "text": "`\"y\"`"
             },
             {
+              "value": "C",
+              "text": "`\"yth\"`"
+            },
+            {
               "value": "D",
-              "text": "`\"Pyt\"`"
+              "text": "`\"yt\"`"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "切片是左闭右开区间 `[1:3]`，取下标 1、2 的字符，即 `y`、`t`。",
           "tags": [
             "字符串",
@@ -511,22 +513,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`_total`"
-            },
-            {
-              "value": "B",
               "text": "`totalPrice2`"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "`2total`"
+            },
+            {
+              "value": "C",
+              "text": "`_total`"
             },
             {
               "value": "D",
               "text": "`total_price`"
             }
           ],
-          "answer": "C",
+          "answer": "B",
           "explanation": "标识符不能以数字开头。`2total` 无法解析，会报 `SyntaxError`。",
           "tags": [
             "命名规范"
@@ -583,11 +585,11 @@
             },
             {
               "value": "B",
-              "text": "`3 1 3`"
+              "text": "`4 1 3.5`"
             },
             {
               "value": "C",
-              "text": "`4 1 3.5`"
+              "text": "`3 1 3`"
             },
             {
               "value": "D",
@@ -684,23 +686,23 @@
           "options": [
             {
               "value": "A",
-              "text": "`0.1 + 0.2 == 0.3`"
-            },
-            {
-              "value": "B",
               "text": "`1 == 1.0`"
             },
             {
+              "value": "B",
+              "text": "`0.1 + 0.2 == 0.3`"
+            },
+            {
               "value": "C",
-              "text": "`\"1\" == 1`"
+              "text": "`[] == False`"
             },
             {
               "value": "D",
-              "text": "`[] == False`"
+              "text": "`\"1\" == 1`"
             }
           ],
-          "answer": "B",
-          "explanation": "B 正确：`==` 比较的是**值**，`1` 与 `1.0` 数值相等，故为 `True`。A 是浮点误差（得 `0.30000000000000004`）。C 为 `False`：Python 是强类型，字符串与整数不相等（也不会隐式转换，`\"1\" + 1` 还会直接抛 `TypeError`）。D 为 `False`：`bool([])` 为 `False` 只是\"真值判断\"的结果，`[] == False` 比较的是\"空列表是否等于布尔假值\"，二者不相等。\n\n这题的价值在于区分**真值（bool 转换）**与**相等比较**——`if x:` 用前者，`x == y` 用后者。",
+          "answer": "A",
+          "explanation": "A 正确：`==` 比较的是**值**，`1` 与 `1.0` 数值相等，故为 `True`。B 是浮点误差（得 `0.30000000000000004`）。D 为 `False`：Python 是强类型，字符串与整数不相等（也不会隐式转换，`\"1\" + 1` 还会直接抛 `TypeError`）。C 为 `False`：`bool([])` 为 `False` 只是\"真值判断\"的结果，`[] == False` 比较的是\"空列表是否等于布尔假值\"，二者不相等。\n\n这题的价值在于区分**真值（bool 转换）**与**相等比较**——`if x:` 用前者，`x == y` 用后者。",
           "tags": [
             "运算符",
             "布尔值"
@@ -785,22 +787,22 @@
           "options": [
             {
               "value": "A",
-              "text": "新的 `a + b`"
-            },
-            {
-              "value": "B",
               "text": "执行前的 `a`"
             },
             {
+              "value": "B",
+              "text": "新的 `a + b`"
+            },
+            {
               "value": "C",
-              "text": "执行前的 `b`"
+              "text": "抛出异常，因为 `a` 被覆盖了"
             },
             {
               "value": "D",
-              "text": "抛出异常，因为 `a` 被覆盖了"
+              "text": "执行前的 `b`"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "右侧先被**整体求值**成元组 `(a + b, a)`，此时用的都是旧值，然后才依次赋值给左侧。这是 Python 交换变量 `a, b = b, a` 能够生效的原理，不需要临时变量，也不会出现\"先赋值后取值\"的顺序问题。",
           "tags": [
             "变量",
@@ -885,11 +887,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`True True`"
+              "text": "`False True`"
             },
             {
               "value": "B",
-              "text": "`False True`"
+              "text": "`True True`"
             },
             {
               "value": "C",
@@ -900,7 +902,7 @@
               "text": "`True False`"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "0.1 的二进制表示有误差，累加 10 次得到 `0.9999999999999999`，与 `1.0` 不相等，所以第一个为 `False`；`round(total, 10)` 抹掉末位误差后得到 `1.0`，第二个为 `True`。\n\n这题说明：累积误差会随运算次数放大，**越长的累加链越不能直接用 `==` 比较**。生产代码应使用 `math.isclose`、`Decimal` 或（金额场景）以\"分\"为单位的整数。",
           "tags": [
             "浮点数",
@@ -935,7 +937,8 @@
             "条件分支",
             "函数"
           ],
-          "relatedLessonId": "py-l-1-4"
+          "relatedLessonId": "py-l-1-4",
+          "answer": "scores = [95, 60, 59.9, 72]\n\ndef describe_score(score):\n    if score >= 90:\n        return \"优秀\"\n    elif score >= 60:\n        return \"及格\"\n    return \"不及格\"\n\nout = [describe_score(s) for s in scores]\n"
         },
         {
           "id": "py-1-x16",
@@ -951,7 +954,8 @@
             "浮点数",
             "math"
           ],
-          "relatedLessonId": "py-l-1-2"
+          "relatedLessonId": "py-l-1-2",
+          "answer": "import math\n\na = [0.1 + 0.2, 1 / 3, 2.675]\nb = [0.3, 0.3333333, 2.68]\n\nflags = [math.isclose(x, y, rel_tol=1e-6) for x, y in zip(a, b)]\nn_close = sum(flags)\n"
         },
         {
           "id": "py-1-x17",
@@ -967,7 +971,8 @@
             "条件分支",
             "边界值"
           ],
-          "relatedLessonId": "py-l-1-4"
+          "relatedLessonId": "py-l-1-4",
+          "answer": "amounts = [120, 99, 60, 49.99, -1, None]\n\ndef shipping_fee(amount):\n    if amount is None or amount < 0:\n        return None\n    if amount >= 99:\n        return 0\n    if amount >= 50:\n        return 8\n    return 12\n\nfees = [shipping_fee(a) for a in amounts]\n"
         },
         {
           "id": "py-1-x18",
@@ -976,14 +981,15 @@
           "question": "给定一段订单编号 `code = \"ORD-20240315-0087\"`，请只用**字符串切片与方法**返回一个字典，包含：\n\n- `prefix`：前缀 `\"ORD\"`\n- `year`：年份 `\"2024\"`\n- `month_day`：`\"0315\"`\n- `serial`：流水号对应的整数 `87`\n- `len`：原字符串长度\n\n把结果保存到变量 `out`。",
           "starterCode": "code = \"ORD-20240315-0087\"\n\ndef parse(code):\n    parts = code.split(\"-\")\n    date_part = parts[1]\n    return {\n        \"prefix\": parts[___],\n        \"year\": date_part[:___],\n        \"month_day\": date_part[___:],\n        \"serial\": ___(parts[2]),\n        \"len\": ___(code),\n    }\n\nout = parse(code)\n",
           "setupCode": "",
-          "expectedOutput": "{'prefix': 'ORD', 'year': '2024', 'month_day': '0315', 'serial': 87, 'len': 18}",
-          "tests": "assert out[\"prefix\"] == \"ORD\", f\"prefix 不正确：{out}\"\nassert out[\"year\"] == \"2024\", f\"year 不正确：{out}\"\nassert out[\"month_day\"] == \"0315\", f\"month_day 不正确：{out}\"\nassert out[\"serial\"] == 87 and isinstance(out[\"serial\"], int), f\"serial 应为整数 87：{out}\"\nassert out[\"len\"] == 18, f\"原串长度应为 18，实际 {out['len']}\"\n",
+          "expectedOutput": "{'prefix': 'ORD', 'year': '2024', 'month_day': '0315', 'serial': 87, 'len': 17}",
+          "tests": "assert out[\"prefix\"] == \"ORD\", f\"prefix 不正确：{out}\"\nassert out[\"year\"] == \"2024\", f\"year 不正确：{out}\"\nassert out[\"month_day\"] == \"0315\", f\"month_day 不正确：{out}\"\nassert out[\"serial\"] == 87 and isinstance(out[\"serial\"], int), f\"serial 应为整数 87：{out}\"\nassert out[\"len\"] == 17, f\"原串长度应为 17，实际 {out['len']}\"\n",
           "explanation": "```python\ndef parse(code):\n    parts = code.split(\"-\")\n    date_part = parts[1]\n    return {\n        \"prefix\": parts[0],\n        \"year\": date_part[:4],\n        \"month_day\": date_part[4:],\n        \"serial\": int(parts[2]),\n        \"len\": len(code),\n    }\n```\n\n- `split(\"-\")` 得到 `[\"ORD\", \"20240315\", \"0087\"]`；\n- 切片左闭右开：`date_part[:4]` 取前 4 位年份，`date_part[4:]` 取剩余部分；\n- `int(\"0087\")` 会自动丢弃前导零得到 `87`，而如果先用 `strip(\"0\")` 再去转，空串或全零串会出错；\n- 注意 `len` 作为字典键会**遮蔽内置函数名**，字典键场景允许，但不要用 `len` 作变量名。",
           "tags": [
             "字符串",
             "切片"
           ],
-          "relatedLessonId": "py-l-1-3"
+          "relatedLessonId": "py-l-1-3",
+          "answer": "code = \"ORD-20240315-0087\"\n\ndef parse(code):\n    parts = code.split(\"-\")\n    date_part = parts[1]\n    return {\n        \"prefix\": parts[0],\n        \"year\": date_part[:4],\n        \"month_day\": date_part[4:],\n        \"serial\": int(parts[2]),\n        \"len\": len(code),\n    }\n\nout = parse(code)\n"
         },
         {
           "id": "py-1-x19",
@@ -999,7 +1005,8 @@
             "Decimal",
             "浮点数"
           ],
-          "relatedLessonId": "py-l-1-2"
+          "relatedLessonId": "py-l-1-2",
+          "answer": "from decimal import Decimal, ROUND_HALF_UP\n\nprice = Decimal(\"19.99\")\nqty = 3\ndiscount = Decimal(\"0.85\")\nCENT = Decimal(\"0.01\")\n\nsubtotal = (price * qty).quantize(CENT, rounding=ROUND_HALF_UP)\ntotal = (subtotal * discount).quantize(CENT, rounding=ROUND_HALF_UP)\nsaved = (subtotal - total).quantize(CENT, rounding=ROUND_HALF_UP)\n"
         },
         {
           "id": "py-1-x20",
@@ -1016,7 +1023,8 @@
             "异常处理",
             "isinstance"
           ],
-          "relatedLessonId": "py-l-1-5"
+          "relatedLessonId": "py-l-1-5",
+          "answer": "def to_number(value, default=0.0):\n    if isinstance(value, bool):\n        return default\n    if isinstance(value, (int, float)):\n        return value\n    try:\n        return float(value)\n    except (TypeError, ValueError):\n        return default\n\nout = [to_number(v) for v in [\"12.5\", None, True, \"abc\", 3, \"  7 \", [1]]]\n"
         },
         {
           "id": "py-1-x21",
@@ -1032,7 +1040,8 @@
             "布尔值",
             "推导式"
           ],
-          "relatedLessonId": "py-l-1-4"
+          "relatedLessonId": "py-l-1-4",
+          "answer": "raw = [\"北京\", \"\", None, \"0\", 0, [], \"上海\"]\n\ntruthy = [v for v in raw if v]\nn_truthy = len(truthy)\n"
         },
         {
           "id": "py-1-x22",
@@ -1049,7 +1058,8 @@
             "浮点数",
             "综合"
           ],
-          "relatedLessonId": "py-l-1-2"
+          "relatedLessonId": "py-l-1-2",
+          "answer": "from decimal import Decimal, ROUND_HALF_UP\n\nCENT = Decimal(\"0.01\")\n\ndef round_to_cent(x):\n    if isinstance(x, Decimal):\n        d = x\n    else:\n        d = Decimal(str(x))\n    return d.quantize(CENT, rounding=ROUND_HALF_UP)\n\nout = [round_to_cent(v) for v in [2.675, \"2.675\", Decimal(\"1.005\"), 3, \"0.1\"]]\n"
         },
         {
           "id": "py-1-x23",
@@ -1300,11 +1310,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`[2, 5, 9]`"
+              "text": "`[9, 5, 2]`"
             },
             {
               "value": "B",
-              "text": "`None`"
+              "text": "`[2, 5, 9]`"
             },
             {
               "value": "C",
@@ -1312,10 +1322,10 @@
             },
             {
               "value": "D",
-              "text": "`[9, 5, 2]`"
+              "text": "`None`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`list.sort()` **原地排序并返回 `None`**。`nums` 本身会变成 `[2, 5, 9]`，但 `result` 是 `None`。需要返回值请用 `sorted(nums)`。",
           "tags": [
             "列表",
@@ -1408,7 +1418,8 @@
           "tags": [
             "字典",
             "聚合"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\norders = [(\"北京\", 320.0), (\"上海\", 150.0), (\"北京\", 88.5),\n          (\"广州\", 420.0), (\"上海\", 60.0), (\"北京\", 200.0)]\n\ncity_total = defaultdict(float)\nfor city, amount in orders:\n    city_total[city] += amount\ncity_total = dict(city_total)\ntop_city = max(city_total, key=city_total.get)\n"
         },
         {
           "id": "py-2-e6",
@@ -1423,7 +1434,8 @@
           "tags": [
             "列表",
             "去重"
-          ]
+          ],
+          "answer": "ids = [3, 1, 3, 2, 1, 4, 2]\n\nunique_ordered = list(dict.fromkeys(ids))\nn_unique = len(unique_ordered)\n"
         },
         {
           "id": "py-2-e7",
@@ -1434,22 +1446,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`<class 'set'>`"
-            },
-            {
-              "value": "B",
-              "text": "`<class 'dict'>`"
-            },
-            {
-              "value": "C",
               "text": "`<class 'tuple'>`"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "报错"
+            },
+            {
+              "value": "C",
+              "text": "`<class 'dict'>`"
+            },
+            {
+              "value": "D",
+              "text": "`<class 'set'>`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`{}` 是空字典的语法；空集合必须用 `set()` 创建。`{1, 2}` 才是非空集合。",
           "tags": [
             "集合"
@@ -1464,7 +1476,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`{1, 4}`"
+              "text": "`{1, 2, 3, 4}`"
             },
             {
               "value": "B",
@@ -1476,7 +1488,7 @@
             },
             {
               "value": "D",
-              "text": "`{1, 2, 3, 4}`"
+              "text": "`{1, 4}`"
             }
           ],
           "answer": "B",
@@ -1561,7 +1573,8 @@
           "tags": [
             "集合运算",
             "留存"
-          ]
+          ],
+          "answer": "jan = {\"u1\", \"u2\", \"u3\", \"u4\", \"u5\"}\nfeb = {\"u3\", \"u4\", \"u5\", \"u6\", \"u7\"}\n\nretained = sorted(jan & feb)\nretention_rate = len(retained) / len(jan)\nchurned = sorted(jan - feb)\n"
         },
         {
           "id": "py-2-e13",
@@ -1576,7 +1589,7 @@
             },
             {
               "value": "B",
-              "text": "`[[1, 2, 99], [3, 4]]`"
+              "text": "报错"
             },
             {
               "value": "C",
@@ -1584,10 +1597,10 @@
             },
             {
               "value": "D",
-              "text": "报错"
+              "text": "`[[1, 2, 99], [3, 4]]`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`copy()` 是浅拷贝：外层是新列表，但内层 `[1, 2]` 与原来的仍是同一对象，因此追加 99 会同时反映在 `a` 中。需要独立副本请用 `copy.deepcopy(a)`。",
           "tags": [
             "列表",
@@ -1647,18 +1660,18 @@
             },
             {
               "value": "B",
-              "text": "`4`"
+              "text": "报错"
             },
             {
               "value": "C",
-              "text": "`5`"
+              "text": "`4`"
             },
             {
               "value": "D",
-              "text": "报错"
+              "text": "`5`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`append` 把 `[4, 5]` 当作**一个元素**加进去，列表变成 `[1, 2, 3, [4, 5]]`，长度 4。若想展开插入，应使用 `extend([4, 5])`，结果是 `[1, 2, 3, 4, 5]`，长度为 5。",
           "tags": [
             "列表",
@@ -1687,22 +1700,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`0 {\"a\": 1, \"b\": 0}`"
+              "text": "`0 {\"a\": 1}`"
             },
             {
               "value": "B",
-              "text": "`None {\"a\": 1}`"
-            },
-            {
-              "value": "C",
               "text": "`KeyError`"
             },
             {
+              "value": "C",
+              "text": "`None {\"a\": 1}`"
+            },
+            {
               "value": "D",
-              "text": "`0 {\"a\": 1}`"
+              "text": "`0 {\"a\": 1, \"b\": 0}`"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "`setdefault(key, default)` 在键不存在时**写入**默认值并返回该值；键已存在时直接返回当前值、不做修改。它一次调用同时完成\"判断 + 赋值 + 返回\"。",
           "tags": [
             "字典"
@@ -1770,22 +1783,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`[1, 2, 3]`"
-            },
-            {
-              "value": "B",
               "text": "`[1, 2, 3, 4]`"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "`None`"
+            },
+            {
+              "value": "C",
+              "text": "`[1, 2, 3]`"
             },
             {
               "value": "D",
               "text": "报错"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "关键区别：`b += [4]` 对列表调用的是 `__iadd__`（就地扩展），**修改的是同一个列表对象**，因此 a 也变了。而 `b = b + [4]` 会创建新列表，a 不变。同理 `b *= 2` 也是原地操作。",
           "tags": [
             "列表",
@@ -1870,7 +1883,8 @@
           "tags": [
             "列表",
             "聚合"
-          ]
+          ],
+          "answer": "nums = [5, 3, 8, 1, 9, 2]\n\nextremes_sum = max(nums) + min(nums)\nraw_avg = sum(nums) / len(nums)\navg = round(raw_avg, 2)\nabove_avg = [n for n in nums if n > raw_avg]\n"
         },
         {
           "id": "py-2-x11",
@@ -1885,7 +1899,8 @@
           "explanation": "```python\ntotal = sum(prices.values())\nmost_expensive = max(prices, key=prices.get)\nnew_prices = {k: round(v * 1.1) for k, v in prices.items()}\n```\n\n`max(dict, key=dict.get)` 是\"按键值找键\"的惯用法。89 × 1.1 = 97.9，`round` 后为 98。",
           "tags": [
             "字典"
-          ]
+          ],
+          "answer": "prices = {\"耳机\": 299, \"键盘\": 499, \"显示器\": 1599, \"鼠标\": 89}\n\ntotal = sum(prices.values())\nmost_expensive = max(prices, key=prices.get)\nnew_prices = {k: round(v * 1.1) for k, v in prices.items()}\n"
         },
         {
           "id": "py-2-x12",
@@ -1900,7 +1915,8 @@
           "explanation": "```python\nset_a = set(class_a)\nset_b = set(class_b)\nboth_count = len(set_a & set_b)\nonly_a = sorted(set_a - set_b)\ntotal_unique = len(set_a | set_b)\n```\n\n必须先转成 set 才能做集合运算；`class_a` 中\"张三\"重复，转 set 后自动去重，所以 A 班实际 4 人。",
           "tags": [
             "集合"
-          ]
+          ],
+          "answer": "class_a = [\"张三\", \"李四\", \"王五\", \"赵六\", \"张三\"]\nclass_b = [\"王五\", \"赵六\", \"孙七\", \"周八\"]\n\nset_a = set(class_a)\nset_b = set(class_b)\nboth_count = len(set_a & set_b)\nonly_a = sorted(set_a - set_b)\ntotal_unique = len(set_a | set_b)\n"
         },
         {
           "id": "py-2-x13",
@@ -1911,7 +1927,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`t` 变成 `(1,2,3,4)`，`t2` 相同"
+              "text": "报错，元组不能相加"
             },
             {
               "value": "B",
@@ -1919,11 +1935,11 @@
             },
             {
               "value": "C",
-              "text": "两者都是 `None`"
+              "text": "`t` 变成 `(1,2,3,4)`，`t2` 相同"
             },
             {
               "value": "D",
-              "text": "报错，元组不能相加"
+              "text": "两者都是 `None`"
             }
           ],
           "answer": "B",
@@ -1962,7 +1978,8 @@
           "tags": [
             "字典",
             "排序"
-          ]
+          ],
+          "answer": "orders = {\n    \"北京\": [320.0, 88.5, 200.0],\n    \"上海\": [150.0, 60.0],\n    \"广州\": [420.0],\n}\n\nreport = [\n    {\"city\": c, \"total\": round(sum(v), 2), \"count\": len(v)}\n    for c, v in orders.items()\n]\nreport.sort(key=lambda r: -r[\"total\"])\n"
         },
         {
           "id": "py-2-x16",
@@ -2059,14 +2076,15 @@
           "question": "综合：给定 `sales = [(城市, 品类, 金额), ...]`，请按 `(城市, 品类)` 汇总金额，返回按金额降序的列表，每项 `{\"city\",\"cat\",\"amount\"}`，保存到 `summary`。金额为负数视为退货，不计入汇总（但要记数到 `refund_count`）。",
           "starterCode": "from collections import defaultdict\n\nsales = [\n    (\"北京\", \"数码\", 320.0),\n    (\"北京\", \"数码\", -50.0),\n    (\"上海\", \"服装\", 150.0),\n    (\"北京\", \"服装\", 88.0),\n    (\"上海\", \"服装\", 200.0),\n    (\"广州\", \"数码\", 420.0),\n    (\"广州\", \"数码\", -20.0),\n]\n\nsummary = ___\nrefund_count = ___\n",
           "setupCode": "",
-          "expectedOutput": "summary 前三项按金额降序；refund_count = 2",
-          "tests": "assert refund_count == 2, f\"refund_count 应为 2，实际 {refund_count}\"\nassert summary[0] == {\"city\": \"广州\", \"cat\": \"数码\", \"amount\": 420.0}, f\"第一名应为广州数码 420，实际 {summary[0]}\"\nassert summary[1][\"amount\"] == 408.5, f\"第二名应为 408.5，实际 {summary[1]}\"\nassert summary[2][\"amount\"] == 350.0, f\"第三名应为上海服装 350，实际 {summary[2]}\"\nassert len(summary) == 4, f\"应汇总出 4 个组合，实际 {len(summary)}\"\nassert all(set(r.keys()) == {\"city\", \"cat\", \"amount\"} for r in summary)\n",
+          "expectedOutput": "summary 按金额降序为广州数码 420.0、上海服装 350.0、北京数码 320.0、北京服装 88.0；refund_count = 2",
+          "tests": "assert refund_count == 2, f\"refund_count 应为 2，实际 {refund_count}\"\nassert summary[0] == {\"city\": \"广州\", \"cat\": \"数码\", \"amount\": 420.0}, f\"第一名应为广州数码 420.0，实际 {summary[0]}\"\nassert summary[1] == {\"city\": \"上海\", \"cat\": \"服装\", \"amount\": 350.0}, f\"第二名应为上海服装 350.0，实际 {summary[1]}\"\nassert summary[2] == {\"city\": \"北京\", \"cat\": \"数码\", \"amount\": 320.0}, f\"第三名应为北京数码 320.0，实际 {summary[2]}\"\nassert summary[3] == {\"city\": \"北京\", \"cat\": \"服装\", \"amount\": 88.0}, f\"第四名应为北京服装 88.0，实际 {summary[3]}\"\nassert len(summary) == 4, f\"应汇总出 4 个组合，实际 {len(summary)}\"\nassert all(set(r.keys()) == {\"city\", \"cat\", \"amount\"} for r in summary)\n",
           "explanation": "```python\nagg = defaultdict(float)\nrefund_count = 0\nfor city, cat, amt in sales:\n    if amt < 0:\n        refund_count += 1\n        continue\n    agg[(city, cat)] += amt\nsummary = [{\"city\": c, \"cat\": k, \"amount\": round(v, 2)} for (c, k), v in agg.items()]\nsummary.sort(key=lambda r: -r[\"amount\"])\n```\n\n关键点：用元组作为复合键；先过滤退货再聚合；排序键取负实现降序。",
           "tags": [
             "综合",
             "字典",
             "聚合"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\nsales = [\n    (\"北京\", \"数码\", 320.0),\n    (\"北京\", \"数码\", -50.0),\n    (\"上海\", \"服装\", 150.0),\n    (\"北京\", \"服装\", 88.0),\n    (\"上海\", \"服装\", 200.0),\n    (\"广州\", \"数码\", 420.0),\n    (\"广州\", \"数码\", -20.0),\n]\n\nagg = defaultdict(float)\nrefund_count = 0\nfor city, cat, amt in sales:\n    if amt < 0:\n        refund_count += 1\n        continue\n    agg[(city, cat)] += amt\n\nsummary = [{\"city\": c, \"cat\": k, \"amount\": round(v, 2)} for (c, k), v in agg.items()]\nsummary.sort(key=lambda r: -r[\"amount\"])\n"
         },
         {
           "id": "py-2-x20",
@@ -2077,22 +2095,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`4`"
+              "text": "报错"
             },
             {
               "value": "B",
-              "text": "`3`"
+              "text": "`4`"
             },
             {
               "value": "C",
-              "text": "`2`"
+              "text": "`3`"
             },
             {
               "value": "D",
-              "text": "报错"
+              "text": "`2`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "集合自动去重，`{1, 2, 2, 3}` 实际是 `{1, 2, 3}`，长度为 3。",
           "tags": [
             "集合"
@@ -2299,11 +2317,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`2.5 1`"
+              "text": "`2 1`"
             },
             {
               "value": "B",
-              "text": "`2 1`"
+              "text": "`2.5 1`"
             },
             {
               "value": "C",
@@ -2314,7 +2332,7 @@
               "text": "`3 1`"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`//` 是整除（向下取整），`%` 是取余。`5 // 2 = 2`，`5 % 2 = 1`。",
           "tags": [
             "运算符"
@@ -2397,7 +2415,8 @@
           "tags": [
             "函数",
             "排序"
-          ]
+          ],
+          "answer": "records = [(\"A\", 72), (\"B\", 95), (\"C\", 88), (\"D\", 95), (\"E\", 60)]\n\ndef top_n(records, n):\n    \"\"\"返回按分数降序的前 n 条记录。\"\"\"\n    return sorted(records, key=lambda r: r[1], reverse=True)[:n]\n\nout = top_n(records, 3)\n"
         },
         {
           "id": "py-3-e6",
@@ -2413,7 +2432,8 @@
           "tags": [
             "函数",
             "异常处理"
-          ]
+          ],
+          "answer": "pairs = [(10, 2), (5, 0), (9, 3), (7, 0)]\n\ndef safe_div(a, b, default=None):\n    \"\"\"安全除法：分母为 0 时返回 default。\"\"\"\n    if b == 0:\n        return default\n    return a / b\n\nout = [safe_div(x, y, default=0.0) for x, y in pairs]\n"
         },
         {
           "id": "py-3-e7",
@@ -2424,7 +2444,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`[2]`"
+              "text": "`[2, 1]`"
             },
             {
               "value": "B",
@@ -2436,7 +2456,7 @@
             },
             {
               "value": "D",
-              "text": "`[2, 1]`"
+              "text": "`[2]`"
             }
           ],
           "answer": "B",
@@ -2522,7 +2542,8 @@
           "tags": [
             "字典",
             "性能"
-          ]
+          ],
+          "answer": "products = [{\"id\": 1, \"price\": 19.9}, {\"id\": 2, \"price\": 35.0}, {\"id\": 3, \"price\": 8.5}]\nitems = [\n    {\"pid\": 1, \"qty\": 3},\n    {\"pid\": 2, \"qty\": 1},\n    {\"pid\": 99, \"qty\": 2},\n    {\"pid\": 3, \"qty\": 4},\n    {\"pid\": 1, \"qty\": 1},\n]\n\nprice_map = {p[\"id\"]: p[\"price\"] for p in products}\ntotal = 0.0\nmissing_count = 0\nfor it in items:\n    price = price_map.get(it[\"pid\"])\n    if price is None:\n        missing_count += 1\n        continue\n    total += price * it[\"qty\"]\n"
         },
         {
           "id": "py-3-e12",
@@ -2533,7 +2554,7 @@
           "options": [
             {
               "value": "A",
-              "text": "位置参数"
+              "text": "可变位置参数"
             },
             {
               "value": "B",
@@ -2541,11 +2562,11 @@
             },
             {
               "value": "C",
-              "text": "可变位置参数"
+              "text": "可变关键字参数"
             },
             {
               "value": "D",
-              "text": "可变关键字参数"
+              "text": "位置参数"
             }
           ],
           "answer": "B",
@@ -2608,18 +2629,18 @@
             },
             {
               "value": "B",
-              "text": "`if x == 5:`"
-            },
-            {
-              "value": "C",
               "text": "`if x === 5:`"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "`if x eq 5:`"
+            },
+            {
+              "value": "D",
+              "text": "`if x == 5:`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`=` 是赋值，`==` 是比较。`if x = 5:` 在 Python 中是语法错误（不像某些语言允许在条件里赋值）。`===` 是 JavaScript 的写法，Python 没有。",
           "tags": [
             "条件分支"
@@ -2646,22 +2667,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`[1, 4, 7]`"
+              "text": "`[3, 6, 9]`"
             },
             {
               "value": "B",
-              "text": "`[1, 4, 7, 10]`"
-            },
-            {
-              "value": "C",
               "text": "`[1, 3, 5, 7, 9]`"
             },
             {
+              "value": "C",
+              "text": "`[1, 4, 7]`"
+            },
+            {
               "value": "D",
-              "text": "`[3, 6, 9]`"
+              "text": "`[1, 4, 7, 10]`"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "`range(start, stop, step)` 从 1 开始、步长 3、不含 10，得到 1、4、7。注意 `range` 返回的是惰性对象，`list(range(1, 10, 3))` 才能看到具体内容。",
           "tags": [
             "循环"
@@ -2734,11 +2755,11 @@
             },
             {
               "value": "C",
-              "text": "`[1]`"
+              "text": "报错"
             },
             {
               "value": "D",
-              "text": "报错"
+              "text": "`[1]`"
             }
           ],
           "answer": "B",
@@ -2829,7 +2850,8 @@
           "tags": [
             "条件分支",
             "函数"
-          ]
+          ],
+          "answer": "def grade(score):\n    if not isinstance(score, (int, float)) or isinstance(score, bool):\n        return \"无效\"\n    if score >= 90:\n        return \"优秀\"\n    if score >= 60:\n        return \"及格\"\n    return \"不及格\"\n\nout = [grade(95), grade(72), grade(50), grade(\"abc\")]\n"
         },
         {
           "id": "py-3-x11",
@@ -2845,7 +2867,8 @@
           "tags": [
             "循环",
             "列表"
-          ]
+          ],
+          "answer": "values = [3, -1, 4, -1, 5, -9, 2]\n\npositives = [v for v in values if v >= 0]\npos_sum = sum(positives)\nfirst_neg_idx = next((i for i, v in enumerate(values) if v < 0), -1)\n"
         },
         {
           "id": "py-3-x12",
@@ -2861,7 +2884,8 @@
           "tags": [
             "函数",
             "边界处理"
-          ]
+          ],
+          "answer": "def stats(values):\n    if not values:\n        return None, None, None\n    return min(values), max(values), round(sum(values) / len(values), 2)\n\nout = stats([3, 8, 1, 9, 5])\n"
         },
         {
           "id": "py-3-x13",
@@ -2872,11 +2896,11 @@
           "options": [
             {
               "value": "A",
-              "text": "函数内可以直接修改全局变量，无需任何声明"
+              "text": "在函数内给变量赋值会创建局部变量，除非用 `global` 声明"
             },
             {
               "value": "B",
-              "text": "在函数内给变量赋值会创建局部变量，除非用 `global` 声明"
+              "text": "Python 没有作用域概念"
             },
             {
               "value": "C",
@@ -2884,11 +2908,11 @@
             },
             {
               "value": "D",
-              "text": "Python 没有作用域概念"
+              "text": "函数内可以直接修改全局变量，无需任何声明"
             }
           ],
-          "answer": "B",
-          "explanation": "函数内赋值默认创建局部变量；要修改模块级变量需 `global`，要修改外层函数变量需 `nonlocal`。A 会因为创建局部变量而报 `UnboundLocalError`（先读后赋）。",
+          "answer": "A",
+          "explanation": "函数内赋值默认创建局部变量；要修改模块级变量需 `global`，要修改外层函数变量需 `nonlocal`。D 会因为创建局部变量而报 `UnboundLocalError`（先读后赋）。",
           "tags": [
             "作用域"
           ]
@@ -2907,7 +2931,8 @@
           "tags": [
             "循环",
             "性能"
-          ]
+          ],
+          "answer": "products = [{\"id\": 1, \"price\": 19.9}, {\"id\": 2, \"price\": 35.0}, {\"id\": 3, \"price\": 8.5}]\nitems = [\n    {\"pid\": 1, \"qty\": 3},\n    {\"pid\": 2, \"qty\": 1},\n    {\"pid\": 3, \"qty\": 4},\n    {\"pid\": 1, \"qty\": 1},\n]\n\nprice_map = {p[\"id\"]: p[\"price\"] for p in products}\ntotal = 0.0\nseen_ids = set()\nfor it in items:\n    price = price_map.get(it[\"pid\"])\n    if price is None:\n        continue\n    total += price * it[\"qty\"]\n    seen_ids.add(it[\"pid\"])\nn_products = len(seen_ids)\n"
         },
         {
           "id": "py-3-x15",
@@ -3026,7 +3051,8 @@
             "综合",
             "Counter",
             "排序"
-          ]
+          ],
+          "answer": "import re\nfrom collections import Counter\n\ntext = \"Data is data. Analysis data, analysis! Python is python.\"\n\ndef word_count(text, min_len=3):\n    words = [w for w in re.findall(r\"[a-z]+\", text.lower()) if len(w) >= min_len]\n    cnt = Counter(words)\n    return sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))\n\nout = word_count(text)\n"
         },
         {
           "id": "py-3-x20",
@@ -3037,7 +3063,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`True`"
+              "text": "`1`"
             },
             {
               "value": "B",
@@ -3045,14 +3071,14 @@
             },
             {
               "value": "C",
-              "text": "`1`"
+              "text": "`True`"
             },
             {
               "value": "D",
               "text": "报错"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Python 支持链式比较，`1 < x < 10` 等价于 `1 < x and x < 10`，结果为 True。这种写法比 `x > 1 and x < 10` 更简洁且不会重复计算 `x`。",
           "tags": [
             "运算符"
@@ -3232,18 +3258,18 @@
             },
             {
               "value": "B",
-              "text": "`\"a\"`"
+              "text": "`\"x\"`"
             },
             {
               "value": "C",
-              "text": "`\"w\"`"
+              "text": "`\"a\"`"
             },
             {
               "value": "D",
-              "text": "`\"x\"`"
+              "text": "`\"w\"`"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "`\"w\"` 打开即截断（清空）文件。`\"a\"` 追加、`\"r\"` 只读、`\"x\"` 要求文件不存在（已存在则报错）。这是最容易造成数据误删的模式。",
           "tags": [
             "文件"
@@ -3327,7 +3353,8 @@
           "tags": [
             "文件",
             "CSV"
-          ]
+          ],
+          "answer": "import io, csv\n\ncsv_text = \"\"\"city,amount\n北京,320.5\n上海,150\n北京,88\n广州,\n深圳,99.5\n\"\"\"\n\ncity_total = {}\ngrand_total = 0.0\n\nreader = csv.DictReader(io.StringIO(csv_text))\nfor row in reader:\n    amount = float(row[\"amount\"]) if row[\"amount\"] else 0.0\n    city_total[row[\"city\"]] = city_total.get(row[\"city\"], 0.0) + amount\n    grand_total += amount\n"
         },
         {
           "id": "py-4-e6",
@@ -3343,7 +3370,8 @@
           "tags": [
             "异常",
             "数据清洗"
-          ]
+          ],
+          "answer": "data = [\"12.5\", \"abc\", \"3\", None, \"  7 \"]\n\ndef parse_amounts(values):\n    ok, failed = [], []\n    for v in values:\n        try:\n            ok.append(float(v))\n        except (TypeError, ValueError):\n            failed.append(v)\n    return ok, failed\n\nout_ok, out_failed = parse_amounts(data)\n"
         },
         {
           "id": "py-4-e7",
@@ -3354,7 +3382,7 @@
           "options": [
             {
               "value": "A",
-              "text": "改用 `encoding=\"gbk\"` 写入"
+              "text": "给每列加引号"
             },
             {
               "value": "B",
@@ -3362,11 +3390,11 @@
             },
             {
               "value": "C",
-              "text": "给每列加引号"
+              "text": "把扩展名改成 `.xlsx`"
             },
             {
               "value": "D",
-              "text": "把扩展名改成 `.xlsx`"
+              "text": "改用 `encoding=\"gbk\"` 写入"
             }
           ],
           "answer": "B",
@@ -3453,7 +3481,8 @@
           "tags": [
             "异常",
             "聚合"
-          ]
+          ],
+          "answer": "rows = [\n    {\"city\": \"北京\", \"amount\": \"100\"},\n    {\"city\": \"上海\", \"amount\": \"abc\"},\n    {\"city\": \"北京\", \"amount\": \"50.5\"},\n    {\"city\": \"上海\", \"amount\": \"20\"},\n]\n\ndef aggregate(rows):\n    city_total = {}\n    skipped = 0\n    for r in rows:\n        try:\n            amt = float(r[\"amount\"])\n        except (TypeError, ValueError):\n            skipped += 1\n            continue\n        city_total[r[\"city\"]] = city_total.get(r[\"city\"], 0.0) + amt\n    return city_total, skipped\n\nout_total, out_skipped = aggregate(rows)\n"
         },
         {
           "id": "py-4-e12",
@@ -3464,11 +3493,11 @@
           "options": [
             {
               "value": "A",
-              "text": "从上往下读到第一行"
+              "text": "只读最后一行异常类型就够了"
             },
             {
               "value": "B",
-              "text": "只读最后一行异常类型就够了"
+              "text": "从上往下读到第一行"
             },
             {
               "value": "C",
@@ -3533,22 +3562,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`TypeError`"
-            },
-            {
-              "value": "B",
-              "text": "`ValueError`"
-            },
-            {
-              "value": "C",
               "text": "`KeyError`"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "`SyntaxError`"
+            },
+            {
+              "value": "C",
+              "text": "`TypeError`"
+            },
+            {
+              "value": "D",
+              "text": "`ValueError`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "字符串是合法类型，但内容不是合法整数，属于\"类型对、值不对\"，抛 `ValueError`。而 `int(None)` 是类型不对，抛 `TypeError`。",
           "tags": [
             "异常"
@@ -3629,7 +3658,7 @@
           "options": [
             {
               "value": "A",
-              "text": "只输出 `A`"
+              "text": "抛出异常，什么都不输出"
             },
             {
               "value": "B",
@@ -3641,7 +3670,7 @@
             },
             {
               "value": "D",
-              "text": "抛出异常，什么都不输出"
+              "text": "只输出 `A`"
             }
           ],
           "answer": "C",
@@ -3730,7 +3759,8 @@
           "tags": [
             "文件",
             "CSV"
-          ]
+          ],
+          "answer": "import io, csv\n\ncsv_text = \"\"\"name,score\n张三,88\n李四,95\n王五,72\n\"\"\"\n\nrows = list(csv.DictReader(io.StringIO(csv_text)))\nn_rows = len(rows)\nscores = [float(r[\"score\"]) for r in rows]\navg_score = round(sum(scores) / len(scores), 2)\ntop_name = max(rows, key=lambda r: float(r[\"score\"]))[\"name\"]\n"
         },
         {
           "id": "py-4-x10",
@@ -3758,7 +3788,7 @@
           "options": [
             {
               "value": "A",
-              "text": "CSV 字段中不可能包含逗号"
+              "text": "`csv.reader` 返回的是字典列表"
             },
             {
               "value": "B",
@@ -3766,15 +3796,15 @@
             },
             {
               "value": "C",
-              "text": "CSV 不支持引号包裹字段"
+              "text": "CSV 字段中不可能包含逗号"
             },
             {
               "value": "D",
-              "text": "`csv.reader` 返回的是字典列表"
+              "text": "CSV 不支持引号包裹字段"
             }
           ],
           "answer": "B",
-          "explanation": "CSV 用双引号包裹含逗号的字段，这是 RFC 4180 的规定，所以 A、C 错误。`csv.reader` 返回列表，`DictReader` 才返回字典（D 错误）。",
+          "explanation": "CSV 用双引号包裹含逗号的字段，这是 RFC 4180 的规定，所以 C、D 错误。`csv.reader` 返回列表，`DictReader` 才返回字典（A 错误）。",
           "tags": [
             "CSV"
           ]
@@ -3822,7 +3852,8 @@
           "tags": [
             "异常",
             "自定义异常"
-          ]
+          ],
+          "answer": "rows = [\n    {\"amount\": \"100\", \"city\": \"北京\"},\n    {\"amount\": \"abc\", \"city\": \"上海\"},\n    {\"amount\": \"-5\", \"city\": \"北京\"},\n    {\"amount\": \"200\", \"city\": \"  \"},\n]\n\nclass DataQualityError(Exception):\n    pass\n\ndef validate(row):\n    try:\n        amt = float(row[\"amount\"])\n    except (TypeError, ValueError):\n        raise DataQualityError(\"金额非法\")\n    if amt < 0:\n        raise DataQualityError(\"金额为负\")\n    if not str(row.get(\"city\", \"\")).strip():\n        raise DataQualityError(\"城市缺失\")\n    return amt\n\nresults = []\nfor r in rows:\n    try:\n        results.append(validate(r))\n    except DataQualityError as e:\n        results.append(\"错误: \" + str(e))\n"
         },
         {
           "id": "py-4-x15",
@@ -3914,7 +3945,8 @@
             "综合",
             "CSV",
             "质量报告"
-          ]
+          ],
+          "answer": "import io, csv\nfrom collections import Counter\n\ncsv_text = \"\"\"id,amount,city\n1,100,北京\n2,abc,上海\n3,-50,广州\n4,200,\n5,88.5,  深圳  \n\"\"\"\n\ndef load_and_report(csv_text):\n    rows = list(csv.DictReader(io.StringIO(csv_text)))\n    errors = Counter()\n    valid = 0\n    for r in rows:\n        try:\n            amt = float(r[\"amount\"])\n        except (TypeError, ValueError):\n            errors[\"金额非法\"] += 1\n            continue\n        if amt < 0:\n            errors[\"金额为负\"] += 1\n            continue\n        if not (r.get(\"city\") or \"\").strip():\n            errors[\"城市缺失\"] += 1\n            continue\n        valid += 1\n    return {\"total\": len(rows), \"valid\": valid, \"errors\": dict(errors)}\n\nreport = load_and_report(csv_text)\n"
         },
         {
           "id": "py-4-x18",
@@ -3925,11 +3957,11 @@
           "options": [
             {
               "value": "A",
-              "text": "文件路径写错了"
+              "text": "文件实际编码与声明的 `encoding` 不一致"
             },
             {
               "value": "B",
-              "text": "文件实际编码与声明的 `encoding` 不一致"
+              "text": "文件路径写错了"
             },
             {
               "value": "C",
@@ -3940,7 +3972,7 @@
               "text": "文件为空"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`UnicodeDecodeError` 明确表示\"解码失败\"，即字节序列不符合声明的编码。常见情况是用 UTF-8 打开 GBK 文件（或反之）。可尝试 `gbk`、`utf-8-sig`，或用 `chardet` 类工具探测。",
           "tags": [
             "编码",
@@ -4121,18 +4153,18 @@
             },
             {
               "value": "B",
-              "text": "`[2, 6]`"
+              "text": "`[1, 3]`"
             },
             {
               "value": "C",
-              "text": "`[1, 3]`"
+              "text": "`[2, 6]`"
             },
             {
               "value": "D",
               "text": "`[2, 4, 6]`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`range(4)` 为 0,1,2,3；过滤保留奇数 1、3；乘 2 得 `[2, 6]`。",
           "tags": [
             "推导式"
@@ -4201,7 +4233,8 @@
           "explanation": "```python\nbig_amounts = [amt for _, amt in sales if amt > 100]\nlevels = {k: (\"高\" if v >= 15 else \"低\") for k, v in price_map.items()}\n```\n\n注意\"条件表达式\"写在 `for` 前面，而\"过滤条件\"写在后面，这是推导式最常见的语法混淆点。",
           "tags": [
             "推导式"
-          ]
+          ],
+          "answer": "sales = [(\"北京\", 320), (\"上海\", 150), (\"广州\", 88), (\"深圳\", 500), (\"杭州\", 60)]\nprice_map = {\"A\": 10, \"B\": 20, \"C\": 5}\n\nbig_amounts = [amt for _, amt in sales if amt > 100]\nlevels = {k: (\"高\" if v >= 15 else \"低\") for k, v in price_map.items()}\n"
         },
         {
           "id": "py-5-e4",
@@ -4216,7 +4249,8 @@
           "explanation": "```python\ngrid = sorted(\n    ({\"lr\": lr, \"depth\": d} for lr, d in product(learning_rate, max_depth)),\n    key=lambda g: (g[\"lr\"], g[\"depth\"]),\n)\n```\n\n`product` 返回的是各列表的笛卡尔积，顺序由输入顺序决定，因此需要显式排序。",
           "tags": [
             "itertools"
-          ]
+          ],
+          "answer": "from itertools import product\n\nlearning_rate = [0.1, 0.01]\nmax_depth = [3, 5]\n\ngrid = sorted(\n    ({\"lr\": lr, \"depth\": d} for lr, d in product(learning_rate, max_depth)),\n    key=lambda g: (g[\"lr\"], g[\"depth\"]),\n)\n"
         },
         {
           "id": "py-5-e5",
@@ -4294,7 +4328,8 @@
           "tags": [
             "deque",
             "窗口"
-          ]
+          ],
+          "answer": "from collections import deque\n\nvalues = [100, 120, 90, 150, 80, 200]\nk = 3\n\ndq = deque(maxlen=k)\nout = []\nfor v in values:\n    dq.append(v)\n    out.append(round(sum(dq) / len(dq), 2))\n"
         },
         {
           "id": "py-5-e9",
@@ -4391,22 +4426,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`[0, 2, 4]`"
+              "text": "`[2, 4]`"
             },
             {
               "value": "B",
-              "text": "`[0, 1, 2, 3, 4]`"
+              "text": "`[0, 2, 4]`"
             },
             {
               "value": "C",
-              "text": "`[1, 3]`"
+              "text": "`[0, 1, 2, 3, 4]`"
             },
             {
               "value": "D",
-              "text": "`[2, 4]`"
+              "text": "`[1, 3]`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`range(5)` 为 0~4，过滤偶数为 0、2、4。过滤条件写在 `for` 之后。",
           "tags": [
             "推导式"
@@ -4483,11 +4518,11 @@
           "options": [
             {
               "value": "A",
-              "text": "结果不同"
+              "text": "结果相同，后者内存更省"
             },
             {
               "value": "B",
-              "text": "结果相同，后者内存更省"
+              "text": "结果不同"
             },
             {
               "value": "C",
@@ -4498,7 +4533,7 @@
               "text": "后者会报 TypeError"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "两者结果相同（0+1+4+9+16=30）。前者先创建完整列表再求和，后者用生成器逐项计算，内存占用 O(1)。大数据量时应优先用生成器表达式。",
           "tags": [
             "生成器",
@@ -4581,7 +4616,8 @@
           "explanation": "```python\npassed = {k: v for k, v in scores.items() if v >= 75}\nlevels = {k: (\"优秀\" if v >= 90 else \"及格\" if v >= 60 else \"不及格\") for k, v in scores.items()}\navg = sum(scores.values()) / len(scores)\n```\n\n条件表达式写在 `for` 之前，过滤条件写在 `for` 之后。",
           "tags": [
             "推导式"
-          ]
+          ],
+          "answer": "scores = {\"张三\": 88, \"李四\": 95, \"王五\": 72, \"赵六\": 58}\n\npassed = {k: v for k, v in scores.items() if v >= 75}\nlevels = {k: (\"优秀\" if v >= 90 else \"及格\" if v >= 60 else \"不及格\") for k, v in scores.items()}\navg = sum(scores.values()) / len(scores)\n"
         },
         {
           "id": "py-5-x10",
@@ -4597,7 +4633,8 @@
           "tags": [
             "Counter",
             "defaultdict"
-          ]
+          ],
+          "answer": "from collections import Counter, defaultdict\n\nlogs = [\n    (\"ERROR\", \"db timeout\"),\n    (\"INFO\", \"start\"),\n    (\"ERROR\", \"db timeout\"),\n    (\"WARN\", \"slow query\"),\n    (\"INFO\", \"done\"),\n    (\"ERROR\", \"db timeout\"),\n]\n\ncounter = Counter(lv for lv, _ in logs)\nlevel_counts = dict(counter)\ntop_level = counter.most_common(1)[0][0]\nby_level = defaultdict(list)\nfor lv, msg in logs:\n    by_level[lv].append(msg)\n"
         },
         {
           "id": "py-5-x11",
@@ -4613,7 +4650,8 @@
           "tags": [
             "deque",
             "滑动窗口"
-          ]
+          ],
+          "answer": "from collections import deque\n\ntemps = [20, 22, 25, 23, 21, 19, 18, 20, 24]\nk = 3\n\ndq = deque(maxlen=k)\nmoving_avg = []\nfor t in temps:\n    dq.append(t)\n    moving_avg.append(round(sum(dq) / len(dq), 2))\n"
         },
         {
           "id": "py-5-x12",
@@ -4628,18 +4666,18 @@
             },
             {
               "value": "B",
-              "text": "它的作用是让模块既能被导入、又能直接运行"
-            },
-            {
-              "value": "C",
               "text": "`__name__` 的值永远是 `\"__main__\"`"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "它必须写在文件第一行"
+            },
+            {
+              "value": "D",
+              "text": "它的作用是让模块既能被导入、又能直接运行"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "直接运行脚本时 `__name__ == \"__main__\"`，被导入时 `__name__` 是模块名。这种写法让脚本兼作库使用，且导入时不会执行测试/启动逻辑。",
           "tags": [
             "模块"
@@ -4670,7 +4708,8 @@
           "explanation": "```python\nskus = [f\"{s}-{c}\" for s, c in product(sizes, colors)]\nn_skus = len(skus)\n```\n\n`product` 的顺序是\"后面的元素变化更快\"，因此红、蓝、黑依次循环。这类笛卡尔积在生成商品规格、参数网格时非常常用。",
           "tags": [
             "itertools"
-          ]
+          ],
+          "answer": "from itertools import product\n\nsizes = [\"S\", \"M\"]\ncolors = [\"红\", \"蓝\", \"黑\"]\n\nskus = [f\"{s}-{c}\" for s, c in product(sizes, colors)]\nn_skus = len(skus)\n"
         },
         {
           "id": "py-5-x15",
@@ -4736,7 +4775,8 @@
             "综合",
             "分组",
             "排序"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\nrecords = [\n    {\"cat\": \"数码\", \"name\": \"耳机\", \"value\": 299},\n    {\"cat\": \"数码\", \"name\": \"键盘\", \"value\": 499},\n    {\"cat\": \"数码\", \"name\": \"显示器\", \"value\": 1599},\n    {\"cat\": \"服装\", \"name\": \"T恤\", \"value\": 99},\n    {\"cat\": \"服装\", \"name\": \"运动鞋\", \"value\": 459},\n]\n\ndef top_n_by_category(records, n):\n    groups = defaultdict(list)\n    for r in records:\n        groups[r[\"cat\"]].append(r)\n    return {\n        cat: sorted(items, key=lambda r: -r[\"value\"])[:n]\n        for cat, items in groups.items()\n    }\n\nout = top_n_by_category(records, 2)\n"
         },
         {
           "id": "py-5-x18",
@@ -4943,7 +4983,7 @@
           "options": [
             {
               "value": "A",
-              "text": "数明细行数"
+              "text": "数客户数"
             },
             {
               "value": "B",
@@ -4951,11 +4991,11 @@
             },
             {
               "value": "C",
-              "text": "数商品种类数"
+              "text": "数明细行数"
             },
             {
               "value": "D",
-              "text": "数客户数"
+              "text": "数商品种类数"
             }
           ],
           "answer": "B",
@@ -4990,7 +5030,8 @@
           "tags": [
             "数据清洗",
             "Counter"
-          ]
+          ],
+          "answer": "from collections import Counter\n\nraw = [\n    {\"id\": 1, \"amount\": \"100\", \"city\": \" 北京 \"},\n    {\"id\": 2, \"amount\": \"abc\", \"city\": \"上海\"},\n    {\"id\": 3, \"amount\": \"-5\", \"city\": \"北京\"},\n    {\"id\": 4, \"amount\": \"200\", \"city\": \"  \"},\n    {\"id\": 5, \"amount\": \"50.5\", \"city\": \"广州\"},\n]\n\nvalid_records = []\nerrors = []\nfor r in raw:\n    try:\n        amt = float(r[\"amount\"])\n    except (TypeError, ValueError):\n        errors.append(\"金额非法\")\n        continue\n    if amt < 0:\n        errors.append(\"金额为负\")\n        continue\n    city = r[\"city\"].strip()\n    if not city:\n        errors.append(\"城市缺失\")\n        continue\n    valid_records.append({**r, \"city\": city})\n\nerror_counts = dict(Counter(errors))\n"
         },
         {
           "id": "py-6-e4",
@@ -5006,7 +5047,8 @@
           "tags": [
             "聚合",
             "口径"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\norders = [\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"category\": \"数码\", \"amount\": 320.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"category\": \"数码\", \"amount\": 129.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A2\", \"city\": \"北京\", \"category\": \"服装\", \"amount\": 99.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A3\", \"city\": \"上海\", \"category\": \"数码\", \"amount\": 999.0, \"status\": \"已取消\"},\n    {\"order_id\": \"A4\", \"city\": \"上海\", \"category\": \"数码\", \"amount\": 499.0, \"status\": \"已完成\"},\n]\n\nagg = defaultdict(lambda: {\"amount\": 0.0, \"orders\": set()})\nvalid_orders = [o for o in orders if o[\"status\"] == \"已完成\"]\nfor o in valid_orders:\n    a = agg[(o[\"city\"], o[\"category\"])]\n    a[\"amount\"] += o[\"amount\"]\n    a[\"orders\"].add(o[\"order_id\"])\n\nsummary = {k: {\"amount\": v[\"amount\"], \"orders\": len(v[\"orders\"])} for k, v in agg.items()}\noverall_orders = len({o[\"order_id\"] for o in valid_orders})\noverall_aov = sum(v[\"amount\"] for v in summary.values()) / overall_orders\n"
         },
         {
           "id": "py-6-e5",
@@ -5088,7 +5130,8 @@
           "explanation": "```python\ntop_order = max(orders, key=lambda o: o[\"amount\"])\nn_by_city = dict(Counter(o[\"city\"] for o in orders))\n```\n\n`max(key=...)` 返回原始元素而不是键，是最简洁的\"取极值记录\"写法。",
           "tags": [
             "聚合"
-          ]
+          ],
+          "answer": "from collections import Counter\n\norders = [\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"amount\": 320.0},\n    {\"order_id\": \"A2\", \"city\": \"上海\", \"amount\": 499.0},\n    {\"order_id\": \"A3\", \"city\": \"北京\", \"amount\": 120.0},\n    {\"order_id\": \"A4\", \"city\": \"广州\", \"amount\": 800.0},\n    {\"order_id\": \"A5\", \"city\": \"上海\", \"amount\": 50.0},\n]\n\ntop_order = max(orders, key=lambda o: o[\"amount\"])\nn_by_city = dict(Counter(o[\"city\"] for o in orders))\n"
         },
         {
           "id": "py-6-e9",
@@ -5099,23 +5142,23 @@
           "options": [
             {
               "value": "A",
-              "text": "一个 `process()` 函数完成读取、清洗、聚合、写文件"
-            },
-            {
-              "value": "B",
-              "text": "拆成 `load()`、`clean()`、`aggregate()`，每个函数只负责一个阶段并返回明确的数据结构"
-            },
-            {
-              "value": "C",
               "text": "把所有逻辑写在一个 notebook cell 里"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "一个 `process()` 函数完成读取、清洗、聚合、写文件"
+            },
+            {
+              "value": "C",
               "text": "每个列一函数，按列名拆分"
+            },
+            {
+              "value": "D",
+              "text": "拆成 `load()`、`clean()`、`aggregate()`，每个函数只负责一个阶段并返回明确的数据结构"
             }
           ],
-          "answer": "B",
-          "explanation": "按流水线阶段拆分，每个函数职责单一、输入输出明确，可单独测试与复用。B 是工程实践中的标准做法；A 难以定位问题；C 不可复现；D 按列拆分容易产生大量重复代码。",
+          "answer": "D",
+          "explanation": "按流水线阶段拆分，每个函数职责单一、输入输出明确，可单独测试与复用。D 是工程实践中的标准做法；B 难以定位问题；A 不可复现；C 按列拆分容易产生大量重复代码。",
           "tags": [
             "工程实践"
           ]
@@ -5178,7 +5221,8 @@
           "tags": [
             "综合",
             "聚合"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\norders = [\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"amount\": 600.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"amount\": 100.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A2\", \"city\": \"北京\", \"amount\": 200.0, \"status\": \"已完成\"},\n    {\"order_id\": \"B1\", \"city\": \"上海\", \"amount\": 400.0, \"status\": \"已完成\"},\n    {\"order_id\": \"B2\", \"city\": \"上海\", \"amount\": 500.0, \"status\": \"已取消\"},\n    {\"order_id\": \"C1\", \"city\": \"广州\", \"amount\": 400.0, \"status\": \"已完成\"},\n]\n\ndef build_city_report(orders):\n    agg = defaultdict(lambda: {\"amount\": 0.0, \"orders\": set()})\n    for o in orders:\n        if o[\"status\"] != \"已完成\":\n            continue\n        a = agg[o[\"city\"]]\n        a[\"amount\"] += o[\"amount\"]\n        a[\"orders\"].add(o[\"order_id\"])\n    rows = [\n        {\n            \"city\": c,\n            \"amount\": round(v[\"amount\"], 2),\n            \"orders\": len(v[\"orders\"]),\n            \"aov\": round(v[\"amount\"] / len(v[\"orders\"]), 2),\n        }\n        for c, v in agg.items()\n    ]\n    rows.sort(key=lambda r: (-r[\"amount\"], r[\"city\"]))\n    return rows\n\nout = build_city_report(orders)\n"
         },
         {
           "id": "py-6-e12",
@@ -5232,7 +5276,7 @@
           "options": [
             {
               "value": "A",
-              "text": "运行速度更快"
+              "text": "不需要写文档"
             },
             {
               "value": "B",
@@ -5244,7 +5288,7 @@
             },
             {
               "value": "D",
-              "text": "不需要写文档"
+              "text": "运行速度更快"
             }
           ],
           "answer": "B",
@@ -5331,7 +5375,8 @@
           "tags": [
             "指标计算",
             "去重"
-          ]
+          ],
+          "answer": "orders = [\n    {\"order_id\": \"A1\", \"amount\": 320.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A1\", \"amount\": 129.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A2\", \"amount\": 999.0, \"status\": \"已取消\"},\n    {\"order_id\": \"A3\", \"amount\": 200.0, \"status\": \"已完成\"},\n]\n\nvalid = [o for o in orders if o[\"status\"] == \"已完成\"]\ngmv = sum(o[\"amount\"] for o in valid)\nn_orders = len({o[\"order_id\"] for o in valid})\naov = round(gmv / n_orders, 2) if n_orders else 0.0\n"
         },
         {
           "id": "py-6-x6",
@@ -5347,7 +5392,8 @@
           "tags": [
             "数据质量",
             "对账"
-          ]
+          ],
+          "answer": "rows = [\n    {\"id\": 1, \"amount\": \"100\", \"city\": \"北京\"},\n    {\"id\": 2, \"amount\": \"abc\", \"city\": \"上海\"},\n    {\"id\": 3, \"amount\": \"200\", \"city\": \"  \"},\n    {\"id\": 4, \"amount\": \"-5\", \"city\": \"广州\"},\n    {\"id\": 5, \"amount\": \"50.5\", \"city\": \"深圳\"},\n]\n\nreport = {\"total\": len(rows), \"valid\": 0, \"missing_city\": 0, \"bad_amount\": 0}\nfor r in rows:\n    try:\n        amt = float(r[\"amount\"])\n        if amt < 0:\n            raise ValueError(\"negative amount\")\n    except (TypeError, ValueError):\n        report[\"bad_amount\"] += 1\n        continue\n    if not (r.get(\"city\") or \"\").strip():\n        report[\"missing_city\"] += 1\n        continue\n    report[\"valid\"] += 1\n"
         },
         {
           "id": "py-6-x7",
@@ -5358,11 +5404,11 @@
           "options": [
             {
               "value": "A",
-              "text": "立刻重跑一遍脚本"
+              "text": "与业务方确认双方的统计口径（是否剔除取消单、时间归属、地区归属）"
             },
             {
               "value": "B",
-              "text": "与业务方确认双方的统计口径（是否剔除取消单、时间归属、地区归属）"
+              "text": "认为业务方记错了"
             },
             {
               "value": "C",
@@ -5370,10 +5416,10 @@
             },
             {
               "value": "D",
-              "text": "认为业务方记错了"
+              "text": "立刻重跑一遍脚本"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "数据对不上的第一嫌疑方是**口径差异**而非计算错误。先对齐定义（取消单、退款、时间字段、地区归属），能解决 80% 的对账问题。",
           "tags": [
             "对账",
@@ -5458,7 +5504,8 @@
             "综合",
             "聚合",
             "排序"
-          ]
+          ],
+          "answer": "from collections import defaultdict\n\norders = [\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"amount\": 600.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A1\", \"city\": \"北京\", \"amount\": 100.0, \"status\": \"已完成\"},\n    {\"order_id\": \"A2\", \"city\": \"北京\", \"amount\": 200.0, \"status\": \"已完成\"},\n    {\"order_id\": \"B1\", \"city\": \"上海\", \"amount\": 400.0, \"status\": \"已完成\"},\n    {\"order_id\": \"B2\", \"city\": \"上海\", \"amount\": 500.0, \"status\": \"已取消\"},\n    {\"order_id\": \"C1\", \"city\": \"广州\", \"amount\": 400.0, \"status\": \"已完成\"},\n]\n\ndef build_city_report(orders):\n    agg = defaultdict(lambda: {\"gmv\": 0.0, \"orders\": set()})\n    for o in orders:\n        if o[\"status\"] != \"已完成\":\n            continue\n        a = agg[o[\"city\"]]\n        a[\"gmv\"] += o[\"amount\"]\n        a[\"orders\"].add(o[\"order_id\"])\n    rows = [\n        {\n            \"city\": c,\n            \"gmv\": round(v[\"gmv\"], 2),\n            \"orders\": len(v[\"orders\"]),\n            \"aov\": round(v[\"gmv\"] / len(v[\"orders\"]), 2),\n        }\n        for c, v in agg.items()\n    ]\n    rows.sort(key=lambda r: (-r[\"gmv\"], r[\"city\"]))\n    return rows\n\nout = build_city_report(orders)\n"
         },
         {
           "id": "py-6-x12",
@@ -5474,7 +5521,8 @@
           "tags": [
             "指标",
             "口径"
-          ]
+          ],
+          "answer": "rows = [\n    {\"order_id\": \"A1\", \"status\": \"已完成\", \"amount\": 100.0},\n    {\"order_id\": \"A2\", \"status\": \"已退款\", \"amount\": 50.0},\n    {\"order_id\": \"A3\", \"status\": \"已完成\", \"amount\": 200.0},\n    {\"order_id\": \"A4\", \"status\": \"已取消\", \"amount\": 999.0},\n    {\"order_id\": \"A5\", \"status\": \"已完成\", \"amount\": 150.0},\n]\n\nvalid = [r for r in rows if r[\"status\"] in (\"已完成\", \"已退款\")]\nn_valid = len(valid)\nrefund_amount = sum(r[\"amount\"] for r in valid if r[\"status\"] == \"已退款\")\nvalid_sales = sum(r[\"amount\"] for r in valid)\nrefund_rate = round(refund_amount / valid_sales, 4) if valid_sales else 0.0\n"
         },
         {
           "id": "py-6-x13",
@@ -5485,22 +5533,22 @@
           "options": [
             {
               "value": "A",
-              "text": "同事的计算能力有问题"
-            },
-            {
-              "value": "B",
               "text": "双方使用了不同的隐形口径假设（时间、过滤条件、去重规则）"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "数据库坏了"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "Python 有 bug"
+            },
+            {
+              "value": "D",
+              "text": "同事的计算能力有问题"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "\"数据打架\"绝大多数源于口径未显式化：时间字段不同（下单 vs 支付）、是否剔除取消单、去重规则不同等。解决方案是把口径写进配置与文档。",
           "tags": [
             "口径",
@@ -5533,7 +5581,8 @@
           "tags": [
             "综合",
             "流水线"
-          ]
+          ],
+          "answer": "raw = [\n    {\"id\": \"A1\", \"city\": \" 北京 \", \"amount\": \"100\"},\n    {\"id\": \"A1\", \"city\": \" 北京 \", \"amount\": \"50.5\"},\n    {\"id\": \"A2\", \"city\": \"上海\", \"amount\": \"abc\"},\n    {\"id\": \"A3\", \"city\": \"广州\", \"amount\": \"-5\"},\n    {\"id\": \"A4\", \"city\": \"  \", \"amount\": \"30\"},\n    {\"id\": \"A5\", \"city\": \"深圳\", \"amount\": \"200\"},\n    {\"id\": \"A6\", \"city\": \"北京\", \"amount\": \"99.5\"},\n]\n\ndef pipeline(raw):\n    agg = {}\n    errors = 0\n    for r in raw:\n        try:\n            amt = float(r[\"amount\"])\n        except (TypeError, ValueError):\n            errors += 1\n            continue\n        if amt < 0:\n            errors += 1\n            continue\n        city = (r.get(\"city\") or \"\").strip()\n        if not city:\n            errors += 1\n            continue\n        a = agg.setdefault(city, {\"amount\": 0.0, \"orders\": set()})\n        a[\"amount\"] += amt\n        a[\"orders\"].add(r[\"id\"])\n    report = [\n        {\n            \"city\": c,\n            \"amount\": round(v[\"amount\"], 2),\n            \"orders\": len(v[\"orders\"]),\n            \"aov\": round(v[\"amount\"] / len(v[\"orders\"]), 2),\n        }\n        for c, v in agg.items()\n    ]\n    report.sort(key=lambda x: -x[\"amount\"])\n    return {\"report\": report, \"errors\": errors, \"total\": len(raw)}\n\nout = pipeline(raw)\n"
         },
         {
           "id": "py-6-x16",
@@ -5595,7 +5644,8 @@
             "综合",
             "对账",
             "集合运算"
-          ]
+          ],
+          "answer": "from collections import Counter\n\norders = [\n    {\"order_id\": \"A1\", \"amount\": 150.0},\n    {\"order_id\": \"A2\", \"amount\": 200.0},\n    {\"order_id\": \"A3\", \"amount\": 99.0},\n    {\"order_id\": \"A3\", \"amount\": 99.0},\n    {\"order_id\": \"A4\", \"amount\": 80.0},\n]\nitems = [\n    {\"order_id\": \"A1\", \"amount\": 100.0},\n    {\"order_id\": \"A1\", \"amount\": 50.0},\n    {\"order_id\": \"A2\", \"amount\": 150.0},\n    {\"order_id\": \"A3\", \"amount\": 99.0},\n    {\"order_id\": \"A5\", \"amount\": 30.0},\n]\n\norder_ids = {o[\"order_id\"] for o in orders}\nitem_ids = {i[\"order_id\"] for i in items}\norphan_orders = sorted(order_ids - item_ids)\norphan_items = sorted(item_ids - order_ids)\n\nitem_sum = {}\nfor i in items:\n    item_sum[i[\"order_id\"]] = item_sum.get(i[\"order_id\"], 0.0) + i[\"amount\"]\norder_amt = {}\nfor o in orders:\n    order_amt.setdefault(o[\"order_id\"], o[\"amount\"])\namount_mismatch = sorted(\n    oid for oid, amt in order_amt.items()\n    if oid in item_sum and abs(amt - item_sum[oid]) > 0.01\n)\n\ndup_orders = sorted(k for k, v in Counter(o[\"order_id\"] for o in orders).items() if v > 1)\nout = (orphan_orders, orphan_items, amount_mismatch, dup_orders)\n"
         },
         {
           "id": "py-6-x18",
@@ -5606,22 +5656,22 @@
           "options": [
             {
               "value": "A",
-              "text": "让程序运行更快"
-            },
-            {
-              "value": "B",
-              "text": "保证结果可复现，便于排查与验证"
-            },
-            {
-              "value": "C",
               "text": "提高随机性质量"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "让程序运行更快"
+            },
+            {
+              "value": "C",
               "text": "避免内存溢出"
+            },
+            {
+              "value": "D",
+              "text": "保证结果可复现，便于排查与验证"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "固定种子后每次运行得到相同的随机序列，这是可复现性的基础。抽样、交叉验证、模拟实验都应固定种子。",
           "tags": [
             "可复现"

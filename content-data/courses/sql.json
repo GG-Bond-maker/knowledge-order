@@ -288,22 +288,22 @@
           "options": [
             {
               "value": "A",
-              "text": "唯一：任意两行的主键值不同"
-            },
-            {
-              "value": "B",
               "text": "非空：主键列不允许为 NULL"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "自增：主键必须是自动递增的整数"
+            },
+            {
+              "value": "C",
+              "text": "唯一：任意两行的主键值不同"
             },
             {
               "value": "D",
               "text": "一张表最多只有一个主键约束"
             }
           ],
-          "answer": "C",
+          "answer": "B",
           "explanation": "主键只要求**唯一 + 非空**。自增（SQLite 的 `AUTOINCREMENT`、MySQL 的 `AUTO_INCREMENT`）只是常见实现方式，业务编号（如订单号字符串）同样可以做主键。",
           "tags": [
             "主键"
@@ -371,11 +371,11 @@
           "options": [
             {
               "value": "A",
-              "text": "15"
+              "text": "14"
             },
             {
               "value": "B",
-              "text": "14"
+              "text": "15"
             },
             {
               "value": "C",
@@ -386,7 +386,7 @@
               "text": "NULL"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`COUNT(列)` 统计**非 NULL 值**的个数，因此是 14。`COUNT(*)` 才是 15。这个差异在第 3 章计算平均值时会导致\"分母被缩小\"的严重问题。",
           "tags": [
             "COUNT",
@@ -421,11 +421,11 @@
           "options": [
             {
               "value": "A",
-              "text": "SELECT → FROM → WHERE → GROUP BY → ORDER BY"
+              "text": "FROM → SELECT → WHERE → GROUP BY → ORDER BY"
             },
             {
               "value": "B",
-              "text": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+              "text": "SELECT → FROM → WHERE → GROUP BY → ORDER BY"
             },
             {
               "value": "C",
@@ -433,10 +433,10 @@
             },
             {
               "value": "D",
-              "text": "FROM → SELECT → WHERE → GROUP BY → ORDER BY"
+              "text": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "执行顺序：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。正因为 WHERE 早于 SELECT，所以 WHERE 里不能用 SELECT 中定义的列别名。",
           "tags": [
             "执行顺序"
@@ -508,7 +508,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`||` 运算符"
+              "text": "`JOIN()`"
             },
             {
               "value": "B",
@@ -516,11 +516,11 @@
             },
             {
               "value": "C",
-              "text": "`JOIN()`"
+              "text": "`APPEND()`"
             },
             {
               "value": "D",
-              "text": "`APPEND()`"
+              "text": "`||` 运算符"
             }
           ],
           "answer": "B",
@@ -985,15 +985,15 @@
           "options": [
             {
               "value": "A",
-              "text": "`customer_id`（每位客户一个编号，且无重复）"
-            },
-            {
-              "value": "B",
               "text": "`name`（存在重名可能，但本数据恰好不重复）"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "`signup_date`（注册日期）"
+            },
+            {
+              "value": "C",
+              "text": "`customer_id`（每位客户一个编号，且无重复）"
             },
             {
               "value": "D",
@@ -1015,22 +1015,22 @@
           "options": [
             {
               "value": "A",
-              "text": "FROM"
+              "text": "LIMIT"
             },
             {
               "value": "B",
-              "text": "WHERE"
+              "text": "FROM"
             },
             {
               "value": "C",
-              "text": "ORDER BY"
+              "text": "WHERE"
             },
             {
               "value": "D",
-              "text": "LIMIT"
+              "text": "ORDER BY"
             }
           ],
-          "answer": "D",
+          "answer": "A",
           "explanation": "逻辑执行顺序是 FROM → WHERE（→ GROUP BY → HAVING）→ SELECT → ORDER BY → LIMIT。LIMIT 必须最后执行，否则\"取前 N 行\"就失去了意义。",
           "tags": [
             "执行顺序"
@@ -1045,22 +1045,22 @@
           "options": [
             {
               "value": "A",
-              "text": "0（一行结果，n = 0）"
+              "text": "报语法错误"
             },
             {
               "value": "B",
-              "text": "NULL"
-            },
-            {
-              "value": "C",
               "text": "15"
             },
             {
+              "value": "C",
+              "text": "0（一行结果，n = 0）"
+            },
+            {
               "value": "D",
-              "text": "报语法错误"
+              "text": "NULL"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "`city = NULL` 对每一行都返回 UNKNOWN，WHERE 不保留任何行，但 `COUNT(*)` 在空集上返回 0，所以是 1 行结果、n = 0。要判空必须用 `IS NULL`。",
           "tags": [
             "NULL",
@@ -1565,23 +1565,23 @@
           "options": [
             {
               "value": "A",
-              "text": "`(region = '华南' OR region = '华东') AND member_level = '金卡'`"
-            },
-            {
-              "value": "B",
-              "text": "`region = '华南' OR (region = '华东' AND member_level = '金卡')`"
-            },
-            {
-              "value": "C",
               "text": "语法错误，无法执行"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "`(region = '华南' OR region = '华东') OR member_level = '金卡'`"
+            },
+            {
+              "value": "C",
+              "text": "`(region = '华南' OR region = '华东') AND member_level = '金卡'`"
+            },
+            {
+              "value": "D",
+              "text": "`region = '华南' OR (region = '华东' AND member_level = '金卡')`"
             }
           ],
-          "answer": "B",
-          "explanation": "优先级 `NOT` > `AND` > `OR`，所以 AND 先结合。要表达 A 的语义必须显式加括号。华东金卡是孙悦，华南客户是李娜、刘洋、许晴，所以结果 4 行。",
+          "answer": "D",
+          "explanation": "优先级 `NOT` > `AND` > `OR`，所以 AND 先结合。要表达 C 的语义必须显式加括号。华东金卡是孙悦，华南客户是李娜、刘洋、许晴，所以结果 4 行。",
           "tags": [
             "优先级",
             "AND/OR"
@@ -1710,18 +1710,18 @@
             },
             {
               "value": "B",
-              "text": "标价第 3 高的商品（运动鞋）"
+              "text": "标价最便宜的商品（收纳箱）"
             },
             {
               "value": "C",
-              "text": "标价最便宜的商品（收纳箱）"
+              "text": "标价第 3 高的商品（运动鞋）"
             },
             {
               "value": "D",
               "text": "随机一个商品"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "按价格降序后 skip 2 行取第 1 行，即第 3 名：第 1 显示器 1599、第 2 机械键盘 499、第 3 运动鞋 459。OFFSET 从 0 开始计数。",
           "tags": [
             "LIMIT",
@@ -2145,22 +2145,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`SELECT COUNT(*) FROM customers`"
-            },
-            {
-              "value": "B",
               "text": "`SELECT COUNT(1) FROM customers`"
             },
             {
+              "value": "B",
+              "text": "`SELECT COUNT(customer_id) FROM customers`"
+            },
+            {
               "value": "C",
-              "text": "`SELECT COUNT(member_level) FROM customers`"
+              "text": "`SELECT COUNT(*) FROM customers`"
             },
             {
               "value": "D",
-              "text": "`SELECT COUNT(customer_id) FROM customers`"
+              "text": "`SELECT COUNT(member_level) FROM customers`"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "`COUNT(*)`、`COUNT(1)`、`COUNT(主键)` 都数行数 = 15；只有 `COUNT(member_level)` 因为跳过 NULL 得到 14。",
           "tags": [
             "COUNT",
@@ -2189,7 +2189,7 @@
           "options": [
             {
               "value": "A",
-              "text": "0 行结果"
+              "text": "1 行：`c = 0`，`s = NULL`"
             },
             {
               "value": "B",
@@ -2197,14 +2197,14 @@
             },
             {
               "value": "C",
-              "text": "1 行：`c = 0`，`s = NULL`"
+              "text": "0 行结果"
             },
             {
               "value": "D",
               "text": "1 行：`c = NULL`，`s = NULL`"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "没有分组键的聚合查询**总是返回 1 行**；`COUNT(*)` 在空集上返回 0，而 `SUM/AVG/MAX/MIN` 在空集上返回 NULL。报表里常用 `COALESCE(SUM(x), 0)` 兜底。",
           "tags": [
             "聚合",
@@ -2363,7 +2363,7 @@
           "options": [
             {
               "value": "A",
-              "text": "只统计 discount > 0 的行的平均折扣"
+              "text": "报错，因为 AVG 不能用于 REAL 列"
             },
             {
               "value": "B",
@@ -2371,11 +2371,11 @@
             },
             {
               "value": "C",
-              "text": "报错，因为 AVG 不能用于 REAL 列"
+              "text": "返回 NULL，因为存在 0 值"
             },
             {
               "value": "D",
-              "text": "返回 NULL，因为存在 0 值"
+              "text": "只统计 discount > 0 的行的平均折扣"
             }
           ],
           "answer": "B",
@@ -2469,7 +2469,7 @@
             },
             {
               "value": "B",
-              "text": "`100`"
+              "text": "`300`"
             },
             {
               "value": "C",
@@ -2477,7 +2477,7 @@
             },
             {
               "value": "D",
-              "text": "`300`"
+              "text": "`100`"
             }
           ],
           "answer": "A",
@@ -2605,22 +2605,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`0`"
-            },
-            {
-              "value": "B",
-              "text": "`NULL`"
-            },
-            {
-              "value": "C",
               "text": "报错"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "空字符串"
+            },
+            {
+              "value": "C",
+              "text": "`0`"
+            },
+            {
+              "value": "D",
+              "text": "`NULL`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "对空集合做 `SUM` 返回 NULL（而不是 0），因为\"没有数据\"与\"和为 0\"语义不同。报表中通常写 `COALESCE(SUM(amount), 0)`。",
           "tags": [
             "聚合",
@@ -3027,7 +3027,7 @@
             },
             {
               "value": "B",
-              "text": "15"
+              "text": "报错：缺少连接条件"
             },
             {
               "value": "C",
@@ -3035,7 +3035,7 @@
             },
             {
               "value": "D",
-              "text": "报错：缺少连接条件"
+              "text": "15"
             }
           ],
           "answer": "C",
@@ -3185,18 +3185,18 @@
             },
             {
               "value": "B",
-              "text": "若子查询结果包含 NULL，`NOT IN` 会返回空集，而 `NOT EXISTS` 不受影响"
+              "text": "`NOT IN` 性能永远优于 `NOT EXISTS`"
             },
             {
               "value": "C",
-              "text": "`NOT EXISTS` 必须先对子查询去重"
+              "text": "若子查询结果包含 NULL，`NOT IN` 会返回空集，而 `NOT EXISTS` 不受影响"
             },
             {
               "value": "D",
-              "text": "`NOT IN` 性能永远优于 `NOT EXISTS`"
+              "text": "`NOT EXISTS` 必须先对子查询去重"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`x NOT IN (1, NULL)` 展开为 `x <> 1 AND x <> NULL`，后者永远是 UNKNOWN，整体不可能为 TRUE。`NOT EXISTS` 只判断\"有没有行匹配\"，与 NULL 无关。",
           "tags": [
             "NOT IN",
@@ -3343,11 +3343,11 @@
           "options": [
             {
               "value": "A",
-              "text": "WHERE 子句"
+              "text": "ON 子句"
             },
             {
               "value": "B",
-              "text": "ON 子句"
+              "text": "ORDER BY"
             },
             {
               "value": "C",
@@ -3355,10 +3355,10 @@
             },
             {
               "value": "D",
-              "text": "ORDER BY"
+              "text": "WHERE 子句"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "条件写在 WHERE 中会在 JOIN 之后过滤，把右表产生的 NULL 行也过滤掉，LEFT JOIN 退化成 INNER JOIN。写在 ON 中则只影响匹配逻辑，左表行得以保留。",
           "tags": [
             "LEFT JOIN"
@@ -3482,7 +3482,7 @@
           "options": [
             {
               "value": "A",
-              "text": "正常返回 a 中不在 b 里的行"
+              "text": "返回 a 的全部行"
             },
             {
               "value": "B",
@@ -3494,7 +3494,7 @@
             },
             {
               "value": "D",
-              "text": "返回 a 的全部行"
+              "text": "正常返回 a 中不在 b 里的行"
             }
           ],
           "answer": "B",
@@ -3943,22 +3943,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`ROW_NUMBER`"
-            },
-            {
-              "value": "B",
               "text": "`RANK`"
             },
             {
+              "value": "B",
+              "text": "`ROW_NUMBER`"
+            },
+            {
               "value": "C",
-              "text": "`DENSE_RANK`"
+              "text": "三者都不会跳号"
             },
             {
               "value": "D",
-              "text": "三者都不会跳号"
+              "text": "`DENSE_RANK`"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "按值 100, 90, 90, 80 排名：`ROW_NUMBER` 得 1,2,3,4（不并列）；`RANK` 得 1,2,2,4（并列后跳到 4）；`DENSE_RANK` 得 1,2,2,3（不跳号）。",
           "tags": [
             "排名函数"
@@ -4114,23 +4114,23 @@
           "options": [
             {
               "value": "A",
-              "text": "给每个品类内的商品按价格排名"
-            },
-            {
-              "value": "B",
-              "text": "取每位客户的上一单与下一单"
-            },
-            {
-              "value": "C",
               "text": "计算截至当月的累计销售额"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "给每个品类内的商品按价格排名"
+            },
+            {
+              "value": "C",
               "text": "在 WHERE 中过滤\"排名第一\"的行（同一层直接写 WHERE）"
+            },
+            {
+              "value": "D",
+              "text": "取每位客户的上一单与下一单"
             }
           ],
-          "answer": "D",
-          "explanation": "窗口函数可以计算排名，但结果不能在同一个查询块的 WHERE 中使用，必须放到外层（子查询/CTE）再过滤。A、B、C 都是窗口函数的典型用途。",
+          "answer": "C",
+          "explanation": "窗口函数可以计算排名，但结果不能在同一个查询块的 WHERE 中使用，必须放到外层（子查询/CTE）再过滤。B、D、A 都是窗口函数的典型用途。",
           "tags": [
             "窗口函数"
           ],
@@ -4254,22 +4254,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`RANK: 1,2,3`；`DENSE_RANK: 1,2,3`"
-            },
-            {
-              "value": "B",
-              "text": "`RANK: 1,1,3`；`DENSE_RANK: 1,1,2`"
-            },
-            {
-              "value": "C",
               "text": "`RANK: 1,1,2`；`DENSE_RANK: 1,1,3`"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "两者都返回 `1,2,3`"
+            },
+            {
+              "value": "C",
+              "text": "`RANK: 1,2,3`；`DENSE_RANK: 1,2,3`"
+            },
+            {
+              "value": "D",
+              "text": "`RANK: 1,1,3`；`DENSE_RANK: 1,1,2`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`RANK` 遇到并列跳号（1,1,3）；`DENSE_RANK` 不跳号（1,1,2）；`ROW_NUMBER` 则强行区分（1,2,3）。",
           "tags": [
             "排名函数"
@@ -4381,22 +4381,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为 `rn` 是保留字"
-            },
-            {
-              "value": "B",
               "text": "因为窗口函数在 WHERE 之后才执行，无法在 WHERE 中引用"
             },
             {
+              "value": "B",
+              "text": "因为 `rn` 是保留字"
+            },
+            {
               "value": "C",
-              "text": "因为 SQLite 不支持窗口函数"
+              "text": "因为 CTE 性能更好"
             },
             {
               "value": "D",
-              "text": "因为 CTE 性能更好"
+              "text": "因为 SQLite 不支持窗口函数"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "SQL 的逻辑执行顺序是 FROM → WHERE → GROUP BY → HAVING → **窗口函数** → SELECT → ORDER BY → LIMIT。窗口函数晚于 WHERE，所以必须在外层过滤。",
           "tags": [
             "窗口函数",
@@ -4852,15 +4852,15 @@
             },
             {
               "value": "C",
-              "text": "`WHERE name LIKE '%张%'`"
+              "text": "`WHERE name * 0 = 0`（恒真条件）"
             },
             {
               "value": "D",
-              "text": "`WHERE name * 0 = 0`（恒真条件）"
+              "text": "`WHERE name LIKE '%张%'`"
             }
           ],
           "answer": "B",
-          "explanation": "B+ 树按前缀有序，前缀已知即可定位；A 在列上套了函数、C 是前导通配符无法定位、D 是恒真条件（只能全表扫描）。",
+          "explanation": "B+ 树按前缀有序，前缀已知即可定位；A 在列上套了函数、D 是前导通配符无法定位、C 是恒真条件（只能全表扫描）。",
           "tags": [
             "索引",
             "B+ 树"
@@ -5029,7 +5029,7 @@
           "options": [
             {
               "value": "A",
-              "text": "OFFSET 会让数据库对结果排序两次"
+              "text": "LIMIT 会让数据库锁表"
             },
             {
               "value": "B",
@@ -5037,11 +5037,11 @@
             },
             {
               "value": "C",
-              "text": "LIMIT 会让数据库锁表"
+              "text": "OFFSET 只能用于主键排序"
             },
             {
               "value": "D",
-              "text": "OFFSET 只能用于主键排序"
+              "text": "OFFSET 会让数据库对结果排序两次"
             }
           ],
           "answer": "B",
@@ -5254,22 +5254,22 @@
           "options": [
             {
               "value": "A",
-              "text": "使用了索引查找，性能良好"
-            },
-            {
-              "value": "B",
               "text": "对 orders 表进行了全表扫描，数据量大时需要关注"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "查询没有返回结果"
+            },
+            {
+              "value": "C",
+              "text": "使用了索引查找，性能良好"
             },
             {
               "value": "D",
               "text": "语法错误"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`SCAN` 表示全表扫描（逐行检查），`SEARCH ... USING INDEX` 表示走了索引。大表出现 SCAN 通常意味着需要检查过滤条件是否能用上索引。",
           "tags": [
             "执行计划"
@@ -5393,22 +5393,22 @@
           "options": [
             {
               "value": "A",
-              "text": "添加更多索引"
-            },
-            {
-              "value": "B",
-              "text": "改用\"记住上一页最后一个 id\"的游标分页"
-            },
-            {
-              "value": "C",
               "text": "把 OFFSET 改小"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "改用子查询套一层"
+            },
+            {
+              "value": "C",
+              "text": "改用\"记住上一页最后一个 id\"的游标分页"
+            },
+            {
+              "value": "D",
+              "text": "添加更多索引"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "OFFSET 大时数据库必须扫描并丢弃前面的 900 万行。游标分页（`WHERE id > 上一页最大值 ORDER BY id LIMIT 20`）可以直接定位起点，性能稳定，与页数无关。",
           "tags": [
             "分页",

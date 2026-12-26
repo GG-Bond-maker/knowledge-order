@@ -67,22 +67,22 @@
           "options": [
             {
               "value": "A",
-              "text": "模型越大越好，没有上限"
+              "text": "数据比参数重要"
             },
             {
               "value": "B",
-              "text": "损失是参数量/数据量/计算量的幂律函数，可以外推"
+              "text": "模型越大越好，没有上限"
             },
             {
               "value": "C",
-              "text": "数据比参数重要"
+              "text": "损失是参数量/数据量/计算量的幂律函数，可以外推"
             },
             {
               "value": "D",
               "text": "训练时间决定一切"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "L = L_∞ + (N_c/N)^α_N + (D_c/D)^α_D。双对数坐标下是直线，所以用小模型的结果可以外推到大模型。α_N≈0.076，α_D≈0.095。",
           "tags": [
             "核心发现"
@@ -329,11 +329,11 @@
           "options": [
             {
               "value": "A",
-              "text": "训练速度慢"
+              "text": "单个 GPU 装不下超大模型，且朴素模型并行利用率低"
             },
             {
               "value": "B",
-              "text": "单个 GPU 装不下超大模型，且朴素模型并行利用率低"
+              "text": "梯度爆炸"
             },
             {
               "value": "C",
@@ -341,10 +341,10 @@
             },
             {
               "value": "D",
-              "text": "梯度爆炸"
+              "text": "训练速度慢"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "朴素模型并行时同一时刻只有一个 GPU 在工作（利用率 1/K）。GPipe 把 mini-batch 切成 micro-batch，让它们在不同 stage 上重叠执行，填满流水线。",
           "tags": [
             "核心动机"
@@ -593,22 +593,22 @@
           "options": [
             {
               "value": "A",
-              "text": "用更深的网络"
-            },
-            {
-              "value": "B",
-              "text": "用 clip 替代 KL 约束，把二阶优化变成一阶"
-            },
-            {
-              "value": "C",
               "text": "去掉价值函数"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "用蒙特卡洛回报"
+            },
+            {
+              "value": "C",
+              "text": "用更深的网络"
+            },
+            {
+              "value": "D",
+              "text": "用 clip 替代 KL 约束，把二阶优化变成一阶"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "TRPO 用 KL 散度做硬约束，需要 Fisher 矩阵和共轭梯度（二阶）。PPO 用 clip 做软约束，只需一阶 SGD，效果相当但简单得多。",
           "tags": [
             "核心改进"
@@ -857,7 +857,7 @@
           "options": [
             {
               "value": "A",
-              "text": "训练速度慢"
+              "text": "过拟合"
             },
             {
               "value": "B",
@@ -865,11 +865,11 @@
             },
             {
               "value": "C",
-              "text": "显存不够"
+              "text": "训练速度慢"
             },
             {
               "value": "D",
-              "text": "过拟合"
+              "text": "显存不够"
             }
           ],
           "answer": "B",
@@ -1124,18 +1124,18 @@
             },
             {
               "value": "B",
-              "text": "训练后 q(z|x) ≈ p(z)，隐变量不携带任何信息"
-            },
-            {
-              "value": "C",
               "text": "生成图像模糊"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "损失函数不收敛"
+            },
+            {
+              "value": "D",
+              "text": "训练后 q(z|x) ≈ p(z)，隐变量不携带任何信息"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "后验坍塌时 KL(q(z|x)||p(z)) ≈ 0，z 完全被忽略，模型退化成自回归模型。原因通常是 decoder 太强（能自己建模 x）或 KL 权重太大。",
           "tags": [
             "后验坍塌"
@@ -1387,18 +1387,18 @@
             },
             {
               "value": "B",
-              "text": "用人类的两两偏好训练奖励模型，代替手工奖励函数"
+              "text": "用更强的优化器"
             },
             {
               "value": "C",
-              "text": "用更多数据"
+              "text": "用人类的两两偏好训练奖励模型，代替手工奖励函数"
             },
             {
               "value": "D",
-              "text": "用更强的优化器"
+              "text": "用更多数据"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "很多任务的奖励难以用公式写（如\"写一篇好文章\"）。但人类擅长比较\"哪个更好\"。RLHF 用偏好训练奖励模型（Bradley-Terry），再用它做 RL。",
           "tags": [
             "核心思想"

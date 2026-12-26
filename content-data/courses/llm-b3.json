@@ -196,11 +196,11 @@
           "options": [
             {
               "value": "A",
-              "text": "把数据做成 SFT 样本微调进模型参数"
+              "text": "用 RAG 检索数据并在提示中提供"
             },
             {
               "value": "B",
-              "text": "用 RAG 检索数据并在提示中提供"
+              "text": "在系统提示里写\"请自行回忆财务数据\""
             },
             {
               "value": "C",
@@ -208,10 +208,10 @@
             },
             {
               "value": "D",
-              "text": "在系统提示里写\"请自行回忆财务数据\""
+              "text": "把数据做成 SFT 样本微调进模型参数"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "财务数据更新频繁且需要可溯源，RAG 可以在不重新训练的情况下更新知识并提供引用。SFT 会让模型\"背\"数据，更新时需重训且容易张冠李戴；继续预训练成本极高。",
           "relatedLessonId": "llm-b3-c1-l1",
           "tags": [
@@ -381,11 +381,11 @@
           "options": [
             {
               "value": "A",
-              "text": "DPO 一定比 PPO 效果更好"
+              "text": "DPO 无需单独训练奖励模型，也不用在线 RL 采样，训练更简单稳定"
             },
             {
               "value": "B",
-              "text": "DPO 无需单独训练奖励模型，也不用在线 RL 采样，训练更简单稳定"
+              "text": "DPO 可以反复利用在线探索的新数据"
             },
             {
               "value": "C",
@@ -393,11 +393,11 @@
             },
             {
               "value": "D",
-              "text": "DPO 可以反复利用在线探索的新数据"
+              "text": "DPO 一定比 PPO 效果更好"
             }
           ],
-          "answer": "B",
-          "explanation": "DPO 利用 Bradley-Terry 假设把 KL 约束下的最优策略写成闭式解，直接用偏好对做监督式优化。它仍需要偏好数据（C 错），且是离线方法（D 错），效果并不必然优于 PPO（A 错）。",
+          "answer": "A",
+          "explanation": "DPO 利用 Bradley-Terry 假设把 KL 约束下的最优策略写成闭式解，直接用偏好对做监督式优化。它仍需要偏好数据（C 错），且是离线方法（B 错），效果并不必然优于 PPO（D 错）。",
           "relatedLessonId": "llm-b3-c1-l4",
           "tags": [
             "DPO",
@@ -516,23 +516,23 @@
           "options": [
             {
               "value": "A",
-              "text": "对 system、user、assistant 全部 token 计算损失"
-            },
-            {
-              "value": "B",
-              "text": "只对 assistant 段（含结束符）计算损失，其余设为 -100"
-            },
-            {
-              "value": "C",
               "text": "对 pad 位置也计算损失以增加监督信号"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "对 system、user、assistant 全部 token 计算损失"
+            },
+            {
+              "value": "C",
               "text": "训练与推理使用不同的 chat template"
+            },
+            {
+              "value": "D",
+              "text": "只对 assistant 段（含结束符）计算损失，其余设为 -100"
             }
           ],
-          "answer": "B",
-          "explanation": "只对 assistant 段计算损失，模型才能学到\"被问到问题后如何回答\"，而不是学着自己生成问题。A、C 会引入噪声，D 是最常见的效果劣化原因。",
+          "answer": "D",
+          "explanation": "只对 assistant 段计算损失，模型才能学到\"被问到问题后如何回答\"，而不是学着自己生成问题。B、A 会引入噪声，C 是最常见的效果劣化原因。",
           "relatedLessonId": "llm-b3-c1-l3",
           "tags": [
             "SFT",
@@ -709,22 +709,22 @@
           "options": [
             {
               "value": "A",
-              "text": "减少了模型参数量"
-            },
-            {
-              "value": "B",
-              "text": "历史 token 的 K/V 在生成过程中不变，可以缓存避免重算"
-            },
-            {
-              "value": "C",
               "text": "跳过了部分注意力计算"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "减少了模型参数量"
+            },
+            {
+              "value": "C",
               "text": "降低了输出精度"
+            },
+            {
+              "value": "D",
+              "text": "历史 token 的 K/V 在生成过程中不变，可以缓存避免重算"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "因果掩码保证历史 token 的 K/V 不会被后续 token 影响，因此可以缓存。这让每步 K/V 计算量从 O(t) 降到 O(1)。",
           "tags": [
             "KV Cache"
@@ -842,18 +842,18 @@
             },
             {
               "value": "B",
-              "text": "减少注意力计算中的 HBM 读写，提升访存效率"
+              "text": "加速数据加载"
             },
             {
               "value": "C",
-              "text": "压缩 KV Cache"
+              "text": "减少注意力计算中的 HBM 读写，提升访存效率"
             },
             {
               "value": "D",
-              "text": "加速数据加载"
+              "text": "压缩 KV Cache"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "注意力往往是访存瓶颈而非算力瓶颈。FlashAttention 通过分块 + 在线 softmax 在 SRAM 内完成计算，减少 HBM 读写，速度提升 2~4 倍且显存从 O(n²) 降到 O(n)。",
           "tags": [
             "FlashAttention"
@@ -961,7 +961,7 @@
           "options": [
             {
               "value": "A",
-              "text": "使用更大的 batch size"
+              "text": "减少模型层数"
             },
             {
               "value": "B",
@@ -969,7 +969,7 @@
             },
             {
               "value": "C",
-              "text": "减少模型层数"
+              "text": "使用更大的 batch size"
             },
             {
               "value": "D",
@@ -1091,11 +1091,11 @@
           "options": [
             {
               "value": "A",
-              "text": "vLLM"
+              "text": "TensorRT-LLM"
             },
             {
               "value": "B",
-              "text": "TensorRT-LLM"
+              "text": "直接跑 PyTorch 原始权重"
             },
             {
               "value": "C",
@@ -1103,7 +1103,7 @@
             },
             {
               "value": "D",
-              "text": "直接跑 PyTorch 原始权重"
+              "text": "vLLM"
             }
           ],
           "answer": "C",
@@ -1214,11 +1214,11 @@
           "options": [
             {
               "value": "A",
-              "text": "更便宜"
+              "text": "更贵（通常贵 3~5 倍）"
             },
             {
               "value": "B",
-              "text": "更贵（通常贵 3~5 倍）"
+              "text": "免费"
             },
             {
               "value": "C",
@@ -1226,10 +1226,10 @@
             },
             {
               "value": "D",
-              "text": "免费"
+              "text": "更便宜"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "输出需要逐个自回归生成，无法并行，因此单价显著更高。这决定了\"控制输出长度\"是重要的降本手段。",
           "tags": [
             "成本"

@@ -152,22 +152,22 @@
           "options": [
             {
               "value": "A",
-              "text": "UTF-8 字节串"
+              "text": "每个单词对应的 one-hot 向量"
             },
             {
               "value": "B",
-              "text": "分词后得到的整数 token ID"
+              "text": "UTF-8 字节串"
             },
             {
               "value": "C",
-              "text": "每个单词对应的 one-hot 向量"
+              "text": "分词后得到的整数 token ID"
             },
             {
               "value": "D",
               "text": "字符的 Unicode 码点直接作为输入"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "模型第一位操作是 `Embedding` 查表，它需要整数 ID。文本先经 tokenizer 变成 ID 序列，再由 embedding 矩阵映射成 [n, d] 的稠密向量。one-hot 只是数学上等价的视角，实际实现不会真的构造它。",
           "relatedLessonId": "llm-a1-c1-l1",
           "tags": [
@@ -251,22 +251,22 @@
           "options": [
             {
               "value": "A",
-              "text": "两个词在语料中的共现次数"
-            },
-            {
-              "value": "B",
               "text": "两个词的点互信息 PMI 减去一个与负采样数有关的常数"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "两个词的词频之积"
+            },
+            {
+              "value": "C",
+              "text": "两个词在语料中的共现次数"
             },
             {
               "value": "D",
               "text": "两个词编辑距离的倒数"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Levy 与 Goldberg（2014）证明：负采样目标的最优解满足\"向量内积约等于 PMI(c, w) 减 log K\"，K 为负样本数。这正是词向量能编码语义相似性的理论依据。",
           "relatedLessonId": "llm-a1-c1-l2",
           "tags": [
@@ -458,7 +458,7 @@
             },
             {
               "value": "B",
-              "text": "同一段文本在不同 tokenizer 下的 token 数可能相差 1 倍以上"
+              "text": "中文一个字符永远只占 1 个 token"
             },
             {
               "value": "C",
@@ -466,10 +466,10 @@
             },
             {
               "value": "D",
-              "text": "中文一个字符永远只占 1 个 token"
+              "text": "同一段文本在不同 tokenizer 下的 token 数可能相差 1 倍以上"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "token 数取决于词表与合并规则。英文主导的 tokenizer 处理中文时常常一字 1~3 个 token，而中文优化过的词表可能多个字合成一个 token。因此计费、截断都必须用目标模型自己的 tokenizer 实测。",
           "relatedLessonId": "llm-a1-c1-l4",
           "tags": [
@@ -1001,7 +1001,7 @@
           "options": [
             {
               "value": "A",
-              "text": "对每个 token ID 做一次 softmax"
+              "text": "对 embedding 矩阵做 SVD 分解"
             },
             {
               "value": "B",
@@ -1013,7 +1013,7 @@
             },
             {
               "value": "D",
-              "text": "对 embedding 矩阵做 SVD 分解"
+              "text": "对每个 token ID 做一次 softmax"
             }
           ],
           "answer": "B",
@@ -1097,11 +1097,11 @@
           "options": [
             {
               "value": "A",
-              "text": "参数量太少导致表达能力不足"
+              "text": "每次前向都要重新计算三角函数，速度很慢"
             },
             {
               "value": "B",
-              "text": "超出 max_len 的位置没有对应参数，无法直接外推"
+              "text": "参数量太少导致表达能力不足"
             },
             {
               "value": "C",
@@ -1109,10 +1109,10 @@
             },
             {
               "value": "D",
-              "text": "每次前向都要重新计算三角函数，速度很慢"
+              "text": "超出 max_len 的位置没有对应参数，无法直接外推"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "位置表形状固定为 [max_len, d]，索引超出范围就直接越界。扩展长度必须重新训练或用插值加继续训练。参数量并不小（max_len×d），且可学习编码恰恰不需要三角函数。",
           "relatedLessonId": "llm-a1-c3-l3",
           "tags": [
@@ -1216,18 +1216,18 @@
             },
             {
               "value": "B",
-              "text": "参数量 32000×4096，乘加次数 0（只有内存搬运）"
-            },
-            {
-              "value": "C",
               "text": "参数量 1000×4096，乘加次数 1000×4096"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "参数量 0，乘加次数 1000×32000×4096"
+            },
+            {
+              "value": "D",
+              "text": "参数量 32000×4096，乘加次数 0（只有内存搬运）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "查表不涉及任何乘法，只是按索引取行，因此乘加次数为 0，时间复杂度 O(n·d)。选项 A 是把 embedding 理解成\"one-hot 乘矩阵\"时才会出现的量级，实际实现里根本不会构造 one-hot。",
           "relatedLessonId": "llm-a1-c3-l1",
           "tags": [
@@ -1346,22 +1346,22 @@
           "options": [
             {
               "value": "A",
-              "text": "给每个位置训练一个独立向量（可学习位置编码）"
-            },
-            {
-              "value": "B",
               "text": "对 Q、K 施加与位置相关的正交旋转（RoPE）"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "把 token ID 直接当作浮点数输入"
+            },
+            {
+              "value": "C",
+              "text": "给每个位置训练一个独立向量（可学习位置编码）"
             },
             {
               "value": "D",
               "text": "在输入上拼接一个与位置成正比的常数偏置"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "RoPE 不引入任何可训练参数，只做三角旋转，却通过正交性让内积只剩相对位置。可学习位置编码参数为 max_len×d；把 ID 当浮点会破坏嵌入语义；常数偏置无法表达距离关系。",
           "relatedLessonId": "llm-a1-c3-l3",
           "tags": [
@@ -1630,15 +1630,15 @@
             },
             {
               "value": "B",
-              "text": "Q 是输入，K 是输出，V 是权重"
+              "text": "Q 是位置编码，K 是词向量，V 是偏置"
             },
             {
               "value": "C",
-              "text": "三者完全相同，只是名字不同"
+              "text": "Q 是输入，K 是输出，V 是权重"
             },
             {
               "value": "D",
-              "text": "Q 是位置编码，K 是词向量，V 是偏置"
+              "text": "三者完全相同，只是名字不同"
             }
           ],
           "answer": "A",
@@ -1669,7 +1669,7 @@
           "options": [
             {
               "value": "A",
-              "text": "0"
+              "text": "不固定"
             },
             {
               "value": "B",
@@ -1677,11 +1677,11 @@
             },
             {
               "value": "C",
-              "text": "d_k"
+              "text": "0"
             },
             {
               "value": "D",
-              "text": "不固定"
+              "text": "d_k"
             }
           ],
           "answer": "B",
@@ -1799,22 +1799,22 @@
           "options": [
             {
               "value": "A",
-              "text": "没有影响"
-            },
-            {
-              "value": "B",
               "text": "权重不再归一化，可能为负且数值爆炸，训练不稳定"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "速度变快，效果更好"
+            },
+            {
+              "value": "C",
+              "text": "没有影响"
             },
             {
               "value": "D",
               "text": "等价于线性层"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "softmax 提供了非负性与归一化，使输出有界且可解释为权重。去掉后 QK^T 的量级随维度增长，梯度极不稳定，模型几乎无法训练。",
           "tags": [
             "softmax"
@@ -1930,7 +1930,7 @@
             },
             {
               "value": "B",
-              "text": "让模型在预测第 i 个 token 时只能看到前 i 个，与推理时条件一致"
+              "text": "增加模型容量"
             },
             {
               "value": "C",
@@ -1938,10 +1938,10 @@
             },
             {
               "value": "D",
-              "text": "增加模型容量"
+              "text": "让模型在预测第 i 个 token 时只能看到前 i 个，与推理时条件一致"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "训练时整段序列并行前向，若不掩码，位置 i 就能直接\"看到\"答案（第 i+1 个 token），学不到预测能力。掩码保证训练与推理的信息可见性完全一致。",
           "tags": [
             "因果掩码"
@@ -2041,22 +2041,22 @@
           "options": [
             {
               "value": "A",
-              "text": "大幅减少参数量"
+              "text": "不再需要位置编码"
             },
             {
               "value": "B",
-              "text": "让模型在不同子空间学习多种关注模式"
-            },
-            {
-              "value": "C",
               "text": "把复杂度从 O(n²) 降到 O(n)"
             },
             {
+              "value": "C",
+              "text": "让模型在不同子空间学习多种关注模式"
+            },
+            {
               "value": "D",
-              "text": "不再需要位置编码"
+              "text": "大幅减少参数量"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "总维度不变的前提下，多头允许模型并行地在多个子空间学习不同的注意力模式（如一个头关注语法、另一个关注指代）。参数量与复杂度基本不变。",
           "tags": [
             "多头注意力"
@@ -2229,22 +2229,22 @@
           "options": [
             {
               "value": "A",
-              "text": "16"
-            },
-            {
-              "value": "B",
               "text": "48"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "64"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "768"
+            },
+            {
+              "value": "D",
+              "text": "16"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`d_k = d_model / h = 768 / 16 = 48`。注意 d_model 必须能被 h 整除，否则无法均匀切分。",
           "relatedLessonId": "llm-a1-c5-l1",
           "tags": [
@@ -2328,22 +2328,22 @@
           "options": [
             {
               "value": "A",
-              "text": "模型参数量减少一半"
-            },
-            {
-              "value": "B",
-              "text": "推理时 KV cache 从 h 份降到 g 份，显存大幅下降"
-            },
-            {
-              "value": "C",
               "text": "上下文窗口自动扩大"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "模型参数量减少一半"
+            },
+            {
+              "value": "C",
               "text": "不再需要 softmax"
+            },
+            {
+              "value": "D",
+              "text": "推理时 KV cache 从 h 份降到 g 份，显存大幅下降"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "GQA 让每组的多个 Q 头共享一组 K、V，所以缓存只需 g 份。W_Q 仍是 d×d，参数量量级不变；上下文窗口与 softmax 都不受影响。",
           "relatedLessonId": "llm-a1-c5-l3",
           "tags": [
@@ -2480,18 +2480,18 @@
             },
             {
               "value": "B",
-              "text": "各头输出缺少跨头的线性融合，多头的表达能力明显下降"
+              "text": "注意力权重不再归一化"
             },
             {
               "value": "C",
-              "text": "输出形状会变成 [B, n, d_model × h]"
+              "text": "各头输出缺少跨头的线性融合，多头的表达能力明显下降"
             },
             {
               "value": "D",
-              "text": "注意力权重不再归一化"
+              "text": "输出形状会变成 [B, n, d_model × h]"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "W_O 负责把各头在不同子空间中的贡献重新混合到统一的 d_model 空间。去掉它，各头只能以固定方式拼接，无法按需加权各头的贡献。形状不会变（拼接后已经是 d_model），softmax 也不受影响，训练仍能进行，只是效果变差。",
           "relatedLessonId": "llm-a1-c5-l1",
           "tags": [
@@ -2573,7 +2573,7 @@
           "options": [
             {
               "value": "A",
-              "text": "GPU 的浮点算力不足"
+              "text": "softmax 的 exp 运算太慢"
             },
             {
               "value": "B",
@@ -2581,11 +2581,11 @@
             },
             {
               "value": "C",
-              "text": "softmax 的 exp 运算太慢"
+              "text": "Python 解释器开销"
             },
             {
               "value": "D",
-              "text": "Python 解释器开销"
+              "text": "GPU 的浮点算力不足"
             }
           ],
           "answer": "B",
@@ -2850,18 +2850,18 @@
             },
             {
               "value": "B",
-              "text": "反向传播时梯度可沿恒等通路回流，`dy/dx` 中多了一个 `I`"
+              "text": "它把激活函数换成了线性函数"
             },
             {
               "value": "C",
-              "text": "它把激活函数换成了线性函数"
+              "text": "反向传播时梯度可沿恒等通路回流，`dy/dx` 中多了一个 `I`"
             },
             {
               "value": "D",
               "text": "它对输入做了归一化"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`dy/dx = I + df/dx`，恒等项让梯度不必逐层乘以子层雅可比，即使子层梯度很小也不会指数衰减。残差不改变参数量，也不改变激活函数。",
           "relatedLessonId": "llm-a1-c6-l1",
           "tags": [
@@ -2944,22 +2944,22 @@
           "options": [
             {
               "value": "A",
-              "text": "去掉了 gamma 缩放参数"
-            },
-            {
-              "value": "B",
               "text": "去掉了减均值（中心化）与偏置 beta"
             },
             {
+              "value": "B",
+              "text": "去掉了 eps"
+            },
+            {
               "value": "C",
-              "text": "去掉了开方运算"
+              "text": "去掉了 gamma 缩放参数"
             },
             {
               "value": "D",
-              "text": "去掉了 eps"
+              "text": "去掉了开方运算"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "RMSNorm 只按均方根缩放：`y = gamma * x / sqrt(mean(x²) + eps)`。它保留 gamma，去掉了\"减均值\"和\"加 beta\"，因此参数量减半、计算更省，实测效果不差。",
           "relatedLessonId": "llm-a1-c6-l3",
           "tags": [
@@ -3061,19 +3061,19 @@
             },
             {
               "value": "B",
-              "text": "因为残差流范数会随层数累积增长，不归一化会让 logits 尺度失控"
-            },
-            {
-              "value": "C",
               "text": "因为 Pre-LN 内部没有归一化"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "为了减少推理时的显存占用"
+            },
+            {
+              "value": "D",
+              "text": "因为残差流范数会随层数累积增长，不归一化会让 logits 尺度失控"
             }
           ],
-          "answer": "B",
-          "explanation": "Pre-LN 的残差通路是纯恒等加法，输出尺度随层数单调增长。最后接 LM head 前必须先归一化，否则 logits 量级随深度漂移。LLaMA 的 output_norm 就是这一层。Pre-LN 内部当然有 Norm（在子层之前），所以 C 错误。",
+          "answer": "D",
+          "explanation": "Pre-LN 的残差通路是纯恒等加法，输出尺度随层数单调增长。最后接 LM head 前必须先归一化，否则 logits 量级随深度漂移。LLaMA 的 output_norm 就是这一层。Pre-LN 内部当然有 Norm（在子层之前），所以 B 错误。",
           "relatedLessonId": "llm-a1-c6-l4",
           "tags": [
             "Pre-LN",
@@ -3468,11 +3468,11 @@
           "options": [
             {
               "value": "A",
-              "text": "对整段序列做一次全局线性变换，混合所有位置"
+              "text": "对每个 token 独立地应用同一个两层 MLP（含非线性激活）"
             },
             {
               "value": "B",
-              "text": "对每个 token 独立地应用同一个两层 MLP（含非线性激活）"
+              "text": "只做一次仿射变换，没有激活函数"
             },
             {
               "value": "C",
@@ -3480,11 +3480,11 @@
             },
             {
               "value": "D",
-              "text": "只做一次仿射变换，没有激活函数"
+              "text": "对整段序列做一次全局线性变换，混合所有位置"
             }
           ],
-          "answer": "B",
-          "explanation": "FFN 逐位置独立：位置 i 的输出只依赖位置 i。加权求和（C）是注意力做的事；没有激活（D）会让两层线性塌缩成一层。",
+          "answer": "A",
+          "explanation": "FFN 逐位置独立：位置 i 的输出只依赖位置 i。加权求和（C）是注意力做的事；没有激活（B）会让两层线性塌缩成一层。",
           "relatedLessonId": "llm-a1-c7-l1",
           "tags": [
             "FFN",
@@ -3571,18 +3571,18 @@
             },
             {
               "value": "B",
-              "text": "GELU 在负区间仍保留小幅负值与梯度，且处处光滑可导"
+              "text": "GELU 会把所有输入映射到 [0, 1]"
             },
             {
               "value": "C",
-              "text": "GELU 不需要任何数学运算，速度更快"
+              "text": "GELU 在负区间仍保留小幅负值与梯度，且处处光滑可导"
             },
             {
               "value": "D",
-              "text": "GELU 会把所有输入映射到 [0, 1]"
+              "text": "GELU 不需要任何数学运算，速度更快"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "GELU(x) = x·Phi(x)，负区间输出小负值（如 GELU(-1) 约 -0.159），梯度连续。ReLU 在负区间输出恒为 0、梯度恒为 0，且 0 点不可导。两者都不是有界函数。",
           "relatedLessonId": "llm-a1-c7-l2",
           "tags": [
@@ -3685,18 +3685,18 @@
             },
             {
               "value": "B",
-              "text": "2 : 1（FFN 约占三分之二）"
-            },
-            {
-              "value": "C",
               "text": "1 : 2（注意力占大头）"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "4 : 1"
+            },
+            {
+              "value": "D",
+              "text": "2 : 1（FFN 约占三分之二）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "注意力 4d²，FFN 2·d·4d = 8d²，比例 2:1。所以在标准 Transformer 中 FFN 的参数约占每层的三分之二，这也是 MoE（改造 FFN）收益最大的原因。",
           "relatedLessonId": "llm-a1-c7-l4",
           "tags": [
@@ -3815,11 +3815,11 @@
           "options": [
             {
               "value": "A",
-              "text": "该层的参数量"
+              "text": "装载该层所需的显存"
             },
             {
               "value": "B",
-              "text": "装载该层所需的显存"
+              "text": "该层的参数量"
             },
             {
               "value": "C",
@@ -4006,22 +4006,22 @@
           "options": [
             {
               "value": "A",
-              "text": "参数量更少"
-            },
-            {
-              "value": "B",
               "text": "残差路径干净，梯度可无损回传，训练稳定且可堆叠更深"
             },
             {
+              "value": "B",
+              "text": "不需要残差连接"
+            },
+            {
               "value": "C",
-              "text": "计算速度更快"
+              "text": "参数量更少"
             },
             {
               "value": "D",
-              "text": "不需要残差连接"
+              "text": "计算速度更快"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Pre-LN 把归一化放在子层之前，残差主路径完全干净，梯度可以直接传回浅层。Post-LN 需要 warmup 且很难堆深。",
           "tags": [
             "Pre-LN"
@@ -4261,18 +4261,18 @@
             },
             {
               "value": "B",
-              "text": "输入词嵌入矩阵与输出投影矩阵共用同一份参数"
-            },
-            {
-              "value": "C",
               "text": "多头注意力共用 Q/K/V"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "多个 batch 共享梯度"
+            },
+            {
+              "value": "D",
+              "text": "输入词嵌入矩阵与输出投影矩阵共用同一份参数"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "输入嵌入是 (vocab, d)，输出投影要 (d, vocab)，正好是转置关系。共享可省下 vocab×d 参数，且语义空间更一致。GPT-2/LLaMA 都用。",
           "tags": [
             "权重共享"
@@ -4398,7 +4398,7 @@
           "options": [
             {
               "value": "A",
-              "text": "只看最终输出"
+              "text": "统计参数量"
             },
             {
               "value": "B",
@@ -4406,11 +4406,11 @@
             },
             {
               "value": "C",
-              "text": "统计参数量"
+              "text": "计算 FLOPs"
             },
             {
               "value": "D",
-              "text": "计算 FLOPs"
+              "text": "只看最终输出"
             }
           ],
           "answer": "B",
@@ -4505,11 +4505,11 @@
           "options": [
             {
               "value": "A",
-              "text": "Conv1D 的参数更少"
+              "text": "权重形状是 (in, out)，与 PyTorch Linear 的 (out, in) 相反，必须转置"
             },
             {
               "value": "B",
-              "text": "权重形状是 (in, out)，与 PyTorch Linear 的 (out, in) 相反，必须转置"
+              "text": "Conv1D 的参数更少"
             },
             {
               "value": "C",
@@ -4520,7 +4520,7 @@
               "text": "Conv1D 只能处理一维输入"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "这是加载 GPT-2 权重最经典的坑。不转置时形状可能恰好也对得上（因为方阵），但计算结果完全错误，且不报错。",
           "tags": [
             "权重加载"
@@ -4647,22 +4647,22 @@
           "options": [
             {
               "value": "A",
-              "text": "分别赋值两次"
-            },
-            {
-              "value": "B",
               "text": "显式设为同一个对象引用，不要重复赋值"
             },
             {
+              "value": "B",
+              "text": "分别赋值两次"
+            },
+            {
               "value": "C",
-              "text": "只加载其中一个，另一个随机初始化"
+              "text": "取两者的平均值"
             },
             {
               "value": "D",
-              "text": "取两者的平均值"
+              "text": "只加载其中一个，另一个随机初始化"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "权重共享意味着它们本就是同一份参数。分别赋值会在优化时产生不一致（更新一个而另一个不变），必须让它们指向同一对象。",
           "tags": [
             "权重共享"
@@ -4759,22 +4759,22 @@
           "options": [
             {
               "value": "A",
-              "text": "第一个位置"
+              "text": "所有位置的平均"
             },
             {
               "value": "B",
-              "text": "最后一个位置"
+              "text": "第一个位置"
             },
             {
               "value": "C",
-              "text": "所有位置的平均"
+              "text": "最后一个位置"
             },
             {
               "value": "D",
               "text": "随机选一个位置"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "最后一个位置的输出是对\"下一个词\"的预测（因为它看到了全部前文）。其他位置的输出是在预测各自的下一个词。",
           "tags": [
             "生成"
@@ -5017,18 +5017,18 @@
             },
             {
               "value": "B",
-              "text": "注意力权重只说明\"看了谁\"，不等于重要性"
+              "text": "注意力权重与输出无关"
             },
             {
               "value": "C",
-              "text": "注意力权重越大说明模型越不关注"
+              "text": "注意力权重只说明\"看了谁\"，不等于重要性"
             },
             {
               "value": "D",
-              "text": "注意力权重与输出无关"
+              "text": "注意力权重越大说明模型越不关注"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "V 的值也影响输出，且研究表明完全不同的注意力模式可以产生相同输出。注意力可视化是洞察工具，不能当作重要性证据。",
           "tags": [
             "可解释性"
@@ -5155,22 +5155,22 @@
           "options": [
             {
               "value": "A",
-              "text": "计算太慢"
-            },
-            {
-              "value": "B",
               "text": "中间层表示与最终层可能不在同一坐标系，需要额外归一化或学习映射（tuned lens）"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "只能用于小模型"
+            },
+            {
+              "value": "C",
+              "text": "计算太慢"
             },
             {
               "value": "D",
               "text": "无法得到概率分布"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Pre-LN 之后中间层的尺度与最终层不同，直接投影可能不准确。tuned lens 通过训练一个小映射来校正这个偏差。",
           "tags": [
             "Logit Lens"
@@ -5362,22 +5362,22 @@
           "options": [
             {
               "value": "A",
-              "text": "最大化「答对题目」的概率"
+              "text": "最小化推理过程与标准答案之间的编辑距离"
             },
             {
               "value": "B",
-              "text": "最大化训练语料中下一个 token 的条件似然"
+              "text": "最大化「答对题目」的概率"
             },
             {
               "value": "C",
-              "text": "最小化推理过程与标准答案之间的编辑距离"
+              "text": "最大化训练语料中下一个 token 的条件似然"
             },
             {
               "value": "D",
               "text": "最大化人类对回答的偏好打分"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "自回归语言模型只优化 $\\sum_t \\log P(x_t \\mid x_{<t})$。这个目标里没有「答对」这一项——它只要求预测得像语料里的下一个词。所以 base 模型在模仿格式，不是求解问题。D 是 RLHF 的目标，那是后训练阶段的事。",
           "tags": [
             "base 模型",
@@ -5393,7 +5393,7 @@
           "options": [
             {
               "value": "A",
-              "text": "240 token 时模型被切换到了更大的权重"
+              "text": "240 token 时模型开启了联网检索"
             },
             {
               "value": "B",
@@ -5405,7 +5405,7 @@
             },
             {
               "value": "D",
-              "text": "240 token 时模型开启了联网检索"
+              "text": "240 token 时模型被切换到了更大的权重"
             }
           ],
           "answer": "B",
@@ -5572,22 +5572,22 @@
           "options": [
             {
               "value": "A",
-              "text": "配置写错了，head_dim 应该等于 64"
-            },
-            {
-              "value": "B",
-              "text": "注意力内部是 16×128 = 2048 维，投影完再降回 1024"
-            },
-            {
-              "value": "C",
               "text": "模型实际只有 8 个头"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "Q 和 K 的维度不同，K 用的是 64 维"
+            },
+            {
+              "value": "C",
+              "text": "配置写错了，head_dim 应该等于 64"
+            },
+            {
+              "value": "D",
+              "text": "注意力内部是 16×128 = 2048 维，投影完再降回 1024"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "Qwen3 的注意力内部是升维的：Q 投影把 1024 映射到 16×128=2048，O 投影再降回 1024。算参数时如果按 64 维算，注意力部分会少算一半，总数就对不上 596.0 M。这是本节最常踩的坑。",
           "tags": [
             "head_dim",
@@ -5607,11 +5607,11 @@
             },
             {
               "value": "B",
-              "text": "Qwen3 的注意力头数更多，所以注意力参数变大"
+              "text": "Qwen3 去掉了 FFN 的降维矩阵"
             },
             {
               "value": "C",
-              "text": "Qwen3 去掉了 FFN 的降维矩阵"
+              "text": "Qwen3 的注意力头数更多，所以注意力参数变大"
             },
             {
               "value": "D",
@@ -5823,7 +5823,7 @@
           "options": [
             {
               "value": "A",
-              "text": "会直接抛出异常，程序无法运行"
+              "text": "tokenizer 无法正常分词"
             },
             {
               "value": "B",
@@ -5835,7 +5835,7 @@
             },
             {
               "value": "D",
-              "text": "tokenizer 无法正常分词"
+              "text": "会直接抛出异常，程序无法运行"
             }
           ],
           "answer": "B",
@@ -5858,18 +5858,18 @@
             },
             {
               "value": "B",
-              "text": "模型自己生成了结束符（`<|im_end|>`，ID 151645），认为写完了"
+              "text": "tokenizer 丢掉了 45 个 token"
             },
             {
               "value": "C",
-              "text": "tokenizer 丢掉了 45 个 token"
+              "text": "模型自己生成了结束符（`<|im_end|>`，ID 151645），认为写完了"
             },
             {
               "value": "D",
               "text": "生成速度太快导致计数错误"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`max_new_tokens` 是**上限**不是目标。195 < 240 说明模型主动吐了 eos（`<|im_end|>` 同时就是 eos，ID 151645）。判断「是否被截断」要看实际生成数是否等于上限，不能只看输出内容。",
           "tags": [
             "生成",
@@ -6091,7 +6091,7 @@
           "options": [
             {
               "value": "A",
-              "text": "它是模型真实的内部思考过程，可以作为审计日志信任"
+              "text": "它一定是正确的，因为模型会自我验证"
             },
             {
               "value": "B",
@@ -6103,7 +6103,7 @@
             },
             {
               "value": "D",
-              "text": "它一定是正确的，因为模型会自我验证"
+              "text": "它是模型真实的内部思考过程，可以作为审计日志信任"
             }
           ],
           "answer": "B",
@@ -6422,22 +6422,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`problem`"
-            },
-            {
-              "value": "B",
               "text": "`solution`"
             },
             {
+              "value": "B",
+              "text": "`level`"
+            },
+            {
               "value": "C",
-              "text": "`answer`"
+              "text": "`problem`"
             },
             {
               "value": "D",
-              "text": "`level`"
+              "text": "`answer`"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "`answer` 字段已经是抽好的纯答案（如 `\"83\"`），直接用即可。`solution` 是给人看的完整推导，里面那个 `\\boxed{83}` 不需要你去解析——去解析它只会引入不必要的 bug。",
           "tags": [
             "MATH-500",
@@ -6453,23 +6453,23 @@
           "options": [
             {
               "value": "A",
-              "text": "数学题更容易生成"
+              "text": "写作任务没有标准答案，所以无法评估"
             },
             {
               "value": "B",
-              "text": "数学答案可机器验证，判分不需要人也不需要另一个模型"
+              "text": "数学题更容易生成"
             },
             {
               "value": "C",
-              "text": "数学题的答案更短"
+              "text": "数学答案可机器验证，判分不需要人也不需要另一个模型"
             },
             {
               "value": "D",
-              "text": "写作任务没有标准答案，所以无法评估"
+              "text": "数学题的答案更短"
             }
           ],
-          "answer": "B",
-          "explanation": "数学答案是一个可比较的对象（`42` vs `42`），判分可以完全自动化，500 题几十分钟跑完。写作需要 LLM-as-judge 或人工标注——前者不可复现，后者无法大规模。D 说「无法评估」太绝对，只是成本高。",
+          "answer": "C",
+          "explanation": "数学答案是一个可比较的对象（`42` vs `42`），判分可以完全自动化，500 题几十分钟跑完。写作需要 LLM-as-judge 或人工标注——前者不可复现，后者无法大规模。A 说「无法评估」太绝对，只是成本高。",
           "tags": [
             "可验证性",
             "基准设计"
@@ -6638,18 +6638,18 @@
             },
             {
               "value": "B",
-              "text": "`\\frac{1`"
-            },
-            {
-              "value": "C",
               "text": "`1/2`"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "报错"
+            },
+            {
+              "value": "D",
+              "text": "`\\frac{1`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "惰性匹配 `(.*?)` 会在第一个 `}` 处停下，于是拿到 `\\frac{1`——丢了后半截。而且**不会报错**，只是悄悄判错。这就是为什么必须手写深度计数。",
           "tags": [
             "boxed 解析",
@@ -6665,22 +6665,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为正则只能从后往前匹配"
+              "text": "因为标准答案一定在文本末尾"
             },
             {
               "value": "B",
-              "text": "因为模型经常先写中间答案再自我纠正，最后一个是它最终认定的"
+              "text": "因为正则只能从后往前匹配"
             },
             {
               "value": "C",
-              "text": "因为第一个匹配总是空的"
+              "text": "因为模型经常先写中间答案再自我纠正，最后一个是它最终认定的"
             },
             {
               "value": "D",
-              "text": "因为标准答案一定在文本末尾"
+              "text": "因为第一个匹配总是空的"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "本站实测模型确实会输出 `so \\boxed{12} then, after checking, \\boxed{83}` 这种模式——先写草稿再纠正。取第一个会把中间草稿当答案，导致系统性低估。Raschka 原书的 `extract_final_candidate` 也是取最后一个。",
           "tags": [
             "boxed 解析",
@@ -6882,18 +6882,18 @@
             },
             {
               "value": "B",
-              "text": "数学上相等但字符串不同（`\\frac{1}{2}` vs `0.5`、`2+3` vs `5`）"
+              "text": "抽取器截断了答案"
             },
             {
               "value": "C",
-              "text": "抽取器截断了答案"
+              "text": "数学上相等但字符串不同（`\\frac{1}{2}` vs `0.5`、`2+3` vs `5`）"
             },
             {
               "value": "D",
               "text": "归一化把答案改错了"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "差的三条是 `\\frac{1}{2}` vs `0.5`（正反两向）与 `2+3` vs `5`——它们是同一个数，但字符串不同。字符串相等会把它们判错，从而**系统性低估**准确率。",
           "tags": [
             "判分",
@@ -6909,7 +6909,7 @@
           "options": [
             {
               "value": "A",
-              "text": "表达式求值 → 分数等价 → 数值容差 → 字符串相等"
+              "text": "分数等价 → 字符串相等 → 数值容差 → 表达式求值"
             },
             {
               "value": "B",
@@ -6921,7 +6921,7 @@
             },
             {
               "value": "D",
-              "text": "分数等价 → 字符串相等 → 数值容差 → 表达式求值"
+              "text": "表达式求值 → 分数等价 → 数值容差 → 字符串相等"
             }
           ],
           "answer": "B",
@@ -7268,22 +7268,22 @@
           "options": [
             {
               "value": "A",
-              "text": "直接答 83（对），加 CoT 12（错）"
+              "text": "两者都是 83（对）"
             },
             {
               "value": "B",
-              "text": "直接答 12（错），加 CoT 83（对）"
+              "text": "直接答 83（对），加 CoT 12（错）"
             },
             {
               "value": "C",
-              "text": "两者都是 83（对）"
+              "text": "直接答 12（错），加 CoT 83（对）"
             },
             {
               "value": "D",
               "text": "两者都是 12（错）"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "本站实测：直接答只生成 18 token 就吐出 `\\boxed{12}`（错）；加一句 `Let's think step by step.` 后生成 197 token，四步推导得到 `\\boxed{83}`（对）。同一份权重、同样的贪心解码，唯一变化是 prompt。",
           "tags": [
             "K",
@@ -7300,22 +7300,22 @@
           "options": [
             {
               "value": "A",
-              "text": "「step by step」这几个字给模型打了气，让它更认真"
-            },
-            {
-              "value": "B",
-              "text": "CoT 触发了模型内部某个专门做推理的模块"
-            },
-            {
-              "value": "C",
               "text": "生成的每个 token 都要重跑一次完整前向，CoT 把一次固定深度的计算拆成 N 次，并把中间结果写回上下文供后续步骤读取"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "CoT 让模型的层数临时变多了"
+            },
+            {
+              "value": "C",
+              "text": "CoT 触发了模型内部某个专门做推理的模块"
+            },
+            {
+              "value": "D",
+              "text": "「step by step」这几个字给模型打了气，让它更认真"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "Transformer 一次前向是固定深度的（Qwen3-0.6B 就是 28 层），prompt 里写什么都不会改变这一点。CoT 的收益来自「多循环几次」：18 token 相当于 504 层计算，197 token 相当于 5516 层，而且第 2 步的输出会变成第 3 步的输入——这才是「草稿纸」的物理实现。",
           "tags": [
             "K",
@@ -7484,7 +7484,7 @@
             },
             {
               "value": "B",
-              "text": "$p_i = \\exp(z_i / T) / \\sum_j \\exp(z_j / T)$"
+              "text": "$p_i = \\exp(z_i - T) / \\sum_j \\exp(z_j - T)$"
             },
             {
               "value": "C",
@@ -7492,10 +7492,10 @@
             },
             {
               "value": "D",
-              "text": "$p_i = \\exp(z_i - T) / \\sum_j \\exp(z_j - T)$"
+              "text": "$p_i = \\exp(z_i / T) / \\sum_j \\exp(z_j / T)$"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "温度是**除以** logits：$p_i = \\exp(z_i/T) / \\sum_j \\exp(z_j/T)$。$T \\to 0$ 时 $z_i/T$ 的差异被放大到无穷，最大值独占全部概率（退化为 argmax）；$T \\to \\infty$ 时所有 $z_i/T \\to 0$，分布趋于均匀。",
           "tags": [
             "K",
@@ -7512,22 +7512,22 @@
           "options": [
             {
               "value": "A",
-              "text": "温度越高越容易撞到正确答案 83"
+              "text": "T=0 时模型发生了随机采样故障"
             },
             {
               "value": "B",
-              "text": "温度只影响输出的多样性，不提升单次正确率——三个温度下正确答案一次都没出现"
-            },
-            {
-              "value": "C",
               "text": "T=1.5 时答案更集中，说明高温更好"
             },
             {
+              "value": "C",
+              "text": "温度越高越容易撞到正确答案 83"
+            },
+            {
               "value": "D",
-              "text": "T=0 时模型发生了随机采样故障"
+              "text": "温度只影响输出的多样性，不提升单次正确率——三个温度下正确答案一次都没出现"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "关键读数是「正确答案 83 在三个温度下都是 0 次」。温度提高只带来「更多不同的错误答案」。温度是给 self-consistency 提供多样性的工具，不是提升单次正确率的工具——后者要靠 CoT（c15-l1）。",
           "tags": [
             "U",
@@ -7544,11 +7544,11 @@
           "options": [
             {
               "value": "A",
-              "text": "top-p 固定保留 p 个 token，top-k 保留 k 个"
+              "text": "top-p 按累积概率截断，保留的个数随分布形状自适应；top-k 固定保留 k 个，不管分布形状"
             },
             {
               "value": "B",
-              "text": "top-p 按累积概率截断，保留的个数随分布形状自适应；top-k 固定保留 k 个，不管分布形状"
+              "text": "两者完全等价，只是参数名不同"
             },
             {
               "value": "C",
@@ -7556,10 +7556,10 @@
             },
             {
               "value": "D",
-              "text": "两者完全等价，只是参数名不同"
+              "text": "top-p 固定保留 p 个 token，top-k 保留 k 个"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "以概率 $[0.700, 0.257, 0.043]$ 为例：top-p=0.5 只留第 1 个（0.700 已超 0.5），top-p=0.9 留前 2 个（0.700+0.257=0.957）。分布尖锐时只留 1-2 个、分布平坦时留几十个——这个自适应性是 top-p 在推理任务上比 top-k 稳的原因。",
           "tags": [
             "K",
@@ -7723,7 +7723,7 @@
           "options": [
             {
               "value": "A",
-              "text": "N 个候选会完全相同，选优退化成单次采样，白花 N 倍算力"
+              "text": "模型会报错"
             },
             {
               "value": "B",
@@ -7731,14 +7731,14 @@
             },
             {
               "value": "C",
-              "text": "模型会报错"
+              "text": "N 个候选会完全相同，选优退化成单次采样，白花 N 倍算力"
             },
             {
               "value": "D",
               "text": "答案会自动变成正确答案"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "T=0 是确定性的：同样的输入必然得到同样的输出。实测中等题 T=0 连跑 3 次都是 12/12/12。所以 Best-of-N 必须配 T=0.7~1.0，否则 N 个候选一模一样，打分器面对 N 个副本，选哪个都一样。",
           "tags": [
             "D",
@@ -7755,23 +7755,23 @@
           "options": [
             {
               "value": "A",
-              "text": "采样 N 个 → 打分选最高 → 输出"
-            },
-            {
-              "value": "B",
               "text": "采样 N 个 → 提取答案 → 多数投票"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "采样 1 个 → 自我批评 → 重答"
+            },
+            {
+              "value": "C",
+              "text": "采样 N 个 → 打分选最高 → 输出"
             },
             {
               "value": "D",
               "text": "采样 N 个 → 取第一个 → 输出"
             }
           ],
-          "answer": "B",
-          "explanation": "三步：①高温采样 N 个（各自独立）；②从每个样本里提取答案（正则捞 `\\boxed{}`）；③统计频次取众数。A 是 Best-of-N（c15-l4），C 是自反思（c15-l4）。",
+          "answer": "A",
+          "explanation": "三步：①高温采样 N 个（各自独立）；②从每个样本里提取答案（正则捞 `\\boxed{}`）；③统计频次取众数。C 是 Best-of-N（c15-l4），B 是自反思（c15-l4）。",
           "tags": [
             "K",
             "self-consistency",
@@ -7791,18 +7791,18 @@
             },
             {
               "value": "B",
-              "text": "无众数——每个答案只出现一次，投票机制没有可投的东西"
+              "text": "3，因为它是最后一个生成的"
             },
             {
               "value": "C",
-              "text": "3，因为它是最后一个生成的"
+              "text": "无众数——每个答案只出现一次，投票机制没有可投的东西"
             },
             {
               "value": "D",
               "text": "74，因为它出现了两次"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "三个答案各出现 1 次，**无众数**。这是本节最重要的实测：投票不是「从错误中挑出正确」，而是「从多数中挑出答案」——当多数本身是错的、且错得各不相同，投票就只能瞎选。用 `Counter.most_common(1)` 会静默返回「按插入顺序的第一个」，看起来像答案，其实等价于随机。",
           "tags": [
             "U",
@@ -7990,18 +7990,18 @@
             },
             {
               "value": "B",
-              "text": "pass@k 只要求 N 个样本里有 1 个对就算成功；self-consistency 要求多数票对。实测 B 组（含 83）pass@3 会成功，投票会失败"
+              "text": "pass@k 只能用于代码任务"
             },
             {
               "value": "C",
-              "text": "self-consistency 比 pass@k 更宽松"
+              "text": "pass@k 只要求 N 个样本里有 1 个对就算成功；self-consistency 要求多数票对。实测 B 组（含 83）pass@3 会成功，投票会失败"
             },
             {
               "value": "D",
-              "text": "pass@k 只能用于代码任务"
+              "text": "self-consistency 比 pass@k 更宽松"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "这是评测口径的经典混淆。实测 B 组 83/74/3 里有一个正确答案：pass@3 = 1/1 = 100%（只要有一个对就算过）；self-consistency = 无众数 = 失败。**同一个实验，两个指标给出相反结论。** 评测口径选错，会得出完全错误的工程决策。",
           "tags": [
             "U",
@@ -8018,7 +8018,7 @@
           "options": [
             {
               "value": "A",
-              "text": "Best-of-N 选众数（要求多数对），self-consistency 选最优（要求打分器准）"
+              "text": "两者都需要打分器"
             },
             {
               "value": "B",
@@ -8026,11 +8026,11 @@
             },
             {
               "value": "C",
-              "text": "两者都需要打分器"
+              "text": "Best-of-N 不需要采样多个候选"
             },
             {
               "value": "D",
-              "text": "Best-of-N 不需要采样多个候选"
+              "text": "Best-of-N 选众数（要求多数对），self-consistency 选最优（要求打分器准）"
             }
           ],
           "answer": "B",
@@ -8050,22 +8050,22 @@
           "options": [
             {
               "value": "A",
-              "text": "平均 logprob 能准确反映答案正确性"
-            },
-            {
-              "value": "B",
-              "text": "三个候选全部接近 100% 置信度，但答案全错；打分器无区分度，max() 只是按顺序返回第一个"
-            },
-            {
-              "value": "C",
               "text": "Best-of-N 一定比单次采样差"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "平均 logprob 能准确反映答案正确性"
+            },
+            {
+              "value": "C",
               "text": "温度 0.8 太低，应该用 2.0"
+            },
+            {
+              "value": "D",
+              "text": "三个候选全部接近 100% 置信度，但答案全错；打分器无区分度，max() 只是按顺序返回第一个"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "局部置信度推不出全局正确性——一条从头就错但错得很「顺」的推理链，每步 logprob 都可以很高。三个候选打分相同（都缺格式分 1.0，都拿到形态分 0.5 + 置信分 0.5 = 1.00），打分器给不出任何区分度。而且正确答案 83 根本不在候选里——这是三重失败叠加。",
           "tags": [
             "U",
@@ -8271,22 +8271,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为训练比推理更快"
-            },
-            {
-              "value": "B",
               "text": "因为 Best-of-N 每次推理都要花 N 倍成本却只保留 1 个候选，而 GRPO 把 N 个候选全部转成梯度信号，能力写进权重后推理只需 1 倍成本"
             },
             {
+              "value": "B",
+              "text": "因为可验证奖励只能用于训练"
+            },
+            {
               "value": "C",
-              "text": "因为 Best-of-N 的数学是错的"
+              "text": "因为训练比推理更快"
             },
             {
               "value": "D",
-              "text": "因为可验证奖励只能用于训练"
+              "text": "因为 Best-of-N 的数学是错的"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Best-of-N 用 N 倍推理成本换一次正确答案，那 N-1 个候选（包括其中正确的）被直接丢弃——信息被浪费。GRPO 用同样的 N 个候选算出组内相对优势，全部转成梯度，训练完成后推理只需 1 倍成本。前者「花钱买答案」（成本永久），后者「花钱买能力」（成本一次性）。",
           "tags": [
             "K",
@@ -8410,24 +8410,24 @@
           "question": "RLVR 用什么给模型的回答打分？",
           "options": [
             {
-              "value": "a",
-              "text": "程序规则（答案判等、单元测试）"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "人类标注员"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "程序规则（答案判等、单元测试）"
+            },
+            {
+              "value": "C",
               "text": "神经奖励模型"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "模型的自我评估"
             }
           ],
-          "answer": "a",
-          "explanation": "RLVR = RL with Verifiable Rewards。用规则引擎判对错，杜绝 reward hacking：答案不对就是 0 分，文采再好也没用。b/c 是 RLHF 的路子，d 会让模型「自己给自己打分」而崩溃。"
+          "answer": "B",
+          "explanation": "RLVR = RL with Verifiable Rewards。用规则引擎判对错，杜绝 reward hacking：答案不对就是 0 分，文采再好也没用。A/C 是 RLHF 的路子，D 会让模型「自己给自己打分」而崩溃。"
         },
         {
           "id": "llm-a1-c16-l1-e2",
@@ -8481,26 +8481,26 @@
           "question": "下列哪些任务适合用 RLVR？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "数学题（有唯一正确答案）"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "代码生成（有单元测试）"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "写一首诗"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "逻辑推理题（有唯一解）"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "d"
+            "A",
+            "B",
+            "D"
           ],
           "explanation": "c 是开放创作，没有客观对错，只能用人类偏好或 RM。判断标准很简单：**能不能写出一个返回 0/1 的程序**。"
         },
@@ -8533,23 +8533,23 @@
           "question": "如果奖励函数只认 `\\boxed{}` 格式、没有降级路径，训练早期会发生什么？",
           "options": [
             {
-              "value": "a",
-              "text": "奖励恒为 0，梯度恒为 0，模型永远学不会"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "模型会自动学会写 boxed"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "奖励恒为 0，梯度恒为 0，模型永远学不会"
+            },
+            {
+              "value": "C",
               "text": "训练变慢但最终会成功"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "没有影响"
             }
           ],
-          "answer": "a",
+          "answer": "B",
           "explanation": "这是 RLVR 最常见的实现 bug。base 模型初期根本不会写 `\\boxed{}`，如果奖励只看这个格式，所有采样都是 0 分 → 组内无差异 → 优势为 0 → 无梯度 → 永远学不会。必须有降级路径。"
         },
         {
@@ -8638,23 +8638,23 @@
           "question": "为什么说「规则引擎没有 reward hacking 漏洞」，这句话的准确含义是？",
           "options": [
             {
-              "value": "a",
-              "text": "规则引擎判的是客观事实（答案对不对），不能靠「写得好看」拿分；但仍可能被「猜多数类」「记忆答案」等策略钻数据分布的空子"
+              "value": "A",
+              "text": "规则引擎不需要设计"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "规则引擎完全无法被 hack，任何情况下都安全"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "规则引擎比 RM 更聪明"
             },
             {
-              "value": "d",
-              "text": "规则引擎不需要设计"
+              "value": "D",
+              "text": "规则引擎判的是客观事实（答案对不对），不能靠「写得好看」拿分；但仍可能被「猜多数类」「记忆答案」等策略钻数据分布的空子"
             }
           ],
-          "answer": "a",
+          "answer": "D",
           "explanation": "「不可 hack」指的是「不能靠优化表面形式骗分」（RM 的漏洞）。但规则引擎仍可能被「数据分布」钻空子——全答多数类就能拿高分。所以奖励设计 + 数据平衡缺一不可。b 过于绝对，是本题要纠正的误解。"
         },
         {
@@ -8669,23 +8669,23 @@
           "question": "GRPO 的组内相对优势公式是？",
           "options": [
             {
-              "value": "a",
-              "text": "A_i = (R_i − mean(R)) / (std(R) + ε)"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "A_i = R_i − V(s)"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "A_i = (R_i − mean(R)) / (std(R) + ε)"
+            },
+            {
+              "value": "C",
               "text": "A_i = R_i / sum(R)"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "A_i = R_i"
             }
           ],
-          "answer": "a",
+          "answer": "B",
           "explanation": "b 是 PPO 的做法（要 Critic 估计 V(s)）。GRPO 的创新就是用一个组内的 mean/std 当基线，省掉 Critic。"
         },
         {
@@ -8735,26 +8735,26 @@
           "question": "关于 `if R.std() < 1e-6: continue` 这一行，下列说法正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "它防止除以极小的 std 产生 inf/NaN"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "它省掉「优势全为 0、梯度为 0」的无用计算"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "它对应「组内全对或全错时没有梯度」这一数学事实"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "它是可选的性能优化，删掉也没关系"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 错。这不是可选优化：不跳过要么得到全 0 优势（浪费），要么除以极小 std 得到 inf/NaN（污染权重）。它是正确性要求 + 效率优化。"
         },
@@ -8787,23 +8787,23 @@
           "question": "GRPO 中采样温度 T=0（贪心）会导致什么问题？",
           "options": [
             {
-              "value": "a",
-              "text": "组内 G 个回答完全相同 → 奖励全同 → 优势为 0 → 学不动"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "生成速度变慢"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "没有影响"
+            },
+            {
+              "value": "C",
               "text": "模型输出乱码"
             },
             {
-              "value": "d",
-              "text": "没有影响"
+              "value": "D",
+              "text": "组内 G 个回答完全相同 → 奖励全同 → 优势为 0 → 学不动"
             }
           ],
-          "answer": "a",
+          "answer": "D",
           "explanation": "T=0 时每次采样都选概率最高的 token，G 次结果完全一样，奖励全同，标准差为 0，优势为 0。所以 GRPO 必须用 T>0 才有探索。本节用 T=1.5。"
         },
         {
@@ -8872,23 +8872,23 @@
           "question": "本节实测「tiny 模型学不会一位数加法，但学会了见 X 输出 9−X」。这说明？",
           "options": [
             {
-              "value": "a",
-              "text": "RL 只能激发模型已有的潜力，不能创造不存在的能力；任务难度必须匹配模型容量"
+              "value": "A",
+              "text": "加法任务本身不可验证"
             },
             {
-              "value": "b",
-              "text": "GRPO 算法有缺陷"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "应该把训练步数加到一万步"
             },
             {
-              "value": "d",
-              "text": "加法任务本身不可验证"
+              "value": "C",
+              "text": "RL 只能激发模型已有的潜力，不能创造不存在的能力；任务难度必须匹配模型容量"
+            },
+            {
+              "value": "D",
+              "text": "GRPO 算法有缺陷"
             }
           ],
-          "answer": "a",
+          "answer": "C",
           "explanation": "R1-Zero 能成功的前提是 base 模型已经很强。tiny 模型（13 万参数）没有做多步推理的容量，再多 RL 也学不会。这是「RL 不是万能的」最直接的证据。"
         },
         {
@@ -8954,23 +8954,23 @@
           "question": "为什么 GRPO 的优势要除以标准差（而不只是减均值）？",
           "options": [
             {
-              "value": "a",
-              "text": "让优势无量纲：奖励是 0/1 还是 0/100，优势尺度都一样，学习率不用重调"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "为了加快计算"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "让优势无量纲：奖励是 0/1 还是 0/100，优势尺度都一样，学习率不用重调"
+            },
+            {
+              "value": "C",
               "text": "为了防止优势为负"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "没有实际作用"
             }
           ],
-          "answer": "a",
+          "answer": "B",
           "explanation": "除以标准差做「标准化」，使优势的尺度与奖励的绝对大小无关。这样换奖励函数（0/1 → 0/100）时不用重调学习率。但副作用是：std 极小时会爆炸——这正是那句 `if std < 1e-6: continue` 存在的原因。"
         },
         {
@@ -8985,23 +8985,23 @@
           "question": "蒸馏（distillation）的本质是？",
           "options": [
             {
-              "value": "a",
-              "text": "学生模型模仿教师模型的输出（监督学习）"
+              "value": "A",
+              "text": "把多个模型集成起来"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "学生模型自己试错（强化学习）"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "把大模型压缩成小模型（量化）"
             },
             {
-              "value": "d",
-              "text": "把多个模型集成起来"
+              "value": "D",
+              "text": "学生模型模仿教师模型的输出（监督学习）"
             }
           ],
-          "answer": "a",
+          "answer": "D",
           "explanation": "c 是量化（quantization），不是蒸馏。蒸馏的关键是「用教师的输出当标签做监督训练」，不需要奖励函数。"
         },
         {
@@ -9051,26 +9051,26 @@
           "question": "为什么蒸馏数据必须做长度过滤？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "超长样本会导致 batch OOM"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "按 token 平均损失时，超长样本会主导梯度"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "超长回答通常是教师没在真思考"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "长度过滤能让准确率提高 10%"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 是编造的。长度过滤是「防事故」措施，不是「提效果」手段：不做会 OOM，会让学生只学会「写很长的思考」而不是「写对的思考」。"
         },
@@ -9103,23 +9103,23 @@
           "question": "蒸馏训练时如果对整条序列（含 prompt）算交叉熵损失，会发生什么？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "loss 数值看起来更低，但学生在真正重要的回答部分学得不够"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "训练完全失败，loss 变成 NaN"
             },
             {
-              "value": "c",
-              "text": "没有任何影响"
+              "value": "C",
+              "text": "学生学会复述问题，效果更好"
             },
             {
-              "value": "d",
-              "text": "学生学会复述问题，效果更好"
+              "value": "D",
+              "text": "没有任何影响"
             }
           ],
-          "answer": "a",
+          "answer": "A",
           "explanation": "prompt 部分是重复的、容易预测的（每个样本都以 prompt 开头），会拉低平均 loss，让训练看起来「很成功」。但真正需要学的是「回答的第一个 token」。必须只对 `token_ids[prompt_len:]` 算损失。"
         },
         {
@@ -9208,23 +9208,23 @@
           "question": "用模型自己生成的数据做蒸馏，最大的风险是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
+              "text": "没有风险，自蒸馏是最优方案"
+            },
+            {
+              "value": "B",
               "text": "错误传播：教师的错误会被学生学会，且可能被放大（模型崩溃/退化）"
             },
             {
-              "value": "b",
-              "text": "生成速度太慢"
-            },
-            {
-              "value": "c",
+              "value": "C",
               "text": "数据量不够大"
             },
             {
-              "value": "d",
-              "text": "没有风险，自蒸馏是最优方案"
+              "value": "D",
+              "text": "生成速度太慢"
             }
           ],
-          "answer": "a",
+          "answer": "B",
           "explanation": "这是 model collapse（模型自噬）的机制：用自己的输出训练自己，错误与偏差会累积放大，多样性下降。防范：用更强模型的输出（如 R1 → 0.6B）、过滤掉教师答错的样本（用 c14 判等）、保留一部分真实数据。"
         }
       ]

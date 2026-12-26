@@ -67,22 +67,22 @@
           "options": [
             {
               "value": "A",
-              "text": "用了更多的训练数据"
-            },
-            {
-              "value": "B",
               "text": "端到端学习——让模型自己学特征，突破手工特征的天花板"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "用了更大的卷积核"
+            },
+            {
+              "value": "C",
+              "text": "用了更多的训练数据"
             },
             {
               "value": "D",
               "text": "用了更多的分类器"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "传统方法是\"人工设计特征（SIFT/HOG）+ 分类器\"，人只能想到边缘、角点、纹理等低级特征。AlexNet 让 CNN 自动学到第 3 层之后的\"物体部件\"这类人设计不出来的特征。",
           "tags": [
             "核心突破"
@@ -166,7 +166,7 @@
             },
             {
               "value": "B",
-              "text": "为了保持输出期望不变（inverted dropout），使推理时无需缩放"
+              "text": "为了防止梯度爆炸"
             },
             {
               "value": "C",
@@ -174,10 +174,10 @@
             },
             {
               "value": "D",
-              "text": "为了防止梯度爆炸"
+              "text": "为了保持输出期望不变（inverted dropout），使推理时无需缩放"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "训练时 E[h·mask/(1-p)] = h·E[mask]/(1-p) = h·(1-p)/(1-p) = h，期望不变。这样推理时直接前向即可，无需额外缩放（早期做法是推理时乘 (1-p)，叫 vanilla dropout）。",
           "tags": [
             "Dropout"
@@ -345,22 +345,22 @@
           "options": [
             {
               "value": "A",
-              "text": "过拟合（训练误差低、测试误差高）"
+              "text": "梯度爆炸"
             },
             {
               "value": "B",
-              "text": "深层网络的训练误差反而比浅层高（连训练集都学不好）"
+              "text": "过拟合（训练误差低、测试误差高）"
             },
             {
               "value": "C",
-              "text": "训练速度慢"
+              "text": "深层网络的训练误差反而比浅层高（连训练集都学不好）"
             },
             {
               "value": "D",
-              "text": "梯度爆炸"
+              "text": "训练速度慢"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "56 层的训练误差比 20 层高——这不是过拟合（过拟合是训练误差低）。原因是深层网络难以学到恒等映射，导致连训练集都拟合不好。",
           "tags": [
             "退化问题"
@@ -872,7 +872,7 @@
           "options": [
             {
               "value": "A",
-              "text": "减少参数量"
+              "text": "加快训练速度"
             },
             {
               "value": "B",
@@ -880,11 +880,11 @@
             },
             {
               "value": "C",
-              "text": "加快训练速度"
+              "text": "防止过拟合"
             },
             {
               "value": "D",
-              "text": "防止过拟合"
+              "text": "减少参数量"
             }
           ],
           "answer": "B",
@@ -1137,22 +1137,22 @@
           "options": [
             {
               "value": "A",
-              "text": "H_out = H - k"
-            },
-            {
-              "value": "B",
               "text": "H_out = floor((H + 2·pad - k)/stride) + 1"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "H_out = H / stride"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "H_out = H + 2·pad"
+            },
+            {
+              "value": "D",
+              "text": "H_out = H - k"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "H_out = floor((H + 2·pad - kernel)/stride) + 1。same padding 时 pad=(k-1)/2（k 需为奇数）。",
           "tags": [
             "输出尺寸"

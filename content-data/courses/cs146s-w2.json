@@ -124,23 +124,23 @@
           "question": "ReAct 循环中一轮的三个交替组成部分是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "感知 / 存储 / 检索"
             },
             {
-              "value": "b",
-              "text": "Thought 推理 / Action 行动 / Observation 观察"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "提示词 / 生成 / 校验"
             },
             {
-              "value": "d",
+              "value": "C",
+              "text": "Thought 推理 / Action 行动 / Observation 观察"
+            },
+            {
+              "value": "D",
               "text": "计划 / 并行执行 / 汇总"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "ReAct = Reasoning + Acting：模型先推理（Thought），再产出行动意图（Action），宿主执行后把结果作为 Observation 回填，进入下一轮。"
         },
         {
@@ -196,26 +196,26 @@
           "question": "关于三种循环变体，下列说法正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "ReAct 边想边做，适合路径依赖中间结果的探索型任务"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "plan-and-execute 先产出完整计划再逐项执行，适合步骤可预知的大改动"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "reflexion 在失败后生成自我反思，供后续轮次使用"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "plan-and-execute 因为有计划，所以不需要任何停止条件"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 是经典陷阱：计划不改变\"现实与预期不符\"的可能——计划过时要重规划，预算/上限/熔断照设不误。"
         },
@@ -249,24 +249,24 @@
           "question": "Agent 反复以完全相同的参数调用同一工具已 10 次，每次报同样的错。按本节设计，最应该首先触发的机制是？",
           "options": [
             {
-              "value": "a",
-              "text": "提高 temperature 增加变化"
+              "value": "A",
+              "text": "清空上下文让它重新开始"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "错误熔断——连续同类失败即停止循环"
             },
             {
-              "value": "c",
-              "text": "增大 max_rounds 给它更多机会"
+              "value": "C",
+              "text": "提高 temperature 增加变化"
             },
             {
-              "value": "d",
-              "text": "清空上下文让它重新开始"
+              "value": "D",
+              "text": "增大 max_rounds 给它更多机会"
             }
           ],
-          "answer": "b",
-          "explanation": "这是\"越错越试\"事故的标准形态，对应错误熔断条件（建议连续 2-3 次同类失败即触发）。a/d 治标不治本，c 会加剧燃烧预算。"
+          "answer": "B",
+          "explanation": "这是\"越错越试\"事故的标准形态，对应错误熔断条件（建议连续 2-3 次同类失败即触发）。C/A 治标不治本，D 会加剧燃烧预算。"
         },
         {
           "id": "cs146s-w2-l1-e7",
@@ -368,23 +368,23 @@
           "question": "Function Calling 中，\"调用函数\"这个动作实际发生在哪里？",
           "options": [
             {
-              "value": "a",
-              "text": "模型内部——模型自己执行了函数"
-            },
-            {
-              "value": "b",
-              "text": "宿主程序——解析模型输出的结构化意图后执行真实函数"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "模型训练阶段已经固化"
             },
             {
-              "value": "d",
+              "value": "B",
               "text": "API 网关自动执行"
+            },
+            {
+              "value": "C",
+              "text": "模型内部——模型自己执行了函数"
+            },
+            {
+              "value": "D",
+              "text": "宿主程序——解析模型输出的结构化意图后执行真实函数"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "模型只生成 {name, arguments} 结构化意图；执行、校验、回传全部在宿主。这也是权限检查能做在宿主的原因。"
         },
         {
@@ -412,26 +412,26 @@
           "question": "关于错误回传设计，正确的做法有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "校验失败时把具体原因（哪个字段、什么错）作为 Observation 回给模型"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "错误信息附带\"怎么改\"的线索，如可用工具列表"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "校验失败直接抛异常终止整个会话，避免模型继续犯错"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "工具名不存在时，回传当前可用工具列表帮助模型重新选择"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "d"
+            "A",
+            "B",
+            "D"
           ],
           "explanation": "c 绕过了循环的自我修复能力：错误也是上下文，好错误让模型下一轮改对；终止留给熔断条件，且要回填失败摘要。"
         },
@@ -465,23 +465,23 @@
           "question": "Agent 的可用工具从 8 个扩到 60 个后，工具选择准确率明显下降。最符合本节原理的解释是？",
           "options": [
             {
-              "value": "a",
-              "text": "上下文超限，模型开始丢弃工具定义"
-            },
-            {
-              "value": "b",
-              "text": "高相似工具相互干扰，选择边界变模糊——工具定义也是上下文，数量与相似度直接影响决策质量"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "token 单价随工具数上涨导致模型消极怠工"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "高相似工具相互干扰，选择边界变模糊——工具定义也是上下文，数量与相似度直接影响决策质量"
+            },
+            {
+              "value": "C",
+              "text": "上下文超限，模型开始丢弃工具定义"
+            },
+            {
+              "value": "D",
               "text": "temperature 设置过高"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "这是 w1-l4 干扰失效在工具层的体现：每个工具定义都在稀释注意力，相似工具让模型只能猜。对策是按任务装载工具子集、合并重叠工具。"
         },
         {
@@ -559,23 +559,23 @@
           "question": "MCP 把集成复杂度从 M×N 降到 M+N，其原因是？",
           "options": [
             {
-              "value": "a",
-              "text": "用了更大的模型，模型自己会适配各种工具"
-            },
-            {
-              "value": "b",
-              "text": "应用实现一次 Client、能力实现一次 Server，中间用统一协议，任何新接入双方零改动"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "工具总数减少了"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "应用实现一次 Client、能力实现一次 Server，中间用统一协议，任何新接入双方零改动"
+            },
+            {
+              "value": "C",
               "text": "把所有结果缓存在了一起"
+            },
+            {
+              "value": "D",
+              "text": "用了更大的模型，模型自己会适配各种工具"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "M×N 的痛点是\"每对(应用,能力)都要定制胶水\"。协议标准化后，每方只需实现一次协议端点，集成成本从乘积变加法。"
         },
         {
@@ -630,26 +630,26 @@
           "question": "关于 MCP 三大原语的控制方，正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "Tools 由模型控制：模型决定何时调用"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "Resources 由应用控制：应用决定何时注入上下文"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "Prompts 由用户控制：用户主动选择触发"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "三者都由 server 强制推送给宿主"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "\"谁控制\"是区分三原语的关键维度，也决定了宿主对它们的不同处理方式（自动执行/按需注入/用户触发）。"
         },
@@ -712,23 +712,23 @@
           "question": "你要给个人笔记本上的 AI 助手提供本地文件读写能力。最合适的传输与部署方式是？",
           "options": [
             {
-              "value": "a",
-              "text": "Streamable HTTP + 云端托管 server"
+              "value": "A",
+              "text": "不用协议，把文件内容直接塞进系统提示词"
             },
             {
-              "value": "b",
-              "text": "stdio——宿主 spawn 本地子进程，stdin/stdout 传 JSON"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "WebSocket 全网广播"
             },
             {
-              "value": "d",
-              "text": "不用协议，把文件内容直接塞进系统提示词"
+              "value": "C",
+              "text": "stdio——宿主 spawn 本地子进程，stdin/stdout 传 JSON"
+            },
+            {
+              "value": "D",
+              "text": "Streamable HTTP + 云端托管 server"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "本地场景 stdio 三重优势：进程内管道低延迟、无需认证（进程边界即信任边界）、故障隔离简单。d 绕过工具机制，既不安全也无法处理动态内容。"
         },
         {
@@ -909,23 +909,23 @@
           "question": "宿主发来一条没有 id 字段的消息（notification）。正确的处理是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
+              "text": "关闭连接重新握手"
+            },
+            {
+              "value": "B",
               "text": "回一个空响应表示收到"
             },
             {
-              "value": "b",
-              "text": "不回复——通知没有 id，不需要响应"
-            },
-            {
-              "value": "c",
+              "value": "C",
               "text": "返回 -32601 错误"
             },
             {
-              "value": "d",
-              "text": "关闭连接重新握手"
+              "value": "D",
+              "text": "不回复——通知没有 id，不需要响应"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "通知（如 notifications/initialized、tools/list_changed）是单向消息。给通知回响应会让宿主的请求-响应配对错乱。"
         },
         {
@@ -953,26 +953,26 @@
           "question": "关于错误码语义，正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "-32700 表示请求行不是合法 JSON"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "-32601 表示方法未实现或拼错"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "-32602 可用于\"工具名不存在\""
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "-32603 表示权限不足"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "-32603 是 internal error（handler 抛异常的兜底），不是权限不足——MCP 的权限管控发生在宿主的确认层，不通过这个错误码表达。"
         },
@@ -1044,23 +1044,23 @@
           "question": "handler 执行过程中抛出了未捕获的异常。一个健壮的 stdio server 应该？",
           "options": [
             {
-              "value": "a",
-              "text": "让进程退出——宿主会自动重启"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "捕获异常，返回 -32603 internal error 响应，会话继续保持"
             },
             {
-              "value": "c",
-              "text": "忽略该请求，不回复任何内容"
+              "value": "B",
+              "text": "让进程退出——宿主会自动重启"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "把异常堆栈 print 到 stdout 方便调试"
+            },
+            {
+              "value": "D",
+              "text": "忽略该请求，不回复任何内容"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "单次失败不应带崩整个会话（用户的其他工具调用都在这条连接上）。c 会让宿主等到超时；d 是往协议流里倒垃圾；a 是最后手段不是第一反应。"
         },
         {
@@ -1126,23 +1126,23 @@
           "question": "MCP 规范为远程 server 定义的授权机制基于哪个协议？",
           "options": [
             {
-              "value": "a",
-              "text": "OAuth 2.1"
+              "value": "A",
+              "text": "自研签名方案"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "SAML 断言"
             },
             {
-              "value": "c",
-              "text": "LDAP 目录查询"
+              "value": "C",
+              "text": "OAuth 2.1"
             },
             {
-              "value": "d",
-              "text": "自研签名方案"
+              "value": "D",
+              "text": "LDAP 目录查询"
             }
           ],
-          "answer": "a",
+          "answer": "C",
           "explanation": "MCP 规范（2025-06-18 版起）为 HTTP 传输定义了 OAuth 2.1 授权流程（含 PKCE）。本节为概念级概览，实现以规范最新版为准。"
         },
         {
@@ -1193,26 +1193,26 @@
           "question": "传输与部署选型，正确的说法有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "个人本机工具优先 stdio——免认证、低延迟、进程边界即信任边界"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "团队共享的 SaaS 能力适合 Streamable HTTP——多客户端复用、集中升级"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "stdio 天然具备多用户并发服务能力"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "远程 server 需要额外考虑认证与审计落点"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "d"
+            "A",
+            "B",
+            "D"
           ],
           "explanation": "c 是 stdio 的反方向：它服务的是单个宿主 spawn 的单个会话。多用户并发恰恰是选远程 HTTP 的理由之一。"
         },
@@ -1246,23 +1246,23 @@
           "question": "聚合 fs 与 cloud 两个 server 后，发现它们都暴露了 get_file 工具。按本节命名空间策略，注册表中应出现？",
           "options": [
             {
-              "value": "a",
-              "text": "只保留先注册的那个，另一个丢弃"
-            },
-            {
-              "value": "b",
-              "text": "只保留后注册的，覆盖前者"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "两个都保留：fs__get_file 与 cloud__get_file，裸名消失"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "只保留后注册的，覆盖前者"
+            },
+            {
+              "value": "C",
+              "text": "只保留先注册的那个，另一个丢弃"
+            },
+            {
+              "value": "D",
               "text": "合并成一个工具，参数里加 server 字段"
             }
           ],
-          "answer": "c",
+          "answer": "A",
           "explanation": "冲突方全部加前缀、裸名消失——歧义被显式消除，模型必须选边而不是宿主替它随机决定。d 改变了工具契约，会让两个 server 的 schema 无法保持原样。"
         },
         {
@@ -1362,23 +1362,23 @@
           "question": "项目 C 中 delete_file 工具的默认策略是？",
           "options": [
             {
-              "value": "a",
-              "text": "allow——用户可通过确认放开"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "confirm——每次删除都要用户点头"
             },
             {
-              "value": "c",
-              "text": "deny——本期永不执行"
+              "value": "B",
+              "text": "allow——用户可通过确认放开"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "随机——交给模型判断"
+            },
+            {
+              "value": "D",
+              "text": "deny——本期永不执行"
             }
           ],
-          "answer": "c",
+          "answer": "D",
           "explanation": "删除是破坏性、不可逆操作，且 agent 误判\"可以删\"的后果不对称。默认关死（deny），未来按需以显式开关放开——默认拒绝是权限设计的出发点。"
         },
         {
@@ -1406,26 +1406,26 @@
           "question": "以 /data/project 为允许根目录，下列路径请求中必须被 is_safe_path 拒绝的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "../etc/passwd"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "/data/project/src/a.txt"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "C:/Windows/system32/config"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "sub/../a.txt"
             }
           ],
           "answer": [
-            "a",
-            "c",
-            "d"
+            "A",
+            "C",
+            "D"
           ],
           "explanation": "a 是穿越、c 是绝对路径越界。d 看似规范化后在根内，但含 .. 组件——按保守规则一律拒绝（纵深防御：不在校验层做规范化例外）。b 是根内绝对路径，允许。"
         },
@@ -1497,23 +1497,23 @@
           "question": "审计日志显示：一条 {tool: read_file, decision: allowed, via: whitelist}，随后一条 {tool: write_file, decision: pending, via: awaiting_user}，此后 10 分钟没有任何新记录。最合理的推断是？",
           "options": [
             {
-              "value": "a",
-              "text": "系统崩溃，进程已退出"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "用户未响应确认请求，该调用一直挂起——这正是审计的价值：能发现\"卡在确认层\"的调用"
             },
             {
-              "value": "c",
-              "text": "write_file 被策略拒绝了"
+              "value": "B",
+              "text": "审计日志丢失了记录"
             },
             {
-              "value": "d",
-              "text": "审计日志丢失了记录"
+              "value": "C",
+              "text": "系统崩溃，进程已退出"
+            },
+            {
+              "value": "D",
+              "text": "write_file 被策略拒绝了"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "pending 之后没有后续记录 = 确认流程无人应答。这暴露了项目 C 的一个真实设计要求：pending 必须配超时（超时转拒绝并说明），否则 agent 会像 l1 的死循环一样反复重试。"
         },
         {
@@ -1541,26 +1541,26 @@
           "question": "宿主报告 fs-guard\"server 起不来 / 工具不被发现\"。下列哪些是可能的原因？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "handler 里的调试 print 把非 JSON 内容写进了 stdout 协议流"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "每次写回响应后忘记 flush，宿主一直等不到完整响应"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "响应被 pretty-print 成多行 JSON——反正 JSON 解析器不在乎换行，无影响"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "initialize 返回的 protocolVersion 与宿主期望不一致，宿主静默放弃"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "d"
+            "A",
+            "B",
+            "D"
           ],
           "explanation": "c 恰恰说反了：stdio 按行分帧，多行 JSON 会把一条响应拆成多条\"残缺消息\"——必须 json.dumps 单行输出。a/b/d 分别对应污染、缓冲、版本协商三类经典病因。"
         },

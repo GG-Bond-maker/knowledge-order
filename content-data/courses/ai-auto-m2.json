@@ -64,11 +64,11 @@
           "options": [
             {
               "value": "A",
-              "text": "ReAct 的模型更大"
+              "text": "ReAct 增加了「行动」与「观察」，能获取外部真实信息并据此纠错"
             },
             {
               "value": "B",
-              "text": "ReAct 增加了「行动」与「观察」，能获取外部真实信息并据此纠错"
+              "text": "ReAct 的模型更大"
             },
             {
               "value": "C",
@@ -79,7 +79,7 @@
               "text": "ReAct 只能用于数学题"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "CoT 全程只在模型内部推理，用的还是同一套可能出错的逻辑；ReAct 增加了行动与观察，能拿到外部真实反馈（代码跑一下、查一下天气），这才是可靠的纠错。",
           "tags": [
             "ReAct vs CoT"
@@ -158,22 +158,22 @@
           "options": [
             {
               "value": "A",
-              "text": "CoT 的模型参数更少"
-            },
-            {
-              "value": "B",
-              "text": "CoT 在模型内部检查，用的还是同一套可能出错的逻辑；ReAct 能拿到外部真实反馈"
-            },
-            {
-              "value": "C",
               "text": "CoT 不支持中文"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "CoT 的模型参数更少"
+            },
+            {
+              "value": "C",
               "text": "CoT 没有思考过程"
+            },
+            {
+              "value": "D",
+              "text": "CoT 在模型内部检查，用的还是同一套可能出错的逻辑；ReAct 能拿到外部真实反馈"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "已有研究（如《Large Language Models Cannot Self-Correct Reasoning Yet》）表明模型仅靠自身反思难以纠正推理错误。ReAct 通过工具获取外部真值（代码执行结果、数据库查询），纠错才有依据。",
           "tags": [
             "自我纠错"
@@ -331,22 +331,22 @@
           "options": [
             {
               "value": "A",
-              "text": "LLM 自己"
-            },
-            {
-              "value": "B",
               "text": "你的程序（模型只输出调用请求）"
             },
             {
+              "value": "B",
+              "text": "用户"
+            },
+            {
               "value": "C",
-              "text": "工具定义的 JSON"
+              "text": "LLM 自己"
             },
             {
               "value": "D",
-              "text": "用户"
+              "text": "工具定义的 JSON"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "模型只输出结构化的调用请求（调什么工具、传什么参数），真正执行的是你的代码。这个分工是参数校验、权限控制、审计日志的基础。",
           "tags": [
             "执行分工"
@@ -430,7 +430,7 @@
             },
             {
               "value": "B",
-              "text": "模型可能因超时重试或陷入循环重复调用，导致用户被扣两次钱"
+              "text": "幂等是数据库的要求"
             },
             {
               "value": "C",
@@ -438,10 +438,10 @@
             },
             {
               "value": "D",
-              "text": "幂等是数据库的要求"
+              "text": "模型可能因超时重试或陷入循环重复调用，导致用户被扣两次钱"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "模型不知道\"上一次已经成功了\"，超时后可能重试；也可能陷入循环重复调用。没有幂等键保护，副作用会被执行多次。幂等键应由程序生成，不能依赖模型。",
           "tags": [
             "幂等"
@@ -536,7 +536,7 @@
           "options": [
             {
               "value": "A",
-              "text": "run_sql(sql: string)"
+              "text": "execute(code: string)"
             },
             {
               "value": "B",
@@ -544,15 +544,15 @@
             },
             {
               "value": "C",
-              "text": "do_action(action: string, params: object)"
+              "text": "run_sql(sql: string)"
             },
             {
               "value": "D",
-              "text": "execute(code: string)"
+              "text": "do_action(action: string, params: object)"
             }
           ],
           "answer": "B",
-          "explanation": "B 用枚举限制了 status 的取值、用 int 限制 limit 类型，错误调用在结构上就难以发生。A/C/D 都是万能接口，模型可能生成危险操作（DROP TABLE、任意代码）。",
+          "explanation": "B 用枚举限制了 status 的取值、用 int 限制 limit 类型，错误调用在结构上就难以发生。C/D/A 都是万能接口，模型可能生成危险操作（DROP TABLE、任意代码）。",
           "tags": [
             "poka-yoke"
           ]
@@ -668,18 +668,18 @@
             },
             {
               "value": "B",
-              "text": "工作流的控制流由代码决定，Agent 由模型决定"
+              "text": "工作流更贵"
             },
             {
               "value": "C",
-              "text": "工作流更贵"
+              "text": "工作流的控制流由代码决定，Agent 由模型决定"
             },
             {
               "value": "D",
               "text": "两者没有区别"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "工作流通过预定义代码路径编排（可预测、可测试、成本可控），Agent 由模型动态决定流程（灵活但不可控）。这个区分决定了架构选型。",
           "tags": [
             "工作流 vs Agent"
@@ -758,7 +758,7 @@
           "options": [
             {
               "value": "A",
-              "text": "任务简单 + 数据量大"
+              "text": "不需要人工 + 无需评估"
             },
             {
               "value": "B",
@@ -766,11 +766,11 @@
             },
             {
               "value": "C",
-              "text": "不需要人工 + 无需评估"
+              "text": "模型够大 + 预算充足"
             },
             {
               "value": "D",
-              "text": "模型够大 + 预算充足"
+              "text": "任务简单 + 数据量大"
             }
           ],
           "answer": "B",
@@ -937,22 +937,22 @@
           "options": [
             {
               "value": "A",
-              "text": "对话式（Agent 自由聊天）"
-            },
-            {
-              "value": "B",
               "text": "层级式（Orchestrator 分派 + 工人执行）"
             },
             {
+              "value": "B",
+              "text": "对话式（Agent 自由聊天）"
+            },
+            {
               "value": "C",
-              "text": "完全去中心化"
+              "text": "随机组合"
             },
             {
               "value": "D",
-              "text": "随机组合"
+              "text": "完全去中心化"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "层级式控制流清晰：Manager 分派、工人执行、Manager 汇总。每一步可记录、可测试、可定位错误。对话式轮次不可控，调试困难。",
           "tags": [
             "拓扑"
@@ -1032,22 +1032,22 @@
           "options": [
             {
               "value": "A",
-              "text": "90%"
-            },
-            {
-              "value": "B",
-              "text": "72.9%"
-            },
-            {
-              "value": "C",
               "text": "30%"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "99%"
+            },
+            {
+              "value": "C",
+              "text": "90%"
+            },
+            {
+              "value": "D",
+              "text": "72.9%"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "0.9^3 = 0.729。这是错误累积的典型表现。如果单 Agent 能有 85%，反而比 3 个 90% 的 Agent 更好——这就是为什么多 Agent 要谨慎。",
           "tags": [
             "错误累积"
@@ -1206,7 +1206,7 @@
           "options": [
             {
               "value": "A",
-              "text": "对话历史占内存太多"
+              "text": "显式状态更省 token"
             },
             {
               "value": "B",
@@ -1218,7 +1218,7 @@
             },
             {
               "value": "D",
-              "text": "显式状态更省 token"
+              "text": "对话历史占内存太多"
             }
           ],
           "answer": "B",
@@ -1301,7 +1301,7 @@
           "options": [
             {
               "value": "A",
-              "text": "状态字段越来越多（50+）、含义重叠、不知道该读哪个判断当前情况"
+              "text": "状态机无法收敛"
             },
             {
               "value": "B",
@@ -1309,14 +1309,14 @@
             },
             {
               "value": "C",
-              "text": "状态无法序列化"
+              "text": "状态字段越来越多（50+）、含义重叠、不知道该读哪个判断当前情况"
             },
             {
               "value": "D",
-              "text": "状态机无法收敛"
+              "text": "状态无法序列化"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "状态爆炸意味着 state 又变成了\"另一个上下文\"。解法：分组（control/facts/meta）、只留必要字段、用 phase 驱动大部分逻辑。",
           "tags": [
             "状态爆炸"

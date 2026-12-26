@@ -50,22 +50,22 @@
           "options": [
             {
               "value": "A",
-              "text": "[prices[i] - prices[i-1] for i in range(1, len(prices))]"
-            },
-            {
-              "value": "B",
               "text": "prices[1:] - prices[:-1]"
             },
             {
+              "value": "B",
+              "text": "prices.diff()"
+            },
+            {
               "value": "C",
-              "text": "prices - prices.shift(1)"
+              "text": "[prices[i] - prices[i-1] for i in range(1, len(prices))]"
             },
             {
               "value": "D",
-              "text": "prices.diff()"
+              "text": "prices - prices.shift(1)"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "在纯 NumPy ndarray 中，切片 `prices[1:] - prices[:-1]` 为底层的 C 数组向量化相减，执行速度最快且无需额外依赖。",
           "tags": [
             "NumPy向量化",
@@ -180,7 +180,7 @@
           "options": [
             {
               "value": "A",
-              "text": "布尔索引（Boolean Indexing）"
+              "text": "类型强制转换"
             },
             {
               "value": "B",
@@ -188,14 +188,14 @@
             },
             {
               "value": "C",
-              "text": "类型强制转换"
+              "text": "序列化"
             },
             {
               "value": "D",
-              "text": "序列化"
+              "text": "布尔索引（Boolean Indexing）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "使用 `arr[arr > 0]` 提取满足条件的子数组是典型的布尔掩码索引（Boolean Indexing）。",
           "tags": [
             "布尔索引",
@@ -294,7 +294,7 @@
           "options": [
             {
               "value": "A",
-              "text": "1 倍"
+              "text": "3 倍"
             },
             {
               "value": "B",
@@ -302,7 +302,7 @@
             },
             {
               "value": "C",
-              "text": "3 倍"
+              "text": "1 倍"
             },
             {
               "value": "D",
@@ -392,18 +392,18 @@
             },
             {
               "value": "B",
-              "text": "open: first, high: max, low: min, close: last, volume: sum"
+              "text": "open: last, high: max, low: min, close: first, volume: mean"
             },
             {
               "value": "C",
-              "text": "open: last, high: max, low: min, close: first, volume: mean"
+              "text": "open: first, high: max, low: min, close: last, volume: sum"
             },
             {
               "value": "D",
               "text": "全部使用 sum()"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "K线降采样标准聚合规则：开盘取第一笔（first），最高取最大值（max），最低取最小值（min），收盘取最后一笔（last），成交量为总和（sum）。",
           "tags": [
             "时序重采样",
@@ -541,22 +541,22 @@
           "options": [
             {
               "value": "A",
-              "text": "EMA(12) - EMA(26)"
-            },
-            {
-              "value": "B",
               "text": "EMA(5) - EMA(10)"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "EMA(20) - EMA(60)"
+            },
+            {
+              "value": "C",
+              "text": "EMA(12) - EMA(26)"
             },
             {
               "value": "D",
               "text": "SMA(10) - SMA(30)"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "杰拉尔德·阿佩尔（Gerald Appel）设计的标准参数为 12 日快线与 26 日慢线之差。",
           "tags": [
             "MACD",
@@ -671,22 +671,22 @@
           "options": [
             {
               "value": "A",
-              "text": "剔除短期（最近1个月）的高频流动性反转效应（Short-term Reversal）"
+              "text": "防止股票被交易所强行退市"
             },
             {
               "value": "B",
-              "text": "因为最近一个月的财务数据肯定全部作废"
+              "text": "剔除短期（最近1个月）的高频流动性反转效应（Short-term Reversal）"
             },
             {
               "value": "C",
-              "text": "为了降低数据存储空间"
+              "text": "因为最近一个月的财务数据肯定全部作废"
             },
             {
               "value": "D",
-              "text": "防止股票被交易所强行退市"
+              "text": "为了降低数据存储空间"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Jegadeesh & Titman (1993) 经典论文指出：股票在最近 1 个月内往往表现出由微观流动性与订单簿反弹引起的短期反转效应，剔除近 1 个月后的 12-1 动量因子更纯净且超额收益更强。",
           "tags": [
             "动量因子",

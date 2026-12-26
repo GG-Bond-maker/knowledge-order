@@ -76,7 +76,7 @@
             },
             {
               "value": "B",
-              "text": "K线 / 柱线（OHLCV Bar）"
+              "text": "订单簿深度（Order Book Depth）"
             },
             {
               "value": "C",
@@ -84,10 +84,10 @@
             },
             {
               "value": "D",
-              "text": "订单簿深度（Order Book Depth）"
+              "text": "K线 / 柱线（OHLCV Bar）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "OHLCV（Open, High, Low, Close, Volume）是标准 K 线或 Bar 数据的五个核心构成要素。",
           "tags": [
             "行情数据",
@@ -103,22 +103,22 @@
           "options": [
             {
               "value": "A",
-              "text": "定期轮询的 RESTful HTTP/1.1 API"
-            },
-            {
-              "value": "B",
               "text": "基于持久连接的全双工 WebSocket 流式协议"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "FTP 批量文件定时下载"
+            },
+            {
+              "value": "C",
+              "text": "定期轮询的 RESTful HTTP/1.1 API"
             },
             {
               "value": "D",
               "text": "SMTP 邮件订阅"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "WebSocket 具备全双工低时延特性，一次握手后服务端可以主动向客户端微秒级推送逐笔行情，最适合实时高频交易。",
           "tags": [
             "WebSocket",
@@ -367,7 +367,7 @@
           "options": [
             {
               "value": "A",
-              "text": "19.50 元"
+              "text": "39.00 元"
             },
             {
               "value": "B",
@@ -375,14 +375,14 @@
             },
             {
               "value": "C",
-              "text": "39.00 元"
+              "text": "19.50 元"
             },
             {
               "value": "D",
               "text": "18.50 元"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "P_ex = (P_close - D) / (1 + S) = (40 - 1) / (1 + 1) = 39 / 2 = 19.50 元。",
           "tags": [
             "除权除息计算",
@@ -398,22 +398,22 @@
           "options": [
             {
               "value": "A",
-              "text": "前复权以当前最新价格为基准，发生新除权事件时历史前复权序列保持不变"
+              "text": "后复权计算出的股票各期收益率与前复权完全不一致"
             },
             {
               "value": "B",
-              "text": "后复权以发行初始价为基准向后递推，发生新除权事件时历史已发生的后复权价格数值永久固定"
-            },
-            {
-              "value": "C",
               "text": "前复权价格永远大于原始价格"
             },
             {
+              "value": "C",
+              "text": "前复权以当前最新价格为基准，发生新除权事件时历史前复权序列保持不变"
+            },
+            {
               "value": "D",
-              "text": "后复权计算出的股票各期收益率与前复权完全不一致"
+              "text": "后复权以发行初始价为基准向后递推，发生新除权事件时历史已发生的后复权价格数值永久固定"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "后复权以历史起点为锚向后累乘，过去的后复权历史序列永久不变，因此最适合历史策略回测；而前复权在每次新分红时都需要将过去历史序列全量重算。",
           "tags": [
             "前复权 vs 后复权",
@@ -530,7 +530,7 @@
           "options": [
             {
               "value": "A",
-              "text": "以预案公布的最大预计配股数计算"
+              "text": "直接忽略配股，按纯送股计算"
             },
             {
               "value": "B",
@@ -538,7 +538,7 @@
             },
             {
               "value": "C",
-              "text": "直接忽略配股，按纯送股计算"
+              "text": "以预案公布的最大预计配股数计算"
             },
             {
               "value": "D",
@@ -649,22 +649,22 @@
           "options": [
             {
               "value": "A",
-              "text": "幸存者偏差（Survivorship Bias）"
-            },
-            {
-              "value": "B",
               "text": "异方差性（Heteroskedasticity）"
             },
             {
+              "value": "B",
+              "text": "幸存者偏差（Survivorship Bias）"
+            },
+            {
               "value": "C",
-              "text": "序列自相关（Autocorrelation）"
+              "text": "过拟合多重共线性"
             },
             {
               "value": "D",
-              "text": "过拟合多重共线性"
+              "text": "序列自相关（Autocorrelation）"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "用当前成分股回溯历史，会遗漏过去曾被纳入但后来因经营恶化跌出指数或退市的股票，构成了典型的幸存者偏差。",
           "tags": [
             "幸存者偏差",
@@ -684,15 +684,15 @@
             },
             {
               "value": "B",
-              "text": "幸存者偏差（Survivorship Bias）"
+              "text": "容量限制偏差（Capacity Bias）"
             },
             {
               "value": "C",
-              "text": "样本选择偏差（Selection Bias）"
+              "text": "幸存者偏差（Survivorship Bias）"
             },
             {
               "value": "D",
-              "text": "容量限制偏差（Capacity Bias）"
+              "text": "样本选择偏差（Selection Bias）"
             }
           ],
           "answer": "A",

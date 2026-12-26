@@ -114,23 +114,23 @@
           "options": [
             {
               "value": "A",
-              "text": "服务器返回的一段 HTML 字节流"
-            },
-            {
-              "value": "B",
               "text": "浏览器 Elements 面板里看到的节点树"
             },
             {
+              "value": "B",
+              "text": "服务器返回的一段 HTML 字节流"
+            },
+            {
               "value": "C",
-              "text": "包含 title、price、source_url、fetched_at 与校验状态的一条字典记录"
+              "text": "页面上的 CSS 装饰和字体资源"
             },
             {
               "value": "D",
-              "text": "页面上的 CSS 装饰和字体资源"
+              "text": "包含 title、price、source_url、fetched_at 与校验状态的一条字典记录"
             }
           ],
-          "answer": "C",
-          "explanation": "结构化记录是从响应和结构中抽取、规范化并带上来源与时间等证据的业务数据。A 是原始响应，B 是 DOM 视角，D 是资源。",
+          "answer": "D",
+          "explanation": "结构化记录是从响应和结构中抽取、规范化并带上来源与时间等证据的业务数据。B 是原始响应，A 是 DOM 视角，C 是资源。",
           "tags": [
             "心智模型",
             "数据层"
@@ -145,22 +145,22 @@
           "options": [
             {
               "value": "A",
-              "text": "先写浏览器自动化，因为页面一定更完整"
-            },
-            {
-              "value": "B",
-              "text": "优先评估并使用公开 API，在条款与配额内采集"
-            },
-            {
-              "value": "C",
               "text": "用正则解析该接口返回的 JSON"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "先抓 HTML，再猜测哪个接口存在"
+            },
+            {
+              "value": "C",
+              "text": "优先评估并使用公开 API，在条款与配额内采集"
+            },
+            {
+              "value": "D",
+              "text": "先写浏览器自动化，因为页面一定更完整"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "API 提供明确字段、分页与错误语义，通常比页面解析稳定。仍要遵守条款、鉴权、配额和速率限制。",
           "tags": [
             "API 优先",
@@ -317,18 +317,18 @@
             },
             {
               "value": "B",
-              "text": "https://shop.test/catalog/books/101"
+              "text": "https://shop.test/books/101"
             },
             {
               "value": "C",
-              "text": "https://shop.test/books/101"
+              "text": "https://shop.test/catalog/books/101"
             },
             {
               "value": "D",
               "text": "../books/101"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "以 /catalog/2026/ 为目录向上退一层到 /catalog/，再进入 books/101。字符串拼接不会消除点段，因此 A 不是规范化结果。",
           "tags": [
             "urljoin",
@@ -344,22 +344,22 @@
           "options": [
             {
               "value": "A",
-              "text": "0，方便后续计算"
-            },
-            {
-              "value": "B",
-              "text": "空字符串，和缺失完全等价"
-            },
-            {
-              "value": "C",
               "text": "None（未知），并在质量报告中统计缺失"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "0，方便后续计算"
+            },
+            {
+              "value": "C",
               "text": "随机填一个市场平均价"
+            },
+            {
+              "value": "D",
+              "text": "空字符串，和缺失完全等价"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "“缺货”不是价格 0。None 明确表示未知，质量报告能区分缺失、格式错误和真实值，避免伪造数据。",
           "tags": [
             "缺失值",
@@ -514,22 +514,22 @@
           "options": [
             {
               "value": "A",
-              "text": "robots.txt 允许，就等于获得了版权和隐私授权"
-            },
-            {
-              "value": "B",
-              "text": "robots.txt 是自动客户端的访问约定，不能替代授权、条款与法律判断"
-            },
-            {
-              "value": "C",
               "text": "robots.txt 禁止就构成刑事犯罪"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "只要更换 User-Agent，就可以忽略所有规则"
+            },
+            {
+              "value": "C",
+              "text": "robots.txt 允许，就等于获得了版权和隐私授权"
+            },
+            {
+              "value": "D",
+              "text": "robots.txt 是自动客户端的访问约定，不能替代授权、条款与法律判断"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "robots.txt 是技术约定和访问信号，不授予版权、隐私或合同权利，也不自动决定法律责任。",
           "tags": [
             "robots.txt",
@@ -545,22 +545,22 @@
           "options": [
             {
               "value": "A",
-              "text": "公开可见，所以可以任意保存、组合与再分发"
-            },
-            {
-              "value": "B",
-              "text": "只要 robots.txt 没写 Disallow，就可以做用户画像"
-            },
-            {
-              "value": "C",
               "text": "仍需考虑目的、个人信息、条款与再分发；必要时改用授权来源或不采集"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "公开可见，所以可以任意保存、组合与再分发"
+            },
+            {
+              "value": "C",
               "text": "用代理池访问就不涉及个人数据问题"
+            },
+            {
+              "value": "D",
+              "text": "只要 robots.txt 没写 Disallow，就可以做用户画像"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "公开可见是一个事实，不是全用途授权。个人信息、目的限制、保存与再分发仍需要判断。",
           "tags": [
             "个人信息",
@@ -818,18 +818,18 @@
             },
             {
               "value": "B",
-              "text": "page=2"
+              "text": "shop.test"
             },
             {
               "value": "C",
-              "text": "#reviews"
+              "text": "page=2"
             },
             {
               "value": "D",
-              "text": "shop.test"
+              "text": "#reviews"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "fragment 通常用于客户端文档定位，不随 HTTP 请求发送。路径、查询和主机则参与请求目标的确定。",
           "tags": [
             "URL",
@@ -845,22 +845,22 @@
           "options": [
             {
               "value": "A",
-              "text": "https://shop.test/catalog/2026/../books/101"
-            },
-            {
-              "value": "B",
               "text": "https://shop.test/catalog/books/101"
             },
             {
+              "value": "B",
+              "text": "https://shop.test/catalog/2026/books/101"
+            },
+            {
               "value": "C",
-              "text": "https://shop.test/books/101"
+              "text": "https://shop.test/catalog/2026/../books/101"
             },
             {
               "value": "D",
-              "text": "https://shop.test/catalog/2026/books/101"
+              "text": "https://shop.test/books/101"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "基础 URL 的目录是 /catalog/2026/；../ 退一级到 /catalog/，再进入 books/101。字符串拼接不会消除 ..。",
           "tags": [
             "urljoin",
@@ -1015,22 +1015,22 @@
           "options": [
             {
               "value": "A",
-              "text": "立即并发发出同样的请求，争取更快成功"
+              "text": "当作永久删除，永远不再访问"
             },
             {
               "value": "B",
-              "text": "至少等待 30 秒并降低该 host 的发送速率，再在预算内重试"
-            },
-            {
-              "value": "C",
               "text": "更换 User-Agent 后立即重试"
             },
             {
+              "value": "C",
+              "text": "立即并发发出同样的请求，争取更快成功"
+            },
+            {
               "value": "D",
-              "text": "当作永久删除，永远不再访问"
+              "text": "至少等待 30 秒并降低该 host 的发送速率，再在预算内重试"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "429 明确要求降低速率。Retry-After 应优先遵守，并同步调整每 host 限速；替换 UA 不是工程修复。",
           "tags": [
             "状态码",
@@ -1046,22 +1046,22 @@
           "options": [
             {
               "value": "A",
-              "text": "403 表示禁止访问，404 表示资源不存在"
-            },
-            {
-              "value": "B",
-              "text": "403 可以自动绕过，404 不能"
-            },
-            {
-              "value": "C",
               "text": "两者都表示服务器宕机"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "403 表示禁止访问，404 表示资源不存在"
+            },
+            {
+              "value": "C",
               "text": "两者都必须无限重试"
+            },
+            {
+              "value": "D",
+              "text": "403 可以自动绕过，404 不能"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "403 与权限/访问控制相关，404 与资源定位相关。前者不应绕过，后者可进入删除候选但需要确认。",
           "tags": [
             "状态码",
@@ -1275,22 +1275,22 @@
           "options": [
             {
               "value": "A",
-              "text": "猜一个最常见的编码"
+              "text": "文件名的扩展名"
             },
             {
               "value": "B",
-              "text": "Content-Type 的 charset，其次 meta 声明与字节检查"
-            },
-            {
-              "value": "C",
               "text": "用户浏览器的界面语言"
             },
             {
+              "value": "C",
+              "text": "猜一个最常见的编码"
+            },
+            {
               "value": "D",
-              "text": "文件名的扩展名"
+              "text": "Content-Type 的 charset，其次 meta 声明与字节检查"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "编码应由响应头、文档声明与可验证字节共同推断；强行使用单一默认会把乱码当成成功数据。",
           "tags": [
             "编码",
@@ -1310,18 +1310,18 @@
             },
             {
               "value": "B",
-              "text": "0.8, 2.2, 3.6"
+              "text": "6, 6, 6"
             },
             {
               "value": "C",
-              "text": "1, 2, 3"
+              "text": "0.8, 2.2, 3.6"
             },
             {
               "value": "D",
-              "text": "6, 6, 6"
+              "text": "1, 2, 3"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "原始等待为 1、2、4 秒，乘对应抖动后为 0.8、2.2、3.6 秒。",
           "tags": [
             "退避",
@@ -1633,18 +1633,18 @@
             },
             {
               "value": "B",
-              "text": "子元素"
+              "text": "兄弟元素"
             },
             {
               "value": "C",
-              "text": "兄弟元素"
+              "text": "子元素"
             },
             {
               "value": "D",
               "text": "属性节点"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c03-l01-e02",
@@ -1838,18 +1838,18 @@
             },
             {
               "value": "B",
-              "text": "带 product 类的 article 内部，data-role 为 current-price 的元素"
+              "text": "article 本身的 data-role 属性"
             },
             {
               "value": "C",
-              "text": "与 article 相邻的价格元素"
+              "text": "带 product 类的 article 内部，data-role 为 current-price 的元素"
             },
             {
               "value": "D",
-              "text": "article 本身的 data-role 属性"
+              "text": "与 article 相邻的价格元素"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c03-l02-e02",
@@ -1975,22 +1975,22 @@
           "options": [
             {
               "value": "A",
-              "text": "所有 h3 的 data-sku"
+              "text": "带 h3 属性的 article"
             },
             {
               "value": "B",
-              "text": "任意深度带 data-sku 的 article 的直接 h3 子元素文本"
-            },
-            {
-              "value": "C",
               "text": "article 的父元素文本"
             },
             {
+              "value": "C",
+              "text": "所有 h3 的 data-sku"
+            },
+            {
               "value": "D",
-              "text": "带 h3 属性的 article"
+              "text": "任意深度带 data-sku 的 article 的直接 h3 子元素文本"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c03-l02-e08",
@@ -2058,7 +2058,7 @@
             },
             {
               "value": "B",
-              "text": "推荐区或原价可能先出现，导致字段语义错误"
+              "text": "浏览器不会渲染剩余节点"
             },
             {
               "value": "C",
@@ -2066,10 +2066,10 @@
             },
             {
               "value": "D",
-              "text": "浏览器不会渲染剩余节点"
+              "text": "推荐区或原价可能先出现，导致字段语义错误"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c03-l03-e01",
@@ -2085,11 +2085,11 @@
           "options": [
             {
               "value": "A",
-              "text": "直接相信 JSON-LD，删除可见价"
+              "text": "保留两个来源的值并记录冲突，按契约选主值"
             },
             {
               "value": "B",
-              "text": "保留两个来源的值并记录冲突，按契约选主值"
+              "text": "任意取字典最后一个键"
             },
             {
               "value": "C",
@@ -2097,10 +2097,10 @@
             },
             {
               "value": "D",
-              "text": "任意取字典最后一个键"
+              "text": "直接相信 JSON-LD，删除可见价"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c03-l03-e02",
@@ -2260,7 +2260,7 @@
           "options": [
             {
               "value": "A",
-              "text": "因为 td 没有文本"
+              "text": "因为所有表格都必须用 JSON"
             },
             {
               "value": "B",
@@ -2268,11 +2268,11 @@
             },
             {
               "value": "C",
-              "text": "因为 rowspan 会删除表头"
+              "text": "因为 td 没有文本"
             },
             {
               "value": "D",
-              "text": "因为所有表格都必须用 JSON"
+              "text": "因为 rowspan 会删除表头"
             }
           ],
           "answer": "B"
@@ -2305,11 +2305,11 @@
           "options": [
             {
               "value": "A",
-              "text": "8，只看成功输出"
+              "text": "任意值都可以"
             },
             {
               "value": "B",
-              "text": "10，所有候选卡"
+              "text": "8，只看成功输出"
             },
             {
               "value": "C",
@@ -2317,10 +2317,10 @@
             },
             {
               "value": "D",
-              "text": "任意值都可以"
+              "text": "10，所有候选卡"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         }
       ]
     },
@@ -2428,7 +2428,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`html.parser`"
+              "text": "必须启动浏览器"
             },
             {
               "value": "B",
@@ -2436,14 +2436,14 @@
             },
             {
               "value": "C",
-              "text": "必须启动浏览器"
+              "text": "`html.parser`"
             },
             {
               "value": "D",
               "text": "正则表达式库的 HTML 扩展"
             }
           ],
-          "answer": "A"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c04-l01-e02",
@@ -2592,7 +2592,7 @@
           "options": [
             {
               "value": "A",
-              "text": "普通字典不能保存字段"
+              "text": "第三方对象无法被解析器创建"
             },
             {
               "value": "B",
@@ -2600,11 +2600,11 @@
             },
             {
               "value": "C",
-              "text": "字典会自动清洗个人数据"
+              "text": "普通字典不能保存字段"
             },
             {
               "value": "D",
-              "text": "第三方对象无法被解析器创建"
+              "text": "字典会自动清洗个人数据"
             }
           ],
           "answer": "B"
@@ -2636,22 +2636,22 @@
           "options": [
             {
               "value": "A",
-              "text": "页面截图"
-            },
-            {
-              "value": "B",
               "text": "候选 URL、业务键和抓取状态"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "最终报表总数"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "用户浏览器 Cookie"
+            },
+            {
+              "value": "D",
+              "text": "页面截图"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c04-l02-e02",
@@ -2773,22 +2773,22 @@
           "options": [
             {
               "value": "A",
-              "text": "链接抽取失败"
+              "text": "业务键冲突"
             },
             {
               "value": "B",
-              "text": "传输层失败，可按策略有上限重试"
-            },
-            {
-              "value": "C",
               "text": "价格格式失败"
             },
             {
+              "value": "C",
+              "text": "链接抽取失败"
+            },
+            {
               "value": "D",
-              "text": "业务键冲突"
+              "text": "传输层失败，可按策略有上限重试"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c04-l02-e08",
@@ -2855,22 +2855,22 @@
           "options": [
             {
               "value": "A",
-              "text": "让价格自动合法"
-            },
-            {
-              "value": "B",
               "text": "使重复运行与跨机器输出更容易比较和回归"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "减少页面标签数量"
+            },
+            {
+              "value": "C",
+              "text": "让价格自动合法"
             },
             {
               "value": "D",
               "text": "避免所有网络错误"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c04-l03-e01",
@@ -2886,22 +2886,22 @@
           "options": [
             {
               "value": "A",
-              "text": "写成 0，方便计算"
-            },
-            {
-              "value": "B",
               "text": "写 None，记录缺失并标为 partial"
             },
             {
+              "value": "B",
+              "text": "删除整张列表页"
+            },
+            {
               "value": "C",
-              "text": "继承上一商品价格"
+              "text": "写成 0，方便计算"
             },
             {
               "value": "D",
-              "text": "删除整张列表页"
+              "text": "继承上一商品价格"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c04-l03-e02",
@@ -3046,18 +3046,18 @@
             },
             {
               "value": "B",
-              "text": "两次输出的排序内容与文件哈希一致"
+              "text": "运行时间更短"
             },
             {
               "value": "C",
-              "text": "运行时间更短"
+              "text": "两次输出的排序内容与文件哈希一致"
             },
             {
               "value": "D",
               "text": "记录数量可以不相等"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c04-l03-e09",
@@ -3186,22 +3186,22 @@
           "options": [
             {
               "value": "A",
-              "text": "字段契约与规范化规则"
-            },
-            {
-              "value": "B",
-              "text": "所有固定测试字符串"
-            },
-            {
-              "value": "C",
               "text": "文件读取路径"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "字段契约与规范化规则"
+            },
+            {
+              "value": "C",
               "text": "离线验收命令"
+            },
+            {
+              "value": "D",
+              "text": "所有固定测试字符串"
             }
           ],
-          "answer": "A"
+          "answer": "B"
         }
       ]
     },
@@ -3309,22 +3309,22 @@
           "options": [
             {
               "value": "A",
-              "text": "fragment"
-            },
-            {
-              "value": "B",
-              "text": "决定分页的 page 参数"
-            },
-            {
-              "value": "C",
               "text": "路径中的资源 ID"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "fragment"
+            },
+            {
+              "value": "C",
               "text": "非默认端口"
+            },
+            {
+              "value": "D",
+              "text": "决定分页的 page 参数"
             }
           ],
-          "answer": "A"
+          "answer": "B"
         },
         {
           "id": "web-crawling-c05-l01-e02",
@@ -3427,11 +3427,11 @@
           "options": [
             {
               "value": "A",
-              "text": "为了增加存储空间"
+              "text": "为了跳过 robots.txt"
             },
             {
               "value": "B",
-              "text": "为了审计漏抓、误合并与规则变更"
+              "text": "为了增加存储空间"
             },
             {
               "value": "C",
@@ -3439,10 +3439,10 @@
             },
             {
               "value": "D",
-              "text": "为了跳过 robots.txt"
+              "text": "为了审计漏抓、误合并与规则变更"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c05-l01-e07",
@@ -3509,22 +3509,22 @@
           "options": [
             {
               "value": "A",
-              "text": "从列表中间删除更快"
+              "text": "会把查询参数排序"
             },
             {
               "value": "B",
-              "text": "从左侧弹出符合先进先出且均摊 O(1)"
+              "text": "从列表中间删除更快"
             },
             {
               "value": "C",
-              "text": "会自动对 URL 去重"
+              "text": "从左侧弹出符合先进先出且均摊 O(1)"
             },
             {
               "value": "D",
-              "text": "会把查询参数排序"
+              "text": "会自动对 URL 去重"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c05-l02-e02",
@@ -3652,22 +3652,22 @@
           "options": [
             {
               "value": "A",
-              "text": "页面 5，重复尝试 3"
-            },
-            {
-              "value": "B",
               "text": "页面 8，重复 0"
             },
             {
+              "value": "B",
+              "text": "页面 5，重复尝试 3"
+            },
+            {
               "value": "C",
-              "text": "无法区分入队与访问"
+              "text": "必须再请求 3 次"
             },
             {
               "value": "D",
-              "text": "必须再请求 3 次"
+              "text": "无法区分入队与访问"
             }
           ],
-          "answer": "A"
+          "answer": "B"
         },
         {
           "id": "web-crawling-c05-l02-e08",
@@ -3738,18 +3738,18 @@
             },
             {
               "value": "B",
-              "text": "已知少量高价值页面应优先，且范围可控"
-            },
-            {
-              "value": "C",
               "text": "所有页面完全相同"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "不记录抓取状态"
+            },
+            {
+              "value": "D",
+              "text": "已知少量高价值页面应优先，且范围可控"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c05-l03-e01",
@@ -3773,11 +3773,11 @@
             },
             {
               "value": "C",
-              "text": "重定向链"
+              "text": "合法详情页"
             },
             {
               "value": "D",
-              "text": "合法详情页"
+              "text": "重定向链"
             }
           ],
           "answer": "A"
@@ -3906,22 +3906,22 @@
           "options": [
             {
               "value": "A",
-              "text": "日志变长"
-            },
-            {
-              "value": "B",
-              "text": "团队误以为覆盖完整，遗漏内容未被发现"
-            },
-            {
-              "value": "C",
               "text": "价格自动变 0"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "URL 失去 fragment"
+            },
+            {
+              "value": "C",
+              "text": "团队误以为覆盖完整，遗漏内容未被发现"
+            },
+            {
+              "value": "D",
+              "text": "日志变长"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c05-l03-e08",
@@ -3988,7 +3988,7 @@
           "options": [
             {
               "value": "A",
-              "text": "内容指纹只适用于图片"
+              "text": "业务键只能用于 URL"
             },
             {
               "value": "B",
@@ -3996,11 +3996,11 @@
             },
             {
               "value": "C",
-              "text": "哈希会保存价格"
+              "text": "内容指纹只适用于图片"
             },
             {
               "value": "D",
-              "text": "业务键只能用于 URL"
+              "text": "哈希会保存价格"
             }
           ],
           "answer": "B"
@@ -4111,11 +4111,11 @@
           "options": [
             {
               "value": "A",
-              "text": "自动授予采集权利的法律许可证"
+              "text": "站点表达自动抓取偏好的自愿排除协议"
             },
             {
               "value": "B",
-              "text": "站点表达自动抓取偏好的自愿排除协议"
+              "text": "保证页面不含个人信息的证明"
             },
             {
               "value": "C",
@@ -4123,10 +4123,10 @@
             },
             {
               "value": "D",
-              "text": "保证页面不含个人信息的证明"
+              "text": "自动授予采集权利的法律许可证"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c06-l01-e02",
@@ -4232,7 +4232,7 @@
           "options": [
             {
               "value": "A",
-              "text": "站点没有提供该 robots 规则文件，仍需做其他授权审查"
+              "text": "页面是软 404"
             },
             {
               "value": "B",
@@ -4240,14 +4240,14 @@
             },
             {
               "value": "C",
-              "text": "页面是软 404"
+              "text": "浏览器无法访问页面"
             },
             {
               "value": "D",
-              "text": "浏览器无法访问页面"
+              "text": "站点没有提供该 robots 规则文件，仍需做其他授权审查"
             }
           ],
-          "answer": "A"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c06-l01-e07",
@@ -4314,18 +4314,18 @@
             },
             {
               "value": "B",
-              "text": "同一主机仍受 1 req/s 限制，全局最多 4 个在途请求"
+              "text": "并发数替代了速率限制"
             },
             {
               "value": "C",
-              "text": "每个主机可发 4 req/s"
+              "text": "同一主机仍受 1 req/s 限制，全局最多 4 个在途请求"
             },
             {
               "value": "D",
-              "text": "并发数替代了速率限制"
+              "text": "每个主机可发 4 req/s"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c06-l02-e02",
@@ -4443,22 +4443,22 @@
           "options": [
             {
               "value": "A",
-              "text": "让日志更长"
+              "text": "自动绕过 429"
             },
             {
               "value": "B",
-              "text": "区分是限速还是并发槽不足，指导正确调参"
+              "text": "让日志更长"
             },
             {
               "value": "C",
-              "text": "自动绕过 429"
+              "text": "区分是限速还是并发槽不足，指导正确调参"
             },
             {
               "value": "D",
               "text": "把价格转成整数"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c06-l02-e08",
@@ -4529,18 +4529,18 @@
             },
             {
               "value": "B",
-              "text": "在上游实施背压并限制发现/入队速度"
-            },
-            {
-              "value": "C",
               "text": "删除所有状态"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "关闭 robots 检查"
+            },
+            {
+              "value": "D",
+              "text": "在上游实施背压并限制发现/入队速度"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c06-l03-e01",
@@ -4556,22 +4556,22 @@
           "options": [
             {
               "value": "A",
-              "text": "无限重试并随机更换身份"
-            },
-            {
-              "value": "B",
               "text": "停止并检查授权/范围，不能把绕过作为重试策略"
             },
             {
+              "value": "B",
+              "text": "立即并发加倍"
+            },
+            {
               "value": "C",
-              "text": "当作 200 继续解析"
+              "text": "无限重试并随机更换身份"
             },
             {
               "value": "D",
-              "text": "立即并发加倍"
+              "text": "当作 200 继续解析"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c06-l03-e02",
@@ -4690,22 +4690,22 @@
           "options": [
             {
               "value": "A",
-              "text": "重试后记录数 / 页面数"
+              "text": "并发数 / 桶容量"
             },
             {
               "value": "B",
-              "text": "总请求数 / 唯一首轮请求数"
-            },
-            {
-              "value": "C",
               "text": "状态码 / 2"
             },
             {
+              "value": "C",
+              "text": "重试后记录数 / 页面数"
+            },
+            {
               "value": "D",
-              "text": "并发数 / 桶容量"
+              "text": "总请求数 / 唯一首轮请求数"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c06-l03-e08",
@@ -4772,11 +4772,11 @@
           "options": [
             {
               "value": "A",
-              "text": "服务端更轻松"
+              "text": "重试风暴与更严重的限流"
             },
             {
               "value": "B",
-              "text": "重试风暴与更严重的限流"
+              "text": "robots 自动允许"
             },
             {
               "value": "C",
@@ -4784,10 +4784,10 @@
             },
             {
               "value": "D",
-              "text": "robots 自动允许"
+              "text": "服务端更轻松"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         }
       ]
     },
@@ -4895,22 +4895,22 @@
           "options": [
             {
               "value": "A",
-              "text": "complete"
+              "text": "parsed"
             },
             {
               "value": "B",
-              "text": "blocked"
+              "text": "complete"
             },
             {
               "value": "C",
-              "text": "parsed"
+              "text": "blocked"
             },
             {
               "value": "D",
               "text": "partial"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c07-l01-e02",
@@ -5024,11 +5024,11 @@
             },
             {
               "value": "C",
-              "text": "都在 robots 解析"
+              "text": "都只能进入 complete"
             },
             {
               "value": "D",
-              "text": "都只能进入 complete"
+              "text": "都在 robots 解析"
             }
           ],
           "answer": "B"
@@ -5099,22 +5099,22 @@
           "options": [
             {
               "value": "A",
-              "text": "先推 cursor，再慢慢写记录"
+              "text": "只写内存"
             },
             {
               "value": "B",
-              "text": "在同一事务边界内提交"
+              "text": "先推 cursor，再慢慢写记录"
             },
             {
               "value": "C",
-              "text": "只写内存"
+              "text": "在同一事务边界内提交"
             },
             {
               "value": "D",
               "text": "在日志里承诺已写"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c07-l02-e02",
@@ -5237,18 +5237,18 @@
             },
             {
               "value": "B",
-              "text": "以稳定业务键 UPSERT 并保留版本"
+              "text": "使用更多随机数"
             },
             {
               "value": "C",
-              "text": "使用更多随机数"
+              "text": "以稳定业务键 UPSERT 并保留版本"
             },
             {
               "value": "D",
               "text": "把错误码改为 200"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c07-l02-e08",
@@ -5315,22 +5315,22 @@
           "options": [
             {
               "value": "A",
-              "text": "数据库唯一行数与预期一致"
-            },
-            {
-              "value": "B",
-              "text": "第二次运行退出码为 0"
-            },
-            {
-              "value": "C",
               "text": "cursor 与页数一致"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "请求事件中没有重复抓已完成页"
+            },
+            {
+              "value": "C",
+              "text": "数据库唯一行数与预期一致"
+            },
+            {
+              "value": "D",
+              "text": "第二次运行退出码为 0"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c07-l03-e01",
@@ -5346,22 +5346,22 @@
           "options": [
             {
               "value": "A",
-              "text": "请求失败"
-            },
-            {
-              "value": "B",
               "text": "没有下一页，分页结束"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "必须回到第一页"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "跳过当前页"
+            },
+            {
+              "value": "D",
+              "text": "请求失败"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c07-l03-e02",
@@ -5497,22 +5497,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为 HTTP 无法解析"
-            },
-            {
-              "value": "B",
               "text": "为了确定性、可注入故障且不依赖外部站点"
             },
             {
+              "value": "B",
+              "text": "因为 HTTP 无法解析"
+            },
+            {
               "value": "C",
-              "text": "为了隐藏测试结果"
+              "text": "因为 SQLite 不能联网"
             },
             {
               "value": "D",
-              "text": "因为 SQLite 不能联网"
+              "text": "为了隐藏测试结果"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c07-l03-e09",
@@ -5640,22 +5640,22 @@
           "options": [
             {
               "value": "A",
-              "text": "忽略等待立即重试"
-            },
-            {
-              "value": "B",
-              "text": "停止并记录预算不足，不能用立即重试抵消服务端等待"
-            },
-            {
-              "value": "C",
               "text": "把 503 改写为 200"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "将所有页并行重试"
+            },
+            {
+              "value": "C",
+              "text": "忽略等待立即重试"
+            },
+            {
+              "value": "D",
+              "text": "停止并记录预算不足，不能用立即重试抵消服务端等待"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         }
       ]
     },
@@ -5763,7 +5763,7 @@
           "options": [
             {
               "value": "A",
-              "text": "HTML 不能表达标题"
+              "text": "curl 不会发送 User-Agent"
             },
             {
               "value": "B",
@@ -5771,7 +5771,7 @@
             },
             {
               "value": "C",
-              "text": "curl 不会发送 User-Agent"
+              "text": "HTML 不能表达标题"
             },
             {
               "value": "D",
@@ -5871,7 +5871,7 @@
             },
             {
               "value": "B",
-              "text": "页面有 300 ms 动画"
+              "text": "价格在 hydration JSON 中"
             },
             {
               "value": "C",
@@ -5879,7 +5879,7 @@
             },
             {
               "value": "D",
-              "text": "价格在 hydration JSON 中"
+              "text": "页面有 300 ms 动画"
             }
           ],
           "answer": "A"
@@ -5970,7 +5970,7 @@
           "options": [
             {
               "value": "A",
-              "text": "保存元素当前快照，永不重新查询"
+              "text": "替代 HTTP 状态码"
             },
             {
               "value": "B",
@@ -5978,7 +5978,7 @@
             },
             {
               "value": "C",
-              "text": "替代 HTTP 状态码"
+              "text": "保存元素当前快照，永不重新查询"
             },
             {
               "value": "D",
@@ -6230,7 +6230,7 @@
           "options": [
             {
               "value": "A",
-              "text": "应用已完成第一阶段的确定性标记"
+              "text": "HTTP 返回 304"
             },
             {
               "value": "B",
@@ -6238,14 +6238,14 @@
             },
             {
               "value": "C",
-              "text": "HTTP 返回 304"
+              "text": "应用已完成第一阶段的确定性标记"
             },
             {
               "value": "D",
               "text": "可以直接跳过所有断言"
             }
           ],
-          "answer": "A"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c08-l03-e02",
@@ -6340,11 +6340,11 @@
             },
             {
               "value": "C",
-              "text": "HTTP 404"
+              "text": "batch 1 未出现"
             },
             {
               "value": "D",
-              "text": "batch 1 未出现"
+              "text": "HTTP 404"
             }
           ],
           "answer": "B"
@@ -6559,11 +6559,11 @@
           "options": [
             {
               "value": "A",
-              "text": "监听 127.0.0.1 的夹具服务器"
+              "text": "合成 D001 到 D009 记录"
             },
             {
               "value": "B",
-              "text": "仓库内的 playwright-core 浏览器冒烟测试"
+              "text": "监听 127.0.0.1 的夹具服务器"
             },
             {
               "value": "C",
@@ -6571,7 +6571,7 @@
             },
             {
               "value": "D",
-              "text": "合成 D001 到 D009 记录"
+              "text": "仓库内的 playwright-core 浏览器冒烟测试"
             }
           ],
           "answer": "C"
@@ -6682,7 +6682,7 @@
           "options": [
             {
               "value": "A",
-              "text": "0"
+              "text": "None，并在报告中单独计数"
             },
             {
               "value": "B",
@@ -6690,14 +6690,14 @@
             },
             {
               "value": "C",
-              "text": "None，并在报告中单独计数"
+              "text": "0"
             },
             {
               "value": "D",
               "text": "随机价格"
             }
           ],
-          "answer": "C"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c09-l01-e02",
@@ -6858,22 +6858,22 @@
           "options": [
             {
               "value": "A",
-              "text": "某个数据只允许用于已获授权的市场研究"
-            },
-            {
-              "value": "B",
               "text": "对象必须有字符串 url 字段且必填"
             },
             {
+              "value": "B",
+              "text": "页面是否允许采集"
+            },
+            {
               "value": "C",
-              "text": "这个中文标题是否具有新闻价值"
+              "text": "某个数据只允许用于已获授权的市场研究"
             },
             {
               "value": "D",
-              "text": "页面是否允许采集"
+              "text": "这个中文标题是否具有新闻价值"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c09-l02-e01",
@@ -6893,18 +6893,18 @@
             },
             {
               "value": "B",
-              "text": "CSV"
-            },
-            {
-              "value": "C",
               "text": "SQLite"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "纯文本日志"
+            },
+            {
+              "value": "D",
+              "text": "CSV"
             }
           ],
-          "answer": "C"
+          "answer": "B"
         },
         {
           "id": "web-crawling-c09-l02-e02",
@@ -7083,7 +7083,7 @@
           "options": [
             {
               "value": "A",
-              "text": "86%"
+              "text": "100%"
             },
             {
               "value": "B",
@@ -7091,14 +7091,14 @@
             },
             {
               "value": "C",
-              "text": "100%"
+              "text": "86%"
             },
             {
               "value": "D",
               "text": "78%"
             }
           ],
-          "answer": "A"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c09-l03-e02",
@@ -7257,22 +7257,22 @@
           "options": [
             {
               "value": "A",
-              "text": "总文件大小"
+              "text": "浏览器版本"
             },
             {
               "value": "B",
-              "text": "有效率"
+              "text": "总文件大小"
             },
             {
               "value": "C",
-              "text": "URL 数量"
+              "text": "有效率"
             },
             {
               "value": "D",
-              "text": "浏览器版本"
+              "text": "URL 数量"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c09-l03-e09",
@@ -7432,11 +7432,11 @@
           "options": [
             {
               "value": "A",
-              "text": "页面已被永久删除"
+              "text": "服务器声称资源自客户端条件以来未修改"
             },
             {
               "value": "B",
-              "text": "服务器声称资源自客户端条件以来未修改"
+              "text": "客户端必须重新登录"
             },
             {
               "value": "C",
@@ -7444,10 +7444,10 @@
             },
             {
               "value": "D",
-              "text": "客户端必须重新登录"
+              "text": "页面已被永久删除"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c10-l01-e02",
@@ -7607,7 +7607,7 @@
             },
             {
               "value": "B",
-              "text": "回退全量请求后比较内容哈希"
+              "text": "把 404 当成 304"
             },
             {
               "value": "C",
@@ -7615,10 +7615,10 @@
             },
             {
               "value": "D",
-              "text": "把 404 当成 304"
+              "text": "回退全量请求后比较内容哈希"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c10-l02-e01",
@@ -7827,7 +7827,7 @@
             },
             {
               "value": "B",
-              "text": "所有记录自动变成相同实体"
+              "text": "请求次数一定下降 50%"
             },
             {
               "value": "C",
@@ -7835,7 +7835,7 @@
             },
             {
               "value": "D",
-              "text": "请求次数一定下降 50%"
+              "text": "所有记录自动变成相同实体"
             }
           ],
           "answer": "A"
@@ -8085,22 +8085,22 @@
           "options": [
             {
               "value": "A",
-              "text": "content_changed"
-            },
-            {
-              "value": "B",
-              "text": "extractor_upgrade / metadata_change"
-            },
-            {
-              "value": "C",
               "text": "gone"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "robots_denied"
+            },
+            {
+              "value": "C",
+              "text": "extractor_upgrade / metadata_change"
+            },
+            {
+              "value": "D",
+              "text": "content_changed"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c10-l03-e10",
@@ -8246,22 +8246,22 @@
           "options": [
             {
               "value": "A",
-              "text": "让每个 worker 扫描同一共享列表"
-            },
-            {
-              "value": "B",
               "text": "集中记录任务状态、租约与领取关系"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "自动绕过 robots"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "替代业务字段契约"
+            },
+            {
+              "value": "D",
+              "text": "让每个 worker 扫描同一共享列表"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c11-l01-e02",
@@ -8435,11 +8435,11 @@
           "options": [
             {
               "value": "A",
-              "text": "永久删除任务"
+              "text": "租约过期后重领并重做，依赖幂等写入"
             },
             {
               "value": "B",
-              "text": "租约过期后重领并重做，依赖幂等写入"
+              "text": "把任务标为 410"
             },
             {
               "value": "C",
@@ -8447,10 +8447,10 @@
             },
             {
               "value": "D",
-              "text": "把任务标为 410"
+              "text": "永久删除任务"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c11-l01-e10",
@@ -8504,7 +8504,7 @@
           "options": [
             {
               "value": "A",
-              "text": "存在一定为真，不存在可能为真"
+              "text": "可以直接删除元素并保证精确"
             },
             {
               "value": "B",
@@ -8516,7 +8516,7 @@
             },
             {
               "value": "D",
-              "text": "可以直接删除元素并保证精确"
+              "text": "存在一定为真，不存在可能为真"
             }
           ],
           "answer": "B"
@@ -8693,22 +8693,22 @@
           "options": [
             {
               "value": "A",
-              "text": "只读 worker 数"
+              "text": "只读 CPU 温度"
             },
             {
               "value": "B",
-              "text": "最老任务等待时间与领取延迟"
-            },
-            {
-              "value": "C",
               "text": "浏览器主题色"
             },
             {
+              "value": "C",
+              "text": "最老任务等待时间与领取延迟"
+            },
+            {
               "value": "D",
-              "text": "只读 CPU 温度"
+              "text": "只读 worker 数"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         },
         {
           "id": "web-crawling-c11-l02-e10",
@@ -8762,11 +8762,11 @@
           "options": [
             {
               "value": "A",
-              "text": "收到 200 响应后"
+              "text": "报告生成后"
             },
             {
               "value": "B",
-              "text": "发出请求之前"
+              "text": "收到 200 响应后"
             },
             {
               "value": "C",
@@ -8774,10 +8774,10 @@
             },
             {
               "value": "D",
-              "text": "报告生成后"
+              "text": "发出请求之前"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c11-l03-e02",
@@ -8863,7 +8863,7 @@
           "options": [
             {
               "value": "A",
-              "text": "立即请求"
+              "text": "同时发两个请求并行补偿"
             },
             {
               "value": "B",
@@ -8875,7 +8875,7 @@
             },
             {
               "value": "D",
-              "text": "同时发两个请求并行补偿"
+              "text": "立即请求"
             }
           ],
           "answer": "B"
@@ -9090,22 +9090,22 @@
           "options": [
             {
               "value": "A",
-              "text": "使用 127.0.0.1 的合成 server"
+              "text": "把标题写入 SQLite"
             },
             {
               "value": "B",
-              "text": "在默认测试中请求真实第三方站点"
+              "text": "使用 127.0.0.1 的合成 server"
             },
             {
               "value": "C",
-              "text": "用 fixture transport 注入 503"
+              "text": "在默认测试中请求真实第三方站点"
             },
             {
               "value": "D",
-              "text": "把标题写入 SQLite"
+              "text": "用 fixture transport 注入 503"
             }
           ],
-          "answer": "B"
+          "answer": "C"
         }
       ]
     },
@@ -9217,7 +9217,7 @@
             },
             {
               "value": "B",
-              "text": "自愿排除协议，不等于法律许可"
+              "text": "无限采集许可证"
             },
             {
               "value": "C",
@@ -9225,10 +9225,10 @@
             },
             {
               "value": "D",
-              "text": "无限采集许可证"
+              "text": "自愿排除协议，不等于法律许可"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c12-l01-e02",
@@ -9402,22 +9402,22 @@
           "options": [
             {
               "value": "A",
-              "text": "先保存全部联系方式，未来再决定用途"
-            },
-            {
-              "value": "B",
               "text": "只保存完成当前统计所需的聚合字段"
             },
             {
+              "value": "B",
+              "text": "先保存全部联系方式，未来再决定用途"
+            },
+            {
               "value": "C",
-              "text": "把用户评论全文公开下载"
+              "text": "把 token 写入审计日志"
             },
             {
               "value": "D",
-              "text": "把 token 写入审计日志"
+              "text": "把用户评论全文公开下载"
             }
           ],
-          "answer": "B"
+          "answer": "A"
         },
         {
           "id": "web-crawling-c12-l01-e10",
@@ -9471,7 +9471,7 @@
           "options": [
             {
               "value": "A",
-              "text": "只搜索 URL 中是否含 localhost"
+              "text": "允许所有 http URL，只限制响应大小"
             },
             {
               "value": "B",
@@ -9479,7 +9479,7 @@
             },
             {
               "value": "C",
-              "text": "允许所有 http URL，只限制响应大小"
+              "text": "只搜索 URL 中是否含 localhost"
             },
             {
               "value": "D",
@@ -9658,22 +9658,22 @@
           "options": [
             {
               "value": "A",
-              "text": "解压炸弹导致内存耗尽"
+              "text": "数据库有唯一键"
             },
             {
               "value": "B",
-              "text": "URL 使用 https"
+              "text": "解压炸弹导致内存耗尽"
             },
             {
               "value": "C",
-              "text": "页面标题太长"
+              "text": "URL 使用 https"
             },
             {
               "value": "D",
-              "text": "数据库有唯一键"
+              "text": "页面标题太长"
             }
           ],
-          "answer": "A"
+          "answer": "B"
         },
         {
           "id": "web-crawling-c12-l02-e10",
@@ -9732,18 +9732,18 @@
             },
             {
               "value": "B",
-              "text": "conditional_hit，复用旧版本并记录验证器"
-            },
-            {
-              "value": "C",
               "text": "deleted，写 tombstone"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "invalid，拒绝整次运行"
+            },
+            {
+              "value": "D",
+              "text": "conditional_hit，复用旧版本并记录验证器"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         },
         {
           "id": "web-crawling-c12-l03-e02",
@@ -9837,7 +9837,7 @@
           "options": [
             {
               "value": "A",
-              "text": "写 changed 正文版本"
+              "text": "把页面标为 304"
             },
             {
               "value": "B",
@@ -9845,11 +9845,11 @@
             },
             {
               "value": "C",
-              "text": "写 gone tombstone"
+              "text": "写 changed 正文版本"
             },
             {
               "value": "D",
-              "text": "把页面标为 304"
+              "text": "写 gone tombstone"
             }
           ],
           "answer": "B"
@@ -10065,22 +10065,22 @@
           "options": [
             {
               "value": "A",
-              "text": "只展示首页截图"
-            },
-            {
-              "value": "B",
-              "text": "T2/T3 分类报告、版本行数、删除恢复证据与重跑结果"
-            },
-            {
-              "value": "C",
               "text": "只展示代码行数"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "只展示一次成功退出码"
+            },
+            {
+              "value": "C",
+              "text": "只展示首页截图"
+            },
+            {
+              "value": "D",
+              "text": "T2/T3 分类报告、版本行数、删除恢复证据与重跑结果"
             }
           ],
-          "answer": "B"
+          "answer": "D"
         }
       ]
     }

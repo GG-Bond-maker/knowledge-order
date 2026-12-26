@@ -110,22 +110,22 @@
           "options": [
             {
               "value": "A",
-              "text": "使用了更大的模型"
+              "text": "输出速度更快"
             },
             {
               "value": "B",
-              "text": "在提示中提供了若干示例"
-            },
-            {
-              "value": "C",
               "text": "需要微调模型参数"
             },
             {
+              "value": "C",
+              "text": "在提示中提供了若干示例"
+            },
+            {
               "value": "D",
-              "text": "输出速度更快"
+              "text": "使用了更大的模型"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "Few-shot 通过上下文中提供 3~8 个示例帮助模型理解任务格式与意图，不需要修改任何参数（属于上下文学习）。",
           "tags": [
             "提示工程"
@@ -156,18 +156,18 @@
             },
             {
               "value": "B",
-              "text": "Thought → Action → Observation"
-            },
-            {
-              "value": "C",
               "text": "Observation → Thought → Action"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "三者同时发生"
+            },
+            {
+              "value": "D",
+              "text": "Thought → Action → Observation"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "模型先\"思考\"（Thought）应该做什么，然后产生\"行动\"（Action）调用工具，系统返回\"观察结果\"（Observation），如此循环。",
           "tags": [
             "ReAct"
@@ -264,11 +264,11 @@
           "options": [
             {
               "value": "A",
-              "text": "在提示里请求\"请输出 JSON\""
+              "text": "使用 Function Calling / Tool Schema 定义参数，并在代码侧做 schema 校验"
             },
             {
               "value": "B",
-              "text": "使用 Function Calling / Tool Schema 定义参数，并在代码侧做 schema 校验"
+              "text": "让用户手动输入参数"
             },
             {
               "value": "C",
@@ -276,10 +276,10 @@
             },
             {
               "value": "D",
-              "text": "让用户手动输入参数"
+              "text": "在提示里请求\"请输出 JSON\""
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Function Calling 用 JSON Schema 约束模型的输出结构，配合代码侧校验与重试，是当前最可靠的做法。仅靠提示约束容易失败。",
           "tags": [
             "工具调用"
@@ -549,23 +549,23 @@
           "options": [
             {
               "value": "A",
-              "text": "分词、注意力、解码"
+              "text": "检索、生成、排序"
             },
             {
               "value": "B",
-              "text": "规划（Planning）、记忆（Memory）、工具使用（Tool Use）"
+              "text": "分词、注意力、解码"
             },
             {
               "value": "C",
-              "text": "预训练、微调、对齐"
+              "text": "规划（Planning）、记忆（Memory）、工具使用（Tool Use）"
             },
             {
               "value": "D",
-              "text": "检索、生成、排序"
+              "text": "预训练、微调、对齐"
             }
           ],
-          "answer": "B",
-          "explanation": "这三要素是《LLM Powered Autonomous Agents》的核心框架。A 是 Transformer 的内部机制，C 是模型生命周期，D 是 RAG 流程。",
+          "answer": "C",
+          "explanation": "这三要素是《LLM Powered Autonomous Agents》的核心框架。B 是 Transformer 的内部机制，D 是模型生命周期，A 是 RAG 流程。",
           "relatedLessonId": "llm-b2-c2-l1",
           "tags": [
             "Agent",
@@ -735,23 +735,23 @@
           "options": [
             {
               "value": "A",
-              "text": "让整个 Agent 立即崩溃退出"
-            },
-            {
-              "value": "B",
               "text": "忽略异常，继续下一步"
             },
             {
+              "value": "B",
+              "text": "把异常重试 100 次直到成功"
+            },
+            {
               "value": "C",
-              "text": "把异常信息作为观察结果返回给模型，让它决定如何补救"
+              "text": "让整个 Agent 立即崩溃退出"
             },
             {
               "value": "D",
-              "text": "把异常重试 100 次直到成功"
+              "text": "把异常信息作为观察结果返回给模型，让它决定如何补救"
             }
           ],
-          "answer": "C",
-          "explanation": "把错误转成观察回填给模型，是 Agent 从失败中恢复的核心机制。A 会让一次可恢复的参数错误中断整个任务；B 会掩盖问题；D 对不可恢复错误（资源不存在）毫无意义。",
+          "answer": "D",
+          "explanation": "把错误转成观察回填给模型，是 Agent 从失败中恢复的核心机制。C 会让一次可恢复的参数错误中断整个任务；A 会掩盖问题；B 对不可恢复错误（资源不存在）毫无意义。",
           "relatedLessonId": "llm-b2-c2-l2",
           "tags": [
             "错误处理",
@@ -869,22 +869,22 @@
           "options": [
             {
               "value": "A",
-              "text": "把每次对话原样追加到向量库即可，越多越好"
-            },
-            {
-              "value": "B",
               "text": "应抽取结构化事实、做去重与冲突处理，并支持遗忘"
             },
             {
+              "value": "B",
+              "text": "记忆一旦写入就不应再修改，以免丢失信息"
+            },
+            {
               "value": "C",
-              "text": "长期记忆与 RAG 完全等价，可以共用一个索引"
+              "text": "把每次对话原样追加到向量库即可，越多越好"
             },
             {
               "value": "D",
-              "text": "记忆一旦写入就不应再修改，以免丢失信息"
+              "text": "长期记忆与 RAG 完全等价，可以共用一个索引"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "原样追加会淹没有用信息；记忆需要写入策略（抽取事实）、冲突检测（新旧值比对）、时间与重要性衰减，以及合规要求的硬删除。它与 RAG 的差别在更新频率与写入策略上。",
           "relatedLessonId": "llm-b2-c2-l4",
           "tags": [
@@ -1276,7 +1276,7 @@
           "options": [
             {
               "value": "A",
-              "text": "只看最终答案对不对"
+              "text": "模型的参数量"
             },
             {
               "value": "B",
@@ -1284,7 +1284,7 @@
             },
             {
               "value": "C",
-              "text": "模型的参数量"
+              "text": "只看最终答案对不对"
             },
             {
               "value": "D",
@@ -1406,22 +1406,22 @@
           "options": [
             {
               "value": "A",
-              "text": "一定采用，成功率最重要"
+              "text": "一定不采用"
             },
             {
               "value": "B",
-              "text": "评估业务价值：若提升的 5% 带来的收益小于翻倍成本，则不采用"
+              "text": "一定采用，成功率最重要"
             },
             {
               "value": "C",
-              "text": "一定不采用"
+              "text": "评估业务价值：若提升的 5% 带来的收益小于翻倍成本，则不采用"
             },
             {
               "value": "D",
               "text": "与成本无关，只看成功率"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "成功率和成本必须一起看。若这 5% 的价值低于增加的成本，就不划算。也可以考虑分层策略：关键任务用高成本方案，普通任务用低成本方案。",
           "tags": [
             "权衡"
@@ -1529,11 +1529,11 @@
           "options": [
             {
               "value": "A",
-              "text": "工作流用代码实现，Agent 用提示词实现"
+              "text": "工作流由预定义代码路径编排，Agent 由 LLM 动态决定流程"
             },
             {
               "value": "B",
-              "text": "工作流由预定义代码路径编排，Agent 由 LLM 动态决定流程"
+              "text": "工作流用代码实现，Agent 用提示词实现"
             },
             {
               "value": "C",
@@ -1544,7 +1544,7 @@
               "text": "两者没有区别"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "这是 Anthropic 文章的核心定义：工作流的控制流由代码决定，Agent 的控制流由模型决定。因此工作流更可预测，Agent 更灵活但成本与错误风险更高。",
           "tags": [
             "工作流 vs Agent"
@@ -1627,7 +1627,7 @@
             },
             {
               "value": "B",
-              "text": "有清晰评估标准 + 迭代改进能带来可测量价值"
+              "text": "模型够大 + 预算充足"
             },
             {
               "value": "C",
@@ -1635,10 +1635,10 @@
             },
             {
               "value": "D",
-              "text": "模型够大 + 预算充足"
+              "text": "有清晰评估标准 + 迭代改进能带来可测量价值"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "Anthropic 的两个判断信号：人类给反馈时回答能明显改进；且 LLM 能提供这样的反馈。缺一则迭代没有意义。",
           "tags": [
             "Evaluator-Optimizer"
@@ -1788,11 +1788,11 @@
             },
             {
               "value": "C",
-              "text": "减少模型的参数量"
+              "text": "加速模型推理"
             },
             {
               "value": "D",
-              "text": "加速模型推理"
+              "text": "减少模型的参数量"
             }
           ],
           "answer": "B",

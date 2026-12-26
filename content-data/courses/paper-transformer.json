@@ -67,22 +67,22 @@
           "options": [
             {
               "value": "A",
-              "text": "参数更少"
-            },
-            {
-              "value": "B",
               "text": "可以并行处理所有位置，且任意两位置距离为 1 步"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "不需要训练"
+            },
+            {
+              "value": "C",
+              "text": "参数更少"
             },
             {
               "value": "D",
               "text": "只能处理短文本"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "RNN 必须串行（第 n 步依赖第 n-1 步），且长距离信息会衰减。Attention 让所有位置同时计算，任意两位置直接相连，既快又解决长距离依赖。",
           "tags": [
             "核心优势"
@@ -162,7 +162,7 @@
           "options": [
             {
               "value": "A",
-              "text": "增加参数量提升性能"
+              "text": "替代位置编码"
             },
             {
               "value": "B",
@@ -174,7 +174,7 @@
             },
             {
               "value": "D",
-              "text": "替代位置编码"
+              "text": "增加参数量提升性能"
             }
           ],
           "answer": "B",
@@ -346,22 +346,22 @@
           "options": [
             {
               "value": "A",
-              "text": "训练速度慢"
-            },
-            {
-              "value": "B",
-              "text": "seq2seq 把所有信息压进固定长度向量，长句性能急剧下降"
-            },
-            {
-              "value": "C",
               "text": "词表太大"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "训练速度慢"
+            },
+            {
+              "value": "C",
               "text": "梯度爆炸"
+            },
+            {
+              "value": "D",
+              "text": "seq2seq 把所有信息压进固定长度向量，长句性能急剧下降"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "固定向量是瓶颈——句子越长，每个词分配到的容量越少。注意力让解码器每步动态关注源句的不同位置，不再需要把整句压缩成一个向量。",
           "tags": [
             "核心动机"
@@ -609,22 +609,22 @@
           "options": [
             {
               "value": "A",
-              "text": "为了让权重和为 1"
+              "text": "为了减少参数量"
             },
             {
               "value": "B",
-              "text": "d_k 大时点积方差为 d_k，softmax 会饱和导致梯度消失"
+              "text": "为了让权重和为 1"
             },
             {
               "value": "C",
-              "text": "为了减少参数量"
+              "text": "d_k 大时点积方差为 d_k，softmax 会饱和导致梯度消失"
             },
             {
               "value": "D",
               "text": "为了加快计算"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "q·k 的方差 = d_k。d_k=512 时点积可能达 ±20，softmax 输出接近 one-hot，梯度接近 0。除以 √d_k 把方差归一到 1，保持 softmax 在敏感区间。",
           "tags": [
             "缩放"

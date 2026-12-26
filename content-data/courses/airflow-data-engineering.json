@@ -122,23 +122,23 @@
           "question": "在传统的 Linux Crontab 定时脚本体系中，导致数据批处理经常读取不完整或产生脏数据的最核心根本痛点是：",
           "options": [
             {
-              "text": "Crontab 必须依赖时间硬编码进行猜测调度，缺乏任务间显式的依赖感知与状态流转",
+              "text": "Crontab 会自动清空目标数据库的数据",
               "value": "A"
             },
             {
-              "text": "Crontab 无法在 Linux 操作系统中运行 Python 脚本",
+              "text": "Crontab 必须依赖时间硬编码进行猜测调度，缺乏任务间显式的依赖感知与状态流转",
               "value": "B"
             },
             {
-              "text": "Crontab 每次只能调度一个命令，不能配置多行计划",
+              "text": "Crontab 无法在 Linux 操作系统中运行 Python 脚本",
               "value": "C"
             },
             {
-              "text": "Crontab 会自动清空目标数据库的数据",
+              "text": "Crontab 每次只能调度一个命令，不能配置多行计划",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Crontab 仅仅是基于时钟触发，无法感知前置任务是否真正成功执行完成，一旦前置任务延迟，后置任务依然盲目启动，极易导致脏读和计算失真。",
           "relatedLessonId": "airflow-l1-1",
           "tags": [
@@ -154,23 +154,23 @@
           "question": "在 Apache Airflow 架构中，负责轮询解析 `dags/` 目录下的 Python 脚本并判定任务依赖是否满足、将任务状态转为 SCHEDULED 的核心组件是：",
           "options": [
             {
-              "text": "Webserver",
+              "text": "Triggerer",
               "value": "A"
             },
             {
-              "text": "Scheduler",
+              "text": "Webserver",
               "value": "B"
             },
             {
-              "text": "Worker",
+              "text": "Scheduler",
               "value": "C"
             },
             {
-              "text": "Triggerer",
+              "text": "Worker",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`Scheduler` 是 Airflow 的核心中枢神经，负责解析脚本拓扑、监听状态机、并在依赖与时间满足时将任务推进到排队队列中。",
           "relatedLessonId": "airflow-l1-3",
           "tags": [
@@ -185,7 +185,7 @@
           "question": "在 Airflow 的执行器（Executor）选型中，默认开箱配置、基于 SQLite 且由于单进程限制无法并发执行任何两个任务的执行器是：",
           "options": [
             {
-              "text": "LocalExecutor",
+              "text": "SequentialExecutor",
               "value": "A"
             },
             {
@@ -193,15 +193,15 @@
               "value": "B"
             },
             {
-              "text": "SequentialExecutor",
+              "text": "KubernetesExecutor",
               "value": "C"
             },
             {
-              "text": "KubernetesExecutor",
+              "text": "LocalExecutor",
               "value": "D"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "`SequentialExecutor` 是默认极简测试执行器，仅支持 SQLite 单线程串行执行，完全不支持任务并行，生产环境严禁使用。",
           "relatedLessonId": "airflow-l1-4",
           "tags": [
@@ -588,23 +588,23 @@
           "question": "在 Airflow DAG 的概念定义中，“无环（Acyclic）”的核心要求与意义是：",
           "options": [
             {
-              "text": "工作流中绝对不允许存在循环依赖回路，避免任务陷入无限等待与死锁",
+              "text": "每个任务的名字不能含有大写字母",
               "value": "A"
             },
             {
-              "text": "工作流不能每天重复运行，只能运行一次就销毁",
+              "text": "工作流中绝对不允许存在循环依赖回路，避免任务陷入无限等待与死锁",
               "value": "B"
             },
             {
-              "text": "工作流中的任务只能单线程串行，不能有任何并行分支",
+              "text": "工作流不能每天重复运行，只能运行一次就销毁",
               "value": "C"
             },
             {
-              "text": "每个任务的名字不能含有大写字母",
+              "text": "工作流中的任务只能单线程串行，不能有任何并行分支",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "无环图（Acyclic）的本质是杜绝循环闭环（如 A -> B -> C -> A），保证任务的执行依赖具有清晰的拓扑排序，能够顺利从起点推进到终点。",
           "relatedLessonId": "airflow-l2-1",
           "tags": [
@@ -620,11 +620,11 @@
           "question": "在定义 DAG 时，如果将 `start_date` 动态配置为 `datetime.now()`，会导致什么严重后果？",
           "options": [
             {
-              "text": "Airflow 会在编译阶段直接崩溃无法启动",
+              "text": "所有的任务都会以 1 秒一次的频率疯狂刷屏运行",
               "value": "A"
             },
             {
-              "text": "由于调度器周期性解析脚本，start_date 会随时间持续向后推移变大，导致任务永远错过触发时间点而无法自动运行",
+              "text": "Airflow 会在编译阶段直接崩溃无法启动",
               "value": "B"
             },
             {
@@ -632,11 +632,11 @@
               "value": "C"
             },
             {
-              "text": "所有的任务都会以 1 秒一次的频率疯狂刷屏运行",
+              "text": "由于调度器周期性解析脚本，start_date 会随时间持续向后推移变大，导致任务永远错过触发时间点而无法自动运行",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`datetime.now()` 属于经典反模式。每次调度器解析文件时该值都会滑动变大，调度器永远认为“还没到触发该批次的时机”，造成任务持续挂起无法触发。",
           "relatedLessonId": "airflow-l2-2",
           "tags": [
@@ -652,7 +652,7 @@
           "question": "在现代 Airflow 任务编排中，若要声明“任务 A 成功后触发任务 B 执行”（即 A 是 B 的直接上游），最推荐使用的位移运算符是：",
           "options": [
             {
-              "text": "task_a >> task_b",
+              "text": "task_a // task_b",
               "value": "A"
             },
             {
@@ -660,15 +660,15 @@
               "value": "B"
             },
             {
-              "text": "task_a == task_b",
+              "text": "task_a >> task_b",
               "value": "C"
             },
             {
-              "text": "task_a // task_b",
+              "text": "task_a == task_b",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "位移运算符 `>>`（右移）是 Airflow 最经典、最直观的依赖声明语法，箭头由上游指向下游：`task_a >> task_b`。",
           "relatedLessonId": "airflow-l2-5",
           "tags": [
@@ -1053,23 +1053,23 @@
           "question": "在 Airflow 的算子分类体系中，专门用于在两个异构存储或计算系统之间进行高效数据拷贝与迁移（如将 S3 数据直接导入到 Snowflake 中）的算子家族是：",
           "options": [
             {
-              "text": "Action Operators",
+              "text": "Sensors",
               "value": "A"
             },
             {
-              "text": "Transfer Operators",
+              "text": "Branching Operators",
               "value": "B"
             },
             {
-              "text": "Sensors",
+              "text": "Action Operators",
               "value": "C"
             },
             {
-              "text": "Branching Operators",
+              "text": "Transfer Operators",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`Transfer Operators`（如 `S3ToSnowflakeOperator`, `PostgresToGCSOperator`）专门负责在两个异构数据源之间进行高速批量数据转移。",
           "relatedLessonId": "airflow-l3-1",
           "tags": [
@@ -1085,23 +1085,23 @@
           "question": "在 Airflow 架构中，负责在底层与外部数据库或外部云存储建立网络连接、管理 Session 与通信凭证的底层抽象构件是：",
           "options": [
             {
-              "text": "Hook（钩子）",
+              "text": "Triggerer（触发器）",
               "value": "A"
             },
             {
-              "text": "Operator（算子）",
+              "text": "Hook（钩子）",
               "value": "B"
             },
             {
-              "text": "Sensor（传感器）",
+              "text": "Operator（算子）",
               "value": "C"
             },
             {
-              "text": "Triggerer（触发器）",
+              "text": "Sensor（传感器）",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`Hook` 是 Airflow 与外部系统通信的底层客户端抽象，Operator 负责上层任务编排，底层通过 Hook 与具体数据库或云 SDK 建立通信连接。",
           "relatedLessonId": "airflow-l3-6",
           "tags": [
@@ -1117,23 +1117,23 @@
           "question": "为了保障数据仓库的安全，严禁在 Python DAG 代码中明文写入数据库密码。在 Airflow 中通过环境变量注册名为 `prod_db` 的数据库连接时，标准的环境变量命名格式是：",
           "options": [
             {
-              "text": "AIRFLOW_CONN_PROD_DB",
+              "text": "AIRFLOW_SECRET_PROD_DB",
               "value": "A"
             },
             {
-              "text": "DB_CONN_PROD_DB",
+              "text": "CONNECTION_PROD_DB_URL",
               "value": "B"
             },
             {
-              "text": "CONNECTION_PROD_DB_URL",
+              "text": "AIRFLOW_CONN_PROD_DB",
               "value": "C"
             },
             {
-              "text": "AIRFLOW_SECRET_PROD_DB",
+              "text": "DB_CONN_PROD_DB",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Airflow 约定的连接环境变量前缀为 `AIRFLOW_CONN_` 加上大写的连接代号，即 `AIRFLOW_CONN_PROD_DB`。",
           "relatedLessonId": "airflow-l3-4",
           "tags": [
@@ -1523,7 +1523,7 @@
           "question": "在 Airflow 2.0 引入的现代 TaskFlow API 规范中，将一个普通的 Python 函数声明为一流 Airflow 任务的标准装饰器是：",
           "options": [
             {
-              "text": "@task",
+              "text": "@pipeline_node",
               "value": "A"
             },
             {
@@ -1535,11 +1535,11 @@
               "value": "C"
             },
             {
-              "text": "@pipeline_node",
+              "text": "@task",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "`@task`（来自 `airflow.decorators`）是现代 TaskFlow API 声明任务的核心标准装饰器。",
           "relatedLessonId": "airflow-l4-2",
           "tags": [
@@ -1555,7 +1555,7 @@
           "question": "在 TaskFlow API 中，两个任务之间通过“函数调用与返回值传递”（例如 `data = task_a(); task_b(data)`）进行编排时，Airflow 底层会自动：",
           "options": [
             {
-              "text": "通过 XCom 传递数据并自动建立 `task_a >> task_b` 的依赖拓扑",
+              "text": "直接抛出语法错误，要求必须手写位移运算符 `>>`",
               "value": "A"
             },
             {
@@ -1563,15 +1563,15 @@
               "value": "B"
             },
             {
-              "text": "在本地磁盘的 /tmp 目录生成一个名为 data 的文本文件",
+              "text": "通过 XCom 传递数据并自动建立 `task_a >> task_b` 的依赖拓扑",
               "value": "C"
             },
             {
-              "text": "直接抛出语法错误，要求必须手写位移运算符 `>>`",
+              "text": "在本地磁盘的 /tmp 目录生成一个名为 data 的文本文件",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "TaskFlow 的精髓是“数据流自动映射控制流”：通过入参传递自动在底层挂载 XCom 关联，并自动生成 DAG 的先后执行依赖。",
           "relatedLessonId": "airflow-l4-3",
           "tags": [
@@ -1587,23 +1587,23 @@
           "question": "当一个 `@task` 装饰的 Python 函数返回一个包含多个字段的字典，且希望下游的不同任务分别只接收其中特定的键值时，应在装饰器中配置的属性是：",
           "options": [
             {
-              "text": "multiple_outputs=True",
+              "text": "split_keys=True",
               "value": "A"
             },
             {
-              "text": "split_keys=True",
+              "text": "multiple_outputs=True",
               "value": "B"
             },
             {
-              "text": "enable_dict_unpack=True",
+              "text": "fanout=True",
               "value": "C"
             },
             {
-              "text": "fanout=True",
+              "text": "enable_dict_unpack=True",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "设置 `multiple_outputs=True`（或返回类型提示为 dict），Airflow 会自动将字典的每个 key 解构为独立的 XCom，支持 `res['key_name']` 细粒度下游分发。",
           "relatedLessonId": "airflow-l4-6",
           "tags": [
@@ -1623,15 +1623,15 @@
               "value": "A"
             },
             {
-              "text": "@task.docker",
+              "text": "@task.conda",
               "value": "B"
             },
             {
-              "text": "@task.kubernetes",
+              "text": "@task.docker",
               "value": "C"
             },
             {
-              "text": "@task.conda",
+              "text": "@task.kubernetes",
               "value": "D"
             }
           ],
@@ -1990,11 +1990,11 @@
           "question": "关于 Airflow 任务间通信机制 XCom 的本质与底层存储载体，下列说法正确的是：",
           "options": [
             {
-              "text": "XCom 是存放在各个 Worker 节点的物理本地内存中的共享内存队列",
+              "text": "XCom 只能在同一个任务实例内部读写，不能跨任务访问",
               "value": "A"
             },
             {
-              "text": "XCom 的底层本质是存储在 Airflow 元数据库（如 PostgreSQL/MySQL）中的一张数据表",
+              "text": "XCom 是存放在各个 Worker 节点的物理本地内存中的共享内存队列",
               "value": "B"
             },
             {
@@ -2002,11 +2002,11 @@
               "value": "C"
             },
             {
-              "text": "XCom 只能在同一个任务实例内部读写，不能跨任务访问",
+              "text": "XCom 的底层本质是存储在 Airflow 元数据库（如 PostgreSQL/MySQL）中的一张数据表",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "XCom（Cross-Communication）底层存储在 Airflow 元数据数据库的 `xcom` 表中，通过数据库读写实现分布式跨进程通信。",
           "relatedLessonId": "airflow-l5-1",
           "tags": [
@@ -2022,7 +2022,7 @@
           "question": "在自定义 Python 函数中，函数的普通 `return` 返回值，会被 Airflow 默认以哪个键名（key）自动存入 XCom？",
           "options": [
             {
-              "text": "default_key",
+              "text": "system_res",
               "value": "A"
             },
             {
@@ -2034,7 +2034,7 @@
               "value": "C"
             },
             {
-              "text": "system_res",
+              "text": "default_key",
               "value": "D"
             }
           ],
@@ -2054,15 +2054,15 @@
           "question": "某初学者在 `@task` 函数中直接 `return` 了一个包含 500 万行记录的 Pandas DataFrame，最直接且高频引发的系统灾难是：",
           "options": [
             {
-              "text": "Worker 序列化时内存暴涨触发 OOM 崩溃，且海量数据冲击元数据库导致调度延迟卡死",
+              "text": "Airflow 会自动将 Pandas DataFrame 编译为 C 语言并在 1 秒内完成计算",
               "value": "A"
             },
             {
-              "text": "Airflow 会自动将 Pandas DataFrame 编译为 C 语言并在 1 秒内完成计算",
+              "text": "系统会自动为每个开发者发放现金红包奖励",
               "value": "B"
             },
             {
-              "text": "系统会自动为每个开发者发放现金红包奖励",
+              "text": "Worker 序列化时内存暴涨触发 OOM 崩溃，且海量数据冲击元数据库导致调度延迟卡死",
               "value": "C"
             },
             {
@@ -2070,7 +2070,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "在 XCom 中传递大对象属于极度危险的反模式：JSON 序列化会消耗数倍内存导致 Worker OOM，同时大体积文本会导致元数据库 IO 饱和甚至连接挂死。",
           "relatedLessonId": "airflow-l5-3",
           "tags": [
@@ -2094,15 +2094,15 @@
               "value": "B"
             },
             {
-              "text": "传递存储指针（如 S3 对象存储路径或数据库物理表名），数据本身持久化存放在专门的存储介质中",
+              "text": "将海量数据直接打印到标准输出控制台日志中供下游解析",
               "value": "C"
             },
             {
-              "text": "将海量数据直接打印到标准输出控制台日志中供下游解析",
+              "text": "传递存储指针（如 S3 对象存储路径或数据库物理表名），数据本身持久化存放在专门的存储介质中",
               "value": "D"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "黄金法则是“传递指针而非数据本身（Pass the Reference, Not the Data）”：数据写入 S3/数仓，XCom 仅流转轻量的文件 URI 或表名字符串。",
           "relatedLessonId": "airflow-l5-6",
           "tags": [
@@ -2457,15 +2457,15 @@
           "question": "在使用 `BranchPythonOperator` 或 `@task.branch` 实现工作流条件分流时，分支判定函数必须返回的内容是：",
           "options": [
             {
-              "text": "布尔值 True 或 False",
+              "text": "目标被激活任务的 `task_id` 字符串（或包含多个目标 task_id 的列表）",
               "value": "A"
             },
             {
-              "text": "目标被激活任务的 `task_id` 字符串（或包含多个目标 task_id 的列表）",
+              "text": "下游全部任务执行完毕的预估秒数",
               "value": "B"
             },
             {
-              "text": "下游全部任务执行完毕的预估秒数",
+              "text": "布尔值 True 或 False",
               "value": "C"
             },
             {
@@ -2473,7 +2473,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "分支算子核心要求：必须返回期望走通的下游任务 `task_id` 字符串（或列表），未被命中的分支将被标记为 `SKIPPED`。",
           "relatedLessonId": "airflow-l6-2",
           "tags": [
@@ -2489,23 +2489,23 @@
           "question": "在条件分支汇聚的节点中，为了防止由于未被选中的分支处于 `SKIPPED` 状态导致汇聚任务也连锁被跳过，该汇聚任务最推荐设置的触发规则（Trigger Rule）是：",
           "options": [
             {
-              "text": "all_success",
+              "text": "dummy_rule",
               "value": "A"
             },
             {
-              "text": "none_failed_min_one_success",
+              "text": "all_success",
               "value": "B"
             },
             {
-              "text": "all_failed",
+              "text": "none_failed_min_one_success",
               "value": "C"
             },
             {
-              "text": "dummy_rule",
+              "text": "all_failed",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`none_failed_min_one_success` 是分支合并的标准配置：只要没有上游失败，且至少有一条分支成功执行，汇聚任务就会被正常放行触发。",
           "relatedLessonId": "airflow-l6-4",
           "tags": [
@@ -2521,7 +2521,7 @@
           "question": "在工作流末尾负责清理临时 Docker 容器或临时存储目录的清理任务（Cleanup Task），无论前面的所有数据计算任务是成功、失败还是被跳过，都必须强制执行，该任务应配置的触发规则是：",
           "options": [
             {
-              "text": "all_success",
+              "text": "none_skipped",
               "value": "A"
             },
             {
@@ -2533,7 +2533,7 @@
               "value": "C"
             },
             {
-              "text": "none_skipped",
+              "text": "all_success",
               "value": "D"
             }
           ],
@@ -2553,23 +2553,23 @@
           "question": "在 Airflow 中，本身不执行任何具体计算或 Shell 命令，专门用于在 DAG 拓扑中充当逻辑起点、终点或分支汇聚锚点的算子是：",
           "options": [
             {
-              "text": "EmptyOperator（原 DummyOperator）",
+              "text": "WaitOperator",
               "value": "A"
             },
             {
-              "text": "WaitOperator",
+              "text": "HoldOperator",
               "value": "B"
             },
             {
-              "text": "HoldOperator",
+              "text": "AnchorOperator",
               "value": "C"
             },
             {
-              "text": "AnchorOperator",
+              "text": "EmptyOperator（原 DummyOperator）",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "`EmptyOperator`（早期版本名为 `DummyOperator`）是 Airflow 内置的空操作算子，用于图结构的组织、汇聚与解耦。",
           "relatedLessonId": "airflow-l6-6",
           "tags": [
@@ -2930,11 +2930,11 @@
               "value": "A"
             },
             {
-              "text": "poke(context)",
+              "text": "wait_forever()",
               "value": "B"
             },
             {
-              "text": "wait_forever()",
+              "text": "poke(context)",
               "value": "C"
             },
             {
@@ -2942,7 +2942,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`poke(self, context)` 是所有 Sensor 的核心探测方法，返回布尔值 `True`（放行）或 `False`（继续等待）。",
           "relatedLessonId": "airflow-l7-1",
           "tags": [
@@ -2958,23 +2958,23 @@
           "question": "在 Sensor 的两大工作模式中，如果一个传感器需要长时间等待数小时，为了防止 Worker 并发槽位被 `time.sleep()` 永久独占导致整个集群死锁，必须配置的工作模式是：",
           "options": [
             {
-              "text": "mode='poke'",
+              "text": "mode='reschedule'",
               "value": "A"
             },
             {
-              "text": "mode='reschedule'",
+              "text": "mode='poke'",
               "value": "B"
             },
             {
-              "text": "mode='blocking'",
+              "text": "mode='infinite'",
               "value": "C"
             },
             {
-              "text": "mode='infinite'",
+              "text": "mode='blocking'",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`mode='reschedule'` 在探测未就绪时会立刻交出 Worker 槽位退出进程，彻底避免长时间 sleep 占满 Worker 引发全局死锁。",
           "relatedLessonId": "airflow-l7-3",
           "tags": [
@@ -3026,7 +3026,7 @@
               "value": "A"
             },
             {
-              "text": "outlets",
+              "text": "emit_event",
               "value": "B"
             },
             {
@@ -3034,11 +3034,11 @@
               "value": "C"
             },
             {
-              "text": "emit_event",
+              "text": "outlets",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "生产者任务使用 `outlets=[my_dataset]` 声明产出数据集更新；消费者 DAG 使用 `schedule=[my_dataset]` 监听并驱动触发。",
           "relatedLessonId": "airflow-l7-6",
           "tags": [
@@ -3398,11 +3398,11 @@
           "question": "在 Airflow 的批处理调度模型中，一个配置为 `@daily`、负责处理 2024 年 5 月 1 日全天数据的任务，在现实物理钟表时间中最快会在哪个时刻被调度器触发点火运行？",
           "options": [
             {
-              "text": "2024 年 5 月 1 日凌晨 00:00:00",
+              "text": "2024 年 5 月 1 日中午 12:00:00",
               "value": "A"
             },
             {
-              "text": "2024 年 5 月 1 日中午 12:00:00",
+              "text": "2024 年 5 月 1 日凌晨 00:00:00",
               "value": "B"
             },
             {
@@ -3430,15 +3430,15 @@
           "question": "在 Airflow 2.2+ 现代规范中，代表当前调度批次所负责处理的数据窗口起点的官方推荐模板变量是：",
           "options": [
             {
-              "text": "{{ data_interval_start }}",
+              "text": "{{ batch_start_date }}",
               "value": "A"
             },
             {
-              "text": "{{ start_time }}",
+              "text": "{{ data_interval_start }}",
               "value": "B"
             },
             {
-              "text": "{{ batch_start_date }}",
+              "text": "{{ start_time }}",
               "value": "C"
             },
             {
@@ -3446,7 +3446,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Airflow 2.2+ 正式引入 `data_interval_start` 与 `data_interval_end` 来清晰界定批处理数据区间的左闭右开时间边界。",
           "relatedLessonId": "airflow-l8-2",
           "tags": [
@@ -3466,15 +3466,15 @@
               "value": "A"
             },
             {
-              "text": "{{ ds_nodash }}",
+              "text": "{{ ts }}",
               "value": "B"
             },
             {
-              "text": "{{ ts }}",
+              "text": "{{ date_now }}",
               "value": "C"
             },
             {
-              "text": "{{ date_now }}",
+              "text": "{{ ds_nodash }}",
               "value": "D"
             }
           ],
@@ -3498,19 +3498,19 @@
               "value": "A"
             },
             {
-              "text": "在脑子里心算减去 8 小时，将 Cron 写成 UTC 零点触发",
+              "text": "在每个 Python 函数开头调用 time.sleep(28800)",
               "value": "B"
             },
             {
-              "text": "使用 `pendulum.timezone('Asia/Shanghai')` 声明带时区的 `start_date`",
+              "text": "在脑子里心算减去 8 小时，将 Cron 写成 UTC 零点触发",
               "value": "C"
             },
             {
-              "text": "在每个 Python 函数开头调用 time.sleep(28800)",
+              "text": "使用 `pendulum.timezone('Asia/Shanghai')` 声明带时区的 `start_date`",
               "value": "D"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "最佳实践是使用 `pendulum.timezone(...)` 为 `start_date` 绑定明确的 IANA 时区，让 Airflow 自动进行高精度时区感知调度。",
           "relatedLessonId": "airflow-l8-6",
           "tags": [
@@ -3867,11 +3867,11 @@
           "question": "在数据工程与调度编排中，“幂等性（Idempotency）”的核心定义是指：",
           "options": [
             {
-              "text": "对同一个批次的数据任务无论执行一次还是重复执行多次，最终在目标存储中产生的业务数据结果完全一致且无副作用",
+              "text": "任务必须在 1 毫秒之内极速执行完毕",
               "value": "A"
             },
             {
-              "text": "任务必须在 1 毫秒之内极速执行完毕",
+              "text": "对同一个批次的数据任务无论执行一次还是重复执行多次，最终在目标存储中产生的业务数据结果完全一致且无副作用",
               "value": "B"
             },
             {
@@ -3883,7 +3883,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "幂等性的数学与工程定义为：同一操作反复执行多次与执行一次的效果完全相同，保证重跑和失败重试时绝不产生数据翻倍或脏数据。",
           "relatedLessonId": "airflow-l9-1",
           "tags": [
@@ -3898,23 +3898,23 @@
           "question": "如果在一个按天调度的 ETL 任务中，SQL 逻辑写为纯粹的 `INSERT INTO target_table SELECT ...`（无任何查重或清理逻辑），当该任务因为网络抖动在同一天内重试执行了 3 次时，会导致什么灾难后果？",
           "options": [
             {
-              "text": "Airflow 会自动识别并删除多余的重试任务",
+              "text": "所有的字段类型都会自动被强制转换为字符串",
               "value": "A"
             },
             {
-              "text": "目标表中会出现 3 份完全相同的重复数据，导致所有按该表聚合的金额与指标统计翻 3 倍",
+              "text": "Airflow 会自动识别并删除多余的重试任务",
               "value": "B"
             },
             {
-              "text": "数据库会自动回滚到一年前的状态",
+              "text": "目标表中会出现 3 份完全相同的重复数据，导致所有按该表聚合的金额与指标统计翻 3 倍",
               "value": "C"
             },
             {
-              "text": "所有的字段类型都会自动被强制转换为字符串",
+              "text": "数据库会自动回滚到一年前的状态",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "纯 `INSERT INTO` 盲目追加属于典型非幂等反模式。每次重试都会向表中追加一批重复数据，导致下游报表统计翻倍失真。",
           "relatedLessonId": "airflow-l9-2",
           "tags": [
@@ -3934,19 +3934,19 @@
               "value": "A"
             },
             {
-              "text": "在同一个数据库事务中，先通过 `DELETE FROM target WHERE date = '{{ ds }}'` 清除历史旧数据，再执行 `INSERT INTO` 插入新数据",
+              "text": "禁止该任务进行任何自动重试，一旦报错让人工手动去数据库修改数据",
               "value": "B"
             },
             {
-              "text": "禁止该任务进行任何自动重试，一旦报错让人工手动去数据库修改数据",
+              "text": "每次运行前将整座数据库完全删除并重建",
               "value": "C"
             },
             {
-              "text": "每次运行前将整座数据库完全删除并重建",
+              "text": "在同一个数据库事务中，先通过 `DELETE FROM target WHERE date = '{{ ds }}'` 清除历史旧数据，再执行 `INSERT INTO` 插入新数据",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "两阶段事务（`DELETE + INSERT in Transaction`）先清理当前批次现存旧数据再写入新数据，保证任务无论重跑多少次结果都恒定一致，是经典幂等范式。",
           "relatedLessonId": "airflow-l9-3",
           "tags": [
@@ -3966,15 +3966,15 @@
               "value": "A"
             },
             {
-              "text": "wait_forever = True",
+              "text": "serial_execution = True",
               "value": "B"
             },
             {
-              "text": "serial_execution = True",
+              "text": "block_all = True",
               "value": "C"
             },
             {
-              "text": "block_all = True",
+              "text": "wait_forever = True",
               "value": "D"
             }
           ],
@@ -4338,7 +4338,7 @@
               "value": "A"
             },
             {
-              "text": "expand()",
+              "text": "constant()",
               "value": "B"
             },
             {
@@ -4346,7 +4346,7 @@
               "value": "C"
             },
             {
-              "text": "constant()",
+              "text": "expand()",
               "value": "D"
             }
           ],
@@ -4366,23 +4366,23 @@
           "question": "在数据工程中，SLA（Service Level Agreement，服务等级协议）超时监控机制的核心业务价值在于：",
           "options": [
             {
-              "text": "保证在任务未能在承诺的业务时间窗口（如早晨 8 点）前完成时主动触发报警，先于业务方感知延误",
+              "text": "在任务运行时自动禁止任何人打开 Web 控制台",
               "value": "A"
             },
             {
-              "text": "自动将所有的失败任务从数据库中彻底抹除以防被领导发现",
+              "text": "保证在任务未能在承诺的业务时间窗口（如早晨 8 点）前完成时主动触发报警，先于业务方感知延误",
               "value": "B"
             },
             {
-              "text": "强制让 Worker 节点的物理 CPU 主频超频 200%",
+              "text": "自动将所有的失败任务从数据库中彻底抹除以防被领导发现",
               "value": "C"
             },
             {
-              "text": "在任务运行时自动禁止任何人打开 Web 控制台",
+              "text": "强制让 Worker 节点的物理 CPU 主频超频 200%",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "SLA 监控承诺了业务数据的交付时限。一旦超时未产出，系统自动判定为 SLA Miss 并触发回调通知，保障交付确定性。",
           "relatedLessonId": "airflow-l10-3",
           "tags": [
@@ -4398,23 +4398,23 @@
           "question": "在现代分析工程与数仓流水线中，业界公认的 Airflow 与 dbt 的角色分工定位是：",
           "options": [
             {
-              "text": "Airflow 作为总编排指挥官管理全生命周期调度与外部系统集成；dbt 专注在数仓内部进行模块化 SQL 转换与质量测试",
+              "text": "dbt 完全替代了 Airflow，Airflow 已经被业界全面淘汰禁止使用",
               "value": "A"
             },
             {
-              "text": "dbt 完全替代了 Airflow，Airflow 已经被业界全面淘汰禁止使用",
+              "text": "dbt 负责管理服务器硬件与网络连线，Airflow 负责写业务报表",
               "value": "B"
             },
             {
-              "text": "Airflow 只能运行 Python，dbt 只能运行 Java，二者技术完全冲突无法结合",
+              "text": "Airflow 作为总编排指挥官管理全生命周期调度与外部系统集成；dbt 专注在数仓内部进行模块化 SQL 转换与质量测试",
               "value": "C"
             },
             {
-              "text": "dbt 负责管理服务器硬件与网络连线，Airflow 负责写业务报表",
+              "text": "Airflow 只能运行 Python，dbt 只能运行 Java，二者技术完全冲突无法结合",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Airflow 负责宏观全链路事件编排与跨系统调度，dbt 专注数据仓库内部的转换与测试建模，二者相辅相成构成了现代数据栈的核心支柱。",
           "relatedLessonId": "airflow-l10-5",
           "tags": [
@@ -4430,7 +4430,7 @@
           "question": "在现代 Airflow 中调度 dbt 项目时，能够自动解析 dbt 项目结构并将每个 dbt 模型和测试 1:1 转换为 Airflow 原生 Task 节点的开源开源集成框架是：",
           "options": [
             {
-              "text": "Astronomer Cosmos",
+              "text": "Airflow-Spark-Bridge",
               "value": "A"
             },
             {
@@ -4438,15 +4438,15 @@
               "value": "B"
             },
             {
-              "text": "Airflow-Spark-Bridge",
+              "text": "SQL-Translator",
               "value": "C"
             },
             {
-              "text": "SQL-Translator",
+              "text": "Astronomer Cosmos",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "`Astronomer Cosmos` 能够将 dbt 项目自动解析为原生 Airflow DAG 细粒度节点，实现血缘可视化与单个模型的断点重跑。",
           "relatedLessonId": "airflow-l10-6",
           "tags": [

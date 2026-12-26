@@ -67,22 +67,22 @@
           "options": [
             {
               "value": "A",
-              "text": "更深的网络"
-            },
-            {
-              "value": "B",
               "text": "给网络接一个可微的外部记忆矩阵，用注意力做读写"
             },
             {
+              "value": "B",
+              "text": "更深的网络"
+            },
+            {
               "value": "C",
-              "text": "更好的激活函数"
+              "text": "更大的词表"
             },
             {
               "value": "D",
-              "text": "更大的词表"
+              "text": "更好的激活函数"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "RNN 的记忆是隐藏状态（容量固定、不可寻址）。NTM 用外部记忆矩阵 M (N×W)，控制器通过可微的读写头操作它——可以按内容查找，容量与控制器解耦。",
           "tags": [
             "核心创新"
@@ -330,7 +330,7 @@
           "options": [
             {
               "value": "A",
-              "text": "用更深的网络"
+              "text": "用强化学习训练"
             },
             {
               "value": "B",
@@ -338,7 +338,7 @@
             },
             {
               "value": "C",
-              "text": "用强化学习训练"
+              "text": "用更深的网络"
             },
             {
               "value": "D",
@@ -594,22 +594,22 @@
           "options": [
             {
               "value": "A",
-              "text": "RN(O) = f_φ(Σ_ij g_θ(o_i, o_j))"
-            },
-            {
-              "value": "B",
               "text": "RN(O) = softmax(W·O)"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "RN(O) = max(o_1, ..., o_n)"
+            },
+            {
+              "value": "C",
+              "text": "RN(O) = f_φ(Σ_ij g_θ(o_i, o_j))"
             },
             {
               "value": "D",
               "text": "RN(O) = concat(o_1, ..., o_n)"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "g_θ 对每对物体算关系向量，求和聚合（保留数量信息、维度固定），f_φ 输出答案。极简的两个 MLP 就能做关系推理。",
           "tags": [
             "核心公式"
@@ -857,22 +857,22 @@
           "options": [
             {
               "value": "A",
-              "text": "用更深的网络"
+              "text": "增加隐藏层维度"
             },
             {
               "value": "B",
-              "text": "把记忆从单向量换成矩阵，用多头自注意力让槽位互相交流"
-            },
-            {
-              "value": "C",
               "text": "用卷积替代循环"
             },
             {
+              "value": "C",
+              "text": "用更深的网络"
+            },
+            {
               "value": "D",
-              "text": "增加隐藏层维度"
+              "text": "把记忆从单向量换成矩阵，用多头自注意力让槽位互相交流"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "LSTM 的 c∈R^H 是扁平向量，维度间无显式交互。RMC 用 M∈R^{N×W}，每步用多头自注意力让所有槽位互相 attend——本质是\"RNN + Transformer 层\"。",
           "tags": [
             "核心改动"
@@ -1120,22 +1120,22 @@
           "options": [
             {
               "value": "A",
-              "text": "编码 → 解码 → 输出"
-            },
-            {
-              "value": "B",
               "text": "消息计算 → 聚合 → 节点更新"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "卷积 → 池化 → 全连接"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "注意力 → 前馈 → 归一化"
+            },
+            {
+              "value": "D",
+              "text": "编码 → 解码 → 输出"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "m_vw = M(h_v, h_w, e_vw)（消息）→ m_v = Σ m_wv（聚合）→ h_v' = U(h_v, m_v)（更新）。重复 T 轮，最后 readout 成图表示。",
           "tags": [
             "三阶段"
@@ -1384,7 +1384,7 @@
           "options": [
             {
               "value": "A",
-              "text": "模型太小"
+              "text": "训练数据太少"
             },
             {
               "value": "B",
@@ -1392,11 +1392,11 @@
             },
             {
               "value": "C",
-              "text": "训练数据太少"
+              "text": "计算太慢"
             },
             {
               "value": "D",
-              "text": "计算太慢"
+              "text": "模型太小"
             }
           ],
           "answer": "B",

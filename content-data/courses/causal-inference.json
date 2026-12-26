@@ -120,23 +120,23 @@
           "question": "在因果推断中，“相关不等于因果”的最本质统计学根源是：",
           "options": [
             {
-              "text": "样本量不够大导致方差偏大",
+              "text": "数据不服从标准正态分布",
               "value": "A"
             },
             {
-              "text": "存在同时影响处理变量和结局变量的混杂因素（Confounder），或存在逆向因果",
+              "text": "回归模型的决定系数 R² 偏低",
               "value": "B"
             },
             {
-              "text": "数据不服从标准正态分布",
+              "text": "样本量不够大导致方差偏大",
               "value": "C"
             },
             {
-              "text": "回归模型的决定系数 R² 偏低",
+              "text": "存在同时影响处理变量和结局变量的混杂因素（Confounder），或存在逆向因果",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "相关性度量的是被动观测条件下的联合分布特征，当存在共同原因（混杂因素）在背后同时驱动处理和结局时，两者之间会产生强烈的统计相关性，但主动改变处理变量并不会引起结局改变。",
           "relatedLessonId": "causal-inference-l1-1",
           "tags": [
@@ -152,23 +152,23 @@
           "question": "根据组间均值差的因果分解公式 $E[Y|D=1] - E[Y|D=0] = ATT + [E[Y(0)|D=1] - E[Y(0)|D=0]]$，中括号内的项代表：",
           "options": [
             {
-              "text": "平均处理效应（ATE）",
+              "text": "随机测量误差",
               "value": "A"
             },
             {
-              "text": "未处理组平均因果效应（ATC）",
+              "text": "选择性偏差（Selection Bias）",
               "value": "B"
             },
             {
-              "text": "选择性偏差（Selection Bias）",
+              "text": "未处理组平均因果效应（ATC）",
               "value": "C"
             },
             {
-              "text": "随机测量误差",
+              "text": "平均处理效应（ATE）",
               "value": "D"
             }
           ],
-          "answer": "C",
+          "answer": "B",
           "explanation": "E[Y(0)|D=1] - E[Y(0)|D=0] 度量的是处理组与对照组在'均未接受处理'时的基线固有差异，正是选择性偏差（Selection Bias）。",
           "relatedLessonId": "causal-inference-l1-2",
           "tags": [
@@ -188,19 +188,19 @@
               "value": "A"
             },
             {
-              "text": "识别关注的是在无限样本总体下能否用观测数据表达反事实因果量，若识别失败，再精妙的统计估计也毫无意义",
+              "text": "估计永远优先于识别，先用 OLS 算出系数再考虑假设",
               "value": "B"
             },
             {
-              "text": "估计永远优先于识别，先用 OLS 算出系数再考虑假设",
+              "text": "只要样本量 n > 10,000，识别问题就自动解决",
               "value": "C"
             },
             {
-              "text": "只要样本量 n > 10,000，识别问题就自动解决",
+              "text": "识别关注的是在无限样本总体下能否用观测数据表达反事实因果量，若识别失败，再精妙的统计估计也毫无意义",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "因果识别关乎理论假定是否足以将不可观测的反事实转化为可观测概率分布；估计关乎有限样本的计算。识别若失败，样本再大也无法修正系统性偏差。",
           "relatedLessonId": "causal-inference-l1-4",
           "tags": [
@@ -216,23 +216,23 @@
           "question": "在智能营销与增量建模（Uplift Modeling）的四大客群划分中，营销优惠券干预应当精准靶向投放的目标人群是：",
           "options": [
             {
-              "text": "铁杆忠诚型（Sure Things：不给券也会买）",
+              "text": "反作用叛逆型（Sleeping Dogs：发短信就反感退订）",
               "value": "A"
             },
             {
-              "text": "易受影响型（Persuadables：不给券不买，给券才买）",
+              "text": "铁杆忠诚型（Sure Things：不给券也会买）",
               "value": "B"
             },
             {
-              "text": "沉睡绝望型（Lost Causes：给不给券都不买）",
+              "text": "易受影响型（Persuadables：不给券不买，给券才买）",
               "value": "C"
             },
             {
-              "text": "反作用叛逆型（Sleeping Dogs：发短信就反感退订）",
+              "text": "沉睡绝望型（Lost Causes：给不给券都不买）",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "Persuadables 是处理效应 Y(1) - Y(0) = 1 的唯一真正增量人群。对 Sure Things 发券属于成本浪费，对 Lost Causes 发券徒劳无功，对 Sleeping Dogs 发券会引起反作用。",
           "relatedLessonId": "causal-inference-l1-5",
           "tags": [
@@ -248,7 +248,7 @@
           "question": "若某项政策在某个具体的评分阈值处（如贫困生认定分数线恰好为 60 分，60分及以上无资助，60分以下全额资助）发生硬性跳折，此时评估该资助政策对学业成绩因果效应的最优准实验方法是：",
           "options": [
             {
-              "text": "合成控制法（Synthetic Control）",
+              "text": "倾向得分匹配（PSM）",
               "value": "A"
             },
             {
@@ -256,11 +256,11 @@
               "value": "B"
             },
             {
-              "text": "双重差分法（DID）",
+              "text": "合成控制法（Synthetic Control）",
               "value": "C"
             },
             {
-              "text": "倾向得分匹配（PSM）",
+              "text": "双重差分法（DID）",
               "value": "D"
             }
           ],
@@ -629,19 +629,19 @@
               "value": "A"
             },
             {
-              "text": "7.0 个百分点",
+              "text": "8.5 个百分点",
               "value": "B"
             },
             {
-              "text": "13.0 个百分点",
+              "text": "7.0 个百分点",
               "value": "C"
             },
             {
-              "text": "8.5 个百分点",
+              "text": "13.0 个百分点",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "根据 ATE 与 ATT、ATC 的加权凸组合公式：ATE = π * ATT + (1 - π) * ATC = 0.20 * 15% + 0.80 * 5% = 3% + 4% = 7.0 个百分点。",
           "relatedLessonId": "causal-inference-l2-3",
           "tags": [
@@ -657,23 +657,23 @@
           "question": "因果推断经典基石假定 SUTVA（稳定单元处理值假定）的核心要求是：",
           "options": [
             {
-              "text": "数据必须严格服从多元联合正态分布",
+              "text": "样本量必须大于 100,000",
               "value": "A"
             },
             {
-              "text": "任意个体的潜在结果不受其他个体处理分配的影响（无干扰），且处理不存在隐藏的不同变体版本",
+              "text": "自变量之间不能存在任何多重共线性",
               "value": "B"
             },
             {
-              "text": "样本量必须大于 100,000",
+              "text": "数据必须严格服从多元联合正态分布",
               "value": "C"
             },
             {
-              "text": "自变量之间不能存在任何多重共线性",
+              "text": "任意个体的潜在结果不受其他个体处理分配的影响（无干扰），且处理不存在隐藏的不同变体版本",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "SUTVA 包含两大公理：单元间无相互干扰（No Interference / 无溢出效应）以及处理状态唯一定义且无隐藏版本（No Hidden Variations of Treatment）。",
           "relatedLessonId": "causal-inference-l2-4",
           "tags": [
@@ -689,7 +689,7 @@
           "question": "在基于观测数据的因果识别中，重叠性假定（Positivity / Overlap，即 $0 < P(D=1|X) < 1$）被打破时，会导致的最严重后果是：",
           "options": [
             {
-              "text": "所有因果效应估计量的标准误自动变为 0",
+              "text": "均值回归效应被彻底消除",
               "value": "A"
             },
             {
@@ -697,11 +697,11 @@
               "value": "B"
             },
             {
-              "text": "决定系数 R² 达到 1.0",
+              "text": "所有因果效应估计量的标准误自动变为 0",
               "value": "C"
             },
             {
-              "text": "均值回归效应被彻底消除",
+              "text": "决定系数 R² 达到 1.0",
               "value": "D"
             }
           ],
@@ -721,23 +721,23 @@
           "question": "条件独立假定（Conditional Ignorability / CIA，记作 $(Y(1), Y(0)) \\perp D \\mid X$）在因果推断中的直观含义是：",
           "options": [
             {
-              "text": "在控制了可测特征 X 之后，个体接受处理与否不再受任何潜在结果好坏动机的影响，如同局部随机实验",
+              "text": "特征变量 X 与处理变量 D 完全不相关",
               "value": "A"
             },
             {
-              "text": "处理变量与结局变量完全没有因果关系",
+              "text": "模型残差服从独立同分布泊松过程",
               "value": "B"
             },
             {
-              "text": "特征变量 X 与处理变量 D 完全不相关",
+              "text": "处理变量与结局变量完全没有因果关系",
               "value": "C"
             },
             {
-              "text": "模型残差服从独立同分布泊松过程",
+              "text": "在控制了可测特征 X 之后，个体接受处理与否不再受任何潜在结果好坏动机的影响，如同局部随机实验",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "CIA 假定说明只要控制了充分的协变量 X，消除所有可测后门路径，处理分配就与潜在结果条件独立，此时处理组与对照组具有条件可比性。",
           "relatedLessonId": "causal-inference-l2-5",
           "tags": [
@@ -1053,7 +1053,7 @@
           "question": "在因果图的三大基础微观结构中，对于碰撞体结构（Collider，即 $A \\to C \\leftarrow B$），在**不对节点 $C$ 进行任何条件控制（未观测或未放入回归模型）**的前提下，$A$ 与 $B$ 之间的连通性状态是：",
           "options": [
             {
-              "text": "路径完全连通，A 与 B 呈现强烈的边缘相关",
+              "text": "A 与 B 呈现完全线性共线性",
               "value": "A"
             },
             {
@@ -1061,7 +1061,7 @@
               "value": "B"
             },
             {
-              "text": "A 与 B 呈现完全线性共线性",
+              "text": "路径完全连通，A 与 B 呈现强烈的边缘相关",
               "value": "C"
             },
             {
@@ -1085,7 +1085,7 @@
           "question": "在多元回归模型中，若研究者错误地对一个碰撞体节点（Collider，即同时受处理变量和结局变量影响的共同结果变量）施加了条件控制，导致的最直接后果是：",
           "options": [
             {
-              "text": "模型自由度增加，标准误缩小",
+              "text": "处理效应的估计量自动变为 0",
               "value": "A"
             },
             {
@@ -1093,7 +1093,7 @@
               "value": "B"
             },
             {
-              "text": "处理效应的估计量自动变为 0",
+              "text": "模型自由度增加，标准误缩小",
               "value": "C"
             },
             {
@@ -1117,23 +1117,23 @@
           "question": "根据 Judea Pearl 的后门准则（Backdoor Criterion），一个合格的控制变量集合 Z 绝不能包含下列哪类变量：",
           "options": [
             {
-              "text": "处理变量 X 的祖先节点（Ancestors）",
+              "text": "在干预发生之前就已固定的个体人口统计学特征",
               "value": "A"
             },
             {
-              "text": "处理变量 X 的后代节点（Descendants）",
+              "text": "结局变量 Y 的外生混杂变量",
               "value": "B"
             },
             {
-              "text": "结局变量 Y 的外生混杂变量",
+              "text": "处理变量 X 的祖先节点（Ancestors）",
               "value": "C"
             },
             {
-              "text": "在干预发生之前就已固定的个体人口统计学特征",
+              "text": "处理变量 X 的后代节点（Descendants）",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "后门准则第一铁律：控制变量集 Z 中绝对不能包含处理变量 X 的任何后代节点（Descendants），否则会拦截中介效应（产生过度控制偏误）或因控制后置碰撞体引入新偏误。",
           "relatedLessonId": "causal-inference-l3-4",
           "tags": [
@@ -1149,11 +1149,11 @@
           "question": "前门准则（Frontdoor Criterion）之所以被誉为因果推断的重大理论突破，是因为它能够做到：",
           "options": [
             {
-              "text": "在完全没有对照组的情况下计算 ATE",
+              "text": "在处理变量与结局变量之间存在不可观测混杂因素的绝境下，利用符合特定拓扑条件的中介变量纯净识别因果效应",
               "value": "A"
             },
             {
-              "text": "在处理变量与结局变量之间存在不可观测混杂因素的绝境下，利用符合特定拓扑条件的中介变量纯净识别因果效应",
+              "text": "使样本量需求减少到 10 个以内",
               "value": "B"
             },
             {
@@ -1161,11 +1161,11 @@
               "value": "C"
             },
             {
-              "text": "使样本量需求减少到 10 个以内",
+              "text": "在完全没有对照组的情况下计算 ATE",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "前门准则打破了'有不可测混杂就无法识别因果'的教条，证明了当存在一个传递全部因果且自身无未测混杂的中介变量时，因果效应可以通过前门公式完全识别。",
           "relatedLessonId": "causal-inference-l3-5",
           "tags": [
@@ -1181,23 +1181,23 @@
           "question": "在经典 M-偏误（M-Bias）拓扑结构中：$X \\leftarrow U_1 \\to C \\leftarrow U_2 \\to Y$，其中 $U_1, U_2$ 为不可测变量。若分析师在回归模型中控制了可观测变量 $C$，会引发：",
           "options": [
             {
-              "text": "成功阻断了 X 与 Y 之间的混杂，得到更精确的因果估计",
+              "text": "完全没有影响，因为 C 与 X、Y 都是正相关",
               "value": "A"
             },
             {
-              "text": "激活打通了原本在 C 处被阻断的路径 $X \\leftarrow U_1 \\to C \\leftarrow U_2 \\to Y$，凭空创造出虚假混杂偏误",
+              "text": "使模型 R² 变为 0",
               "value": "B"
             },
             {
-              "text": "完全没有影响，因为 C 与 X、Y 都是正相关",
+              "text": "成功阻断了 X 与 Y 之间的混杂，得到更精确的因果估计",
               "value": "C"
             },
             {
-              "text": "使模型 R² 变为 0",
+              "text": "激活打通了原本在 C 处被阻断的路径 $X \\leftarrow U_1 \\to C \\leftarrow U_2 \\to Y$，凭空创造出虚假混杂偏误",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "在 M 结构中，C 是碰撞体（U1 -> C <- U2），原本路径是天然闭合的（X与Y无偏误）。控制了 C 会强制打通该路径，诱发原本不存在的虚假混杂偏差（M-bias）。",
           "relatedLessonId": "causal-inference-l3-6",
           "tags": [
@@ -1518,23 +1518,23 @@
           "question": "在随机对照试验（RCT）中，实验前对处理组和对照组进行“协变量平衡性检验（Balance Checking）”的核心目标是：",
           "options": [
             {
-              "text": "检验样本量是否超过 100 万",
+              "text": "直接计算出第四层的反事实概率",
               "value": "A"
             },
             {
-              "text": "检验随机分流机制是否有效平衡了两组的基线特征，排除由于工程 Bug 或抽样异常导致的基线失衡",
+              "text": "检验样本量是否超过 100 万",
               "value": "B"
             },
             {
-              "text": "证明结局变量服从二项分布",
+              "text": "检验随机分流机制是否有效平衡了两组的基线特征，排除由于工程 Bug 或抽样异常导致的基线失衡",
               "value": "C"
             },
             {
-              "text": "直接计算出第四层的反事实概率",
+              "text": "证明结局变量服从二项分布",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "平衡性检验（如检查 SMD < 0.1）用于在施加干预前验证随机分配是否成功让两组的基线背景特征在统计期望上达成均等，排除分流故障。",
           "relatedLessonId": "causal-inference-l4-2",
           "tags": [
@@ -1550,11 +1550,11 @@
           "question": "在临床药物试验或互联网 A/B 测试面临受试者不依从（Non-compliance）时，正统的“意向性分析（Intention-to-Treat, ITT）”的分析原则是：",
           "options": [
             {
-              "text": "仅保留严格遵照医嘱按时服药的依从者进行统计对比",
+              "text": "按个体最初被随机分配的组别身份纳入统计，无论其中途是否实际服药或违背方案",
               "value": "A"
             },
             {
-              "text": "按个体最初被随机分配的组别身份纳入统计，无论其中途是否实际服药或违背方案",
+              "text": "将不服药的人的数据用平均值插补",
               "value": "B"
             },
             {
@@ -1562,11 +1562,11 @@
               "value": "C"
             },
             {
-              "text": "将不服药的人的数据用平均值插补",
+              "text": "仅保留严格遵照医嘱按时服药的依从者进行统计对比",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "ITT 坚持'一旦随机分配，终身纳入分析（Once randomized, always analyzed）'，保持随机化带来的因果平衡，评估政策指派层面的综合真实效应。",
           "relatedLessonId": "causal-inference-l4-4",
           "tags": [
@@ -1586,7 +1586,7 @@
               "value": "A"
             },
             {
-              "text": "ITT 恒等于 CACE",
+              "text": "两者在数值上符号必定相反",
               "value": "B"
             },
             {
@@ -1594,7 +1594,7 @@
               "value": "C"
             },
             {
-              "text": "两者在数值上符号必定相反",
+              "text": "ITT 恒等于 CACE",
               "value": "D"
             }
           ],
@@ -1614,23 +1614,23 @@
           "question": "关于 Fisher 置换检验（Permutation / Randomization Test）的显著优势，下列说法正确的是：",
           "options": [
             {
-              "text": "它不需要依赖样本总体服从正态分布的参数假定，直接依托物理随机化机制推断精确 p 值",
+              "text": "它能够将观察性研究自动升级为随机实验",
               "value": "A"
             },
             {
-              "text": "它完全不需要任何样本数据即可生成结果",
+              "text": "它只能用于样本量超过 100 万的大数据场景",
               "value": "B"
             },
             {
-              "text": "它只能用于样本量超过 100 万的大数据场景",
+              "text": "它完全不需要任何样本数据即可生成结果",
               "value": "C"
             },
             {
-              "text": "它能够将观察性研究自动升级为随机实验",
+              "text": "它不需要依赖样本总体服从正态分布的参数假定，直接依托物理随机化机制推断精确 p 值",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "置换检验基于 Fisher 尖锐原假设，通过洗牌随机标签重新计算统计量分布，属于纯粹的非参数因果推断方法，不依赖任何分布形态假定。",
           "relatedLessonId": "causal-inference-l4-3",
           "tags": [
@@ -1646,23 +1646,23 @@
           "question": "在存在不依从的实验中，若分析师放弃 ITT，改用“按实际接受处理分析（As-Treated / AT）”——即将实际服药的人与未服药的人直接对比，其致命缺陷在于：",
           "options": [
             {
-              "text": "样本量过大导致计算机内存溢出",
+              "text": "彻底摧毁了最初随机化所构建的无混杂平衡，重新引入了严重的自选择偏差（愿意服药的人与拒绝服药的人本身健康意识差异极大）",
               "value": "A"
             },
             {
-              "text": "彻底摧毁了最初随机化所构建的无混杂平衡，重新引入了严重的自选择偏差（愿意服药的人与拒绝服药的人本身健康意识差异极大）",
+              "text": "完全违反了微积分基本定理",
               "value": "B"
             },
             {
-              "text": "使得第一类错误率下降为 0",
+              "text": "样本量过大导致计算机内存溢出",
               "value": "C"
             },
             {
-              "text": "完全违反了微积分基本定理",
+              "text": "使得第一类错误率下降为 0",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "实际是否依从是用户的自愿选择行为（内生决策）。放弃随机指派按实际服药分组，等同于退回到了充满自选择偏差的观察性研究，彻底丧失 RCT 的因果纯洁性。",
           "relatedLessonId": "causal-inference-l4-4",
           "tags": [
@@ -1993,11 +1993,11 @@
               "value": "A"
             },
             {
-              "text": "在控制了充分的协变量集合 X 之后，处理变量的分配状态与潜在结果条件统计独立，无未测混杂",
+              "text": "特征变量 X 必须服从卡方分布",
               "value": "B"
             },
             {
-              "text": "特征变量 X 必须服从卡方分布",
+              "text": "在控制了充分的协变量集合 X 之后，处理变量的分配状态与潜在结果条件统计独立，无未测混杂",
               "value": "C"
             },
             {
@@ -2005,7 +2005,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "CIA 假定（也称无未测混杂 Unconfoundedness）说明只要在细分同质的 X 层级内部，处理分配就相当于随机化，从而可以用观测条件均值识别潜在结果。",
           "relatedLessonId": "causal-inference-l5-1",
           "tags": [
@@ -2021,7 +2021,7 @@
           "question": "根据著名的 Frisch-Waugh-Lovell（FWL）定理，在多元线性回归 $Y = \\alpha + \\beta_1 D + \\boldsymbol{\\gamma}^T \\mathbf{X} + \\epsilon$ 中，关于偏回归系数 $\\hat{\\beta}_1$ 的几何正交解构，下列说法严格正确的是：",
           "options": [
             {
-              "text": "β̂_1 等于直接用 Y 对 D 做简单一元回归的斜率",
+              "text": "β̂_1 只有在 X 与 D 完全正交时才存在",
               "value": "A"
             },
             {
@@ -2033,7 +2033,7 @@
               "value": "C"
             },
             {
-              "text": "β̂_1 只有在 X 与 D 完全正交时才存在",
+              "text": "β̂_1 等于直接用 Y 对 D 做简单一元回归的斜率",
               "value": "D"
             }
           ],
@@ -2085,7 +2085,7 @@
           "question": "在分析具有天然群组结构的数据（如 50 所学校的 10,000 名学生，或 20 座城市的网约车司机订单）时，若不使用集群稳健标准误（Cluster-Robust SE），而错误使用常规 OLS 标准误，导致的最普遍统计灾难是：",
           "options": [
             {
-              "text": "点估计系数 β̂ 彻底变为 0",
+              "text": "使得计算出的 R² 变为负数",
               "value": "A"
             },
             {
@@ -2093,11 +2093,11 @@
               "value": "B"
             },
             {
-              "text": "使得计算出的 R² 变为负数",
+              "text": "导致矩阵完全奇异无法求逆",
               "value": "C"
             },
             {
-              "text": "导致矩阵完全奇异无法求逆",
+              "text": "点估计系数 β̂ 彻底变为 0",
               "value": "D"
             }
           ],
@@ -2117,11 +2117,11 @@
           "question": "在离散分类协变量较多时，采用“饱和模型（Saturated Model）”——即对所有分类变量的所有可能组合设立全套交互哑变量（Dummy Interactions），其最突出的因果优势在于：",
           "options": [
             {
-              "text": "完全不需要任何观测样本即可估计",
+              "text": "不对条件期望函数施加任何函数形式约束，能够完全彻底消除非线性设定偏误（Functional Form Misspecification）",
               "value": "A"
             },
             {
-              "text": "不对条件期望函数施加任何函数形式约束，能够完全彻底消除非线性设定偏误（Functional Form Misspecification）",
+              "text": "完全不需要任何观测样本即可估计",
               "value": "B"
             },
             {
@@ -2133,7 +2133,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "饱和模型为每个特征单元赋予自由均值估计，完全避开了线性函数形式假定对非线性关系的强加约束，彻底免疫函数形式设定偏误。",
           "relatedLessonId": "causal-inference-l5-4",
           "tags": [
@@ -2440,23 +2440,23 @@
           "question": "在基于观察性数据的因果推断中，倾向得分（Propensity Score）在统计学上的标准数学定义是：",
           "options": [
             {
-              "text": "在给定处理状态 D 下，结局变量 Y 的条件均值 E[Y|D]",
+              "text": "分类模型预测准确率的高斯变换",
               "value": "A"
             },
             {
-              "text": "在给定全部可观测协变量 X 的条件下，个体接受处理分配的条件概率 P(D=1|X)",
+              "text": "个体属于依从者（Compliers）的后验概率",
               "value": "B"
             },
             {
-              "text": "分类模型预测准确率的高斯变换",
+              "text": "在给定处理状态 D 下，结局变量 Y 的条件均值 E[Y|D]",
               "value": "C"
             },
             {
-              "text": "个体属于依从者（Compliers）的后验概率",
+              "text": "在给定全部可观测协变量 X 的条件下，个体接受处理分配的条件概率 P(D=1|X)",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "倾向得分定义为在已知个体全部可测协变量 X 的前提下，该个体进入处理组的条件概率 e(X) = P(D=1|X)。",
           "relatedLessonId": "causal-inference-l6-1",
           "tags": [
@@ -2472,7 +2472,7 @@
           "question": "根据 Rosenbaum & Rubin (1983) 提出的倾向得分平衡定理，当满足条件独立假定（CIA）时，将原本高维的协变量向量 X 压缩为一维标量倾向得分 e(X) 后，下列性质严格成立的是：",
           "options": [
             {
-              "text": "所有未观测到的隐藏混杂因素都会被自动消除",
+              "text": "样本量自动增加为原来的两倍",
               "value": "A"
             },
             {
@@ -2480,11 +2480,11 @@
               "value": "B"
             },
             {
-              "text": "处理效应在所有受试个体上必然完全同质常数",
+              "text": "所有未观测到的隐藏混杂因素都会被自动消除",
               "value": "C"
             },
             {
-              "text": "样本量自动增加为原来的两倍",
+              "text": "处理效应在所有受试个体上必然完全同质常数",
               "value": "D"
             }
           ],
@@ -2504,23 +2504,23 @@
           "question": "在逆概率加权法（IPTW）评估总体平均处理效应（ATE）时，对于一位实际处于对照组（$D_i = 0$）且其倾向得分为 $e(X_i) = 0.20$ 的受试者，该受试者在加权伪总体中所被赋予的 Horvitz-Thompson 统计权重为：",
           "options": [
             {
-              "text": "5.0",
+              "text": "4.0",
               "value": "A"
             },
             {
-              "text": "1.25",
+              "text": "0.80",
               "value": "B"
             },
             {
-              "text": "0.80",
+              "text": "1.25",
               "value": "C"
             },
             {
-              "text": "4.0",
+              "text": "5.0",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "对照组的 IPTW 权重公式为 w_i = 1 / (1 - e(X_i))。当 e = 0.20 时，权重为 1 / (1 - 0.20) = 1 / 0.80 = 1.25。",
           "relatedLessonId": "causal-inference-l6-4",
           "tags": [
@@ -2540,7 +2540,7 @@
               "value": "A"
             },
             {
-              "text": "限制匹配对之间倾向得分的最大允许绝对距离，防止为极端处理样本强行匹配质量恶劣的对照样本",
+              "text": "增加模型的自由度",
               "value": "B"
             },
             {
@@ -2548,11 +2548,11 @@
               "value": "C"
             },
             {
-              "text": "增加模型的自由度",
+              "text": "限制匹配对之间倾向得分的最大允许绝对距离，防止为极端处理样本强行匹配质量恶劣的对照样本",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "卡尺设定了匹配容忍上限。若最近邻的距离超过卡尺门槛，则舍弃该样本不予匹配，宁缺毋滥，有效防止低质量劣质配对破坏内部有效性。",
           "relatedLessonId": "causal-inference-l6-3",
           "tags": [
@@ -2568,11 +2568,11 @@
           "question": "增广逆概率加权（AIPW / 双重稳健估计量）之所以被称为具备“双重稳健性（Double Robustness）”，其数学保证在于：",
           "options": [
             {
-              "text": "只要样本量超过 1 万，无论怎么算都是对的",
+              "text": "只要结局回归模型 μ(X) 或倾向得分模型 e(X) 中任意一个正确设定，因果效应估计量就依然满足一致无偏性",
               "value": "A"
             },
             {
-              "text": "只要结局回归模型 μ(X) 或倾向得分模型 e(X) 中任意一个正确设定，因果效应估计量就依然满足一致无偏性",
+              "text": "只要样本量超过 1 万，无论怎么算都是对的",
               "value": "B"
             },
             {
@@ -2584,7 +2584,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "双重稳健性质保证了两个模型（倾向得分分类模型与结局回归预测模型）只需猜对其中一个，未猜对模型的残差期望即可被另一项对消清零，给出一致无偏估计。",
           "relatedLessonId": "causal-inference-l6-6",
           "tags": [
@@ -2916,15 +2916,15 @@
           "question": "双重差分法（DID）之所以能够从非随机的观测数据中识别因果效应，其核心机制在于两次差分分别消除了哪两大混杂成分：",
           "options": [
             {
-              "text": "消除了所有的随机误差与异方差",
+              "text": "消除了所有自变量的多重共线性",
               "value": "A"
             },
             {
-              "text": "第一次差分消除了处理组不随时间改变的固有基线差异；第二次差分消除了两组共同面临的随时间演变的时间趋势",
+              "text": "消除了所有的随机误差与异方差",
               "value": "B"
             },
             {
-              "text": "消除了所有自变量的多重共线性",
+              "text": "第一次差分消除了处理组不随时间改变的固有基线差异；第二次差分消除了两组共同面临的随时间演变的时间趋势",
               "value": "C"
             },
             {
@@ -2932,7 +2932,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "DID 第一次差分（前后）剔除个体不随时间变化的固定混杂；第二次差分（跨组）扣除两组共同经历的时间宏观自然变动趋势，提纯净因果增量。",
           "relatedLessonId": "causal-inference-l7-1",
           "tags": [
@@ -2948,23 +2948,23 @@
           "question": "在双重差分模型中，平行趋势假定（Parallel Trends Assumption）的核心数学含义是：",
           "options": [
             {
-              "text": "在干预前，处理组与对照组的绝对水平必须完全相等",
+              "text": "若政策干预从未发生，处理组在干预前后的反事实变动趋势，与对照组同期的实际变动趋势严格保持平行一致",
               "value": "A"
             },
             {
-              "text": "若政策干预从未发生，处理组在干预前后的反事实变动趋势，与对照组同期的实际变动趋势严格保持平行一致",
+              "text": "对照组在干预后所有指标必须保持绝对静止不变",
               "value": "B"
             },
             {
-              "text": "处理组在干预后的增长率必须大于 100%",
+              "text": "在干预前，处理组与对照组的绝对水平必须完全相等",
               "value": "C"
             },
             {
-              "text": "对照组在干预后所有指标必须保持绝对静止不变",
+              "text": "处理组在干预后的增长率必须大于 100%",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "平行趋势假定关注的是'变动的差量'而非'水平的绝对值'。它假设若没有政策干预，处理组的时间演进斜率与对照组相同。",
           "relatedLessonId": "causal-inference-l7-3",
           "tags": [
@@ -2984,19 +2984,19 @@
               "value": "A"
             },
             {
-              "text": "政策干预发生之前的所有交互项超前系数（Leads）的 95% 置信区间全线包含 0 轴（不显著），且在政策发生当期发生显著断裂跳跃",
+              "text": "整条曲线呈现严格水平直线，斜率恒等于 0",
               "value": "B"
             },
             {
-              "text": "整条曲线呈现严格水平直线，斜率恒等于 0",
+              "text": "决定系数 R² 达到 0.99 以上",
               "value": "C"
             },
             {
-              "text": "决定系数 R² 达到 0.99 以上",
+              "text": "政策干预发生之前的所有交互项超前系数（Leads）的 95% 置信区间全线包含 0 轴（不显著），且在政策发生当期发生显著断裂跳跃",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "事件研究法要求在政策干预前各期，两组指标不存在系统性先兆差异（系数置信带覆盖 0）；在干预发生后系数显著偏离 0，证明效应确实由政策诱发。",
           "relatedLessonId": "causal-inference-l7-4",
           "tags": [
@@ -3012,11 +3012,11 @@
           "question": "在经典的 2x2 DID 双向回归模型 $Y_{it} = \\beta_0 + \\beta_1 \\text{Treat}_i + \\beta_2 \\text{Post}_t + \\beta_3 (\\text{Treat}_i \\times \\text{Post}_t) + \\epsilon_{it}$ 中，度量处理政策纯净因果效应的核心参数是：",
           "options": [
             {
-              "text": "截距项系数 β_0",
+              "text": "处理组基线哑变量系数 β_1",
               "value": "A"
             },
             {
-              "text": "处理组基线哑变量系数 β_1",
+              "text": "处理与时间交互项系数 β_3",
               "value": "B"
             },
             {
@@ -3024,11 +3024,11 @@
               "value": "C"
             },
             {
-              "text": "处理与时间交互项系数 β_3",
+              "text": "截距项系数 β_0",
               "value": "D"
             }
           ],
-          "answer": "D",
+          "answer": "B",
           "explanation": "β_3 是乘积交互项 Treat * Post 的偏回归系数，严格等于双重差分值 [ΔY_T - ΔY_C]，度量扣除了基线与时间趋势后的纯净因果净效应。",
           "relatedLessonId": "causal-inference-l7-2",
           "tags": [
@@ -3044,11 +3044,11 @@
           "question": "Bertrand, Duflo, Mullainathan (2004) 在顶级实证研究中指出，若在面板 DID 模型中忽略时间序列强自相关而使用普通 OLS 标准误，会导致：",
           "options": [
             {
-              "text": "因果效应点估计值变为原来的负数",
+              "text": "标准误被严重低估数倍，真实的假阳性率从预设的名义 5% 恶性暴涨至 40% 以上，大量将无效应误判为显著有效",
               "value": "A"
             },
             {
-              "text": "标准误被严重低估数倍，真实的假阳性率从预设的名义 5% 恶性暴涨至 40% 以上，大量将无效应误判为显著有效",
+              "text": "因果效应点估计值变为原来的负数",
               "value": "B"
             },
             {
@@ -3060,7 +3060,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "时间序列自相关使得序列有效独立样本量远小于观测点总数。忽略自相关的传统标准误严重虚假偏小，导致极其严重的假阳性（Over-rejection of the null）。",
           "relatedLessonId": "causal-inference-l7-6",
           "tags": [
@@ -3395,23 +3395,23 @@
           "question": "在政策评估与互联网 A/B 测试中，“交错处理 / 渐进式实施（Staggered Adoption / Rollout）”的典型特征是：",
           "options": [
             {
-              "text": "所有实验对象都在同一天同时进入实验",
+              "text": "不同群体或地区在不同的时间节点分批次、陆续被接入处理干预",
               "value": "A"
             },
             {
-              "text": "不同群体或地区在不同的时间节点分批次、陆续被接入处理干预",
+              "text": "处理效应在所有受试个体上完全恒定不变",
               "value": "B"
             },
             {
-              "text": "处理效应在所有受试个体上完全恒定不变",
+              "text": "样本量随着时间推移单调减少到 0",
               "value": "C"
             },
             {
-              "text": "样本量随着时间推移单调减少到 0",
+              "text": "所有实验对象都在同一天同时进入实验",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "交错处理指不同单元在不同日历时间点陆续开始接受处理（如灰度发布从 5% 逐步扩至 10%、30% 城市），是商业与公共政策最普遍的推行范式。",
           "relatedLessonId": "causal-inference-l8-1",
           "tags": [
@@ -3427,23 +3427,23 @@
           "question": "Andrew Goodman-Bacon (2021) 著名的分解定理证明了：在多期交错 DID 中，传统双向固定效应 OLS 估计量产生严重偏误乃至符号反转的最核心病根是：",
           "options": [
             {
-              "text": "计算机浮点数舍入误差太大",
+              "text": "控制变量没有做标准化归一化",
               "value": "A"
             },
             {
-              "text": "模型在加权中将'已经接受处理的早期处理组'错误地作为了后续'晚处理组'的对照组（Forbidden Comparisons），引入负权重",
+              "text": "数据不服从卡方分布",
               "value": "B"
             },
             {
-              "text": "数据不服从卡方分布",
+              "text": "模型在加权中将'已经接受处理的早期处理组'错误地作为了后续'晚处理组'的对照组（Forbidden Comparisons），引入负权重",
               "value": "C"
             },
             {
-              "text": "控制变量没有做标准化归一化",
+              "text": "计算机浮点数舍入误差太大",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "Bacon 分解证明 TWFE 是多个 2x2 DID 的加权和。其中晚处理组以早处理组为对照时，早处理组随时间增长的因果效应会被当成自然趋势被错误扣除，诱发严重的负权重偏误。",
           "relatedLessonId": "causal-inference-l8-3",
           "tags": [
@@ -3459,15 +3459,15 @@
           "question": "在存在时变异质性效应（处理效应随时间推移逐渐发酵增强）的交错处理数据中，若使用传统 TWFE 模型，可能出现的极端荒谬现象是：",
           "options": [
             {
-              "text": "决定系数 R² 自动变为 1.0",
+              "text": "即使真实世界中每个受试者在所有时期的因果效应全部为正，模型也可能估计出显著为负的因果系数",
               "value": "A"
             },
             {
-              "text": "即使真实世界中每个受试者在所有时期的因果效应全部为正，模型也可能估计出显著为负的因果系数",
+              "text": "自由度变为无穷大",
               "value": "B"
             },
             {
-              "text": "自由度变为无穷大",
+              "text": "决定系数 R² 自动变为 1.0",
               "value": "C"
             },
             {
@@ -3475,7 +3475,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "由于负权重的存在，加权平均中某些权重为负数。当动态递增效应被负权重放大后，加权总和可以被硬生生拉到负半轴，导致全正因果效应跑出负估计值。",
           "relatedLessonId": "causal-inference-l8-2",
           "tags": [
@@ -3499,11 +3499,11 @@
               "value": "B"
             },
             {
-              "text": "强制令所有个体的处理效应相等",
+              "text": "采用多项式对时间做插值",
               "value": "C"
             },
             {
-              "text": "采用多项式对时间做插值",
+              "text": "强制令所有个体的处理效应相等",
               "value": "D"
             }
           ],
@@ -3527,19 +3527,19 @@
               "value": "A"
             },
             {
-              "text": "完全不受负权重污染的纯净动态事件研究法（Event Study）折线图",
+              "text": "QQ 正态分位数图",
               "value": "B"
             },
             {
-              "text": "主成分降维碎石图",
+              "text": "完全不受负权重污染的纯净动态事件研究法（Event Study）折线图",
               "value": "C"
             },
             {
-              "text": "QQ 正态分位数图",
+              "text": "主成分降维碎石图",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "按相对事件时间 e = t - g 聚合能够将不同批次队列在相同经历时长上的纯净增量整合在一起，生成无偏的动态因果事件研究图谱，有效检验事前平行趋势并观察事后动态爬坡。",
           "relatedLessonId": "causal-inference-l8-5",
           "tags": [
@@ -3866,23 +3866,23 @@
           "question": "在因果推断中，一个合格的工具变量（Instrumental Variable, Z）必须且仅须同时满足的核心条件组合是：",
           "options": [
             {
-              "text": "与结局变量 Y 具有 0.99 以上的极高线性相关性",
+              "text": "必须是连续的正态分布随机变量",
               "value": "A"
             },
             {
-              "text": "相关性（与内生自变量 D 强相关）与外生排他性（与未测混杂无关，且只能通过 D 间接影响结局 Y）",
+              "text": "必须是由政府官方发布的宏观经济指标",
               "value": "B"
             },
             {
-              "text": "必须是连续的正态分布随机变量",
+              "text": "相关性（与内生自变量 D 强相关）与外生排他性（与未测混杂无关，且只能通过 D 间接影响结局 Y）",
               "value": "C"
             },
             {
-              "text": "必须是由政府官方发布的宏观经济指标",
+              "text": "与结局变量 Y 具有 0.99 以上的极高线性相关性",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "工具变量两大约束：第一阶段相关性（Relevance: Cov(Z, D) ≠ 0）与外生排他性约束（Exogeneity & Exclusion Restriction: Z ⊥ U 且只能通过 D 传递给 Y）。",
           "relatedLessonId": "causal-inference-l9-1",
           "tags": [
@@ -3898,11 +3898,11 @@
           "question": "在两阶段最小二乘法（2SLS）实操中，判断是否存在“弱工具变量（Weak Instruments）”危机的最经典经验诊断标准是：",
           "options": [
             {
-              "text": "第二阶段 OLS 回归的 R² 必须大于 0.95",
+              "text": "第一阶段辅助回归中，工具变量联合显著性的 F 统计量必须大于 10（Staiger & Stock 经验准则）",
               "value": "A"
             },
             {
-              "text": "第一阶段辅助回归中，工具变量联合显著性的 F 统计量必须大于 10（Staiger & Stock 经验准则）",
+              "text": "第二阶段 OLS 回归的 R² 必须大于 0.95",
               "value": "B"
             },
             {
@@ -3914,7 +3914,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "第一阶段 F 统计量度量了工具变量对内生变量的解释强度。F > 10 是防范弱工具变量偏误的最经典基线标准（更严格的为 Stock-Yogo 临界值）。",
           "relatedLessonId": "causal-inference-l9-4",
           "tags": [
@@ -3930,23 +3930,23 @@
           "question": "根据 2021 年诺贝尔经济学奖 Angrist & Imbens 的经典因果框架，在存在处理效应异质性的现实场景下，单工具变量 2SLS 估计量所识别的因果量本质是：",
           "options": [
             {
-              "text": "全量大盘总体平均处理效应（ATE）",
+              "text": "永远接受者（Always-takers）的平均因果效应",
               "value": "A"
             },
             {
-              "text": "局部平均处理效应（Local Average Treatment Effect, LATE / CACE），仅针对那些因工具变量驱动而改变处理状态的依从者群体（Compliers）",
+              "text": "全量大盘总体平均处理效应（ATE）",
               "value": "B"
             },
             {
-              "text": "永远接受者（Always-takers）的平均因果效应",
+              "text": "反抗叛逆者（Defiers）的平均因果效应",
               "value": "C"
             },
             {
-              "text": "反抗叛逆者（Defiers）的平均因果效应",
+              "text": "局部平均处理效应（Local Average Treatment Effect, LATE / CACE），仅针对那些因工具变量驱动而改变处理状态的依从者群体（Compliers）",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "IV 只能撬动依从者（Compliers）的行为，对永远接受和永不接受者完全无能为力。因此 IV 估计出的因果效应本质是局部平均处理效应 LATE，不能直接外推为全局 ATE。",
           "relatedLessonId": "causal-inference-l9-2",
           "tags": [
@@ -3962,15 +3962,15 @@
           "question": "在应用工具变量法时，若工具变量 Z 违背了“排他性约束（Exclusion Restriction）”——即 Z 除了通过 D 影响 Y 之外，还存在直接影响 Y 的其他绕行因果通道，会导致的最直接后果是：",
           "options": [
             {
-              "text": "2SLS 估计量不再具有因果一致性，估计系数严重有偏且无法识别真实因果效应",
+              "text": "第一阶段回归的 F 统计量自动变为 0",
               "value": "A"
             },
             {
-              "text": "第一阶段回归的 F 统计量自动变为 0",
+              "text": "模型直接退化为双向固定效应 DID",
               "value": "B"
             },
             {
-              "text": "模型直接退化为双向固定效应 DID",
+              "text": "2SLS 估计量不再具有因果一致性，估计系数严重有偏且无法识别真实因果效应",
               "value": "C"
             },
             {
@@ -3978,7 +3978,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "排他性约束要求阻断 Z 到 Y 的所有直接管道。一旦存在其他通道，Z 与第二阶段扰动项相关，IV 外生性崩溃，导致估计量严重失真有偏。",
           "relatedLessonId": "causal-inference-l9-6",
           "tags": [
@@ -3994,23 +3994,23 @@
           "question": "在过度识别模型中（工具变量数量 $m$ 严格大于内生自变量数量 $k$），用于联合检验所有工具变量是否满足外生性正交条件的最经典假设检验是：",
           "options": [
             {
-              "text": "怀特异方差检验（White Test）",
+              "text": "萨根-汉森 J 检验（Sargan-Hansen J-test / 过度识别检验）",
               "value": "A"
             },
             {
-              "text": "萨根-汉森 J 检验（Sargan-Hansen J-test / 过度识别检验）",
+              "text": "怀特异方差检验（White Test）",
               "value": "B"
             },
             {
-              "text": "麦克法登拟合优度检验",
+              "text": "柯尔莫哥洛夫-斯米尔诺夫检验（KS 检验）",
               "value": "C"
             },
             {
-              "text": "柯尔莫哥洛夫-斯米尔诺夫检验（KS 检验）",
+              "text": "麦克法登拟合优度检验",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Hansen's J 检验（或 Sargan 检验）利用多余的自由度检验 2SLS 残差与工具变量的正交性。若 p > 0.05 支持所有工具变量外生；若 p < 0.05 表明至少存在一个无效工具变量。",
           "relatedLessonId": "causal-inference-l9-5",
           "tags": [
@@ -4329,7 +4329,7 @@
               "value": "A"
             },
             {
-              "text": "在门槛临界值极其狭窄的邻域内，个体落入左侧还是右侧具有近乎物理随机性，等价于局部随机对照实验",
+              "text": "它的决定系数 R² 必定严格等于 1.0",
               "value": "B"
             },
             {
@@ -4337,11 +4337,11 @@
               "value": "C"
             },
             {
-              "text": "它的决定系数 R² 必定严格等于 1.0",
+              "text": "在门槛临界值极其狭窄的邻域内，个体落入左侧还是右侧具有近乎物理随机性，等价于局部随机对照实验",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "在连续驱动变量的断点门槛微小邻域内，个体的微小差异由不可控随机扰动决定，使得门槛两侧个体背景高度同质，逼近局部随机实验。",
           "relatedLessonId": "causal-inference-l10-1",
           "tags": [
@@ -4357,23 +4357,23 @@
           "question": "关于清晰断点（Sharp RDD）与模糊断点（Fuzzy RDD）的最本质区别，下列表述正确的是：",
           "options": [
             {
-              "text": "Sharp RDD 只能用于宏观经济数据，Fuzzy RDD 只能用于医学数据",
+              "text": "两者在数学上完全没有任何联系",
               "value": "A"
             },
             {
-              "text": "Sharp RDD 要求跨过门槛时处理概率发生从 0 到 1 的硬性绝对跳折；Fuzzy RDD 则是跨过门槛时处理概率发生小于 1 的不连续跃升",
+              "text": "Sharp RDD 不需要满足连续性假定，Fuzzy RDD 需要",
               "value": "B"
             },
             {
-              "text": "Sharp RDD 不需要满足连续性假定，Fuzzy RDD 需要",
+              "text": "Sharp RDD 只能用于宏观经济数据，Fuzzy RDD 只能用于医学数据",
               "value": "C"
             },
             {
-              "text": "两者在数学上完全没有任何联系",
+              "text": "Sharp RDD 要求跨过门槛时处理概率发生从 0 到 1 的硬性绝对跳折；Fuzzy RDD 则是跨过门槛时处理概率发生小于 1 的不连续跃升",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "Sharp RDD 是确定性规则（门槛两侧处理概率由 0 直跳 100%）；Fuzzy RDD 存在不依从（门槛两侧处理概率发生跳跃但介于 0 到 1 之间，需借助 IV 识别 LATE）。",
           "relatedLessonId": "causal-inference-l10-2",
           "tags": [
@@ -4389,23 +4389,23 @@
           "question": "在断点回归实务中，McCrary (2008) 密度检验（McCrary Sorting Test）用于检验的核心假设是：",
           "options": [
             {
-              "text": "驱动变量在临界门槛处是否存在人为操控、造假刷分或自选择聚集的密度断裂",
+              "text": "样本数据是否服从多元联合正态分布",
               "value": "A"
             },
             {
-              "text": "样本数据是否服从多元联合正态分布",
+              "text": "模型是否存在异方差",
               "value": "B"
             },
             {
-              "text": "第二阶段回归是否存在序列自相关",
+              "text": "驱动变量在临界门槛处是否存在人为操控、造假刷分或自选择聚集的密度断裂",
               "value": "C"
             },
             {
-              "text": "模型是否存在异方差",
+              "text": "第二阶段回归是否存在序列自相关",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "McCrary 检验驱动变量自身概率密度在门槛处是否平滑连续。若在门槛处出现异常堆积断裂，证明个体能精准操纵自身位置，局域随机性破灭。",
           "relatedLessonId": "causal-inference-l10-4",
           "tags": [
@@ -4421,11 +4421,11 @@
           "question": "模糊断点回归（Fuzzy RDD）在计量模型形式上，完全严格等价于下列哪种经典模型：",
           "options": [
             {
-              "text": "以门槛是否达标哑变量 I(X >= c) 作为工具变量的局域两阶段最小二乘法（Local 2SLS）",
+              "text": "无截距项的普通单变量线性回归",
               "value": "A"
             },
             {
-              "text": "无截距项的普通单变量线性回归",
+              "text": "以门槛是否达标哑变量 I(X >= c) 作为工具变量的局域两阶段最小二乘法（Local 2SLS）",
               "value": "B"
             },
             {
@@ -4437,7 +4437,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Fuzzy RDD 利用门槛跳折 I(X >= c) 充当工具变量，第一阶段估计处理概率跃迁，第二阶段估计结局跳折，比值即为局域 2SLS 估计的 LATE。",
           "relatedLessonId": "causal-inference-l10-2",
           "tags": [
@@ -4453,15 +4453,15 @@
           "question": "在断点回归的局域线性拟合中，关于带宽（Bandwidth, h）选择的“方差-偏差权衡（Bias-Variance Tradeoff）”，下列说法正确的是：",
           "options": [
             {
-              "text": "带宽选得越宽越好，因为样本量越大无偏性越好",
+              "text": "带宽越窄，越逼近门槛因而非线性设定偏差越小，但样本量剧减导致方差极大；带宽越宽，方差越小但非线性函数形式偏误越大",
               "value": "A"
             },
             {
-              "text": "带宽越窄，越逼近门槛因而非线性设定偏差越小，但样本量剧减导致方差极大；带宽越宽，方差越小但非线性函数形式偏误越大",
+              "text": "带宽选择与估计量的方差和偏差完全无关",
               "value": "B"
             },
             {
-              "text": "带宽选择与估计量的方差和偏差完全无关",
+              "text": "带宽选得越宽越好，因为样本量越大无偏性越好",
               "value": "C"
             },
             {
@@ -4469,7 +4469,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "窄带宽偏差小方差大，宽带宽方差小偏差大。现代标准是采用 CCT 数据驱动算法最小化渐近均方误差（AMSE）寻找最优折中带宽。",
           "relatedLessonId": "causal-inference-l10-5",
           "tags": [
@@ -4797,11 +4797,11 @@
           "question": "合成控制法（Synthetic Control Method, SCM）在因果推断中最核心、最无可替代的适用场景是：",
           "options": [
             {
-              "text": "拥有数亿用户的微观离散随机对照试验",
+              "text": "仅有单个或极少数宏观实体接受干预、拥有长周期追踪时序数据、且缺乏天然单一完美对照实体的重大政策评估",
               "value": "A"
             },
             {
-              "text": "仅有单个或极少数宏观实体接受干预、拥有长周期追踪时序数据、且缺乏天然单一完美对照实体的重大政策评估",
+              "text": "拥有数亿用户的微观离散随机对照试验",
               "value": "B"
             },
             {
@@ -4813,7 +4813,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "SCM 专为解决单个宏观实体（如一个州、一个国家、一家大客户）重大政策干预的反事实构建难题而诞生，弥补了传统方法在单处理单元上的空白。",
           "relatedLessonId": "causal-inference-l11-1",
           "tags": [
@@ -4829,15 +4829,15 @@
           "question": "在合成控制法中，对照组权重向量 $\\mathbf{W} = (w_2, \\dots, w_{J+1})^T$ 必须严格满足的数学约束条件是：",
           "options": [
             {
-              "text": "所有权重必须为负数，且平方和等于 1",
+              "text": "所有权重必须完全相等（等权算术平均）",
               "value": "A"
             },
             {
-              "text": "每个权重非负（w_j >= 0），且所有对照地区的权重之和严格等于 1（∑ w_j = 1）",
+              "text": "所有权重必须为负数，且平方和等于 1",
               "value": "B"
             },
             {
-              "text": "所有权重必须完全相等（等权算术平均）",
+              "text": "每个权重非负（w_j >= 0），且所有对照地区的权重之和严格等于 1（∑ w_j = 1）",
               "value": "C"
             },
             {
@@ -4845,7 +4845,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "SCM 强制权重为凸组合（非负且和为 1），确保合成的反事实严格处于供体池特征构成的凸包内部，杜绝了普通回归中允许负权重的无根据外推。",
           "relatedLessonId": "causal-inference-l11-2",
           "tags": [
@@ -4861,23 +4861,23 @@
           "question": "合成控制法中用于检验统计显著性的“空间安慰剂检验（In-space Placebo Test）”的执行逻辑是：",
           "options": [
             {
-              "text": "将所有样本点随机排列组合后删除一半数据",
+              "text": "将所有变量取对数后跑普通 OLS",
               "value": "A"
             },
             {
-              "text": "依次假装供体池中未受干预的每一个对照地区才是当年的处理地区，分别运行 SCM 计算伪处理效应，检验真实处理地区的因果缺口是否属于极端离群值",
+              "text": "在完全没有数据的外太空空间进行模拟",
               "value": "B"
             },
             {
-              "text": "在完全没有数据的外太空空间进行模拟",
+              "text": "将所有样本点随机排列组合后删除一半数据",
               "value": "C"
             },
             {
-              "text": "将所有变量取对数后跑普通 OLS",
+              "text": "依次假装供体池中未受干预的每一个对照地区才是当年的处理地区，分别运行 SCM 计算伪处理效应，检验真实处理地区的因果缺口是否属于极端离群值",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "空间安慰剂检验属于非参数置换推断：将供体池中所有未受处理地区轮流作为虚拟处理组运行合成控制，构建安慰剂分布以检验真实效应的非偶然性。",
           "relatedLessonId": "causal-inference-l11-4",
           "tags": [
@@ -4897,11 +4897,11 @@
               "value": "A"
             },
             {
-              "text": "它通过除以干预前拟合误差（Pre-RMSPE），自动惩罚了那些在干预前本来就拟合极差、事后巨大差距纯属噪音的劣质安慰剂对照地区",
+              "text": "它能够自动将负数变成正数",
               "value": "B"
             },
             {
-              "text": "它能够自动将负数变成正数",
+              "text": "它通过除以干预前拟合误差（Pre-RMSPE），自动惩罚了那些在干预前本来就拟合极差、事后巨大差距纯属噪音的劣质安慰剂对照地区",
               "value": "C"
             },
             {
@@ -4909,7 +4909,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "若某对照地区事前拟合很差，事后差值大是自然的噪音波动。RMSPE 比率度量了相对基准的异常放大倍数，有效规避了劣质对照对假阳性的误导。",
           "relatedLessonId": "causal-inference-l11-4",
           "tags": [
@@ -4925,23 +4925,23 @@
           "question": "在构建合成控制法的供体池（Donor Pool）时，下列哪类地区必须被坚决剔除出供体池：",
           "options": [
             {
-              "text": "与处理地区特征高度相似且完全未受到该政策影响的地区",
+              "text": "距离处理地区超过 1000 公里的地区",
               "value": "A"
             },
             {
-              "text": "自身在考察时期内受到该政策严重外溢效应（Spillover）污染，或自身发生了其他重大极端不可比外生冲击的地区",
+              "text": "GDP 总量处于全国中位数的地区",
               "value": "B"
             },
             {
-              "text": "GDP 总量处于全国中位数的地区",
+              "text": "与处理地区特征高度相似且完全未受到该政策影响的地区",
               "value": "C"
             },
             {
-              "text": "距离处理地区超过 1000 公里的地区",
+              "text": "自身在考察时期内受到该政策严重外溢效应（Spillover）污染，或自身发生了其他重大极端不可比外生冲击的地区",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "受处理政策外溢影响（如边境走私）或发生自身独立剧烈冲击的地区，其反事实轨迹已被污染，不能作为清洁供体纳入优化池中。",
           "relatedLessonId": "causal-inference-l11-5",
           "tags": [
@@ -5254,15 +5254,15 @@
           "question": "在计量经济学与因果推断中，面板固定效应模型（Fixed Effects, FE）最核心、最无可替代的因果消偏能力在于：",
           "options": [
             {
-              "text": "彻底消除了处理变量中所有的随机测量误差",
+              "text": "保证模型在样本量只有 3 个时也能给出精确 t 统计量",
               "value": "A"
             },
             {
-              "text": "在完全不需要观测其具体内容的前提下，能够在数学上彻底完全消除所有'个体固有、不随时间流逝而改变'的不可测遗漏混杂变量",
+              "text": "彻底消除了处理变量中所有的随机测量误差",
               "value": "B"
             },
             {
-              "text": "保证模型在样本量只有 3 个时也能给出精确 t 统计量",
+              "text": "在完全不需要观测其具体内容的前提下，能够在数学上彻底完全消除所有'个体固有、不随时间流逝而改变'的不可测遗漏混杂变量",
               "value": "C"
             },
             {
@@ -5270,7 +5270,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "FE 模型通过组内去均值或一阶差分，消除了所有不随时间变化的个体固定效应 α_i，从而彻底排除了先天资质、企业文化等不可测固定混杂。",
           "relatedLessonId": "causal-inference-l12-1",
           "tags": [
@@ -5318,11 +5318,11 @@
           "question": "在面板数据分析中，用于在固定效应模型（FE）与随机效应模型（RE）之间做出统计学判决的经典检验是：",
           "options": [
             {
-              "text": "怀特检验（White Test）",
+              "text": "豪斯曼检验（Hausman Specification Test）",
               "value": "A"
             },
             {
-              "text": "豪斯曼检验（Hausman Specification Test）",
+              "text": "怀特检验（White Test）",
               "value": "B"
             },
             {
@@ -5334,7 +5334,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "豪斯曼检验检验个体效应与自变量是否相关。若拒绝原假设（p < 0.05），说明存在内生性混杂，RE 有偏，必须采用 FE 模型。",
           "relatedLessonId": "causal-inference-l12-4",
           "tags": [
@@ -5354,19 +5354,19 @@
               "value": "A"
             },
             {
-              "text": "由于该变量的组内离均差恒等于 0（完全缺乏时间维度变异），其系数在代数上完全无法估计，会被回归软件自动作为完全共线性而剔除（Omitted）",
+              "text": "该变量会自动将整个模型转为泊松回归",
               "value": "B"
             },
             {
-              "text": "该变量会自动将整个模型转为泊松回归",
+              "text": "会导致所有其他变量的系数自动变为 0",
               "value": "C"
             },
             {
-              "text": "会导致所有其他变量的系数自动变为 0",
+              "text": "由于该变量的组内离均差恒等于 0（完全缺乏时间维度变异），其系数在代数上完全无法估计，会被回归软件自动作为完全共线性而剔除（Omitted）",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "FE 模型依靠组内时间变异识别系数。不随时变的静态特征在减去自身均值后恒为 0，缺乏任何组内方差，因而其主效应无法在 FE 中直接识别。",
           "relatedLessonId": "causal-inference-l12-3",
           "tags": [
@@ -5382,15 +5382,15 @@
           "question": "关于一阶差分估计量（FD）与组内固定效应估计量（FE）的对比，下列说法严格正确的是：",
           "options": [
             {
-              "text": "当时期 T = 2 时，一阶差分估计量与固定效应估计量在数值与代数上完全严格等价",
+              "text": "FD 只能用于离散数据，FE 只能用于连续数据",
               "value": "A"
             },
             {
-              "text": "FD 只能用于离散数据，FE 只能用于连续数据",
+              "text": "无论 T 多大，两者数值永远绝对相同",
               "value": "B"
             },
             {
-              "text": "无论 T 多大，两者数值永远绝对相同",
+              "text": "当时期 T = 2 时，一阶差分估计量与固定效应估计量在数值与代数上完全严格等价",
               "value": "C"
             },
             {
@@ -5398,7 +5398,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "在 T=2 的极简两期面板中，离均差变动与一阶差分只是按标量常数缩放，二者估计出的回归斜率完全恒等；在 T > 2 时，残差自相关结构决定二者效率取舍。",
           "relatedLessonId": "causal-inference-l12-2",
           "tags": [
@@ -5715,7 +5715,7 @@
           "question": "在现代因果推断框架中，进行中介分析（Mediation Analysis）的最核心科学目的在于：",
           "options": [
             {
-              "text": "检验样本量是否满足中心极限定理",
+              "text": "证明相关系数严格等于回归斜率",
               "value": "A"
             },
             {
@@ -5727,7 +5727,7 @@
               "value": "C"
             },
             {
-              "text": "证明相关系数严格等于回归斜率",
+              "text": "检验样本量是否满足中心极限定理",
               "value": "D"
             }
           ],
@@ -5747,15 +5747,15 @@
           "question": "在现代反事实因果中介分析框架中，自然直接效应（NDE）在数学期望层面的严谨定义是：",
           "options": [
             {
-              "text": "E[Y(1, M(1)) - Y(0, M(0))]",
+              "text": "E[Y(1, M(1)) - Y(1, M(0))]",
               "value": "A"
             },
             {
-              "text": "E[Y(1, M(0)) - Y(0, M(0))]",
+              "text": "E[Y(1, M(1)) - Y(0, M(0))]",
               "value": "B"
             },
             {
-              "text": "E[Y(1, M(1)) - Y(1, M(0))]",
+              "text": "E[Y(1, M(0)) - Y(0, M(0))]",
               "value": "C"
             },
             {
@@ -5763,7 +5763,7 @@
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "自然直接效应（NDE）定义为将中介状态冻结在无处理基线 M(0) 不变的前提下，仅改变处理状态由 0 到 1 时结局的期望变化：E[Y(1, M(0)) - Y(0, M(0))]。",
           "relatedLessonId": "causal-inference-l13-3",
           "tags": [
@@ -5783,19 +5783,19 @@
               "value": "A"
             },
             {
-              "text": "即使处理变量 X 是严格随机化的，中介变量 M 与结局 Y 之间依然极易受到未观测混杂因素的污染，导致中介效应估计严重有偏，且无法适应非线性与交互作用",
+              "text": "它无法在计算机上被求解",
               "value": "B"
             },
             {
-              "text": "它无法在计算机上被求解",
+              "text": "它会自动将负权重变为正权重",
               "value": "C"
             },
             {
-              "text": "它会自动将负权重变为正权重",
+              "text": "即使处理变量 X 是严格随机化的，中介变量 M 与结局 Y 之间依然极易受到未观测混杂因素的污染，导致中介效应估计严重有偏，且无法适应非线性与交互作用",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "Baron-Kenny 方法最大的阿喀琉斯之踵是假定中介方程和结局方程无未测混杂，且其加法分解在非线性模型（如 Logit）或存在 X*M 交互作用时完全失效。",
           "relatedLessonId": "causal-inference-l13-2",
           "tags": [
@@ -5811,23 +5811,23 @@
           "question": "Kosuke Imai 等学者提出的“序贯可忽略性假定（Sequential Ignorability）”中，第二阶段假定 $Y(d', m) \\perp M(d) \\mid D = d, X$ 的直观含义是：",
           "options": [
             {
-              "text": "中介变量必须服从标准泊松分布",
+              "text": "在给定受试者实际接受的处理状态和观测协变量之后，中介变量的取值与结局的潜在结果条件独立（即不存在中介-结局未测混杂）",
               "value": "A"
             },
             {
-              "text": "在给定受试者实际接受的处理状态和观测协变量之后，中介变量的取值与结局的潜在结果条件独立（即不存在中介-结局未测混杂）",
+              "text": "所有的中介变量必须完全由电脑伪随机数决定",
               "value": "B"
             },
             {
-              "text": "所有的中介变量必须完全由电脑伪随机数决定",
+              "text": "处理变量必须是二元的",
               "value": "C"
             },
             {
-              "text": "处理变量必须是二元的",
+              "text": "中介变量必须服从标准泊松分布",
               "value": "D"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "第二阶段假定要求中介变量与结局之间必须满足条件无混杂（Unconfoundedness of the mediator），这是中介因果识别最难满足也是最关键的假定。",
           "relatedLessonId": "causal-inference-l13-4",
           "tags": [
@@ -5843,7 +5843,7 @@
           "question": "在中介效应敏感性分析中，临界翻转阈值参数 $\\rho^*$（Tipping Point / Breakdown Point）度量的是：",
           "options": [
             {
-              "text": "两样本 t 检验的临界值",
+              "text": "样本相关系数的绝对上限",
               "value": "A"
             },
             {
@@ -5851,11 +5851,11 @@
               "value": "B"
             },
             {
-              "text": "样本相关系数的绝对上限",
+              "text": "第一阶段 F 统计量的倒数",
               "value": "C"
             },
             {
-              "text": "第一阶段 F 统计量的倒数",
+              "text": "两样本 t 检验的临界值",
               "value": "D"
             }
           ],
@@ -6185,7 +6185,7 @@
           "question": "关于条件平均处理效应 (CATE) $\\tau(x)$ 与全局平均处理效应 (ATE) 的关系，下列叙述正确的是：",
           "options": [
             {
-              "text": "根据全期望定理，ATE 等于 CATE 在协变量分布下的边缘期望，即 ATE = E[tau(X)]",
+              "text": "CATE 只能在线性回归中定义，非参数机器学习中不存在 CATE",
               "value": "A"
             },
             {
@@ -6193,15 +6193,15 @@
               "value": "B"
             },
             {
-              "text": "CATE 的取值必然严格大于 ATE",
+              "text": "根据全期望定理，ATE 等于 CATE 在协变量分布下的边缘期望，即 ATE = E[tau(X)]",
               "value": "C"
             },
             {
-              "text": "CATE 只能在线性回归中定义，非参数机器学习中不存在 CATE",
+              "text": "CATE 的取值必然严格大于 ATE",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "根据重期望法则，E[tau(X)] = E[E[Y(1) - Y(0) | X]] = E[Y(1) - Y(0)] = ATE。若 ATE = 0，完全可能是不同客群的正负效应相互抵消，CATE 绝不一定处处为 0。",
           "relatedLessonId": "causal-inference-l14-1",
           "tags": [
@@ -6221,15 +6221,15 @@
               "value": "A"
             },
             {
-              "text": "效应无界发散，预测值趋于无穷大",
+              "text": "只能拟合常数效应，无法识别连续变量",
               "value": "B"
             },
             {
-              "text": "只能拟合常数效应，无法识别连续变量",
+              "text": "仅适用于干预组大于对照组 10 倍以上的数据",
               "value": "C"
             },
             {
-              "text": "仅适用于干预组大于对照组 10 倍以上的数据",
+              "text": "效应无界发散，预测值趋于无穷大",
               "value": "D"
             }
           ],
@@ -6249,23 +6249,23 @@
           "question": "Athey & Imbens (2016) 的因果树在节点分裂准则上与经典 CART 决策树的根本区别在于：",
           "options": [
             {
-              "text": "因果树以最大化子节点因果效应异质性并对小样本方差进行惩罚为目标，而非最小化 Y 的 MSE",
+              "text": "因果树只能使用布尔二值特征进行分裂",
               "value": "A"
             },
             {
-              "text": "因果树使用信息增益率，CART 使用基尼系数",
+              "text": "因果树强制树深度必须小于等于 2",
               "value": "B"
             },
             {
-              "text": "因果树只能使用布尔二值特征进行分裂",
+              "text": "因果树使用信息增益率，CART 使用基尼系数",
               "value": "C"
             },
             {
-              "text": "因果树强制树深度必须小于等于 2",
+              "text": "因果树以最大化子节点因果效应异质性并对小样本方差进行惩罚为目标，而非最小化 Y 的 MSE",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "CART 关注 Y 自身方差的减小（预测水平）；因果树关注子节点间处理效应差异的最大化（异质性增量），并包含样本方差惩罚项防止过拟合噪声。",
           "relatedLessonId": "causal-inference-l14-3",
           "tags": [
@@ -6285,15 +6285,15 @@
               "value": "A"
             },
             {
-              "text": "在每个叶子节点中强制要求干预组与对照组样本数量绝对相等",
+              "text": "剔除所有预测残差超过 3 倍标准差的异常样本",
               "value": "B"
             },
             {
-              "text": "对所有特征进行归一化并加入 L1 正则化",
+              "text": "在每个叶子节点中强制要求干预组与对照组样本数量绝对相等",
               "value": "C"
             },
             {
-              "text": "剔除所有预测残差超过 3 倍标准差的异常样本",
+              "text": "对所有特征进行归一化并加入 L1 正则化",
               "value": "D"
             }
           ],
@@ -6313,23 +6313,23 @@
           "question": "某营销干预的单客边际成本为 15 元，成功转化带来的毛利为 60 元。若模型对某用户预测的 CATE（增量转化概率）为 0.20，最优决策应当是：",
           "options": [
             {
-              "text": "不干预，因为增量毛利 60 * 0.20 = 12 元低于成本 15 元，单客净亏损 3 元",
+              "text": "施加干预，因为 CATE > 0，有正向转化提升",
               "value": "A"
             },
             {
-              "text": "施加干预，因为 CATE > 0，有正向转化提升",
+              "text": "施加干预，因为转化率提升了 20% 属于业务显著提升",
               "value": "B"
             },
             {
-              "text": "施加干预，因为转化率提升了 20% 属于业务显著提升",
+              "text": "随机抽取 50% 概率进行干预",
               "value": "C"
             },
             {
-              "text": "随机抽取 50% 概率进行干预",
+              "text": "不干预，因为增量毛利 60 * 0.20 = 12 元低于成本 15 元，单客净亏损 3 元",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "最优干预门槛为 tau*(X) > c / R = 15 / 60 = 0.25。当前预测的 tau = 0.20 < 0.25，干预带来的毛利增量不足以覆盖直接成本，属于负收益干预。",
           "relatedLessonId": "causal-inference-l14-7",
           "tags": [
@@ -6345,23 +6345,23 @@
           "question": "广义随机森林 (GRF) 将森林视为自适应核回归器，样本 i 对测试点 x 的加权权重 alpha_i(x) 取决于：",
           "options": [
             {
-              "text": "样本 i 与测试点 x 在森林的所有树中落入同一个叶子节点的频率与叶子大小",
+              "text": "样本 i 的因果效应大小",
               "value": "A"
             },
             {
-              "text": "样本 i 与测试点 x 在原始欧氏空间中的几何距离倒数",
+              "text": "样本 i 与测试点 x 在森林的所有树中落入同一个叶子节点的频率与叶子大小",
               "value": "B"
             },
             {
-              "text": "样本 i 的因果效应大小",
+              "text": "样本 i 的倾向得分倒数",
               "value": "C"
             },
             {
-              "text": "样本 i 的倾向得分倒数",
+              "text": "样本 i 与测试点 x 在原始欧氏空间中的几何距离倒数",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "GRF 通过树切分构建自适应最近邻度量，样本 i 与目标点 x 在所有树中共落入同一叶子的加权频率即为其核权重 alpha_i(x)。",
           "relatedLessonId": "causal-inference-l14-5",
           "tags": [
@@ -6670,23 +6670,23 @@
           "question": "在部分线性模型中，直接使用 Lasso 回归 Y 对 (D, X) 并汇报 D 的系数，会产生严重偏差的根本原因是：",
           "options": [
             {
-              "text": "Lasso 的 L1 正则化收缩会压制或漏选与 D 相关的混杂特征，导致遗漏变量偏差泄露至因果系数",
+              "text": "Lasso 的计算复杂度为 O(N^3)，计算无法在有限时间内收敛",
               "value": "A"
             },
             {
-              "text": "Lasso 只能处理离散二值标签，无法处理连续变量 Y",
+              "text": "Lasso 的残差不满足高斯正态分布",
               "value": "B"
             },
             {
-              "text": "Lasso 的计算复杂度为 O(N^3)，计算无法在有限时间内收敛",
+              "text": "Lasso 的 L1 正则化收缩会压制或漏选与 D 相关的混杂特征，导致遗漏变量偏差泄露至因果系数",
               "value": "C"
             },
             {
-              "text": "Lasso 的残差不满足高斯正态分布",
+              "text": "Lasso 只能处理离散二值标签，无法处理连续变量 Y",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Lasso 以牺牲无偏性换取预测方差降低。当混杂特征 X 与 D 具有相关性时，收缩惩罚会将混杂变量系数压缩向 0，未被充分解释的变异直接污染 D 的系数，造成严重的正则化偏差（Regularization Bias）。",
           "relatedLessonId": "causal-inference-l15-1",
           "tags": [
@@ -6734,11 +6734,11 @@
           "question": "在 DML 中，样本交叉拟合 (K-fold Cross-Fitting) 的根本目的是：",
           "options": [
             {
-              "text": "防止机器学习在同一份样本上过拟合导致的残差与讨厌参数内生相关，切断经验过程的紧性违背",
+              "text": "为了把连续变量离散化为 K 个分箱",
               "value": "A"
             },
             {
-              "text": "为了寻找机器学习的最优学习率与超参数",
+              "text": "防止机器学习在同一份样本上过拟合导致的残差与讨厌参数内生相关，切断经验过程的紧性违背",
               "value": "B"
             },
             {
@@ -6746,11 +6746,11 @@
               "value": "C"
             },
             {
-              "text": "为了把连续变量离散化为 K 个分箱",
+              "text": "为了寻找机器学习的最优学习率与超参数",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "交叉拟合（Cross-Fitting）是为了在样本层面彻底斩断机器学习模型的记忆过拟合。每一折的 nuisance 预测均由外部折训练得出，从而保证了经验残差与预测值的条件独立性。",
           "relatedLessonId": "causal-inference-l15-3",
           "tags": [
@@ -6766,15 +6766,15 @@
           "question": "在部分线性回归模型 (PLR) 的 DML 流程中，第二步计算出的两个正交残差分别是：",
           "options": [
             {
-              "text": "Y 对 X 回归的预测残差，以及 D 对 X 回归的预测残差",
+              "text": "Y 对 D 回归的残差，以及 X 对 D 回归的残差",
               "value": "A"
             },
             {
-              "text": "Y 对 D 回归的残差，以及 X 对 D 回归的残差",
+              "text": "Y 对所有特征的残差，以及倾向得分倒数",
               "value": "B"
             },
             {
-              "text": "Y 对所有特征的残差，以及倾向得分倒数",
+              "text": "Y 对 X 回归的预测残差，以及 D 对 X 回归的预测残差",
               "value": "C"
             },
             {
@@ -6782,7 +6782,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "根据 Robinson 正交变换：首先用机器学习估计 E[Y|X] 和 E[D|X]，然后分别求出残差 Y_tilde = Y - E[Y|X] 与 D_tilde = D - E[D|X]，最后用 Y_tilde 对 D_tilde 做无截距回归。",
           "relatedLessonId": "causal-inference-l15-4",
           "tags": [
@@ -6798,23 +6798,23 @@
           "question": "关于双重稳健估计量（如 AIPW）的“双重稳健性 (Double Robustness)”，以下陈述准确的是：",
           "options": [
             {
-              "text": "只要结果预测模型 E[Y|D,X] 与倾向得分模型 P(D=1|X) 中任意一个一致收敛，因果效应估计量就严格一致",
+              "text": "该估计量的方差永远只有单一回归调整法的一半",
               "value": "A"
             },
             {
-              "text": "必须要求结果模型和倾向得分模型同时 100% 正确，估计量才有效",
+              "text": "即使存在严重的未观测隐藏混杂变量，估计量依然能够完全消除偏差",
               "value": "B"
             },
             {
-              "text": "即使存在严重的未观测隐藏混杂变量，估计量依然能够完全消除偏差",
+              "text": "必须要求结果模型和倾向得分模型同时 100% 正确，估计量才有效",
               "value": "C"
             },
             {
-              "text": "该估计量的方差永远只有单一回归调整法的一半",
+              "text": "只要结果预测模型 E[Y|D,X] 与倾向得分模型 P(D=1|X) 中任意一个一致收敛，因果效应估计量就严格一致",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "双重稳健性的数学定理表明：只要结果模型与倾向得分模型中有一个收敛至真值，矩条件期望就为 0，因而保证因果估计量的一致性。",
           "relatedLessonId": "causal-inference-l15-5",
           "tags": [
@@ -6830,15 +6830,15 @@
           "question": "在使用 DML 估计因果效应时，如果部分样本的倾向得分预测值达到了 0.0001（极度违背重叠假定），最合理的工程处理策略是：",
           "options": [
             {
-              "text": "执行倾向得分截断 (Trimming / Clipping)，排除或截断倾向得分过极端的样本",
+              "text": "增加深度学习的层数直到该概率变成 0.5",
               "value": "A"
             },
             {
-              "text": "将所有 Y 乘以 10000 放大",
+              "text": "执行倾向得分截断 (Trimming / Clipping)，排除或截断倾向得分过极端的样本",
               "value": "B"
             },
             {
-              "text": "增加深度学习的层数直到该概率变成 0.5",
+              "text": "将所有 Y 乘以 10000 放大",
               "value": "C"
             },
             {
@@ -6846,7 +6846,7 @@
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "倾向得分在分母位置。若接近 0 会导致逆概率权重爆炸，估计量方差剧增。工业标准通常设置 Trimming 截断（如限制在 [0.01, 0.99]），排除缺乏公共支撑域的极端样本。",
           "relatedLessonId": "causal-inference-l15-6",
           "tags": [
@@ -7158,23 +7158,23 @@
           "question": "在因果推断方法选型决策树中，如果某个干预规则具有严格的外生连续阈值（如考试成绩满 60 分准予毕业），最优先选用的金标准准实验设计是：",
           "options": [
             {
-              "text": "断点回归设计 (Regression Discontinuity Design, RDD)",
+              "text": "合成控制法 (Synthetic Control Method, SCM)",
               "value": "A"
             },
             {
-              "text": "倾向得分匹配 (Propensity Score Matching, PSM)",
+              "text": "简单 OLS 多元线性回归",
               "value": "B"
             },
             {
-              "text": "合成控制法 (Synthetic Control Method, SCM)",
+              "text": "断点回归设计 (Regression Discontinuity Design, RDD)",
               "value": "C"
             },
             {
-              "text": "简单 OLS 多元线性回归",
+              "text": "倾向得分匹配 (Propensity Score Matching, PSM)",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "当存在外生门槛连续规则时，在门槛两侧微小领域内的个体特征高度相似，接近局部完全随机实验，因此 RDD 具有最强的内部有效性，优先级最高。",
           "relatedLessonId": "causal-inference-l16-1",
           "tags": [
@@ -7190,23 +7190,23 @@
           "question": "在双重差分法 (DID) 的六道防线中，证明未受干预前两组具有可比反事实趋势的核心检验是：",
           "options": [
             {
-              "text": "事前平行趋势检验 (Pre-treatment Parallel Trends Test)，验证政策冲击前各期系数接近 0 且统计不显著",
+              "text": "多重共线性 VIF 检验",
               "value": "A"
             },
             {
-              "text": "方差齐性检验",
+              "text": "事前平行趋势检验 (Pre-treatment Parallel Trends Test)，验证政策冲击前各期系数接近 0 且统计不显著",
               "value": "B"
             },
             {
-              "text": "多重共线性 VIF 检验",
+              "text": "正态分布偏度检验",
               "value": "C"
             },
             {
-              "text": "正态分布偏度检验",
+              "text": "方差齐性检验",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "DID 识别因果效应的关键命门是平行趋势假定。通过事件研究法检验政策实施前多期的动态系数是否围绕 0 波动且不显著，是验证反事实基线的决定性证据。",
           "relatedLessonId": "causal-inference-l16-2",
           "tags": [
@@ -7230,11 +7230,11 @@
               "value": "B"
             },
             {
-              "text": "将干预组的平均值直接加倍",
+              "text": "把样本量通过人工过采样增加 10 倍",
               "value": "C"
             },
             {
-              "text": "把样本量通过人工过采样增加 10 倍",
+              "text": "将干预组的平均值直接加倍",
               "value": "D"
             }
           ],
@@ -7254,23 +7254,23 @@
           "question": "某 A/B 实验设定 50:50 分流，实验结束后干预组有 510,000 人，对照组有 490,000 人，卡方检验 p 值远小于 0.001。此时数据团队的正确处置是：",
           "options": [
             {
-              "text": "判定触发样本比例失衡 (SRM) 警报，实验底层分流受损，所有实验数据作废，立即中止并排查日志漏洞",
+              "text": "忽略样本量差异，直接计算人均指标并汇报显著提升",
               "value": "A"
             },
             {
-              "text": "忽略样本量差异，直接计算人均指标并汇报显著提升",
+              "text": "判定触发样本比例失衡 (SRM) 警报，实验底层分流受损，所有实验数据作废，立即中止并排查日志漏洞",
               "value": "B"
             },
             {
-              "text": "随机删除干预组的 20,000 个用户后继续计算指标",
+              "text": "直接宣布新产品改版成功上线",
               "value": "C"
             },
             {
-              "text": "直接宣布新产品改版成功上线",
+              "text": "随机删除干预组的 20,000 个用户后继续计算指标",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "极度显著的样本比例失衡 (SRM) 意味着分流机制或数据埋点管道存在系统性偏倚（如新版本崩溃导致上报丢失）。此时组间样本已不可比，严禁读取任何结论。",
           "relatedLessonId": "causal-inference-l16-4",
           "tags": [
@@ -7318,7 +7318,7 @@
           "question": "数据分析师小王把 XGBoost 预测模型的特征重要性（Feature Importance）前三名列为“影响用户流失的核心因果驱动因子”，该做法的根本错误在于：",
           "options": [
             {
-              "text": "特征重要性仅反映降低预测方差的统计关联度，无法区分混杂因素、后置中介与因果源头",
+              "text": "决策树只能处理数值型变量，不能处理类别变量",
               "value": "A"
             },
             {
@@ -7330,11 +7330,11 @@
               "value": "C"
             },
             {
-              "text": "决策树只能处理数值型变量，不能处理类别变量",
+              "text": "特征重要性仅反映降低预测方差的统计关联度，无法区分混杂因素、后置中介与因果源头",
               "value": "D"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "特征重要性是关联预测指标而非因果效应。例如用户卸载前'频繁查看帮助文档'是一个极高权重的预测特征，但强制关停帮助文档并不能阻止流失，反而可能加剧流失。因果分析严禁混淆预测贡献与干预效应。",
           "relatedLessonId": "causal-inference-l16-6",
           "tags": [

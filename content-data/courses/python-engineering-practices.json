@@ -80,15 +80,15 @@
             },
             {
               "value": "B",
-              "text": "普通变量与函数名使用 camelCase；类名使用 snake_case；全局常量使用 PascalCase"
-            },
-            {
-              "value": "C",
               "text": "所有标识符一律使用全小写下划线命名法（snake_case）"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "类名必须以大写 C 开头，如 COrderService"
+            },
+            {
+              "value": "D",
+              "text": "普通变量与函数名使用 camelCase；类名使用 snake_case；全局常量使用 PascalCase"
             }
           ],
           "answer": "A",
@@ -107,22 +107,22 @@
           "options": [
             {
               "value": "A",
-              "text": "标准库导入 -> 相关的第三方库导入 -> 本地应用/项目专有模块导入"
+              "text": "按照文件大小升序排列导入"
             },
             {
               "value": "B",
-              "text": "第三方库导入 -> 标准库导入 -> 本地应用导入"
+              "text": "标准库导入 -> 相关的第三方库导入 -> 本地应用/项目专有模块导入"
             },
             {
               "value": "C",
-              "text": "本地应用导入 -> 第三方库导入 -> 标准库导入"
+              "text": "第三方库导入 -> 标准库导入 -> 本地应用导入"
             },
             {
               "value": "D",
-              "text": "按照文件大小升序排列导入"
+              "text": "本地应用导入 -> 第三方库导入 -> 标准库导入"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "PEP 8 规定 import 顺序应为：1. 标准库（如 sys, os）；2. 第三方库（如 numpy, requests）；3. 本地专有模块（如 myapp.models），且各段之间以一个空行隔开。",
           "tags": [
             "PEP 8",
@@ -168,22 +168,22 @@
           "options": [
             {
               "value": "A",
-              "text": "实现了“静态鸭子类型”：一个类不需要显式继承该 Protocol，只要实现了对应的方法与属性签名，即可通过类型检查"
-            },
-            {
-              "value": "B",
-              "text": "必须通过 class MyClass(ProtocolClass): 显式硬编码继承才能生效"
-            },
-            {
-              "value": "C",
               "text": "只能用于修饰抽象数据类型，不能被 mypy 读取"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "Protocol 在编译时会自动将代码转译为 C++ 虚函数表"
+            },
+            {
+              "value": "C",
+              "text": "实现了“静态鸭子类型”：一个类不需要显式继承该 Protocol，只要实现了对应的方法与属性签名，即可通过类型检查"
+            },
+            {
+              "value": "D",
+              "text": "必须通过 class MyClass(ProtocolClass): 显式硬编码继承才能生效"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Protocol（PEP 544）提供了结构子类型化支持，遵循“若具备鸭子的行为则视为鸭子”，无需显式继承父类即可在静态检查中获得类型认可。",
           "tags": [
             "Protocol",
@@ -234,22 +234,22 @@
           "options": [
             {
               "value": "A",
-              "text": "timeout 形参默认值为 None，但其类型被声明为纯 int，必须声明为 int | None 或 Optional[int]"
-            },
-            {
-              "value": "B",
-              "text": "函数名不能以下划线开头"
-            },
-            {
-              "value": "C",
               "text": "Connection 必须写成小写 connection"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "mypy 会直接拒绝编译并删除源文件"
+            },
+            {
+              "value": "C",
+              "text": "函数名不能以下划线开头"
+            },
+            {
+              "value": "D",
+              "text": "timeout 形参默认值为 None，但其类型被声明为纯 int，必须声明为 int | None 或 Optional[int]"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "在现代 mypy 严格模式下，禁止隐式 Optional。默认值为 None 的参数必须显式在类型标注中包含 None（如 int | None）。",
           "tags": [
             "mypy",
@@ -335,22 +335,22 @@
           "options": [
             {
               "value": "A",
-              "text": "在当前 shell 进程的环境变量 PATH 最前端添加 .venv/bin 路径，优先命中沙箱解释器"
+              "text": "修改了计算机主板 BIOS 的引导扇区"
             },
             {
               "value": "B",
-              "text": "启动了一个后台 Docker 虚拟机"
+              "text": "在当前 shell 进程的环境变量 PATH 最前端添加 .venv/bin 路径，优先命中沙箱解释器"
             },
             {
               "value": "C",
-              "text": "修改了计算机主板 BIOS 的引导扇区"
+              "text": "启动了一个后台 Docker 虚拟机"
             },
             {
               "value": "D",
               "text": "将电脑硬盘上的所有其他 Python 版本直接删除"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "虚拟环境通过调整当前终端会话的 PATH 环境变量，使得输入 python 和 pip 时优先执行 .venv/bin 下的隔离可执行文件。",
           "tags": [
             "虚拟环境",
@@ -370,15 +370,15 @@
             },
             {
               "value": "B",
-              "text": "poetry.lock 是临时缓存，绝不能提交到 Git 仓库中"
+              "text": "两者内容完全一样，只是格式不同"
             },
             {
               "value": "C",
-              "text": "pyproject.toml 只用于配置单元测试，不管理依赖"
+              "text": "poetry.lock 是临时缓存，绝不能提交到 Git 仓库中"
             },
             {
               "value": "D",
-              "text": "两者内容完全一样，只是格式不同"
+              "text": "pyproject.toml 只用于配置单元测试，不管理依赖"
             }
           ],
           "answer": "A",
@@ -427,7 +427,7 @@
           "options": [
             {
               "value": "A",
-              "text": "MAJOR（主版本号 X）"
+              "text": "不需要更改版本号"
             },
             {
               "value": "B",
@@ -439,10 +439,10 @@
             },
             {
               "value": "D",
-              "text": "不需要更改版本号"
+              "text": "MAJOR（主版本号 X）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "SemVer 规范：主版本号（MAJOR）发生不兼容的破坏性 API 修改；次版本号（MINOR）向下兼容的功能新增；修订号（PATCH）向下兼容的 bug 修复。",
           "tags": [
             "SemVer",
@@ -493,7 +493,7 @@
           "options": [
             {
               "value": "A",
-              "text": ">=1.2.3 且 <2.0.0"
+              "text": "无任何限制，甚至可以安装 99.0.0"
             },
             {
               "value": "B",
@@ -501,14 +501,14 @@
             },
             {
               "value": "C",
-              "text": ">=1.2.3 且 <1.3.0"
+              "text": ">=1.2.3 且 <2.0.0"
             },
             {
               "value": "D",
-              "text": "无任何限制，甚至可以安装 99.0.0"
+              "text": ">=1.2.3 且 <1.3.0"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "插入符 ^ 表示允许在不改变最左侧非零主版本的前提下更新，即 ^1.2.3 允许所有 1.x.x 版本（>=1.2.3 且 <2.0.0）。",
           "tags": [
             "Poetry",
@@ -598,22 +598,22 @@
           "options": [
             {
               "value": "A",
-              "text": "__repr__ 旨在提供准确无歧义的开发者调试信息；__str__ 旨在提供面向最终用户的可读文本"
-            },
-            {
-              "value": "B",
-              "text": "__repr__ 只能用于整数；__str__ 只能用于文本"
-            },
-            {
-              "value": "C",
               "text": "两者没有任何区别，纯粹是历史别名"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "Python 只会识别 __str__，__repr__ 已被官方弃用"
+            },
+            {
+              "value": "C",
+              "text": "__repr__ 只能用于整数；__str__ 只能用于文本"
+            },
+            {
+              "value": "D",
+              "text": "__repr__ 旨在提供准确无歧义的开发者调试信息；__str__ 旨在提供面向最终用户的可读文本"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "__repr__ 面向开发者，输出无歧义且尽量可复现为代码；__str__ 面向普通用户可读。当没有 __str__ 时，系统自动回退调用 __repr__。",
           "tags": [
             "Dunder Methods",
@@ -629,7 +629,7 @@
           "options": [
             {
               "value": "A",
-              "text": "tags: list = field(default_factory=list)"
+              "text": "tags: list = None"
             },
             {
               "value": "B",
@@ -637,14 +637,14 @@
             },
             {
               "value": "C",
-              "text": "tags = list()"
+              "text": "tags: list = field(default_factory=list)"
             },
             {
               "value": "D",
-              "text": "tags: list = None"
+              "text": "tags = list()"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "dataclass 强制防范可变默认值陷阱。如果直接写 tags: list = [] 会直接抛出 ValueError。必须使用 field(default_factory=list)。",
           "tags": [
             "dataclass",
@@ -690,22 +690,22 @@
           "options": [
             {
               "value": "A",
-              "text": "抛出 TypeError: unhashable type，因为重写 __eq__ 会导致 Python 默认把 __hash__ 置为 None"
-            },
-            {
-              "value": "B",
               "text": "自动使用对象的物理内存地址作为哈希值"
             },
             {
+              "value": "B",
+              "text": "字典会自动退化为线性查找列表"
+            },
+            {
               "value": "C",
-              "text": "自动计算所有属性的 MD5 摘要"
+              "text": "抛出 TypeError: unhashable type，因为重写 __eq__ 会导致 Python 默认把 __hash__ 置为 None"
             },
             {
               "value": "D",
-              "text": "字典会自动退化为线性查找列表"
+              "text": "自动计算所有属性的 MD5 摘要"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Python 规定：如果类重写了 __eq__，该类的 __hash__ 会被隐式设置为 None，防止可变对象被作为字典 Key。如果该对象是不可变的，必须显式定义 __hash__。",
           "tags": [
             "哈希协议",
@@ -760,11 +760,11 @@
             },
             {
               "value": "B",
-              "text": "__sort__"
+              "text": "__order__"
             },
             {
               "value": "C",
-              "text": "__order__"
+              "text": "__sort__"
             },
             {
               "value": "D",
@@ -861,15 +861,15 @@
             },
             {
               "value": "B",
-              "text": "必须继承 unittest.TestCase，并使用 self.assertEqual() 方法"
+              "text": "函数内部必须返回布尔值 True 或 False"
             },
             {
               "value": "C",
-              "text": "必须在所有函数前加 @test_decorator 且只能用 try-except"
+              "text": "必须继承 unittest.TestCase，并使用 self.assertEqual() 方法"
             },
             {
               "value": "D",
-              "text": "函数内部必须返回布尔值 True 或 False"
+              "text": "必须在所有函数前加 @test_decorator 且只能用 try-except"
             }
           ],
           "answer": "A",
@@ -888,22 +888,22 @@
           "options": [
             {
               "value": "A",
-              "text": "@pytest.mark.parametrize"
+              "text": "@pytest.loop"
             },
             {
               "value": "B",
-              "text": "@pytest.fixture"
+              "text": "@pytest.mark.parametrize"
             },
             {
               "value": "C",
-              "text": "@pytest.batch_test"
+              "text": "@pytest.fixture"
             },
             {
               "value": "D",
-              "text": "@pytest.loop"
+              "text": "@pytest.batch_test"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "@pytest.mark.parametrize 是 pytest 官方提供的数据驱动参数化装饰器，能够将数据矩阵与测试逻辑解耦。",
           "tags": [
             "parametrize",
@@ -949,22 +949,22 @@
           "options": [
             {
               "value": "A",
-              "text": "在整个测试会话（所有测试文件运行期间）中只初始化和销毁一次，全局共享"
+              "text": "每次遇到 assert 语句都会重新执行一次"
             },
             {
               "value": "B",
-              "text": "每个测试函数执行前后各初始化一次"
+              "text": "在整个测试会话（所有测试文件运行期间）中只初始化和销毁一次，全局共享"
             },
             {
               "value": "C",
-              "text": "每个测试类执行前后各初始化一次"
+              "text": "每个测试函数执行前后各初始化一次"
             },
             {
               "value": "D",
-              "text": "每次遇到 assert 语句都会重新执行一次"
+              "text": "每个测试类执行前后各初始化一次"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "scope='session' 代表最高级别的会话作用域，整次 pytest 执行期间仅初始化一次，常用于全局昂贵基建准备；函数级为默认的 'function'。",
           "tags": [
             "fixture",
@@ -1015,22 +1015,22 @@
           "options": [
             {
               "value": "A",
-              "text": "with pytest.raises(ValueError, match=\"非法\"): ..."
-            },
-            {
-              "value": "B",
               "text": "assert pytest.expect_error(ValueError, \"非法\")"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "try: ... except ValueError: pass"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "@pytest.mark.catch_error(ValueError)"
+            },
+            {
+              "value": "D",
+              "text": "with pytest.raises(ValueError, match=\"非法\"): ..."
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "pytest.raises 上下文管理器配合 match 参数（支持正则匹配异常信息）是测试异常拦截的标准写法。",
           "tags": [
             "pytest.raises",
@@ -1112,7 +1112,7 @@
           "options": [
             {
               "value": "A",
-              "text": "一个类或模块应该有且仅有一个引起它变更的原因（专注于做好一件事）"
+              "text": "每个函数内部只能包含单行代码"
             },
             {
               "value": "B",
@@ -1120,14 +1120,14 @@
             },
             {
               "value": "C",
-              "text": "每个函数内部只能包含单行代码"
+              "text": "一个类或模块应该有且仅有一个引起它变更的原因（专注于做好一件事）"
             },
             {
               "value": "D",
               "text": "所有的接口都必须只有一个参数"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "SRP 原则要求高内聚，一个类只负责一项核心职责，降低因某一业务需求变更对其他不相干业务逻辑造成意外波及的风险。",
           "tags": [
             "SOLID",
@@ -1143,7 +1143,7 @@
           "options": [
             {
               "value": "A",
-              "text": "当增加新业务策略（如新增一种会员折扣类型）时，通过新增实现类扩展，而无需修改原有业务上下文的核心代码"
+              "text": "所有类在编译后自动关闭其构造函数"
             },
             {
               "value": "B",
@@ -1155,10 +1155,10 @@
             },
             {
               "value": "D",
-              "text": "所有类在编译后自动关闭其构造函数"
+              "text": "当增加新业务策略（如新增一种会员折扣类型）时，通过新增实现类扩展，而无需修改原有业务上下文的核心代码"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "OCP 的核心精髓是利用多态或策略接口将多变的行为外置，新增业务变体无需改动经过严密测试的高层执行主体。",
           "tags": [
             "SOLID",
@@ -1270,22 +1270,22 @@
           "options": [
             {
               "value": "A",
-              "text": "避免在单例实例已经创建成功后的常规读取中频繁执行昂贵的线程加锁操作，大幅提升高频读取性能"
+              "text": "检测当前 CPU 是否过热"
             },
             {
               "value": "B",
-              "text": "清空操作系统内部的虚拟内存"
+              "text": "避免在单例实例已经创建成功后的常规读取中频繁执行昂贵的线程加锁操作，大幅提升高频读取性能"
             },
             {
               "value": "C",
-              "text": "使实例能够被垃圾回收器提前销毁"
+              "text": "清空操作系统内部的虚拟内存"
             },
             {
               "value": "D",
-              "text": "检测当前 CPU 是否过热"
+              "text": "使实例能够被垃圾回收器提前销毁"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "一旦实例创建完成，后续所有访问都是只读读取。第一次判断无需加锁即可直接返回单例，避免了每次读取都进行互斥锁竞态的高昂性能损耗。",
           "tags": [
             "单例模式",
@@ -1367,7 +1367,7 @@
           "options": [
             {
               "value": "A",
-              "text": "Exception"
+              "text": "KeyboardInterrupt"
             },
             {
               "value": "B",
@@ -1379,10 +1379,10 @@
             },
             {
               "value": "D",
-              "text": "KeyboardInterrupt"
+              "text": "Exception"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "自定义异常必须继承自 Exception。BaseException 是整个异常体系的顶级抽象（包含系统退出等底层信号），若业务异常继承它会导致常规 except Exception 无法拦截处理。",
           "tags": [
             "自定义异常",
@@ -1398,22 +1398,22 @@
           "options": [
             {
               "value": "A",
-              "text": "raise AppError(\"操作失败\") from original_err"
-            },
-            {
-              "value": "B",
               "text": "raise AppError(\"操作失败\") with original_err"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "raise AppError(\"操作失败\").link(original_err)"
+            },
+            {
+              "value": "C",
+              "text": "raise AppError(\"操作失败\") from original_err"
             },
             {
               "value": "D",
               "text": "raise AppError(original_err.to_string())"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "PEP 3134 语法使用 raise NewException(...) from original_err，解释器会自动设置 __cause__ 属性并在报错回溯中清晰串联打印两层调用现场。",
           "tags": [
             "异常链",
@@ -1459,22 +1459,22 @@
           "options": [
             {
               "value": "A",
-              "text": "DEBUG < INFO < WARNING < ERROR < CRITICAL"
+              "text": "WARNING < INFO < DEBUG < ERROR < CRITICAL"
             },
             {
               "value": "B",
-              "text": "INFO < DEBUG < WARNING < ERROR < CRITICAL"
+              "text": "DEBUG < INFO < WARNING < ERROR < CRITICAL"
             },
             {
               "value": "C",
-              "text": "WARNING < INFO < DEBUG < ERROR < CRITICAL"
+              "text": "INFO < DEBUG < WARNING < ERROR < CRITICAL"
             },
             {
               "value": "D",
               "text": "DEBUG < INFO < ERROR < WARNING < CRITICAL"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "标准库日志级别由低到高为：DEBUG (10) < INFO (20) < WARNING (30) < ERROR (40) < CRITICAL (50)。",
           "tags": [
             "logging",
@@ -1529,15 +1529,15 @@
             },
             {
               "value": "B",
-              "text": "1 -> 2 -> 3"
+              "text": "2 -> 1 -> 3"
             },
             {
               "value": "C",
-              "text": "3 -> 1 -> 2"
+              "text": "1 -> 2 -> 3"
             },
             {
               "value": "D",
-              "text": "2 -> 1 -> 3"
+              "text": "3 -> 1 -> 2"
             }
           ],
           "answer": "A",
@@ -1622,11 +1622,11 @@
           "options": [
             {
               "value": "A",
-              "text": "yield"
+              "text": "return"
             },
             {
               "value": "B",
-              "text": "return"
+              "text": "yield"
             },
             {
               "value": "C",
@@ -1637,7 +1637,7 @@
               "text": "defer"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "yield 关键字是 Python 生成器的核心标记，它挂起当前函数并保留所有局部变量，下次调用 next() 时从该处恢复执行。",
           "tags": [
             "生成器",
@@ -1657,7 +1657,7 @@
             },
             {
               "value": "B",
-              "text": "使被装饰函数的执行速度提升 100 倍"
+              "text": "只有加上它，装饰器才能被 Python 解释器识别"
             },
             {
               "value": "C",
@@ -1665,7 +1665,7 @@
             },
             {
               "value": "D",
-              "text": "只有加上它，装饰器才能被 Python 解释器识别"
+              "text": "使被装饰函数的执行速度提升 100 倍"
             }
           ],
           "answer": "A",
@@ -1714,22 +1714,22 @@
           "options": [
             {
               "value": "A",
-              "text": "StopIteration"
-            },
-            {
-              "value": "B",
-              "text": "IndexError"
-            },
-            {
-              "value": "C",
               "text": "GeneratorExit"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "ValueError"
+            },
+            {
+              "value": "C",
+              "text": "IndexError"
+            },
+            {
+              "value": "D",
+              "text": "StopIteration"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "当迭代器没有更多元素可产出时，按照 Python 官方迭代器协议标准，继续调用 next() 会强制抛出 StopIteration 异常。",
           "tags": [
             "StopIteration",
@@ -1780,22 +1780,22 @@
           "options": [
             {
               "value": "A",
-              "text": "pay = logger(auth(pay))（由内向外包裹，执行时先经过 logger 再经过 auth）"
-            },
-            {
-              "value": "B",
-              "text": "pay = auth(logger(pay))"
-            },
-            {
-              "value": "C",
               "text": "两者随机并发执行"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "语法错误，Python 不允许同时添加两个装饰器"
+            },
+            {
+              "value": "C",
+              "text": "pay = logger(auth(pay))（由内向外包裹，执行时先经过 logger 再经过 auth）"
+            },
+            {
+              "value": "D",
+              "text": "pay = auth(logger(pay))"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "多层装饰器是自下而上包裹的：离函数最近的 auth 先包裹 pay，生成的包装对象再被 logger 包裹，等价于 pay = logger(auth(pay))。",
           "tags": [
             "装饰器顺序",
@@ -1877,22 +1877,22 @@
           "options": [
             {
               "value": "A",
-              "text": "在任何单一微观时刻，同一个 Python 进程内部只能有且仅有 1 个操作系统线程在执行 Python 字节码"
-            },
-            {
-              "value": "B",
               "text": "完全禁止使用多线程技术"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "只能在单核 CPU 电脑上安装 Python"
+            },
+            {
+              "value": "C",
+              "text": "在任何单一微观时刻，同一个 Python 进程内部只能有且仅有 1 个操作系统线程在执行 Python 字节码"
             },
             {
               "value": "D",
               "text": "多进程间无法传递任何变量"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "GIL 是 CPython 保护对象引用计数内存安全的互斥锁，保证同一时刻单进程内仅有单个线程运行字节码，因此多线程无法利用多核加速纯 CPU 计算。",
           "tags": [
             "GIL",
@@ -1908,11 +1908,11 @@
           "options": [
             {
               "value": "A",
-              "text": "多进程（multiprocessing / ProcessPoolExecutor），拥有独立解释器绕过 GIL 充分利用多核"
+              "text": "多线程（threading / ThreadPoolExecutor）"
             },
             {
               "value": "B",
-              "text": "多线程（threading / ThreadPoolExecutor）"
+              "text": "使用更长的变量名"
             },
             {
               "value": "C",
@@ -1920,10 +1920,10 @@
             },
             {
               "value": "D",
-              "text": "使用更长的变量名"
+              "text": "多进程（multiprocessing / ProcessPoolExecutor），拥有独立解释器绕过 GIL 充分利用多核"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "CPU 密集任务需要真正的多核物理并行，多进程架构为每个核心分配独立的 Python 进程与独立 GIL，从而实现线性算力扩展。",
           "tags": [
             "并发选型",
@@ -1973,7 +1973,7 @@
             },
             {
               "value": "B",
-              "text": "严格按照任务提交给线程池的先后顺序产出"
+              "text": "随机抽取一个任务返回并杀死其他任务"
             },
             {
               "value": "C",
@@ -1981,7 +1981,7 @@
             },
             {
               "value": "D",
-              "text": "随机抽取一个任务返回并杀死其他任务"
+              "text": "严格按照任务提交给线程池的先后顺序产出"
             }
           ],
           "answer": "A",
@@ -2035,22 +2035,22 @@
           "options": [
             {
               "value": "A",
-              "text": "子进程启动时会重新导入主文件，递归导致无限生成新子进程，引发系统资源瞬间枯竭崩溃"
+              "text": "代码无法保存到磁盘"
             },
             {
               "value": "B",
-              "text": "程序会自动转换为单线程执行"
+              "text": "子进程启动时会重新导入主文件，递归导致无限生成新子进程，引发系统资源瞬间枯竭崩溃"
             },
             {
               "value": "C",
-              "text": "操作系统会自动弹出警告并关机"
+              "text": "程序会自动转换为单线程执行"
             },
             {
               "value": "D",
-              "text": "代码无法保存到磁盘"
+              "text": "操作系统会自动弹出警告并关机"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Windows 缺少 Unix 的 fork 机制，通过 spawn 模式重新导入入口模块来构造子进程环境；若无 main 保护，子进程导入时又会再次执行启动子进程逻辑，引发递归爆炸。",
           "tags": [
             "多进程",
@@ -2140,11 +2140,11 @@
             },
             {
               "value": "C",
-              "text": "直接上传到公共 GitHub 仓库的 README 中"
+              "text": "每次启动时由程序员在控制台手动打字输入"
             },
             {
               "value": "D",
-              "text": "每次启动时由程序员在控制台手动打字输入"
+              "text": "直接上传到公共 GitHub 仓库的 README 中"
             }
           ],
           "answer": "A",
@@ -2163,22 +2163,22 @@
           "options": [
             {
               "value": "A",
-              "text": "val.lower() == \"true\"（显式比对字符串，因为环境变量永远返回 str，非空字符串直接 bool() 永远是 True）"
-            },
-            {
-              "value": "B",
-              "text": "bool(val)"
-            },
-            {
-              "value": "C",
               "text": "val == True"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "val.lower() == \"true\"（显式比对字符串，因为环境变量永远返回 str，非空字符串直接 bool() 永远是 True）"
+            },
+            {
+              "value": "C",
               "text": "int(val)"
+            },
+            {
+              "value": "D",
+              "text": "bool(val)"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "所有环境变量读取结果都是 str。在 Python 中 bool(\"False\") 是 True（非空字符串判定为真），必须显式与字符串 'true' 进行比对。",
           "tags": [
             "环境变量",
@@ -2224,7 +2224,7 @@
           "options": [
             {
               "value": "A",
-              "text": "记录 Warning 日志说明跳过原因并计入审计指标，跳过该脏记录继续处理后续数据"
+              "text": "用 except: pass 彻底静默吞掉，不打印任何日志"
             },
             {
               "value": "B",
@@ -2232,14 +2232,14 @@
             },
             {
               "value": "C",
-              "text": "用 except: pass 彻底静默吞掉，不打印任何日志"
+              "text": "记录 Warning 日志说明跳过原因并计入审计指标，跳过该脏记录继续处理后续数据"
             },
             {
               "value": "D",
               "text": "给缺失字段随机填入一个虚假数值"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "高可用管道需具备容错与审计可观测性：隔离脏数据、记录明细日志并继续正常批次处理，既不崩溃也不暗度陈仓。",
           "tags": [
             "容错设计",
@@ -2296,7 +2296,7 @@
           "options": [
             {
               "value": "A",
-              "text": "在业务领域对象与底层数据库存储细节之间建立隔离层，让上层业务代码像操作内存集合一样操作数据"
+              "text": "将所有业务对象序列化为二进制保存到注册表中"
             },
             {
               "value": "B",
@@ -2304,14 +2304,14 @@
             },
             {
               "value": "C",
-              "text": "将所有业务对象序列化为二进制保存到注册表中"
+              "text": "负责管理远程 Git 仓库的提交记录"
             },
             {
               "value": "D",
-              "text": "负责管理远程 Git 仓库的提交记录"
+              "text": "在业务领域对象与底层数据库存储细节之间建立隔离层，让上层业务代码像操作内存集合一样操作数据"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "仓库模式（Repository）封装了数据访问细节，使领域层无需关心底层究竟是 MySQL、PostgreSQL 还是内存 Mock，极大增强了系统的可测试性。",
           "tags": [
             "仓库模式",

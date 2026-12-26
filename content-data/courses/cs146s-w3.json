@@ -128,23 +128,23 @@
           "question": "上下文工程（Context Engineering）最准确的定义是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "把提示词写得更长、更详细"
             },
             {
-              "value": "b",
-              "text": "在有限的上下文窗口内，系统地决定\"模型在每一步看到什么、看不到什么\"的工程学科"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "选择上下文窗口更大的模型"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "用更贵的模型来提升输出质量"
+            },
+            {
+              "value": "D",
+              "text": "在有限的上下文窗口内，系统地决定\"模型在每一步看到什么、看不到什么\"的工程学科"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "上下文工程回答三个问题：放什么（选择）、放哪（布局）、放多少（预算）。窗口大小与模型选择都不是它——塞得下不等于用得上。"
         },
         {
@@ -202,25 +202,25 @@
           "question": "关于上下文四来源的说法，正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "系统提示与工具定义是每次调用的固定开销，精简它们是高杠杆优化"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "项目指令文件让团队约定\"写一次、每次会话自动注入\""
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "检索注入的内容都来自仓库内部，因此天然可信"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "会话历史只会增加信息，不会伤害输出质量"
             }
           ],
           "answer": [
-            "a",
-            "b"
+            "A",
+            "B"
           ],
           "explanation": "c 错：issue、网页、第三方 README 都可能经检索进入窗口，是投毒通道。d 错：历史累积正是冲突/干扰模式的主要载体，所以 l5 要教压缩。"
         },
@@ -254,23 +254,23 @@
           "question": "官方阅读《Good Context Good Code》的 2.5x 生产力案例，核心结论是？",
           "options": [
             {
-              "value": "a",
-              "text": "换贵 2.5 倍的模型就能快 2.5 倍"
-            },
-            {
-              "value": "b",
-              "text": "上下文供给系统化改造后，同样的模型交付速度提升到约 2.5 倍"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "提示词写到原来 2.5 倍长度"
             },
             {
-              "value": "d",
+              "value": "B",
               "text": "把会话轮数增加 2.5 倍"
+            },
+            {
+              "value": "C",
+              "text": "上下文供给系统化改造后，同样的模型交付速度提升到约 2.5 倍"
+            },
+            {
+              "value": "D",
+              "text": "换贵 2.5 倍的模型就能快 2.5 倍"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "变量是上下文供给方式（任务模板化、上下文包、结果回流），不是模型、提示词长度或轮数——这正是\"上下文是资产\"的实证。"
         },
         {
@@ -379,23 +379,23 @@
           "question": "\"验收标准（AC）\"主要属于哪一层产物的职责？",
           "options": [
             {
-              "value": "a",
-              "text": "PRD——它定义功能成功与否"
+              "value": "A",
+              "text": "Tasks——每任务的 DoD 就是 AC"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "Spec——它定义\"做成什么样\"的可判定标准"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "Plan——它是任务排序的依据"
             },
             {
-              "value": "d",
-              "text": "Tasks——每任务的 DoD 就是 AC"
+              "value": "D",
+              "text": "PRD——它定义功能成功与否"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "PRD 管为什么与成功指标；Spec 管行为规格与 AC；Plan 管拆解与依赖；Tasks 管每任务 DoD。注意 AC（功能级验收）与 DoD（任务级完成定义）是两回事。"
         },
         {
@@ -423,26 +423,26 @@
           "question": "关于四层产物的反例，下列判断正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "把\"用 Redis 计数\"写进 Spec 的行为规格主体——若它不是需求本身，这是实现细节越位"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "Tasks 的 DoD 写\"完成开发并自测\"——不可判，是坏 DoD"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "PRD 里写\"成功指标：异常流量拦截率 > 95%\"——这是正确写法"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "Plan 里任务粒度从 5 分钟到两周混合——粒度失衡，是坏 Plan"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "d"
+            "A",
+            "B",
+            "D"
           ],
           "explanation": "c 是正面示范：成功指标必须可量化。a/b/d 是三类典型反例：实现越位、DoD 不可判、粒度失衡。"
         },
@@ -476,24 +476,24 @@
           "question": "下列哪条验收标准是机器可判的？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "导出功能要稳定可靠"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "导出性能要好，用户体验流畅"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "Given 列表有 100 条订单，When 点击导出，Then 下载的 CSV 为 101 行且首列为订单号"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "导出的文件应该符合运营的预期"
             }
           ],
-          "answer": "c",
-          "explanation": "试金石：能否写成一个自动断言。c 可以（行数断言 + 表头断言）；a/b/d 都需要\"人猜\"，属于未完成的 AC。"
+          "answer": "C",
+          "explanation": "试金石：能否写成一个自动断言。C 可以（行数断言 + 表头断言）；A/B/D 都需要\"人猜\"，属于未完成的 AC。"
         },
         {
           "id": "cs146s-w3-l2-e7",
@@ -572,23 +572,23 @@
           "question": "Agent PRD 与人类 PRD 最关键的差异是？",
           "options": [
             {
-              "value": "a",
-              "text": "Agent PRD 要写得更短"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "Agent PRD 必须消灭潜台词：一切假设显式化，AC 机器可判"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "Agent PRD 不需要背景介绍"
+            },
+            {
+              "value": "C",
               "text": "Agent PRD 必须用英文写"
             },
             {
-              "value": "d",
-              "text": "Agent PRD 不需要背景介绍"
+              "value": "D",
+              "text": "Agent PRD 要写得更短"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "Agent 每次会话都是\"零语境的字面主义执行者\"：没有共享语境、不问问题、用默认值填补模糊。所以一切潜台词必须显式化，AC 必须机器可判。"
         },
         {
@@ -642,25 +642,25 @@
           "question": "关于反例清单（\"不要做什么\"），下列说法正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "Agent 的默认倾向是\"多做事\"，反例清单是压制跑偏的核心手段"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "反例包括功能反例（不做 xlsx）、输入反例（不处理非法输入）、改动反例（不动 migrations/）"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "反例清单写得越多越好，最好穷尽一切可能性"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "改动反例写在 PRD 里就够了，不需要其他配套"
             }
           ],
           "answer": [
-            "a",
-            "b"
+            "A",
+            "B"
           ],
           "explanation": "c 错：反例也占预算，覆盖高风险项即可。d 错：文件里写\"不要动\"是提示不是边界——硬边界要靠权限机制（w6），检测靠 diff 审查与验收断言。"
         },
@@ -694,24 +694,24 @@
           "question": "下列哪条是合格的\"输入反例\"？",
           "options": [
             {
-              "value": "a",
-              "text": "系统应该健壮地处理各种异常输入"
-            },
-            {
-              "value": "b",
-              "text": "不处理非法的 city 参数值——遇到未知 city 返回退出码 2 并提示 unknown city，不做模糊匹配"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "输入处理要符合最佳实践"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "不处理非法的 city 参数值——遇到未知 city 返回退出码 2 并提示 unknown city，不做模糊匹配"
+            },
+            {
+              "value": "C",
+              "text": "系统应该健壮地处理各种异常输入"
+            },
+            {
+              "value": "D",
               "text": "对非法输入做优雅降级"
             }
           ],
-          "answer": "b",
-          "explanation": "反例要具体到\"不做什么 + 遇到时怎么办（可判行为）\"。a/c/d 都是口号——Agent 读到它们只会用默认值填补。"
+          "answer": "B",
+          "explanation": "反例要具体到\"不做什么 + 遇到时怎么办（可判行为）\"。C/A/D 都是口号——Agent 读到它们只会用默认值填补。"
         },
         {
           "id": "cs146s-w3-l3-e7",
@@ -891,26 +891,26 @@
           "question": "IDE 型 Agent 组装上下文的信息源包括下列哪些？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "当前打开的文件与活动编辑器"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "diagnostics（LSP/编译错误）"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "@文件/@符号显式引用"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "操作系统剪贴板历史"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "五个信息源是：打开文件、diagnostics、@引用、代码索引、最近编辑。剪贴板不是常规来源——这是典型的\"看似相关\"混淆项。"
         },
@@ -926,23 +926,23 @@
           "question": "AGENTS.md / CLAUDE.md / .cursorrules\"全行业发明同一类东西\"的机制原因是什么？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "各家模型厂商互相抄袭功能清单"
             },
             {
-              "value": "b",
-              "text": "模型每次会话都是白纸，仓库级持久知识需要\"仓库内 + 版本控制 + 自动注入\"的载体"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "Markdown 是唯一被支持的文档格式"
             },
             {
-              "value": "d",
+              "value": "C",
+              "text": "模型每次会话都是白纸，仓库级持久知识需要\"仓库内 + 版本控制 + 自动注入\"的载体"
+            },
+            {
+              "value": "D",
               "text": "为了提升代码仓库的 SEO"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "口头交代一次，下个会话就丢失；持久知识必须落到一个自动注入的物理载体上。四家工具殊途同归，说明这是机制必然而非潮流。"
         },
         {
@@ -1012,23 +1012,23 @@
           "question": "指令文件里出现\"2025-09 登录 bug 临时用 hack 绕过了，保持这个写法\"——问题本质是？",
           "options": [
             {
-              "value": "a",
-              "text": "写得太短了"
-            },
-            {
-              "value": "b",
-              "text": "把一次性 workaround 固化成了永久规则，会持续误导后续所有会话复制坏实践"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "应该用英文书写"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "写得太短了"
+            },
+            {
+              "value": "C",
               "text": "hack 这个词太口语化"
+            },
+            {
+              "value": "D",
+              "text": "把一次性 workaround 固化成了永久规则，会持续误导后续所有会话复制坏实践"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "临时修复应记到 issue 并注明原因与回滚条件；固化进指令文件等于给每个未来会话注入一条坏规则。正确做法是外移到 issue 层，指令文件只留指引。"
         },
         {
@@ -1138,23 +1138,23 @@
           "question": "对话压缩（compact）的保留清单不包括下列哪项？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "任务定义与硬约束（通常是第一条 user 消息）"
             },
             {
-              "value": "b",
+              "value": "B",
+              "text": "所有历史工具输出的全文"
+            },
+            {
+              "value": "C",
               "text": "当前进行中的状态（最近几轮）"
             },
             {
-              "value": "c",
+              "value": "D",
               "text": "关键事实（报错信息/根因结论/用户决定）"
-            },
-            {
-              "value": "d",
-              "text": "所有历史工具输出的全文"
             }
           ],
-          "answer": "d",
+          "answer": "B",
           "explanation": "工具输出全文恰恰是压缩的首要对象——保留\"结论一行\"，详情外部化到文件。全文保留会让压缩形同虚设。"
         },
         {
@@ -1182,26 +1182,26 @@
           "question": "关于检索注入方式的选择，下列说法正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "符号/函数名定位优先用关键词检索（grep/BM25）"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "散文类文档/issue 的语义查找适合向量检索"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "生产默认用混合检索 + rerank，并在阈值以下宁可不注入"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "向量检索对代码标识符的精确匹配比 grep 更可靠"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 反了：嵌入对精确标识符恰恰不可靠（相似语义会稀释符号精确性）。经验法则：先 grep 后向量再 rerank，低相关宁缺毋滥。"
         },
@@ -1235,23 +1235,23 @@
           "question": "下列哪个是 IDE 场景中\"冲突（clash）\"失效的典型病例？",
           "options": [
             {
-              "value": "a",
-              "text": "窗口里塞了 30 个与任务无关的文件"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "AGENTS.md 规定\"用方案 B\"，而会话历史里 20 轮都在讨论并实现了方案 A"
             },
             {
-              "value": "c",
-              "text": "硬约束写在窗口第 3 万 token 处被模型忽视"
+              "value": "B",
+              "text": "Agent 读到的 issue 里藏着恶意指令"
             },
             {
-              "value": "d",
-              "text": "Agent 读到的 issue 里藏着恶意指令"
+              "value": "C",
+              "text": "窗口里塞了 30 个与任务无关的文件"
+            },
+            {
+              "value": "D",
+              "text": "硬约束写在窗口第 3 万 token 处被模型忽视"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "a 是干扰，c 是混淆（lost in the middle），d 是投毒。冲突的定义：窗口内指令互相矛盾，输出向\"平均值\"漂移且不报错——新旧方案并存正是标准病例。"
         },
         {
@@ -1353,24 +1353,24 @@
           "question": "验证\"压缩策略改进有效\"的正确实验设计是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "换个任务试一下，感觉更聪明了就上线"
             },
             {
-              "value": "b",
-              "text": "固定 5-10 个典型任务（含长会话重放），压缩策略为唯一变量，指标用 AC 通过率 + token 成本，结论带适用边界"
+              "value": "B",
+              "text": "问 Agent 它自己觉得压缩后如何"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "把窗口塞满看会不会崩"
             },
             {
-              "value": "d",
-              "text": "问 Agent 它自己觉得压缩后如何"
+              "value": "D",
+              "text": "固定 5-10 个典型任务（含长会话重放），压缩策略为唯一变量，指标用 AC 通过率 + token 成本，结论带适用边界"
             }
           ],
-          "answer": "b",
-          "explanation": "这就是 w1-l5 实验协议的直接应用：固定队列 + 单变量 + 自动指标 + 适用边界。a/d 是\"感觉学\"，c 测的是崩溃边界不是质量。"
+          "answer": "D",
+          "explanation": "这就是 w1-l5 实验协议的直接应用：固定队列 + 单变量 + 自动指标 + 适用边界。A/B 是\"感觉学\"，C 测的是崩溃边界不是质量。"
         },
         {
           "id": "cs146s-w3b-l6-e1",
@@ -1407,24 +1407,24 @@
           "question": "规格驱动仓库改造的正确实施顺序是？",
           "options": [
             {
-              "value": "a",
-              "text": "直接让 Agent 改代码 → 补 Spec → 补验收"
+              "value": "A",
+              "text": "先改代码，再看 Spec 是否吻合"
             },
             {
-              "value": "b",
-              "text": "仓库分析 → 影响面圈定 → 写 Spec → 拆任务 → 逐任务委托 → 自动验收 → 人审 diff → 回归"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "写验收脚本 → 写 Spec → 改代码"
             },
             {
-              "value": "d",
-              "text": "先改代码，再看 Spec 是否吻合"
+              "value": "C",
+              "text": "仓库分析 → 影响面圈定 → 写 Spec → 拆任务 → 逐任务委托 → 自动验收 → 人审 diff → 回归"
+            },
+            {
+              "value": "D",
+              "text": "直接让 Agent 改代码 → 补 Spec → 补验收"
             }
           ],
-          "answer": "b",
-          "explanation": "c 的\"验收先行\"方向对但顺序错——验收脚本从 Spec 的 AC 派生，没有 Spec 就没有 AC。a/d 是 vibe coding 的仓库版。"
+          "answer": "C",
+          "explanation": "B 的\"验收先行\"方向对但顺序错——验收脚本从 Spec 的 AC 派生，没有 Spec 就没有 AC。D/A 是 vibe coding 的仓库版。"
         },
         {
           "id": "cs146s-w3b-l6-e3",
@@ -1451,26 +1451,26 @@
           "question": "项目 B 的故障排查：下列症状-处置配对正确的有？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "Agent 实现总偏离 Spec → 检查 AC 是否不可判，重写为 GWT + 可观察量"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "Agent 改了禁区文件 → 禁区写进 Spec 反例 + AGENTS.md + 委托提示词三处，必要时权限硬限制"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "功能正确但验收脚本 FAIL → 断言依赖了实现细节，改为只依赖外部可观察行为"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "需求中途变更 → 直接改代码，Spec 以后再说"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 错：变更必须走\"PRD → Spec AC → Plan → 代码\"的回写流程，否则代码与 Spec 漂移（spec rot），规范失去信任。"
         },
@@ -1504,23 +1504,23 @@
           "question": "实现步骤中\"影响面圈定\"的目的是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "减少要写的文档数量"
             },
             {
-              "value": "b",
-              "text": "明确改动会触到哪些文件与\"必须不碰\"的禁区，为任务拆分与 diff 审查提供边界"
+              "value": "B",
+              "text": "避免 Agent 执行太快"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "让 PR 的描述更好看"
             },
             {
-              "value": "d",
-              "text": "避免 Agent 执行太快"
+              "value": "D",
+              "text": "明确改动会触到哪些文件与\"必须不碰\"的禁区，为任务拆分与 diff 审查提供边界"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "影响面是三样东西的公共地基：Plan 的任务拆分按它划界、委托提示词的约束段引用它、人审 diff 时对照它检查越界。"
         },
         {
@@ -1553,24 +1553,24 @@
           "question": "发现 Agent 在 T4 中顺手修改了 migrations/0001.sql（禁区文件）。系统性的修复是？",
           "options": [
             {
-              "value": "a",
-              "text": "让它改回来就行，下次注意"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "禁区进 Spec 反例清单与 AGENTS.md，并在委托提示词里复述；用 diff 审查把关，必要时用权限机制硬限制"
             },
             {
-              "value": "c",
+              "value": "B",
+              "text": "让它改回来就行，下次注意"
+            },
+            {
+              "value": "C",
               "text": "换一个更聪明的模型"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "在验收脚本里加一条断言就足够了"
             }
           ],
-          "answer": "b",
-          "explanation": "纵深防御：提示层（Spec 反例 + AGENTS.md + 委托复述）→ 检测层（验收断言 + diff 审查）→ 强制层（权限机制，w6）。单点修复（a/c/d）都会复发。"
+          "answer": "A",
+          "explanation": "纵深防御：提示层（Spec 反例 + AGENTS.md + 委托复述）→ 检测层（验收断言 + diff 审查）→ 强制层（权限机制，w6）。单点修复（B/C/D）都会复发。"
         },
         {
           "id": "cs146s-w3b-l6-e9",
@@ -1584,26 +1584,26 @@
           "question": "项目 B 的 DoD（完成标准）应包含下列哪些？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "四份产物互相一致：Plan 覆盖 Spec 全部 AC，Tasks 覆盖 Plan 全部任务"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "验收脚本 ≥10 断言全绿且回归断言 ≥4 条"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "人审 diff 完成，禁区清单与反例清单零违反"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "Agent 会话总轮数达到 50 轮以上"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 是过程指标不是完成标准——规格驱动只认交付物的状态（产物一致/验收全绿/人审通过），不认投入量。"
         },
@@ -1676,23 +1676,23 @@
           "question": "把验收脚本接入 CI（每次 push 自动运行，失败即阻塞合并）的最大价值是？",
           "options": [
             {
-              "value": "a",
-              "text": "让验收脚本跑得更快"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "把\"人肉记得跑验收\"变成\"机器必然执行\"，防回归进入主干——也是项目 D 安全流水线的第一块积木"
             },
             {
-              "value": "c",
+              "value": "B",
               "text": "减少 Agent 的使用量"
             },
             {
-              "value": "d",
+              "value": "C",
+              "text": "让验收脚本跑得更快"
+            },
+            {
+              "value": "D",
               "text": "可以完全替代代码审查"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "CI 的本质是\"把纪律自动化\"。d 错：CI 管可判定的断言，品味/方向/禁区的人审（DoD 第 5 条）不可替代——但机器先把守最底线的闸门。"
         }
       ]

@@ -56,22 +56,22 @@
           "options": [
             {
               "value": "A",
-              "text": "事务数量很大"
-            },
-            {
-              "value": "B",
               "text": "频繁项集的所有子集必频繁（反单调性）"
             },
             {
+              "value": "B",
+              "text": "支持度阈值很高"
+            },
+            {
               "value": "C",
-              "text": "项集长度有限"
+              "text": "事务数量很大"
             },
             {
               "value": "D",
-              "text": "支持度阈值很高"
+              "text": "项集长度有限"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "加入更多项只会让支持度单调不增，所以不频繁项集的所有超集都不频繁。这让大量候选可以直接跳过，把指数搜索变成可行。",
           "tags": [
             "Apriori 原理"
@@ -338,11 +338,11 @@
           "options": [
             {
               "value": "A",
-              "text": "实现更简单"
+              "text": "支持更多数据类型"
             },
             {
               "value": "B",
-              "text": "不生成候选集，只需扫描数据库 2 遍"
+              "text": "实现更简单"
             },
             {
               "value": "C",
@@ -350,10 +350,10 @@
             },
             {
               "value": "D",
-              "text": "支持更多数据类型"
+              "text": "不生成候选集，只需扫描数据库 2 遍"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "Apriori 要扫 K 遍并生成大量候选。FP-Growth 用 FP-Tree 压缩数据，只扫 2 遍（一遍统计、一遍建树），之后全在内存中递归挖掘，快 1~2 个数量级。",
           "tags": [
             "FP-Growth"
@@ -495,22 +495,22 @@
           "options": [
             {
               "value": "A",
-              "text": "继续递归挖掘"
+              "text": "报告无频繁项集"
             },
             {
               "value": "B",
-              "text": "直接枚举该路径的所有子集，无需递归"
-            },
-            {
-              "value": "C",
               "text": "重建树"
             },
             {
+              "value": "C",
+              "text": "直接枚举该路径的所有子集，无需递归"
+            },
+            {
               "value": "D",
-              "text": "报告无频繁项集"
+              "text": "继续递归挖掘"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "单路径意味着所有事务共享同一前缀。此时该路径的所有子集都是频繁项集（因为支持度等于路径上最小计数），直接枚举即可，这是 FP-Growth 的标准加速优化。",
           "tags": [
             "单路径优化"
@@ -606,22 +606,22 @@
           "options": [
             {
               "value": "A",
-              "text": "lift 是比值，leverage 是差值"
-            },
-            {
-              "value": "B",
               "text": "lift 更准"
             },
             {
+              "value": "B",
+              "text": "两者等价"
+            },
+            {
               "value": "C",
-              "text": "leverage 只适用于小数据"
+              "text": "lift 是比值，leverage 是差值"
             },
             {
               "value": "D",
-              "text": "两者等价"
+              "text": "leverage 只适用于小数据"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "lift = conf/sup(Y) 是相对比值，适合比较规则强度；leverage = sup(XY) − sup(X)·sup(Y) 是绝对差值，对低支持度规则更敏感。leverage=0 表示独立。",
           "tags": [
             "评估指标"
@@ -763,22 +763,22 @@
           "options": [
             {
               "value": "A",
-              "text": "保留 {A,B}→C，因为它条件更多更精确"
+              "text": "两条都删除"
             },
             {
               "value": "B",
-              "text": "保留 {A}→C，它前件更简单且 lift 更高，{A,B}→C 冗余"
-            },
-            {
-              "value": "C",
               "text": "两条都保留"
             },
             {
+              "value": "C",
+              "text": "保留 {A,B}→C，因为它条件更多更精确"
+            },
+            {
               "value": "D",
-              "text": "两条都删除"
+              "text": "保留 {A}→C，它前件更简单且 lift 更高，{A,B}→C 冗余"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "{A}→C 的前件是 {A,B}→C 前件的子集，且 lift 更高，说明加入 B 反而降低了关联强度。{A,B}→C 提供的信息更少，属于冗余规则。",
           "tags": [
             "冗余消除"
@@ -874,11 +874,11 @@
           "options": [
             {
               "value": "A",
-              "text": "序列模式数据量更大"
+              "text": "序列模式考虑事务之间的时间顺序，关联规则只看事务内共现"
             },
             {
               "value": "B",
-              "text": "序列模式考虑事务之间的时间顺序，关联规则只看事务内共现"
+              "text": "两者完全相同"
             },
             {
               "value": "C",
@@ -886,10 +886,10 @@
             },
             {
               "value": "D",
-              "text": "两者完全相同"
+              "text": "序列模式数据量更大"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "关联规则的数据单元是无序事务（{啤酒,尿布}）；序列模式的数据单元是有序事务列表（⟨{手机},{手机壳}⟩）。前者答\"一起买什么\"，后者答\"先后买什么\"。",
           "tags": [
             "序列模式"
@@ -1031,7 +1031,7 @@
           "options": [
             {
               "value": "A",
-              "text": "算法不支持时间戳"
+              "text": "数据量太大"
             },
             {
               "value": "B",
@@ -1039,11 +1039,11 @@
             },
             {
               "value": "C",
-              "text": "数据量太大"
+              "text": "没有影响"
             },
             {
               "value": "D",
-              "text": "没有影响"
+              "text": "算法不支持时间戳"
             }
           ],
           "answer": "B",

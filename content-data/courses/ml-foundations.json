@@ -112,7 +112,7 @@
           "options": [
             {
               "value": "A",
-              "text": "E: 与自己对弈的历史棋局；T: 下象棋；P: 锦标赛胜率"
+              "text": "E: 锦标赛中的对手棋局；T: 评估棋子价值；P: 击败特级大师的能力"
             },
             {
               "value": "B",
@@ -124,10 +124,10 @@
             },
             {
               "value": "D",
-              "text": "E: 锦标赛中的对手棋局；T: 评估棋子价值；P: 击败特级大师的能力"
+              "text": "E: 与自己对弈的历史棋局；T: 下象棋；P: 锦标赛胜率"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "根据 Mitchell 定义：系统执行的任务 T 是下象棋（Playing checkers/chess）；所利用的经验经验 E 是自我对弈积累的对局数据；衡量性能的度量指标 P 是锦标赛胜率。",
           "relatedLessonId": "ml-found-l1-1",
           "tags": [
@@ -278,11 +278,11 @@
             },
             {
               "value": "C",
-              "text": "精确率（Precision）高达 99%，说明模型预警极其可信"
+              "text": "F1-Score 达到 0.99，模型表现接近完美"
             },
             {
               "value": "D",
-              "text": "F1-Score 达到 0.99，模型表现接近完美"
+              "text": "精确率（Precision）高达 99%，说明模型预警极其可信"
             }
           ],
           "answer": "A",
@@ -382,7 +382,7 @@
           "options": [
             {
               "value": "A",
-              "text": "深度学习算法在任何数据集上的先验泛化能力都优于传统统计学习算法"
+              "text": "通过网格搜索调参，总能找到一个在全场景通用的最优超级超参数组合"
             },
             {
               "value": "B",
@@ -390,11 +390,11 @@
             },
             {
               "value": "C",
-              "text": "要想让模型取得良好泛化，必须支付极高的云算力成本，不可能有低成本方案"
+              "text": "深度学习算法在任何数据集上的先验泛化能力都优于传统统计学习算法"
             },
             {
               "value": "D",
-              "text": "通过网格搜索调参，总能找到一个在全场景通用的最优超级超参数组合"
+              "text": "要想让模型取得良好泛化，必须支付极高的云算力成本，不可能有低成本方案"
             }
           ],
           "answer": "B",
@@ -541,22 +541,22 @@
           "options": [
             {
               "value": "A",
-              "text": "当样本量 $n \\rightarrow \\infty$ 时，经验风险最小化（ERM）以概率 1 收敛于期望风险，此时正则化项 $\\lambda$ 可以逐渐衰减至 0"
-            },
-            {
-              "value": "B",
-              "text": "ERM 始终优于 SRM，因为 SRM 人为增加了惩罚，破坏了数据真实性"
-            },
-            {
-              "value": "C",
               "text": "SRM 中的复杂度惩罚项 $\\Omega(f)$ 必须同时在训练集和最终生产推理时一同计算"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "若一个模型在训练集上经验风险达到 0，则该模型的结构风险必然也达到全域最小值"
+            },
+            {
+              "value": "C",
+              "text": "当样本量 $n \\rightarrow \\infty$ 时，经验风险最小化（ERM）以概率 1 收敛于期望风险，此时正则化项 $\\lambda$ 可以逐渐衰减至 0"
+            },
+            {
+              "value": "D",
+              "text": "ERM 始终优于 SRM，因为 SRM 人为增加了惩罚，破坏了数据真实性"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "根据统计学习大数定律与 PAC 理论，随着样本量 $n \\rightarrow \\infty$，泛化误差上界中的复杂度惩罚项以 $\\mathcal{O}(1/\\sqrt{n})$ 速率收敛到 0，经验风险无偏逼近期望风险。因此在海量数据下，模型对先验正则化惩罚的依赖显著降低。",
           "relatedLessonId": "ml-found-l2-3",
           "tags": [
@@ -653,22 +653,22 @@
           "options": [
             {
               "value": "A",
-              "text": "通过引入足够深层的超级神经网络与海量数据，$\\sigma^2$ 理论上可以被完全降为 0"
-            },
-            {
-              "value": "B",
               "text": "它是客观数据生成过程本身的随机性或未被观测的潜变量所决定的，任何模型均无法突破这一精度下限"
             },
             {
+              "value": "B",
+              "text": "它仅存在于小样本场景，当样本量 $N \\rightarrow \\infty$ 时必定消亡"
+            },
+            {
               "value": "C",
-              "text": "通过增加 L2 正则化惩罚项可以有效抑制 $\\sigma^2$ 的大小"
+              "text": "通过引入足够深层的超级神经网络与海量数据，$\\sigma^2$ 理论上可以被完全降为 0"
             },
             {
               "value": "D",
-              "text": "它仅存在于小样本场景，当样本量 $N \\rightarrow \\infty$ 时必定消亡"
+              "text": "通过增加 L2 正则化惩罚项可以有效抑制 $\\sigma^2$ 的大小"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "不可消除误差 $\\sigma^2$（贝叶斯最优误差）由系统固有的不可测量噪声（如量化误差、不可观测环境扰动）决定，与具体算法和参数无关，代表任何学习算法在该数据分布下的理论误差下界。",
           "relatedLessonId": "ml-found-l3-1",
           "tags": [
@@ -812,22 +812,22 @@
           "options": [
             {
               "value": "A",
-              "text": "Train MSE 持续单调下降，而 Test MSE 先下降后剧烈反弹上升（呈 U 型曲面）"
-            },
-            {
-              "value": "B",
-              "text": "Train MSE 和 Test MSE 均呈现持续单调下降"
-            },
-            {
-              "value": "C",
               "text": "Train MSE 先下降后上升，Test MSE 持续单调下降"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "Train MSE 保持不变，Test MSE 持续上升"
+            },
+            {
+              "value": "C",
+              "text": "Train MSE 和 Test MSE 均呈现持续单调下降"
+            },
+            {
+              "value": "D",
+              "text": "Train MSE 持续单调下降，而 Test MSE 先下降后剧烈反弹上升（呈 U 型曲面）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "随着模型容量单调扩大，大假说空间严格覆盖小空间，训练集经验误差必然单调不增；但测试集误差在越过偏差与方差的最佳平衡点后，方差急剧爆炸导致泛化误差迅速恶化反弹，呈现经典的 U 型曲线。",
           "relatedLessonId": "ml-found-l3-2",
           "tags": [
@@ -924,22 +924,22 @@
           "options": [
             {
               "value": "A",
-              "text": "即使特征矩阵存在完全多重共线性（$\\mathbf{X}^T \\mathbf{X}$ 奇异），该求和矩阵的所有特征值必定严格大于 0，因而是严格对称正定且必定可逆的"
-            },
-            {
-              "value": "B",
               "text": "当且仅当特征数 $d < n$ 样本量时，该矩阵才可能可逆"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "$\\lambda$ 越大，该矩阵的行列式越接近 0"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "该矩阵的逆矩阵会导致回归参数权重整体放大"
+            },
+            {
+              "value": "D",
+              "text": "即使特征矩阵存在完全多重共线性（$\\mathbf{X}^T \\mathbf{X}$ 奇异），该求和矩阵的所有特征值必定严格大于 0，因而是严格对称正定且必定可逆的"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "由于 $\\mathbf{X}^T \\mathbf{X}$ 是半正定矩阵（所有特征值 $\\mu_i \\ge 0$），加上 $\\lambda \\mathbf{I}$ 后，所有特征值平移为 $\\mu_i + \\lambda \\ge \\lambda > 0$。因此矩阵严格正定，满秩且必定存在唯一的逆矩阵，从根本上消除了求逆时的奇异性。",
           "relatedLessonId": "ml-found-l4-1",
           "tags": [
@@ -1087,15 +1087,15 @@
             },
             {
               "value": "B",
-              "text": "AIC 始终比 BIC 具有更强的复杂度惩罚"
-            },
-            {
-              "value": "C",
               "text": "AIC 与 BIC 随着样本量无限增加，选出的最优模型阶数必定完全一致"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "BIC 只能用于线性回归，无法用于含有非高斯分布的复杂广义线性模型"
+            },
+            {
+              "value": "D",
+              "text": "AIC 始终比 BIC 具有更强的复杂度惩罚"
             }
           ],
           "answer": "A",
@@ -1218,22 +1218,22 @@
           "options": [
             {
               "value": "A",
-              "text": "精确率（Precision）"
-            },
-            {
-              "value": "B",
               "text": "召回率（Recall）"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "全量样本准确率（Accuracy）"
+            },
+            {
+              "value": "C",
+              "text": "精确率（Precision）"
             },
             {
               "value": "D",
               "text": "均方根误差（RMSE）"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "精确率 Precision = TP / (TP + FP)，衡量所有被预测为正类的样本中实际真正为正类的比例。要求在报警的案件中真实欺诈占比不低于 80%，正是对精确率（Precision >= 80%）的明确业务诉求。",
           "relatedLessonId": "ml-found-l5-1",
           "tags": [
@@ -1362,22 +1362,22 @@
           "options": [
             {
               "value": "A",
-              "text": "避免在线服务收到未经过相同标准化/编码变换的原始特征，彻底杜绝线上线下特征不一致（Training-Serving Skew）引发的预测失真"
+              "text": "如果不打包 Pipeline，模型上线后会自动发生过拟合"
             },
             {
               "value": "B",
-              "text": "单独导出分类器会导致文件体积增加 10 倍以上"
+              "text": "避免在线服务收到未经过相同标准化/编码变换的原始特征，彻底杜绝线上线下特征不一致（Training-Serving Skew）引发的预测失真"
             },
             {
               "value": "C",
-              "text": "Python 不支持单独序列化纯分类器对象"
+              "text": "单独导出分类器会导致文件体积增加 10 倍以上"
             },
             {
               "value": "D",
-              "text": "如果不打包 Pipeline，模型上线后会自动发生过拟合"
+              "text": "Python 不支持单独序列化纯分类器对象"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "线上生产环境接收的是未经处理的业务原始 JSON/数据流。如果只导出了模型，线上工程必须手动用代码重写一套特征变换逻辑，极易产生计算口径偏差、缺失值填充不一致等所谓的 Training-Serving Skew。导出完整 Pipeline 能保证线上线下变换逻辑的严格同一性。",
           "relatedLessonId": "ml-found-l5-4",
           "tags": [

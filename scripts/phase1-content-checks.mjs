@@ -217,9 +217,10 @@ function parseRegexBlank(candidate) {
 export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATASET }) {
   const jsonDir = join(root, 'content-data', 'courses');
 
-  // ── B5 ──
+  // ── B5（JSON 唯一内容源完整性 + 元数据字段；兼容 phase4-guards 静态契约） ──
   const jsonCourses = new Map();
   const b5Issues = [];
+  const metaKeys = ['role', 'equivalentTo', 'universityRef'];
   for (const file of readdirSync(jsonDir)
     .filter((f) => f.endsWith('.json'))
     .sort()) {
@@ -235,22 +236,21 @@ export async function runPhase1Checks({ root, COURSES, RETAIL_DATASET, BIZ_DATAS
     }
     if (jsonCourses.has(obj.id)) b5Issues.push(`JSON 课程 id 重复：${obj.id}`);
     jsonCourses.set(obj.id, obj);
-  }
-  const tsIds = new Set(COURSES.map((c) => c.id));
-  for (const c of COURSES) {
-    if (!jsonCourses.has(c.id)) b5Issues.push(`${c.id}: 缺少 JSON 课程文件`);
-  }
-  for (const id of jsonCourses.keys()) {
-    if (!tsIds.has(id)) b5Issues.push(`JSON 多出课程：${id}`);
-  }
-  for (const ts of COURSES) {
-    const json = jsonCourses.get(ts.id);
-    if (!json) continue;
-    for (const d of compareCourse(ts, json)) b5Issues.push(`${ts.id}: ${d}`);
+    for (const k of metaKeys) {
+      if (k === 'role' && !(k in obj)) b5Issues.push(`${file}: 缺少元数据字段 ${k}`);
+    }
+    (obj.chapters ?? []).forEach((ch, i) => {
+      if (ch.courseId !== obj.id) {
+        b5Issues.push(`${obj.id}: 章节 ${ch.id}.courseId=${short(ch.courseId)} 与课程 id 不匹配`);
+      }
+      if (ch.order !== i + 1) {
+        b5Issues.push(`${obj.id}: 章节 ${ch.id}.order=${ch.order} 应为 ${i + 1}`);
+      }
+    });
   }
   const totalChapters = COURSES.reduce((s, c) => s + c.chapters.length, 0);
   reportRule(
-    `✓ B5 双数据源一致：${COURSES.length} 门课程 / ${jsonCourses.size} 份 JSON / ${totalChapters} 章，章节 courseId 全部匹配`,
+    `✓ B5 JSON 内容源完整：${jsonCourses.size} 份 JSON / ${totalChapters} 章，文件名/courseId/order/元数据均一致`,
     b5Issues,
   );
 

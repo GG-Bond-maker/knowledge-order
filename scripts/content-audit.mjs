@@ -1,9 +1,9 @@
 /**
- * 通过 esbuild 打包课程内容模块，再在 Node 中 require 执行，得到真实的结构统计。
+ * 直接读取 content-data/courses/*.json 进行全量结构统计与内容防回归检查。
  * 用法：node scripts/content-audit.mjs
  */
 import { build } from 'esbuild';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runPhase1Checks } from './phase1-content-checks.mjs';
@@ -11,12 +11,11 @@ import { runPhase1Checks } from './phase1-content-checks.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.tmp-audit');
 mkdirSync(outDir, { recursive: true });
-const outFile = join(outDir, 'content.mjs');
+const outFile = join(outDir, 'datasets.mjs');
 
 await build({
   stdin: {
     contents: `
-export { COURSES, validateContent } from './src/content/index.ts';
 export { RETAIL_DATASET } from './src/engine/datasets.ts';
 export { BIZ_DATASET } from './src/engine/bizData.ts';
 `,
@@ -33,7 +32,102 @@ export { BIZ_DATASET } from './src/engine/bizData.ts';
 });
 
 const mod = await import(pathToFileURL(outFile).href);
-const { COURSES, validateContent, RETAIL_DATASET, BIZ_DATASET } = mod;
+const { RETAIL_DATASET, BIZ_DATASET } = mod;
+
+const coursesDir = join(root, 'content-data', 'courses');
+const COURSES = readdirSync(coursesDir)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(coursesDir, f), 'utf8')));
+
+function validateContent(courses = COURSES) {
+  const errors = [];
+  const ids = new Set();
+  const add = (id, label) => {
+    if (ids.has(id)) errors.push(`${label} id 重复：${id}`);
+    ids.add(id);
+  };
+  const courseIds = new Set(courses.map((c) => c.id));
+  const validRoles = new Set(['core', 'track', 'quick']);
+  for (const course of courses) {
+    add(course.id, '课程');
+    if (course.role !== undefined && !validRoles.has(course.role)) {
+      errors.push(`课程 role 非法：${course.id}（${String(course.role)}）`);
+    }
+    if (course.equivalentTo !== undefined) {
+      if (!Array.isArray(course.equivalentTo) || course.equivalentTo.length === 0) {
+        errors.push(`课程 equivalentTo 必须是非空数组：${course.id}`);
+      } else {
+        const seen = new Set();
+        for (const eq of course.equivalentTo) {
+          const target = eq?.courseId;
+          if (typeof target !== 'string' || !courseIds.has(target)) {
+            errors.push(`课程 ${course.id}.equivalentTo 指向不存在的课程：${String(target)}`);
+          } else if (target === course.id) {
+            errors.push(`课程 ${course.id}.equivalentTo 不能指向自身`);
+          } else if (seen.has(target)) {
+            errors.push(`课程 ${course.id}.equivalentTo 重复：${target}`);
+          }
+          if (typeof target === 'string') seen.add(target);
+          if (eq?.reason !== undefined && (typeof eq.reason !== 'string' || !eq.reason.trim())) {
+            errors.push(`课程 ${course.id}.equivalentTo 的 reason 必须是非空字符串`);
+          }
+        }
+      }
+    }
+    if (course.universityRef !== undefined) {
+      const ref = course.universityRef;
+      if (!ref || typeof ref !== 'object' || Array.isArray(ref)) {
+        errors.push(`课程 universityRef 必须是对象：${course.id}`);
+      } else {
+        if (typeof ref.university !== 'string' || !ref.university.trim()) {
+          errors.push(`课程 ${course.id}.universityRef.university 不能为空`);
+        }
+        if (typeof ref.course !== 'string' || !ref.course.trim()) {
+          errors.push(`课程 ${course.id}.universityRef.course 不能为空`);
+        }
+        if (ref.textbook !== undefined && (typeof ref.textbook !== 'string' || !ref.textbook.trim())) {
+          errors.push(`课程 ${course.id}.universityRef.textbook 必须是非空字符串`);
+        }
+        if (ref.url !== undefined && (typeof ref.url !== 'string' || !/^https:\/\//.test(ref.url))) {
+          errors.push(`课程 ${course.id}.universityRef.url 必须以 https:// 开头`);
+        }
+      }
+    }
+    (course.chapters ?? []).forEach((ch) => {
+      add(ch.id, '章节');
+      (ch.lessons ?? []).forEach((l) => add(l.id, '小节'));
+      (ch.exercises ?? []).forEach((e) => {
+        add(e.id, '习题');
+        if (e.type === 'fill' && !e.blanks?.length) errors.push(`填空题缺少答案：${e.id}`);
+        if (e.type === 'code' && !e.tests) errors.push(`编程题缺少测试：${e.id}`);
+        if (e.type === 'code' && (typeof e.answer !== 'string' || !e.answer.trim())) {
+          errors.push(`编程题缺少参考答案 answer：${e.id}`);
+        }
+        if (e.type === 'judge' && typeof e.answer !== 'boolean') {
+          errors.push(`判断题 answer 必须是布尔值：${e.id}`);
+        }
+        if ((e.type === 'single' || e.type === 'multiple') && !e.options?.length) errors.push(`选择题缺少选项：${e.id}`);
+        if (
+          (e.type === 'single' || e.type === 'multiple') &&
+          e.options?.some((o) => !o || 'label' in o || typeof o.text !== 'string' || !o.text.trim())
+        ) {
+          errors.push(`选择题选项字段不合法（禁止 label，必须含非空 text）：${e.id}`);
+        }
+        if (e.type === 'sql' && !e.referenceSql) errors.push(`SQL 题缺少参考查询：${e.id}`);
+        if (
+          e.hints !== undefined &&
+          (!Array.isArray(e.hints) ||
+            e.hints.length !== 3 ||
+            e.hints.some((h) => typeof h !== 'string' || !h.trim() || h.length > 2000))
+        ) {
+          errors.push(`习题 hints 必须是 3 条非空且不超过 2000 字的提示：${e.id}`);
+        }
+      });
+    });
+  }
+  return errors;
+}
 
 const TYPE_LABEL = {
   single: '单选',

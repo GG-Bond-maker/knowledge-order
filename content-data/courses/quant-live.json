@@ -72,22 +72,22 @@
           "options": [
             {
               "value": "A",
-              "text": "风控拦截器"
+              "text": "回测撮合器"
             },
             {
               "value": "B",
-              "text": "持仓轧差模块（Diffing / Position Rebalancer）"
+              "text": "风控拦截器"
             },
             {
               "value": "C",
-              "text": "回测撮合器"
+              "text": "持仓轧差模块（Diffing / Position Rebalancer）"
             },
             {
               "value": "D",
               "text": "数据清洗器"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "持仓轧差（Rebalancer/Diffing）计算「目标持仓 - 当前持仓」，正数生成买入订单，负数生成卖出订单。",
           "tags": [
             "OMS架构",
@@ -107,18 +107,18 @@
             },
             {
               "value": "B",
-              "text": "ACCEPTED 与 PARTIAL_FILLED"
-            },
-            {
-              "value": "C",
               "text": "FILLED、CANCELLED 与 REJECTED"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "NEW 与 SUBMITTED"
+            },
+            {
+              "value": "D",
+              "text": "ACCEPTED 与 PARTIAL_FILLED"
             }
           ],
-          "answer": "C",
+          "answer": "B",
           "explanation": "全部成交（FILLED）、已撤单（CANCELLED）与废单（REJECTED）是订单生命周期的终态，不可再发生任何逆向转移。",
           "tags": [
             "订单状态机",
@@ -372,15 +372,15 @@
             },
             {
               "value": "B",
-              "text": "VWAP（成交量加权平均价算法）"
+              "text": "马科维茨优化器"
             },
             {
               "value": "C",
-              "text": "海龟法则"
+              "text": "VWAP（成交量加权平均价算法）"
             },
             {
               "value": "D",
-              "text": "马科维茨优化器"
+              "text": "海龟法则"
             }
           ],
           "answer": "A",
@@ -399,22 +399,22 @@
           "options": [
             {
               "value": "A",
-              "text": "日内不同时段的历史典型成交量占比分布"
+              "text": "全天固定的常数"
             },
             {
               "value": "B",
-              "text": "每分钟的固定随机数"
-            },
-            {
-              "value": "C",
               "text": "上市公司的市盈率"
             },
             {
+              "value": "C",
+              "text": "每分钟的固定随机数"
+            },
+            {
               "value": "D",
-              "text": "全天固定的常数"
+              "text": "日内不同时段的历史典型成交量占比分布"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "VWAP 依据股票在一天中各时间段的历史成交量 U 型分布曲线，在市场放量时段多下单，缩量时段少下单。",
           "tags": [
             "VWAP",
@@ -667,22 +667,22 @@
           "options": [
             {
               "value": "A",
-              "text": "必须在系统最底层设立独立于策略代码的事前硬风控拦截器（Pre-trade Risk Checks）"
-            },
-            {
-              "value": "B",
-              "text": "量化交易不应该使用计算机，而应该全部人工打电话"
-            },
-            {
-              "value": "C",
               "text": "完全不需要关注单日累计交易金额"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "必须在系统最底层设立独立于策略代码的事前硬风控拦截器（Pre-trade Risk Checks）"
+            },
+            {
+              "value": "C",
               "text": "应该取消所有股票的涨跌停限制"
+            },
+            {
+              "value": "D",
+              "text": "量化交易不应该使用计算机，而应该全部人工打电话"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "光大乌龙指是由于系统缺乏独立的事前硬风控，导致死循环生成的巨额错误订单直接冲入交易所造成市场混乱。",
           "tags": [
             "乌龙指事件",
@@ -698,22 +698,22 @@
           "options": [
             {
               "value": "A",
-              "text": "紧急熔断断路器（Kill Switch）"
-            },
-            {
-              "value": "B",
-              "text": "布林带通道"
-            },
-            {
-              "value": "C",
               "text": "马科维茨优化"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "主成分分析"
+            },
+            {
+              "value": "C",
+              "text": "紧急熔断断路器（Kill Switch）"
+            },
+            {
+              "value": "D",
+              "text": "布林带通道"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Kill Switch（紧急熔断断路器）是量化实盘系统在面临失控时的最高级别物理急停防线。",
           "tags": [
             "Kill Switch",

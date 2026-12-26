@@ -175,22 +175,22 @@
           "options": [
             {
               "value": "A",
-              "text": "它将词表大小无限扩大，收录了人类历史上所有已知词汇"
-            },
-            {
-              "value": "B",
               "text": "它以 UTF-8 编码的 256 个基础字节作为初始词表底座，任何文本都可以被无损还原为字节序列"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "它在遇到未登录词时会自动调用搜索引擎查询其释义"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "它强制将所有非英文字符直接翻译为英文单词后再分词"
+            },
+            {
+              "value": "D",
+              "text": "它将词表大小无限扩大，收录了人类历史上所有已知词汇"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "任何 Unicode 字符在底层都是合法的 UTF-8 字节。Byte-level BPE 初始词表囊括了 0~255 的全部 256 个字节单元，因此即便遇到从未见过的生僻字、emoji 或代码，最坏情况就是退化为单个 byte tokens，绝不会出现无法表示的 <unk>。",
           "relatedLessonId": "ml-tf-l1-2",
           "tags": [
@@ -341,22 +341,22 @@
           "options": [
             {
               "value": "A",
-              "text": "为了减少矩阵乘法的计算复杂度，将 O(N^2) 降至 O(N)"
-            },
-            {
-              "value": "B",
-              "text": "当维度 d_k 较大时，点积的方差会线性增长至 d_k，导致 Softmax 极值过大进入梯度饱和区而发生梯度消失"
-            },
-            {
-              "value": "C",
               "text": "因为根据量子力学校准公式，任何高维张量必须按根号维度归一化才能输入计算机"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "为了确保注意力权重矩阵的对角线元素严格等于 0"
+            },
+            {
+              "value": "C",
+              "text": "为了减少矩阵乘法的计算复杂度，将 O(N^2) 降至 O(N)"
+            },
+            {
+              "value": "D",
+              "text": "当维度 d_k 较大时，点积的方差会线性增长至 d_k，导致 Softmax 极值过大进入梯度饱和区而发生梯度消失"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "推导表明，独立标准正态分布向量点积的方差等于其维度 d_k。当 d_k 很大时，方差膨胀导致 Softmax 输出严重趋向于 One-Hot 尖刺，所有梯度的偏导数趋向于 0 发生梯度饱和。除以 \\sqrt{d_k} 可将方差重新归一化为 1。",
           "relatedLessonId": "ml-tf-l2-1",
           "tags": [
@@ -562,11 +562,11 @@
             },
             {
               "value": "C",
-              "text": "现代分词器（Tokenizer）生成的 Token ID 没有包含字母大小写信息，需要位置编码补齐"
+              "text": "防止注意力矩阵中的 Softmax 计算结果出现负数"
             },
             {
               "value": "D",
-              "text": "防止注意力矩阵中的 Softmax 计算结果出现负数"
+              "text": "现代分词器（Tokenizer）生成的 Token ID 没有包含字母大小写信息，需要位置编码补齐"
             }
           ],
           "answer": "A",
@@ -775,11 +775,11 @@
             },
             {
               "value": "C",
-              "text": "Q、K、V 全部来自 Decoder 输入"
+              "text": "Q 和 K 来自源语言，V 来自目标语言"
             },
             {
               "value": "D",
-              "text": "Q 和 K 来自源语言，V 来自目标语言"
+              "text": "Q、K、V 全部来自 Decoder 输入"
             }
           ],
           "answer": "B",
@@ -980,22 +980,22 @@
           "options": [
             {
               "value": "A",
-              "text": "\\mathcal{L}^2"
-            },
-            {
-              "value": "B",
-              "text": "\\exp(\\mathcal{L})"
-            },
-            {
-              "value": "C",
               "text": "\\log_2(\\mathcal{L})"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "1.0 / \\mathcal{L}"
+            },
+            {
+              "value": "C",
+              "text": "\\exp(\\mathcal{L})"
+            },
+            {
+              "value": "D",
+              "text": "\\mathcal{L}^2"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "推导证明，困惑度是全序列联合生成概率几何平均数的倒数，在自然对数底数下，数学上严格等价于平均交叉熵损失的自然指数映射：PPL = \\exp(\\mathcal{L})。",
           "relatedLessonId": "ml-tf-l5-1",
           "tags": [

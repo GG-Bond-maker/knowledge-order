@@ -74,7 +74,7 @@
           "options": [
             {
               "value": "A",
-              "text": "Python 源码直接由 CPU 硬件指令集直接执行，不需要任何中间转换"
+              "text": "Python 代码由操作系统的 Bash / PowerShell 命令行直接逐词翻译执行"
             },
             {
               "value": "B",
@@ -82,11 +82,11 @@
             },
             {
               "value": "C",
-              "text": "Python 是一种纯编译型语言，必须预先生成特定操作系统的 .exe 二进制机器码才能运行"
+              "text": "Python 源码直接由 CPU 硬件指令集直接执行，不需要任何中间转换"
             },
             {
               "value": "D",
-              "text": "Python 代码由操作系统的 Bash / PowerShell 命令行直接逐词翻译执行"
+              "text": "Python 是一种纯编译型语言，必须预先生成特定操作系统的 .exe 二进制机器码才能运行"
             }
           ],
           "answer": "B",
@@ -105,7 +105,7 @@
           "options": [
             {
               "value": "A",
-              "text": "单行注释使用井号 # 开头，解释器在执行时会自动忽略从 # 到行尾的内容"
+              "text": "注释越多越好，最好给每一行最简单的赋值语句都写一句注释解释其字面含义"
             },
             {
               "value": "B",
@@ -113,14 +113,14 @@
             },
             {
               "value": "C",
-              "text": "注释越多越好，最好给每一行最简单的赋值语句都写一句注释解释其字面含义"
+              "text": "单行注释使用井号 # 开头，解释器在执行时会自动忽略从 # 到行尾的内容"
             },
             {
               "value": "D",
               "text": "根据 PEP 8 规范，行内注释与代码之间建议至少保留 2 个空格"
             }
           ],
-          "answer": "C",
+          "answer": "A",
           "explanation": "优秀的注释应该解释代码背后的“设计意图”或“业务逻辑（Why）”，而不是机械复述代码本身已经非常明显的字面语法（What）。过量的废话注释反而会降低代码可读性与可维护性。",
           "tags": [
             "代码规范",
@@ -166,22 +166,22 @@
           "options": [
             {
               "value": "A",
-              "text": "A*B#C (且末尾有换行)"
-            },
-            {
-              "value": "B",
               "text": "A B*#C"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "A*B\\n#C"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "A*B#\\nC"
+            },
+            {
+              "value": "D",
+              "text": "A*B#C (且末尾有换行)"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "第一行输出 A 和 B，中间用 * 隔开，且末尾以 # 结束而不换行（得到 A*B#）；第二行接着输出 C 并默认换行，因此拼接起来输出结果为 A*B#C 并换行。",
           "tags": [
             "代码阅读",
@@ -232,11 +232,11 @@
           "options": [
             {
               "value": "A",
-              "text": "字符串 \"Data Cleaning\""
+              "text": "整数 13（输出字符长度）"
             },
             {
               "value": "B",
-              "text": "整数 13（输出字符长度）"
+              "text": "抛出 TypeError 异常，因为 print 不能赋值给变量"
             },
             {
               "value": "C",
@@ -244,7 +244,7 @@
             },
             {
               "value": "D",
-              "text": "抛出 TypeError 异常，因为 print 不能赋值给变量"
+              "text": "字符串 \"Data Cleaning\""
             }
           ],
           "answer": "C",
@@ -363,7 +363,7 @@
             },
             {
               "value": "B",
-              "text": "x 是一个固定大小的物理盒子，数值 100 被硬编码存放在盒子内"
+              "text": "变量 x 在创建时必须预先指定不可更改的静态数据类型"
             },
             {
               "value": "C",
@@ -371,7 +371,7 @@
             },
             {
               "value": "D",
-              "text": "变量 x 在创建时必须预先指定不可更改的静态数据类型"
+              "text": "x 是一个固定大小的物理盒子，数值 100 被硬编码存放在盒子内"
             }
           ],
           "answer": "A",
@@ -390,22 +390,22 @@
           "options": [
             {
               "value": "A",
-              "text": "4 和 3"
+              "text": "4 和 0.75"
             },
             {
               "value": "B",
-              "text": "4.75 和 3"
+              "text": "4 和 3"
             },
             {
               "value": "C",
-              "text": "4 和 0.75"
+              "text": "4.75 和 3"
             },
             {
               "value": "D",
               "text": "5 和 1"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "19 除以 4，商为 4，余数为 3。整除运算符 // 返回商的整数部分 4；取模运算符 % 返回余数 3。",
           "tags": [
             "算术运算符",
@@ -451,22 +451,22 @@
           "options": [
             {
               "value": "A",
-              "text": "10"
+              "text": "抛出 UnboundLocalError"
             },
             {
               "value": "B",
-              "text": "15"
-            },
-            {
-              "value": "C",
               "text": "None"
             },
             {
+              "value": "C",
+              "text": "10"
+            },
+            {
               "value": "D",
-              "text": "抛出 UnboundLocalError"
+              "text": "15"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "int 是不可变对象。a = a + 5 会计算出新对象 15 并让 a 重新绑定指向 15；而 b 依然指向原来的对象 10，因此 b 的值仍然是 10。",
           "tags": [
             "不可变对象",
@@ -608,22 +608,22 @@
           "options": [
             {
               "value": "A",
-              "text": "字符串 \"0\"（包含字符 0 的非空字符串）"
-            },
-            {
-              "value": "B",
               "text": "数值 0"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "空列表 []"
+            },
+            {
+              "value": "C",
+              "text": "字符串 \"0\"（包含字符 0 的非空字符串）"
             },
             {
               "value": "D",
               "text": "单例对象 None"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "在 Python 中，非空字符串的真值一律为 True，哪怕字符串内容是 \"0\" 或 \"False\"；而数值 0、空容器 []、None 均为假。",
           "tags": [
             "真值测试",
@@ -639,11 +639,11 @@
           "options": [
             {
               "value": "A",
-              "text": "not > and > or"
+              "text": "and > or > not"
             },
             {
               "value": "B",
-              "text": "and > or > not"
+              "text": "三者优先级完全相同，严格从左向右计算"
             },
             {
               "value": "C",
@@ -651,10 +651,10 @@
             },
             {
               "value": "D",
-              "text": "三者优先级完全相同，严格从左向右计算"
+              "text": "not > and > or"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "Python 逻辑运算符默认优先级为：not 最高，其次是 and，最低的是 or。在复杂表达式中，建议使用括号显式明确计算顺序。",
           "tags": [
             "运算符优先级",
@@ -708,11 +708,11 @@
             },
             {
               "value": "C",
-              "text": "\"B\" 和 \"C\""
+              "text": "\"D\""
             },
             {
               "value": "D",
-              "text": "\"D\""
+              "text": "\"B\" 和 \"C\""
             }
           ],
           "answer": "A",
@@ -766,22 +766,22 @@
           "options": [
             {
               "value": "A",
-              "text": "result = \"Pass\" if score >= 60 else \"Fail\""
-            },
-            {
-              "value": "B",
-              "text": "result = score >= 60 ? \"Pass\" : \"Fail\""
-            },
-            {
-              "value": "C",
               "text": "result = if score >= 60 then \"Pass\" else \"Fail\""
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "result = \"Pass\" if score >= 60 else \"Fail\""
+            },
+            {
+              "value": "C",
               "text": "result = \"Pass\" ? score >= 60 : \"Fail\""
+            },
+            {
+              "value": "D",
+              "text": "result = score >= 60 ? \"Pass\" : \"Fail\""
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Python 的三元条件表达式语法格式固定为：[真值结果] if [条件] else [假值结果]；问号冒号语法属于 C/Java/JS，在 Python 中是非法语法。",
           "tags": [
             "三元表达式",
@@ -870,22 +870,22 @@
           "options": [
             {
               "value": "A",
-              "text": "[2, 5, 8]"
+              "text": "[3, 6, 9]"
             },
             {
               "value": "B",
-              "text": "[2, 5, 8, 11]"
+              "text": "[2, 5, 8]"
             },
             {
               "value": "C",
-              "text": "[2, 4, 6, 8]"
+              "text": "[2, 5, 8, 11]"
             },
             {
               "value": "D",
-              "text": "[3, 6, 9]"
+              "text": "[2, 4, 6, 8]"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "range(2, 10, 3) 从 2 开始，步长为 3，依次产生 2, 5, 8。下一个数是 11，但右边界是 10（不包含 10），因此只有 [2, 5, 8]。",
           "tags": [
             "range",
@@ -909,11 +909,11 @@
             },
             {
               "value": "C",
-              "text": "break 跳过当次循环；continue 彻底退出当前循环"
+              "text": "两者没有任何区别，可以随意互换"
             },
             {
               "value": "D",
-              "text": "两者没有任何区别，可以随意互换"
+              "text": "break 跳过当次循环；continue 彻底退出当前循环"
             }
           ],
           "answer": "A",
@@ -962,7 +962,7 @@
           "options": [
             {
               "value": "A",
-              "text": "9"
+              "text": "6"
             },
             {
               "value": "B",
@@ -970,14 +970,14 @@
             },
             {
               "value": "C",
-              "text": "6"
+              "text": "10"
             },
             {
               "value": "D",
-              "text": "10"
+              "text": "9"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "range(1, 6) 产生 1, 2, 3, 4, 5。当 i 为偶数（2, 4）时触发 continue 跳过；只对奇数 1, 3, 5 进行累加：1 + 3 + 5 = 9。",
           "tags": [
             "代码阅读",
@@ -1028,22 +1028,22 @@
           "options": [
             {
               "value": "A",
-              "text": "仅跳出当前最内层循环，外层循环继续正常执行下一轮迭代"
+              "text": "程序会抛出 BreakLevelException 异常"
             },
             {
               "value": "B",
-              "text": "会直接跳出所有嵌套循环，并退出当前函数"
-            },
-            {
-              "value": "C",
               "text": "会导致外层循环也立即执行其对应的 else 块"
             },
             {
+              "value": "C",
+              "text": "仅跳出当前最内层循环，外层循环继续正常执行下一轮迭代"
+            },
+            {
               "value": "D",
-              "text": "程序会抛出 BreakLevelException 异常"
+              "text": "会直接跳出所有嵌套循环，并退出当前函数"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "Python 的 break 只作用于直接包围它的那一层最近的循环；要一次性跳出多层循环，应将逻辑封装为函数并执行 return，或者设置标志变量。",
           "tags": [
             "嵌套循环",
@@ -1159,15 +1159,15 @@
             },
             {
               "value": "B",
-              "text": "KeyError: invalid key"
+              "text": "没有任何异常，列表可以完美作为字典的键"
             },
             {
               "value": "C",
-              "text": "ValueError: list cannot be key"
+              "text": "KeyError: invalid key"
             },
             {
               "value": "D",
-              "text": "没有任何异常，列表可以完美作为字典的键"
+              "text": "ValueError: list cannot be key"
             }
           ],
           "answer": "A",
@@ -1186,7 +1186,7 @@
           "options": [
             {
               "value": "A",
-              "text": "[20, 40, 60]"
+              "text": "[20, 40]"
             },
             {
               "value": "B",
@@ -1198,10 +1198,10 @@
             },
             {
               "value": "D",
-              "text": "[20, 40]"
+              "text": "[20, 40, 60]"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "切片从索引 1（值 20）开始，到索引 6（值 70，但不包含索引 6）结束，步长为 2：依次截取索引 1（20）、索引 3（40）、索引 5（60）。因此结果为 [20, 40, 60]。",
           "tags": [
             "切片",
@@ -1247,11 +1247,11 @@
           "options": [
             {
               "value": "A",
-              "text": "[2, 6, 10]"
+              "text": "[4, 8]"
             },
             {
               "value": "B",
-              "text": "[4, 8]"
+              "text": "[1, 3, 5]"
             },
             {
               "value": "C",
@@ -1259,10 +1259,10 @@
             },
             {
               "value": "D",
-              "text": "[1, 3, 5]"
+              "text": "[2, 6, 10]"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "筛选条件 x % 2 == 1 保留奇数：1, 3, 5；然后将保留的奇数分别乘以 2，得到 [2, 6, 10]。",
           "tags": [
             "列表推导式",
@@ -1313,22 +1313,22 @@
           "options": [
             {
               "value": "A",
-              "text": "a 为 [1, 2, 3, 4]，b 为 [1, 2, 3, 4]"
+              "text": "抛出 AttributeError 异常"
             },
             {
               "value": "B",
-              "text": "a 为 [1, 2, 3]，b 为 [1, 2, 3, 4]"
+              "text": "a 为 [1, 2, 3, 4]，b 为 [1, 2, 3, 4]"
             },
             {
               "value": "C",
-              "text": "a 为 [1, 2, 3]，b 为 None"
+              "text": "a 为 [1, 2, 3]，b 为 [1, 2, 3, 4]"
             },
             {
               "value": "D",
-              "text": "抛出 AttributeError 异常"
+              "text": "a 为 [1, 2, 3]，b 为 None"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "b = a 传递的是对象引用，a 和 b 指向内存中同一个可变列表对象。通过 b 修改列表，a 观察到的也是修改后的列表内容。",
           "tags": [
             "引用传递",
@@ -1440,7 +1440,7 @@
           "options": [
             {
               "value": "A",
-              "text": "单例对象 None"
+              "text": "空字符串 \"\""
             },
             {
               "value": "B",
@@ -1448,14 +1448,14 @@
             },
             {
               "value": "C",
-              "text": "空字符串 \"\""
+              "text": "单例对象 None"
             },
             {
               "value": "D",
               "text": "抛出 NoReturnException 异常"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "在 Python 中，函数若没有显式 return，默认返回内建单例对象 None。",
           "tags": [
             "函数基础",
@@ -1471,22 +1471,22 @@
           "options": [
             {
               "value": "A",
-              "text": "[1, 2]"
-            },
-            {
-              "value": "B",
-              "text": "[2]"
-            },
-            {
-              "value": "C",
               "text": "[1]"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "抛出 RuntimeError"
+            },
+            {
+              "value": "C",
+              "text": "[2]"
+            },
+            {
+              "value": "D",
+              "text": "[1, 2]"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "这是 Python 经典的“可变默认参数陷阱”。默认参数 lst=[] 在函数定义时仅初始化一次并持续驻留内存，多次调用若未传参，会一直共享并累加修改该列表，因此输出 [1, 2]。",
           "tags": [
             "可变默认参数",
@@ -1532,11 +1532,11 @@
           "options": [
             {
               "value": "A",
-              "text": "Local（局部）-> Enclosing（闭包）-> Global（全局）-> Built-in（内建）"
+              "text": "Local -> Global -> Enclosing -> Built-in"
             },
             {
               "value": "B",
-              "text": "Local -> Global -> Enclosing -> Built-in"
+              "text": "Local（局部）-> Enclosing（闭包）-> Global（全局）-> Built-in（内建）"
             },
             {
               "value": "C",
@@ -1547,7 +1547,7 @@
               "text": "Built-in -> Global -> Enclosing -> Local"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "LEGB 代表 Local -> Enclosing -> Global -> Built-in，查找时从最内层局部向最外层内建逐层冒泡查找。",
           "tags": [
             "LEGB",
@@ -1598,22 +1598,22 @@
           "options": [
             {
               "value": "A",
-              "text": "抛出 UnboundLocalError: local variable 'x' referenced before assignment"
+              "text": "抛出 NameError"
             },
             {
               "value": "B",
-              "text": "先打印 10，然后将 x 修改为 20"
-            },
-            {
-              "value": "C",
               "text": "打印 20"
             },
             {
+              "value": "C",
+              "text": "先打印 10，然后将 x 修改为 20"
+            },
+            {
               "value": "D",
-              "text": "抛出 NameError"
+              "text": "抛出 UnboundLocalError: local variable 'x' referenced before assignment"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "因为函数体内部有 x = 20 赋值语句，Python 在编译该作用域时把 x 视为局部变量；而在执行 print(x) 时局部变量尚未赋值，因此会抛出 UnboundLocalError。",
           "tags": [
             "UnboundLocalError",
@@ -1725,11 +1725,11 @@
             },
             {
               "value": "C",
-              "text": "ValueError"
+              "text": "TypeError"
             },
             {
               "value": "D",
-              "text": "TypeError"
+              "text": "ValueError"
             }
           ],
           "answer": "A",
@@ -1748,7 +1748,7 @@
           "options": [
             {
               "value": "A",
-              "text": "无论是否发生异常，甚至在 try 或 except 包含 return 语句时，finally 块都必定会被执行"
+              "text": "只要 try 块里执行了 return，finally 块就会被直接跳过"
             },
             {
               "value": "B",
@@ -1756,14 +1756,14 @@
             },
             {
               "value": "C",
-              "text": "只有在发生异常且未被捕获时才会执行"
+              "text": "无论是否发生异常，甚至在 try 或 except 包含 return 语句时，finally 块都必定会被执行"
             },
             {
               "value": "D",
-              "text": "只要 try 块里执行了 return，finally 块就会被直接跳过"
+              "text": "只有在发生异常且未被捕获时才会执行"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "finally 块专门用于保证关键资源回收（如关闭文件、关闭连接），无论 try/except 成功、失败甚至包含 return 提前退出，finally 均会被强制执行。",
           "tags": [
             "finally",
@@ -1809,22 +1809,22 @@
           "options": [
             {
               "value": "A",
-              "text": "2"
-            },
-            {
-              "value": "B",
               "text": "1"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "1 和 2"
+            },
+            {
+              "value": "C",
+              "text": "2"
             },
             {
               "value": "D",
               "text": "抛出 SyntaxError"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "当 finally 块中包含显式的 return 时，它会覆盖掉之前 try 块中准备返回的值 1，最终函数返回 2（注意：在 finally 中写 return 属于易引起困惑的不良实践）。",
           "tags": [
             "finally",
@@ -1875,7 +1875,7 @@
           "options": [
             {
               "value": "A",
-              "text": "AssertionError: 数值错误"
+              "text": "不会报错，直接返回 False"
             },
             {
               "value": "B",
@@ -1887,10 +1887,10 @@
             },
             {
               "value": "D",
-              "text": "不会报错，直接返回 False"
+              "text": "AssertionError: 数值错误"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "assert 后跟的表达式若求值为假，Python 会直接抛出 AssertionError，并将逗号后面的说明字符串作为异常信息打印。",
           "tags": [
             "assert",
@@ -1994,11 +1994,11 @@
           "options": [
             {
               "value": "A",
-              "text": "原文件内容会被立即清空抹除，从头开始写入新内容"
+              "text": "会在原文件末尾安全追加新内容，不破坏旧数据"
             },
             {
               "value": "B",
-              "text": "会在原文件末尾安全追加新内容，不破坏旧数据"
+              "text": "自动在同目录下创建带时间戳的备份文件"
             },
             {
               "value": "C",
@@ -2006,10 +2006,10 @@
             },
             {
               "value": "D",
-              "text": "自动在同目录下创建带时间戳的备份文件"
+              "text": "原文件内容会被立即清空抹除，从头开始写入新内容"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "'w' 模式是截断覆盖写入模式（truncate and write），若文件已存在，会立即清空其原有全部内容；安全追加应使用 'a' 模式。",
           "tags": [
             "文件I/O",
@@ -2025,22 +2025,22 @@
           "options": [
             {
               "value": "A",
-              "text": "json.loads() 解析内存中的 JSON 字符串；json.load() 直接读取并解析磁盘文件流句柄"
-            },
-            {
-              "value": "B",
-              "text": "json.loads() 支持中文；json.load() 不支持中文"
-            },
-            {
-              "value": "C",
               "text": "两者没有任何区别，纯粹是别名"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "json.loads() 解析内存中的 JSON 字符串；json.load() 直接读取并解析磁盘文件流句柄"
+            },
+            {
+              "value": "C",
               "text": "json.loads() 只能解析数字，不能解析字典"
+            },
+            {
+              "value": "D",
+              "text": "json.loads() 支持中文；json.load() 不支持中文"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "带 s（String）的 json.loads() 接收 Python str 文本并解析；不带 s 的 json.load() 接收已打开的文件对象并读取解析。",
           "tags": [
             "json",
@@ -2086,11 +2086,11 @@
           "options": [
             {
               "value": "A",
-              "text": "UnicodeDecodeError: 'gbk' codec can't decode byte ..."
+              "text": "FileNotFoundError"
             },
             {
               "value": "B",
-              "text": "FileNotFoundError"
+              "text": "UnicodeDecodeError: 'gbk' codec can't decode byte ..."
             },
             {
               "value": "C",
@@ -2101,7 +2101,7 @@
               "text": "BufferError"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "中文 Windows 系统默认的 ANSI 编码是 GBK。如果不显式传递 encoding='utf-8'，Python 会尝试用 GBK 规则去解码 UTF-8 字节流，遇到无法匹配的字节就会抛出 UnicodeDecodeError。",
           "tags": [
             "编码",
@@ -2156,15 +2156,15 @@
             },
             {
               "value": "B",
-              "text": "成功解析为包含两个键值对的 Python 字典"
+              "text": "返回 None"
             },
             {
               "value": "C",
-              "text": "自动将单引号替换为双引号并返回字典"
+              "text": "成功解析为包含两个键值对的 Python 字典"
             },
             {
               "value": "D",
-              "text": "返回 None"
+              "text": "自动将单引号替换为双引号并返回字典"
             }
           ],
           "answer": "A",
@@ -2267,22 +2267,22 @@
           "options": [
             {
               "value": "A",
-              "text": "strftime()（String Format Time）"
+              "text": "to_string()"
             },
             {
               "value": "B",
-              "text": "strptime()（String Parse Time）"
+              "text": "strftime()（String Format Time）"
             },
             {
               "value": "C",
-              "text": "to_string()"
+              "text": "strptime()（String Parse Time）"
             },
             {
               "value": "D",
               "text": "parse_date()"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "strftime（Format）用于将时间对象格式化输出为字符串；strptime（Parse）用于将字符串解析为时间对象。",
           "tags": [
             "datetime",
@@ -2302,15 +2302,15 @@
             },
             {
               "value": "B",
-              "text": "r\"\\w*\""
+              "text": "r\"[0-9]?\""
             },
             {
               "value": "C",
-              "text": "r\"\\s+\""
+              "text": "r\"\\w*\""
             },
             {
               "value": "D",
-              "text": "r\"[0-9]?\""
+              "text": "r\"\\s+\""
             }
           ],
           "answer": "A",
@@ -2359,7 +2359,7 @@
           "options": [
             {
               "value": "A",
-              "text": "\"sales_2024\"（不含扩展名的文件主名）"
+              "text": "\".csv\"（文件后缀名）"
             },
             {
               "value": "B",
@@ -2367,14 +2367,14 @@
             },
             {
               "value": "C",
-              "text": "\".csv\"（文件后缀名）"
+              "text": "\"workspace/data\"（父目录路径）"
             },
             {
               "value": "D",
-              "text": "\"workspace/data\"（父目录路径）"
+              "text": "\"sales_2024\"（不含扩展名的文件主名）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "pathlib.Path 的属性中：name 是带后缀的完整文件名 ('sales_2024.csv')；stem 是纯文件主名 ('sales_2024')；suffix 是扩展名 ('.csv')；parent 是父目录。",
           "tags": [
             "pathlib",
@@ -2425,22 +2425,22 @@
           "options": [
             {
               "value": "A",
-              "text": "2024-03-03 15:00"
-            },
-            {
-              "value": "B",
               "text": "2024-03-03 10:00"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "2024-03-02 15:00"
+            },
+            {
+              "value": "C",
+              "text": "2024-03-03 15:00"
             },
             {
               "value": "D",
               "text": "2024-03-04 15:00"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "原时间是 3月1日 10点，加上 2 天变成 3月3日 10点，再加上 5 小时变成 15点，因此结果是 2024-03-03 15:00。",
           "tags": [
             "timedelta",
@@ -2544,23 +2544,23 @@
           "options": [
             {
               "value": "A",
-              "text": "NumPy 数组内部物理内存紧凑连续，没有指针间接寻址与 Cache Miss 开销"
-            },
-            {
-              "value": "B",
-              "text": "NumPy 数组元素为同构数据类型（固定 dtype），消除了运行时的动态类型检查与装箱拆箱"
-            },
-            {
-              "value": "C",
               "text": "NumPy 底层由 C/Fortran 编译优化，并能利用现代 CPU 的 SIMD 并行指令集"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "NumPy 运行时能够自动重写操作系统的底层操作系统内核"
+            },
+            {
+              "value": "C",
+              "text": "NumPy 数组内部物理内存紧凑连续，没有指针间接寻址与 Cache Miss 开销"
+            },
+            {
+              "value": "D",
+              "text": "NumPy 数组元素为同构数据类型（固定 dtype），消除了运行时的动态类型检查与装箱拆箱"
             }
           ],
-          "answer": "D",
-          "explanation": "D 纯属荒谬编造。A（连续物理内存）、B（同构类型消除装箱）、C（C语言与 SIMD 并行）是 NumPy 高性能的三大物理基石。",
+          "answer": "B",
+          "explanation": "B 纯属荒谬编造。C（连续物理内存）、D（同构类型消除装箱）、A（C语言与 SIMD 并行）是 NumPy 高性能的三大物理基石。",
           "tags": [
             "NumPy原理",
             "底层物理架构"
@@ -2579,15 +2579,15 @@
             },
             {
               "value": "B",
-              "text": "(4,)"
+              "text": "标量单一数值"
             },
             {
               "value": "C",
-              "text": "(4, 1)"
+              "text": "(4,)"
             },
             {
               "value": "D",
-              "text": "标量单一数值"
+              "text": "(4, 1)"
             }
           ],
           "answer": "A",
@@ -2636,7 +2636,7 @@
           "options": [
             {
               "value": "A",
-              "text": "形状 (3, 4) 与 形状 (3,)"
+              "text": "形状 (3, 4) 与 形状 (1, 4)"
             },
             {
               "value": "B",
@@ -2644,15 +2644,15 @@
             },
             {
               "value": "C",
-              "text": "形状 (3, 4) 与 形状 (1, 4)"
+              "text": "形状 (3, 1) 与 形状 (1, 4)"
             },
             {
               "value": "D",
-              "text": "形状 (3, 1) 与 形状 (1, 4)"
+              "text": "形状 (3, 4) 与 形状 (3,)"
             }
           ],
-          "answer": "A",
-          "explanation": "广播必须从末尾维度开始向前对齐。对于 A，末尾是 4 与 3，两者既不相等且都不为 1，无法匹配，会抛出 ValueError；B、C、D 均满足末端相等或为 1 的合法规则。",
+          "answer": "D",
+          "explanation": "广播必须从末尾维度开始向前对齐。对于 D，末尾是 4 与 3，两者既不相等且都不为 1，无法匹配，会抛出 ValueError；B、A、C 均满足末端相等或为 1 的合法规则。",
           "tags": [
             "广播机制",
             "维度对齐"
@@ -2703,22 +2703,22 @@
           "options": [
             {
               "value": "A",
-              "text": "形状为 (2, 2)，第一行元素为 [1, 2]"
-            },
-            {
-              "value": "B",
               "text": "形状为 (2, 3)，第一行元素为 [0, 1, 2]"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "形状为 (3, 2)，第一行元素为 [1, 2]"
+            },
+            {
+              "value": "C",
+              "text": "形状为 (2, 2)，第一行元素为 [1, 2]"
             },
             {
               "value": "D",
               "text": "形状为 (2, 2)，第一行元素为 [0, 1]"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "arr 是 [[0,1,2],[3,4,5],[6,7,8]]。行切片 :2 选取第 0, 1 两行；列切片 1: 选取第 1, 2 两列。因此子矩阵包含两行两列，第一行为 [1, 2]，形状为 (2, 2)。",
           "tags": [
             "多维切片",
@@ -2822,22 +2822,22 @@
           "options": [
             {
               "value": "A",
-              "text": ".loc 是包含右边界的闭区间；.iloc 是不包含右边界的左闭右开区间"
-            },
-            {
-              "value": "B",
               "text": ".loc 是不包含右边界的左闭右开区间；.iloc 是包含右边界的闭区间"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "两者都严格不包含右边界"
+            },
+            {
+              "value": "C",
+              "text": ".loc 是包含右边界的闭区间；.iloc 是不包含右边界的左闭右开区间"
             },
             {
               "value": "D",
               "text": "两者都严格包含右边界"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": ".loc 基于标签名称，为了方便按名称区间截取（如 '2024-01':'2024-03' 包含 3 月），采用包含右边界的闭区间；.iloc 基于整数下标，遵循 Python 传统切片的不含右边界规则。",
           "tags": [
             "loc",
@@ -2862,11 +2862,11 @@
             },
             {
               "value": "C",
-              "text": "纯粹是为了代码排版美观，即使不加括号也完全能正常运行"
+              "text": "因为 pandas 的底层代码是用 Fortran 编写的"
             },
             {
               "value": "D",
-              "text": "因为 pandas 的底层代码是用 Fortran 编写的"
+              "text": "纯粹是为了代码排版美观，即使不加括号也完全能正常运行"
             }
           ],
           "answer": "A",
@@ -2915,22 +2915,22 @@
           "options": [
             {
               "value": "A",
-              "text": "一个以 city 为索引的 Series，索引 A 对应 20.0，B 对应 30.0"
+              "text": "单一标量数值 25.0"
             },
             {
               "value": "B",
-              "text": "一个包含 2 行 2 列的 DataFrame"
+              "text": "一个以 city 为索引的 Series，索引 A 对应 20.0，B 对应 30.0"
             },
             {
               "value": "C",
-              "text": "一个 Python 原生字典"
+              "text": "一个包含 2 行 2 列的 DataFrame"
             },
             {
               "value": "D",
-              "text": "单一标量数值 25.0"
+              "text": "一个 Python 原生字典"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "对单个列执行 groupby(...)[col].mean() 返回的是一个 pandas Series，分组字段 city 自动变为其 Index，A 的均值为 (10+30)/2=20.0，B 为 (20+40)/2=30.0。",
           "tags": [
             "groupby",
@@ -2985,15 +2985,15 @@
             },
             {
               "value": "B",
-              "text": "df['col'].astype(float)"
+              "text": "float(df['col'])"
             },
             {
               "value": "C",
-              "text": "df['col'].apply(float)"
+              "text": "df['col'].astype(float)"
             },
             {
               "value": "D",
-              "text": "float(df['col'])"
+              "text": "df['col'].apply(float)"
             }
           ],
           "answer": "A",
@@ -3077,22 +3077,22 @@
           "options": [
             {
               "value": "A",
-              "text": "False（因为 NaN 不等于任何值，包括其自身）"
-            },
-            {
-              "value": "B",
               "text": "True"
             },
             {
+              "value": "B",
+              "text": "返回 None"
+            },
+            {
               "value": "C",
-              "text": "抛出 NaNComparisonError 异常"
+              "text": "False（因为 NaN 不等于任何值，包括其自身）"
             },
             {
               "value": "D",
-              "text": "返回 None"
+              "text": "抛出 NaNComparisonError 异常"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "根据 IEEE 754 国际浮点标准，NaN（非数值）具有特殊的性质：任何对 NaN 的相等性比较（==）结果都严格为 False。因此判断缺失值必须使用 math.isnan() 或 pd.isna()。",
           "tags": [
             "NaN特性",
@@ -3108,7 +3108,7 @@
           "options": [
             {
               "value": "A",
-              "text": "遇到重复的 order_id 时，保留最后一次出现的记录，剔除前面较早的记录"
+              "text": "将重复项全部移到数据表的末尾"
             },
             {
               "value": "B",
@@ -3120,10 +3120,10 @@
             },
             {
               "value": "D",
-              "text": "将重复项全部移到数据表的末尾"
+              "text": "遇到重复的 order_id 时，保留最后一次出现的记录，剔除前面较早的记录"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "keep='last' 表示当遇到重复记录时，保留最后出现的行；keep='first'（默认）保留首行；keep=False 则把所有出现过重复的行全部丢弃。",
           "tags": [
             "drop_duplicates",
@@ -3173,15 +3173,15 @@
             },
             {
               "value": "B",
-              "text": "3"
+              "text": "1"
             },
             {
               "value": "C",
-              "text": "4"
+              "text": "3"
             },
             {
               "value": "D",
-              "text": "1"
+              "text": "4"
             }
           ],
           "answer": "A",
@@ -3235,22 +3235,22 @@
           "options": [
             {
               "value": "A",
-              "text": "pd.to_datetime(df['date_col'], errors='coerce')"
-            },
-            {
-              "value": "B",
               "text": "df['date_col'].astype('datetime64')"
             },
             {
+              "value": "B",
+              "text": "pd.to_datetime(df['date_col'], errors='coerce')"
+            },
+            {
               "value": "C",
-              "text": "datetime.strptime(df['date_col'])"
+              "text": "pd.to_date(df['date_col'])"
             },
             {
               "value": "D",
-              "text": "pd.to_date(df['date_col'])"
+              "text": "datetime.strptime(df['date_col'])"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "pd.to_datetime 能够自动智能推断并兼容多种日期分隔符（- 或 /），且参数 errors='coerce' 保证遇到非法日期字符串时静默转换为 NaT 缺失值而不使程序崩溃。",
           "tags": [
             "to_datetime",

@@ -73,11 +73,11 @@
           "options": [
             {
               "value": "A",
-              "text": "让股票池中每只股票的买入股数完全一样"
+              "text": "剥离行业配置与大盘/小盘市值风格风险，提炼纯粹的特质选股 Alpha"
             },
             {
               "value": "B",
-              "text": "剥离行业配置与大盘/小盘市值风格风险，提炼纯粹的特质选股 Alpha"
+              "text": "完全消除交易手续费"
             },
             {
               "value": "C",
@@ -85,10 +85,10 @@
             },
             {
               "value": "D",
-              "text": "完全消除交易手续费"
+              "text": "让股票池中每只股票的买入股数完全一样"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "中性化通过回归残差剥离掉行业和大市值等已知系统性风格的暴露，避免策略因为押注单一行业（如白酒暴涨或医药暴跌）而承担非预期的宏观风格风险。",
           "tags": [
             "因子中性化",
@@ -104,7 +104,7 @@
           "options": [
             {
               "value": "A",
-              "text": "次新股完全无法查询到股票代码"
+              "text": "交易所规定新股 60 天内禁止量化机构交易"
             },
             {
               "value": "B",
@@ -112,11 +112,11 @@
             },
             {
               "value": "C",
-              "text": "交易所规定新股 60 天内禁止量化机构交易"
+              "text": "次新股的每股净资产必然为负数"
             },
             {
               "value": "D",
-              "text": "次新股的每股净资产必然为负数"
+              "text": "次新股完全无法查询到股票代码"
             }
           ],
           "answer": "B",
@@ -372,15 +372,15 @@
             },
             {
               "value": "B",
-              "text": "贝塔系数 Beta"
-            },
-            {
-              "value": "C",
               "text": "股息率 Dividend Yield"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "市销率 PS"
+            },
+            {
+              "value": "D",
+              "text": "贝塔系数 Beta"
             }
           ],
           "answer": "A",
@@ -399,22 +399,22 @@
           "options": [
             {
               "value": "A",
-              "text": "换手率惩罚项（Turnover Penalty）"
+              "text": "持仓股数最大化"
             },
             {
               "value": "B",
-              "text": "随机扰动项"
+              "text": "换手率惩罚项（Turnover Penalty）"
             },
             {
               "value": "C",
-              "text": "资产净值对数项"
+              "text": "随机扰动项"
             },
             {
               "value": "D",
-              "text": "持仓股数最大化"
+              "text": "资产净值对数项"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "通过对权重变动绝对值 ||w - w_old||_1 施加惩罚系数，可以有效抑制过度换手，平衡 Alpha 收益与交易成本。",
           "tags": [
             "组合优化",
@@ -655,7 +655,7 @@
           "options": [
             {
               "value": "A",
-              "text": "模拟实盘跟踪（Paper Trading / 孵化期）"
+              "text": "静态代码扫描"
             },
             {
               "value": "B",
@@ -667,10 +667,10 @@
             },
             {
               "value": "D",
-              "text": "静态代码扫描"
+              "text": "模拟实盘跟踪（Paper Trading / 孵化期）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "Paper Trading（模拟实盘）在不承担真金白银亏损的前提下，以真实盘口数据检验系统的延迟、滑点与实盘衰减。",
           "tags": [
             "Paper Trading",
@@ -690,18 +690,18 @@
             },
             {
               "value": "B",
-              "text": "策略容量上限（Strategy Capacity）"
+              "text": "贝塔中枢"
             },
             {
               "value": "C",
-              "text": "最大持仓集中度"
+              "text": "策略容量上限（Strategy Capacity）"
             },
             {
               "value": "D",
-              "text": "贝塔中枢"
+              "text": "最大持仓集中度"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "策略容量上限受标的市场流动性与冲击成本限制，是量化产品规模扩张的硬物理天花板。",
           "tags": [
             "策略容量",

@@ -131,11 +131,11 @@
           "options": [
             {
               "value": "A",
-              "text": "DataFrame 可以看作是由多个共享同一行索引的 Series 组成的二维表"
+              "text": "DataFrame 底层就是一个二维 NumPy 数组，所以所有列的类型必须相同"
             },
             {
               "value": "B",
-              "text": "DataFrame 底层就是一个二维 NumPy 数组，所以所有列的类型必须相同"
+              "text": "DataFrame 不能只包含一列"
             },
             {
               "value": "C",
@@ -143,10 +143,10 @@
             },
             {
               "value": "D",
-              "text": "DataFrame 不能只包含一列"
+              "text": "DataFrame 可以看作是由多个共享同一行索引的 Series 组成的二维表"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "DataFrame 的每一列都是一个 Series，它们共享行索引；各列 dtype 可以不同（这是与 NumPy 二维数组的关键差异）。Series 有独立的 index，也可以来自只有一列的 DataFrame（`df[[\"c\"]]`）。",
           "relatedLessonId": "pandas-l-1-1",
           "tags": [
@@ -248,7 +248,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`int64`"
+              "text": "`object`"
             },
             {
               "value": "B",
@@ -256,7 +256,7 @@
             },
             {
               "value": "C",
-              "text": "`object`"
+              "text": "`int64`"
             },
             {
               "value": "D",
@@ -370,7 +370,8 @@
             "数据体检",
             "缺失值",
             "idxmax"
-          ]
+          ],
+          "answer": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004, 1005],\n    \"price\": [39.9, np.nan, np.nan, 88.0, 12.0],\n    \"qty\": [2, 1, 3, np.nan, 5],\n    \"city\": [\"北京\", \"上海\", np.nan, \"北京\", \"上海\"],\n})\n\nn_rows, n_cols = df.shape\nmissing_by_col = df.isna().sum()\nmax_missing_col = missing_by_col.idxmax()\n"
         },
         {
           "id": "pandas-1-e12",
@@ -455,22 +456,22 @@
           "options": [
             {
               "value": "A",
-              "text": "只有第一行是 \"普通\"，其余为 NaN"
+              "text": "整列都是 None"
             },
             {
               "value": "B",
-              "text": "所有行都是 \"普通\"（标量广播）"
-            },
-            {
-              "value": "C",
               "text": "报错，赋值的长度必须与行数一致"
             },
             {
+              "value": "C",
+              "text": "只有第一行是 \"普通\"，其余为 NaN"
+            },
+            {
               "value": "D",
-              "text": "整列都是 None"
+              "text": "所有行都是 \"普通\"（标量广播）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "赋一个标量时，Pandas 会把它**广播**到整列。只有赋一个可迭代对象（列表/Series/数组）时才要求长度一致或索引对齐。",
           "relatedLessonId": "pandas-l-1-3",
           "tags": [
@@ -517,22 +518,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`[2, 2, -2]`（四舍五入）"
+              "text": "报错"
             },
             {
               "value": "B",
-              "text": "`[1, 2, -1]`（向零截断）"
+              "text": "`[2, 2, -2]`（四舍五入）"
             },
             {
               "value": "C",
-              "text": "`[1, 2, -2]`（向下取整）"
+              "text": "`[1, 2, -1]`（向零截断）"
             },
             {
               "value": "D",
-              "text": "报错"
+              "text": "`[1, 2, -2]`（向下取整）"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`astype(int)` 做的是**向零截断**（相当于 C 语言的强制转换），不是四舍五入也不是向下取整。`1.9 → 1`、`2.4 → 2`、`-1.9 → -1`。要四舍五入请先 `.round()`，要向下取整用 `np.floor`。",
           "relatedLessonId": "pandas-l-1-2",
           "tags": [
@@ -619,7 +620,7 @@
             },
             {
               "value": "B",
-              "text": "`object`"
+              "text": "`float64`"
             },
             {
               "value": "C",
@@ -627,7 +628,7 @@
             },
             {
               "value": "D",
-              "text": "`float64`"
+              "text": "`object`"
             }
           ],
           "answer": "A",
@@ -653,7 +654,8 @@
             "索引对齐",
             "reindex",
             "新增列"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"qty\": [10, 12, 8, 15, 9, 11],\n}, index=[\"d1\", \"d2\", \"d3\", \"d4\", \"d5\", \"d6\"])\n\nextra = pd.Series([7, 3, 5], index=[\"d3\", \"d2\", \"d6\"])\n\ndf[\"extra_qty\"] = extra.reindex(df.index, fill_value=0)\ndf[\"final_qty\"] = df[\"qty\"] + df[\"extra_qty\"]\n\ndf\n"
         }
       ]
     },
@@ -779,11 +781,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`df.iloc[0:3]`"
+              "text": "`df.head(4)`"
             },
             {
               "value": "B",
-              "text": "`df.loc[0:3]`"
+              "text": "`df.iloc[0:3]`"
             },
             {
               "value": "C",
@@ -791,10 +793,10 @@
             },
             {
               "value": "D",
-              "text": "`df.head(4)`"
+              "text": "`df.loc[0:3]`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`iloc` 的切片左闭右开，`iloc[0:3]` 取位置 0、1、2 共 3 行。`loc[0:3]` 是**标签**切片且包含两端，取 4 行；`df[0:4]` 按位置切片同样 4 行；`head(4)` 更是 4 行。",
           "relatedLessonId": "pandas-l-2-1",
           "tags": [
@@ -884,7 +886,8 @@
             "iloc",
             "切片",
             "位置索引"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"北京\", \"上海\", \"杭州\", \"成都\", \"武汉\"],\n    \"price\": [120, 90, 150, 80, 110],\n}, index=[\"r5\", \"r3\", \"r1\", \"r4\", \"r2\"])\n\nfirst_row = df.iloc[0]\ncorner = df.iloc[0, 1]\ntop3 = df.iloc[0:3, [0, 1]]\n"
         },
         {
           "id": "pandas-2-e6",
@@ -894,22 +897,22 @@
           "options": [
             {
               "value": "A",
-              "text": "所有 price > 100 的行都被改成 0"
+              "text": "一定能正常执行且结果正确"
             },
             {
               "value": "B",
-              "text": "一行都没有被改：这是链式赋值，修改落在临时副本上"
-            },
-            {
-              "value": "C",
               "text": "只有第一行被改"
             },
             {
+              "value": "C",
+              "text": "一行都没有被改：这是链式赋值，修改落在临时副本上"
+            },
+            {
               "value": "D",
-              "text": "一定能正常执行且结果正确"
+              "text": "所有 price > 100 的行都被改成 0"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`df[df[\"price\"] > 100]` 先产生中间对象，再对它赋值，落不到原表上。Pandas 2.x 会触发 `SettingWithCopyWarning`，Pandas 3（CoW 默认开启）会直接抛 `ChainedAssignmentError`。正确写法：`df.loc[df[\"price\"] > 100, \"price\"] = 0`。",
           "relatedLessonId": "pandas-l-2-3",
           "tags": [
@@ -933,7 +936,8 @@
             "loc",
             "多条件",
             "条件更新"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004, 1005, 1006],\n    \"city\": [\"北京\", \"上海\", \"北京\", \"杭州\", \"北京\", \"上海\"],\n    \"price\": [120.0, 45.0, 150.0, 80.0, 60.0, 30.0],\n})\n\nbig_beijing = df.loc[(df[\"city\"] == \"北京\") & (df[\"price\"] >= 100), [\"order_id\", \"price\"]]\nn_big_beijing = len(big_beijing)\n\ndf.loc[df[\"price\"] < 50, \"price\"] = df.loc[df[\"price\"] < 50, \"price\"] * 1.1\n"
         },
         {
           "id": "pandas-2-e8",
@@ -1015,7 +1019,8 @@
             "query",
             "isin",
             "between"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004, 1005, 1006],\n    \"city\": [\"北京\", \"上海\", \"北京\", \"杭州\", \"北京\", \"上海\"],\n    \"price\": [120.0, 45.0, 150.0, 80.0, 60.0, 30.0],\n})\n\nby_query = df.query(\"city == '上海' or price > 100\")[\"order_id\"].tolist()\nby_isin = df.loc[df[\"city\"].isin([\"北京\", \"杭州\"]), \"order_id\"].tolist()\nby_between = df.loc[df[\"price\"].between(60, 120), \"order_id\"].tolist()\n"
         },
         {
           "id": "pandas-2-e12",
@@ -1134,7 +1139,8 @@
             "多条件",
             "between",
             "缺失值"
-          ]
+          ],
+          "answer": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004, 1005, 1006, 1007],\n    \"city\": [\"北京\", \"上海\", \"杭州\", \"上海\", \"北京\", \"成都\", \"上海\"],\n    \"price\": [120.0, 250.0, np.nan, 500.0, 300.0, 80.0, 100.0],\n})\n\nmask = df[\"price\"].notna() & df[\"price\"].between(100, 500, inclusive=\"right\") & ~df[\"city\"].isin([\"北京\"])\nids = df.loc[mask, \"order_id\"].tolist()\n"
         },
         {
           "id": "pandas-2-e17",
@@ -1180,22 +1186,22 @@
           "options": [
             {
               "value": "A",
-              "text": "都是 3 行"
-            },
-            {
-              "value": "B",
-              "text": "前者 3 行，后者 2 行"
-            },
-            {
-              "value": "C",
               "text": "前者 2 行，后者 3 行"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "后者报错"
+            },
+            {
+              "value": "C",
+              "text": "都是 3 行"
+            },
+            {
+              "value": "D",
+              "text": "前者 3 行，后者 2 行"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`loc` 切片按顺序截取一段并包含两端，得 a、b、c 三行；列表选择器只取列出的标签，得 a、c 两行。有趣的是列表可以写重复标签 `[\"a\", \"a\", \"c\"]`，此时反而得到 3 行。",
           "relatedLessonId": "pandas-l-2-1",
           "tags": [
@@ -1218,7 +1224,8 @@
             "loc",
             "切片",
             "时间索引"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame(\n    {\"price\": [100, 102, 105, 103, 108, 110, 107, 112, 115, 118]},\n    index=[f\"2024-01-0{i}\" for i in range(1, 10)] + [\"2024-01-10\"],\n)\n\nslice_df = df.loc[\"2024-01-03\":\"2024-01-06\", \"price\"]\nn_rows = len(slice_df)\navg = round(float(slice_df.mean()), 2)\n"
         },
         {
           "id": "pandas-2-e20",
@@ -1241,22 +1248,22 @@
           "options": [
             {
               "value": "A",
-              "text": "静默地只修改 DataFrame 中的一部分行"
-            },
-            {
-              "value": "B",
               "text": "抛出 ChainedAssignmentError，且原 DataFrame 不变"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "抛出 KeyError"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "正常修改原表所有目标行"
+            },
+            {
+              "value": "D",
+              "text": "静默地只修改 DataFrame 中的一部分行"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Pandas 3 默认开启 Copy-on-Write，链式赋值不再\"部分生效\"，而是明确失败并抛出 `ChainedAssignmentError`。正确写法：`df.loc[df[\"price\"] > 100, \"price\"] = 0`。这个改动把\"行为不确定\"变成了\"确定失败\"，便于及早发现 bug。",
           "relatedLessonId": "pandas-l-2-3",
           "tags": [
@@ -1405,22 +1412,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`df[\"price\"] == np.nan`"
-            },
-            {
-              "value": "B",
               "text": "`df[\"price\"].isna()`"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "`df[\"price\"] != np.nan`"
+            },
+            {
+              "value": "C",
+              "text": "`df[\"price\"] == np.nan`"
             },
             {
               "value": "D",
               "text": "`df[\"price\"] == None`"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "IEEE 754 规定 `nan != nan`，所以任何与 `np.nan` 的 `==` / `!=` 比较都无法识别缺失（`==` 全 False、`!=` 全 True）。`isna()` / `notna()` 才是标准判断方法，它们同时能识别 `None`、`NaT`、`pd.NA`。",
           "relatedLessonId": "pandas-l-3-1",
           "tags": [
@@ -1513,7 +1520,8 @@
             "缺失值",
             "fillna",
             "中位数"
-          ]
+          ],
+          "answer": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"order_id\": [1001, 1002, 1003, 1004, 1005],\n    \"price\": [120.0, np.nan, 80.0, np.nan, 100.0],\n    \"city\": [\"北京\", \"上海\", None, \"北京\", \"杭州\"],\n})\n\nmissing_by_col = df.isna().sum()\ndf[\"price\"] = df[\"price\"].fillna(df[\"price\"].median())\ndf[\"city\"] = df[\"city\"].fillna(\"未知\")\n"
         },
         {
           "id": "pandas-3-e6",
@@ -1523,11 +1531,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`dropna()` 默认 `how=\"any\"`，只要有一列缺失就删行"
+              "text": "必须传 `axis=1` 才不会删光"
             },
             {
               "value": "B",
-              "text": "`dropna()` 默认删除所有行，是 bug"
+              "text": "`dropna()` 默认 `how=\"any\"`，只要有一列缺失就删行"
             },
             {
               "value": "C",
@@ -1535,10 +1543,10 @@
             },
             {
               "value": "D",
-              "text": "必须传 `axis=1` 才不会删光"
+              "text": "`dropna()` 默认删除所有行，是 bug"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "默认 `how=\"any\"` 表示\"任意列有缺失就删除该行\"，4 列的表中每行恰好至少缺一列时就会全删。生产代码应写 `subset` 只检查关键列，或用 `thresh` 控制容忍度。",
           "relatedLessonId": "pandas-l-3-2",
           "tags": [
@@ -1561,7 +1569,8 @@
             "dropna",
             "drop_duplicates",
             "reset_index"
-          ]
+          ],
+          "answer": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"order_id\": [1, 2, 2, 3, np.nan, 4, 4],\n    \"price\": [10.0, 20.0, 25.0, np.nan, 30.0, 40.0, 45.0],\n    \"city\": [\"北京\", \"上海\", \"上海\", np.nan, \"杭州\", None, \"北京\"],\n})\n\nclean_df = df.dropna(subset=[\"order_id\", \"price\"]).drop_duplicates(subset=[\"order_id\"]).reset_index(drop=True)\nremoved_rows = len(df) - len(clean_df)\n"
         },
         {
           "id": "pandas-3-e8",
@@ -1652,22 +1661,22 @@
           "options": [
             {
               "value": "A",
-              "text": "保持 `\"杭州\"` 不变"
-            },
-            {
-              "value": "B",
-              "text": "变成 `NaN`"
-            },
-            {
-              "value": "C",
               "text": "报 KeyError"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "变成空字符串 `\"\"`"
+            },
+            {
+              "value": "C",
+              "text": "保持 `\"杭州\"` 不变"
+            },
+            {
+              "value": "D",
+              "text": "变成 `NaN`"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`map` 用字典做查找，**没匹配到的键会返回 NaN**。如果希望\"没有映射就保留原值\"，应改用 `replace(字典)`，或 `map(字典).fillna(df[\"city\"])`。这个特性常被用来做数据校验：映射后突然多出一堆 NaN，说明映射表漏了类目。",
           "relatedLessonId": "pandas-l-3-3",
           "tags": [
@@ -1768,7 +1777,8 @@
             "map",
             "replace",
             "value_counts"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"province\": [\"北京市\", \"上海市\", \"北京\", \"杭州\", \"杭州\", \"成都\", \"广州\"],\n})\n\nmapping = {\"北京\": \"华北\", \"上海\": \"华东\", \"杭州\": \"华东\"}\n\nregion = df[\"province\"].map(mapping)\nprovince_std = df[\"province\"].replace({\"北京市\": \"北京\", \"上海市\": \"上海\"})\nn_unmapped = int(region.isna().sum())\nregion_counts = region.value_counts()\n"
         },
         {
           "id": "pandas-3-e17",
@@ -1778,22 +1788,22 @@
           "options": [
             {
               "value": "A",
-              "text": "缺失值位置自动视为 False，一切正常"
-            },
-            {
-              "value": "B",
               "text": "结果中含 NA，直接用 `df[cond]` 会抛 `ValueError: Cannot mask with non-boolean array containing NA`"
             },
             {
+              "value": "B",
+              "text": "缺失值位置自动视为 False，一切正常"
+            },
+            {
               "value": "C",
-              "text": "整列都会被判定为 True"
+              "text": "会自动把缺失值填充为空字符串"
             },
             {
               "value": "D",
-              "text": "会自动把缺失值填充为空字符串"
+              "text": "整列都会被判定为 True"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "`str.contains` 默认 `na` 为 NaN，返回结果里含 NA。应写 `df[\"city\"].str.contains(\"北京\", na=False)`。这在读入带缺失的 CSV 时几乎必然踩到。",
           "relatedLessonId": "pandas-l-3-3",
           "tags": [
@@ -1851,7 +1861,8 @@
             "fillna",
             "groupby",
             "transform"
-          ]
+          ],
+          "answer": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"goods\": [\"A1\", \"A2\", \"A3\", \"B1\", \"B2\", \"B3\", \"C1\"],\n    \"category\": [\"手机\", \"手机\", \"手机\", \"图书\", \"图书\", \"图书\", \"手机\"],\n    \"rating\": [4.8, np.nan, 4.0, 4.2, np.nan, 5.0, np.nan],\n})\n\nn_filled = int(df[\"rating\"].isna().sum())\ndf[\"rating\"] = df[\"rating\"].fillna(df.groupby(\"category\")[\"rating\"].transform(\"median\"))\navg_rating = round(float(df[\"rating\"].mean()), 2)\n"
         },
         {
           "id": "pandas-3-e20",
@@ -1878,18 +1889,18 @@
             },
             {
               "value": "B",
-              "text": "某行（或列）的非缺失值少于 3 个就删除它"
-            },
-            {
-              "value": "C",
               "text": "用 3 填充缺失值"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "只保留前 3 列"
+            },
+            {
+              "value": "D",
+              "text": "某行（或列）的非缺失值少于 3 个就删除它"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`thresh` 的含义是\"**至少要有多少个非缺失值**才算合格\"。`thresh=3` 表示非空个数小于 3 就删掉。这是在\"全部删除\"和\"全部保留\"之间的折中方案。",
           "relatedLessonId": "pandas-l-3-2",
           "tags": [
@@ -1912,7 +1923,8 @@
             "duplicated",
             "drop_duplicates",
             "审计"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"order_id\": [1, 2, 2, 3, 4, 4, 4, 5],\n    \"status\": [\"ok\", \"ok\", \"paid\", \"ok\", \"ok\", \"ok\", \"done\", \"ok\"],\n    \"amount\": [10, 20, 20, 30, 40, 40, 45, 50],\n})\n\nn_dup_full = int(df.duplicated().sum())\ndup_order_ids = sorted(df.loc[df.duplicated(subset=[\"order_id\"], keep=False), \"order_id\"].unique().tolist())\ndedup_df = df.drop_duplicates(subset=[\"order_id\"], keep=\"last\").reset_index(drop=True)\n"
         }
       ]
     },
@@ -2012,22 +2024,22 @@
           "options": [
             {
               "value": "A",
-              "text": "抛异常终止"
+              "text": "按 UTC 时区转换"
             },
             {
               "value": "B",
-              "text": "无法解析的值转为 `NaT`，其余正常解析"
-            },
-            {
-              "value": "C",
               "text": "忽略所有值"
             },
             {
+              "value": "C",
+              "text": "无法解析的值转为 `NaT`，其余正常解析"
+            },
+            {
               "value": "D",
-              "text": "按 UTC 时区转换"
+              "text": "抛异常终止"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`coerce` 表示\"强制转换\"，非法值变成 `NaT`（缺失时间），适合处理真实脏数据。配合 `isna().sum()` 可以统计解析失败的行数。",
           "tags": [
             "to_datetime"
@@ -2109,7 +2121,8 @@
           "tags": [
             "to_datetime",
             "dt"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndates = pd.Series([\"2023-05-01\", \"2024-01-15\", \"not_a_date\", \"2024-11-30\"])\n\nparsed = pd.to_datetime(dates, errors=\"coerce\")\nn_fail = int(parsed.isna().sum())\nyears = parsed.dt.year\n"
         },
         {
           "id": "pandas-4-e6",
@@ -2125,7 +2138,8 @@
           "tags": [
             "时间分组",
             "环比"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"order_date\": pd.to_datetime([\"2024-01-05\", \"2024-01-20\", \"2024-02-11\", \"2024-03-03\", \"2024-03-25\"]),\n    \"amount\": [100.0, 200.0, 500.0, 250.0, 150.0],\n})\n\nmonthly = df.groupby(df[\"order_date\"].dt.strftime(\"%Y-%m\"))[\"amount\"].sum()\nmom = monthly.pct_change().round(4)\n"
         },
         {
           "id": "pandas-4-e7",
@@ -2136,22 +2150,22 @@
           "options": [
             {
               "value": "A",
-              "text": "原值"
-            },
-            {
-              "value": "B",
               "text": "`NaN`"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "`0`"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "报错"
+            },
+            {
+              "value": "D",
+              "text": "原值"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "默认 `min_periods` 等于 window，窗口内不足 7 个观测就返回 NaN。若希望前面也有值，写 `rolling(7, min_periods=1)`。",
           "tags": [
             "rolling"
@@ -2182,7 +2196,8 @@
           "explanation": "```python\nmonthly = s.resample(\"ME\").sum()\nn_months = len(monthly)\nfeb_value = monthly.iloc[1]\n```\n\n这正是 `resample` 与 `groupby` 的关键差异：2 月没有任何数据，`groupby` 会直接丢掉这个月（长度 2），而 `resample` 会补出一个 0 值月份（长度 3），时间轴保持连续。",
           "tags": [
             "resample"
-          ]
+          ],
+          "answer": "import pandas as pd\n\nidx = pd.to_datetime([\"2024-01-05\", \"2024-01-20\", \"2024-03-10\"])\ns = pd.Series([100.0, 200.0, 400.0], index=idx)\n\nmonthly = s.resample(\"ME\").sum()\nn_months = len(monthly)\nfeb_value = monthly.iloc[1]\n"
         },
         {
           "id": "pandas-4-e10",
@@ -2214,7 +2229,8 @@
           "tags": [
             "rolling",
             "异常检测"
-          ]
+          ],
+          "answer": "import pandas as pd\n\nidx = pd.date_range(\"2024-01-01\", periods=20, freq=\"D\")\nvalues = [100, 105, 98, 102, 110, 95, 108, 103, 99, 101,\n          400, 102, 97, 106, 104, 100, 99, 103, 108, 101]\nsales = pd.Series(values, index=idx, dtype=float)\n\nma5 = sales.rolling(5, min_periods=1).mean()\nanomalies = [d.strftime(\"%Y-%m-%d\") for d in sales.index[sales > ma5 * 1.5]]\n"
         },
         {
           "id": "pandas-4-e12",
@@ -2259,22 +2275,22 @@
           "options": [
             {
               "value": "A",
-              "text": "用 while 循环逐行判断"
-            },
-            {
-              "value": "B",
               "text": "先标记涨跌状态，再按\"状态变化\"分组累计"
             },
             {
+              "value": "B",
+              "text": "用 while 循环逐行判断"
+            },
+            {
               "value": "C",
-              "text": "用 `rolling` 求最大值"
+              "text": "无法用 pandas 实现"
             },
             {
               "value": "D",
-              "text": "无法用 pandas 实现"
+              "text": "用 `rolling` 求最大值"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "通用套路：`up = (s.diff() > 0).astype(int)`，然后 `up.groupby((up != up.shift()).cumsum()).cumsum()`。先标记状态、再按\"状态段\"分组、组内累计，是处理所有\"连续 N 期\"问题的标准写法。",
           "tags": [
             "分组",
@@ -2335,7 +2351,8 @@
             "综合",
             "resample",
             "rolling"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"date\": pd.to_datetime([\n        \"2024-01-10\", \"2024-01-20\", \"2024-02-05\",\n        \"2024-03-15\", \"2024-03-28\", \"2024-04-10\",\n    ]),\n    \"amount\": [100.0, 150.0, 300.0, 50.0, 80.0, 220.0],\n})\n\nmonthly = df.set_index(\"date\")[\"amount\"].resample(\"ME\").sum()\ncum_sales = monthly.cumsum()\nma2 = monthly.rolling(2).mean().round(2)\nout = pd.DataFrame({\"monthly\": monthly, \"cum_sales\": cum_sales, \"ma2\": ma2})\n"
         },
         {
           "id": "pandas-4-e16",
@@ -2358,11 +2375,11 @@
           "options": [
             {
               "value": "A",
-              "text": "`pd.to_datetime(col)`"
+              "text": "`col.dt.year`"
             },
             {
               "value": "B",
-              "text": "`col.astype(str)`"
+              "text": "`pd.to_datetime(col)`"
             },
             {
               "value": "C",
@@ -2370,10 +2387,10 @@
             },
             {
               "value": "D",
-              "text": "`col.dt.year`"
+              "text": "`col.astype(str)`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`to_datetime` 是日期解析的标准入口；`astype(str)` 反而是把日期转成字符串。",
           "tags": [
             "to_datetime"
@@ -2434,22 +2451,22 @@
           "options": [
             {
               "value": "A",
-              "text": "与上一期的差值"
-            },
-            {
-              "value": "B",
-              "text": "与上一期的变化率（相对变化）"
-            },
-            {
-              "value": "C",
               "text": "累计和"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "与上一期的差值"
+            },
+            {
+              "value": "C",
               "text": "移动平均"
+            },
+            {
+              "value": "D",
+              "text": "与上一期的变化率（相对变化）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`pct_change()` 返回 (当前 - 上期) / 上期，即变化率；`diff()` 返回绝对差值。",
           "tags": [
             "pct_change"
@@ -2543,22 +2560,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`resample` 会补全缺失的时间周期，`groupby` 不会"
-            },
-            {
-              "value": "B",
               "text": "`groupby` 更快"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "两者完全等价"
+            },
+            {
+              "value": "C",
+              "text": "`resample` 会补全缺失的时间周期，`groupby` 不会"
             },
             {
               "value": "D",
               "text": "`resample` 只能做求和"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "`resample` 按时间轴补全周期（空月份为 0/NaN），保证时间连续；`groupby` 只返回有数据的组。",
           "tags": [
             "resample"
@@ -2712,7 +2729,7 @@
           "options": [
             {
               "value": "A",
-              "text": "`sum`"
+              "text": "`count`"
             },
             {
               "value": "B",
@@ -2720,11 +2737,11 @@
             },
             {
               "value": "C",
-              "text": "`count`"
+              "text": "`max`"
             },
             {
               "value": "D",
-              "text": "`max`"
+              "text": "`sum`"
             }
           ],
           "answer": "B",
@@ -2809,7 +2826,8 @@
           "explanation": "```python\npt = df.pivot_table(index=\"city\", columns=\"category\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\n```\n\n三个要点：`aggfunc=\"sum\"`（否则是平均值）、`fill_value=0`（广州没有服装数据）、行列由 index/columns 指定。",
           "tags": [
             "pivot_table"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"北京\", \"北京\", \"上海\", \"上海\", \"广州\"],\n    \"category\": [\"数码\", \"服装\", \"数码\", \"服装\", \"数码\"],\n    \"amount\": [320.0, 99.0, 460.0, 200.0, 150.0],\n})\n\npt = df.pivot_table(index=\"city\", columns=\"category\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\n"
         },
         {
           "id": "pandas-5-e6",
@@ -2825,7 +2843,8 @@
           "tags": [
             "merge",
             "行数放大"
-          ]
+          ],
+          "answer": "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\"],\n    \"customer_id\": [1, 2, 3],\n    \"amount\": [100.0, 200.0, 150.0],\n})\ncustomers = pd.DataFrame({\n    \"customer_id\": [1, 2, 2, 3],\n    \"name\": [\"张三\", \"李四\", \"李四(重复)\", \"王五\"],\n})\n\nmerged = orders.merge(customers, on=\"customer_id\", how=\"left\")\nn_before, n_after = len(orders), len(merged)\nis_inflated = n_after > n_before\n"
         },
         {
           "id": "pandas-5-e7",
@@ -2836,22 +2855,22 @@
           "options": [
             {
               "value": "A",
-              "text": "数据里有 NaN"
-            },
-            {
-              "value": "B",
-              "text": "`(index, columns)` 组合存在重复，无法唯一确定单元格"
-            },
-            {
-              "value": "C",
               "text": "列名不是字符串"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "DataFrame 太大"
+            },
+            {
+              "value": "C",
+              "text": "数据里有 NaN"
+            },
+            {
+              "value": "D",
+              "text": "`(index, columns)` 组合存在重复，无法唯一确定单元格"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "`pivot` 要求每个 (index, columns) 组合唯一。存在重复时，可以用 `pivot_table`（自动聚合）或先 `groupby().sum()` 收敛重复。",
           "tags": [
             "pivot"
@@ -2882,7 +2901,8 @@
           "explanation": "```python\nwide = long_df.pivot(index=\"city\", columns=\"month\", values=\"amount\")\n```\n\n`pivot` 要求组合唯一；若数据里同一 city-month 有多行，应改用 `pivot_table(..., aggfunc=\"sum\")`。",
           "tags": [
             "pivot"
-          ]
+          ],
+          "answer": "import pandas as pd\n\nlong_df = pd.DataFrame({\n    \"city\": [\"北京\", \"北京\", \"上海\", \"上海\"],\n    \"month\": [\"2024-01\", \"2024-02\", \"2024-01\", \"2024-02\"],\n    \"amount\": [100.0, 120.0, 200.0, 180.0],\n})\n\nwide = long_df.pivot(index=\"city\", columns=\"month\", values=\"amount\")\n"
         },
         {
           "id": "pandas-5-e10",
@@ -2915,7 +2935,8 @@
           "tags": [
             "pivot_table",
             "占比"
-          ]
+          ],
+          "answer": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"region\": [\"华东\", \"华东\", \"华北\", \"华北\", \"华南\"],\n    \"category\": [\"数码\", \"服装\", \"数码\", \"服装\", \"数码\"],\n    \"amount\": [400.0, 100.0, 300.0, 300.0, 200.0],\n})\n\npt = df.pivot_table(index=\"region\", columns=\"category\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\ndigital_share = (pt[\"数码\"] / pt.sum(axis=1)).round(4)\n"
         },
         {
           "id": "pandas-5-e12",
@@ -2960,22 +2981,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`pivot_table`"
+              "text": "`concat`"
             },
             {
               "value": "B",
-              "text": "`melt`"
+              "text": "`pivot_table`"
             },
             {
               "value": "C",
-              "text": "`merge`"
+              "text": "`melt`"
             },
             {
               "value": "D",
-              "text": "`concat`"
+              "text": "`merge`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "`melt` 就是\"宽转长\"的标准操作，把多列压缩成\"变量名 + 值\"两列。",
           "tags": [
             "melt"
@@ -3002,14 +3023,15 @@
           "question": "综合：`orders`（含 `order_id`、`product_id`、`qty`）与 `products`（含 `product_id`、`price`、`category`）关联，请：\n\n1. 合并后计算每行金额（`qty * price`）保存为 `amount` 列；\n2. 按 `category` 汇总销售额保存到 `cat_sales`（Series，按销售额降序）；\n3. 记录合并后总行数 `n_rows`（应与左表一致，证明没有放大）。",
           "starterCode": "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A1\", \"A2\", \"A3\"],\n    \"product_id\": [1, 2, 1, 3],\n    \"qty\": [2, 1, 3, 5],\n})\nproducts = pd.DataFrame({\n    \"product_id\": [1, 2, 3],\n    \"price\": [299.0, 499.0, 89.0],\n    \"category\": [\"数码\", \"数码\", \"家居\"],\n})\n\nmerged = ___\ncat_sales = ___\nn_rows = ___\n",
           "setupCode": "",
-          "expectedOutput": "数码 = 1596.0, 家居 = 445.0；n_rows = 4",
-          "tests": "assert \"amount\" in merged.columns, \"merged 应包含 amount 列\"\nassert n_rows == 4, f\"n_rows 应为 4（未放大），实际 {n_rows}\"\nassert abs(cat_sales[\"数码\"] - 1596.0) < 1e-9, f\"数码销售额应为 1596（2*299 + 499 + 3*299），实际 {cat_sales['数码']}\"\nassert abs(cat_sales[\"家居\"] - 445.0) < 1e-9, f\"家居销售额应为 445（5*89），实际 {cat_sales['家居']}\"\nassert list(cat_sales.index) == [\"数码\", \"家居\"], \"应按销售额降序排列\"\n",
-          "explanation": "```python\nmerged = orders.merge(products, on=\"product_id\", how=\"left\", validate=\"m:1\")\nmerged[\"amount\"] = merged[\"qty\"] * merged[\"price\"]\ncat_sales = merged.groupby(\"category\")[\"amount\"].sum().sort_values(ascending=False)\nn_rows = len(merged)\n```\n\nproducts 中 product_id 唯一，所以用 `validate=\"m:1\"` 不会报错，且行数不变（4 行）。数码 = 2×299 + 1×499 + 3×299 = 598 + 499 + 897 = 1994？注意 A1 有两行明细（product 1 和 2），A2 是 product 1：2×299 + 1×499 + 3×299 = 1596（A3 属于家居）。",
+          "expectedOutput": "数码 = 1994.0, 家居 = 445.0；n_rows = 4",
+          "tests": "assert \"amount\" in merged.columns, \"merged 应包含 amount 列\"\nassert n_rows == 4, f\"n_rows 应为 4（未放大），实际 {n_rows}\"\nassert abs(cat_sales[\"数码\"] - 1994.0) < 1e-9, f\"数码销售额应为 1994.0（2*299 + 499 + 3*299），实际 {cat_sales['数码']}\"\nassert abs(cat_sales[\"家居\"] - 445.0) < 1e-9, f\"家居销售额应为 445（5*89），实际 {cat_sales['家居']}\"\nassert list(cat_sales.index) == [\"数码\", \"家居\"], \"应按销售额降序排列\"\n",
+          "explanation": "```python\nmerged = orders.merge(products, on=\"product_id\", how=\"left\", validate=\"m:1\")\nmerged[\"amount\"] = merged[\"qty\"] * merged[\"price\"]\ncat_sales = merged.groupby(\"category\")[\"amount\"].sum().sort_values(ascending=False)\nn_rows = len(merged)\n```\n\nproducts 中 product_id 唯一，所以用 `validate=\"m:1\"` 不会报错，且行数不变（4 行）。数码 = 2×299 + 1×499 + 3×299 = 598 + 499 + 897 = 1994.0（A1 有 product 1 和 2 两行明细，A2 是 product 1，A3 属于家居 5×89 = 445.0）。",
           "tags": [
             "综合",
             "merge",
             "分组"
-          ]
+          ],
+          "answer": "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A1\", \"A2\", \"A3\"],\n    \"product_id\": [1, 2, 1, 3],\n    \"qty\": [2, 1, 3, 5],\n})\nproducts = pd.DataFrame({\n    \"product_id\": [1, 2, 3],\n    \"price\": [299.0, 499.0, 89.0],\n    \"category\": [\"数码\", \"数码\", \"家居\"],\n})\n\nmerged = orders.merge(products, on=\"product_id\", how=\"left\", validate=\"m:1\")\nmerged[\"amount\"] = merged[\"qty\"] * merged[\"price\"]\ncat_sales = merged.groupby(\"category\")[\"amount\"].sum().sort_values(ascending=False)\nn_rows = len(merged)\n"
         },
         {
           "id": "pandas-5-e16",
@@ -3059,22 +3081,22 @@
           "options": [
             {
               "value": "A",
-              "text": "纵向拼接（追加行）"
+              "text": "求交集"
             },
             {
               "value": "B",
-              "text": "横向拼接（并排列）"
+              "text": "纵向拼接（追加行）"
             },
             {
               "value": "C",
-              "text": "按主键关联"
+              "text": "横向拼接（并排列）"
             },
             {
               "value": "D",
-              "text": "求交集"
+              "text": "按主键关联"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`concat` 默认 `axis=0`，纵向追加行。",
           "tags": [
             "concat"
@@ -3137,15 +3159,15 @@
             },
             {
               "value": "B",
-              "text": "追加行"
-            },
-            {
-              "value": "C",
               "text": "去重"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "排序"
+            },
+            {
+              "value": "D",
+              "text": "追加行"
             }
           ],
           "answer": "A",
@@ -3247,18 +3269,18 @@
             },
             {
               "value": "B",
-              "text": "检查右表关联键是否有重复值"
+              "text": "改用 outer join"
             },
             {
               "value": "C",
-              "text": "改用 outer join"
+              "text": "检查右表关联键是否有重复值"
             },
             {
               "value": "D",
               "text": "忽略，继续分析"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "行数放大几乎都是因为右表关联键重复，应先查原因再决定处理方式。",
           "tags": [
             "merge",

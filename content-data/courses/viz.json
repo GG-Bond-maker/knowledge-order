@@ -135,23 +135,23 @@
           "options": [
             {
               "value": "A",
-              "text": "四组数据的均值、方差、相关系数和回归线几乎相同，但散点图形状完全不同，所以只看统计摘要可能误判"
-            },
-            {
-              "value": "B",
-              "text": "只要有足够多的样本，均值就一定能代表数据"
-            },
-            {
-              "value": "C",
               "text": "相关系数大于 0.8 就能放心做线性回归"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "折线图比散点图更适合探索两变量的关系"
+            },
+            {
+              "value": "C",
+              "text": "四组数据的均值、方差、相关系数和回归线几乎相同，但散点图形状完全不同，所以只看统计摘要可能误判"
+            },
+            {
+              "value": "D",
+              "text": "只要有足够多的样本，均值就一定能代表数据"
             }
           ],
-          "answer": "A",
-          "explanation": "Anscombe 四重奏的数值摘要几乎一致，但四组分别是线性、抛物线、带离群点的直线、高杠杆点。它提醒我们可视化是 EDA 的必要步骤。B、C 恰是被该现象否定的结论；D 中探索两变量关系应使用散点图。",
+          "answer": "C",
+          "explanation": "Anscombe 四重奏的数值摘要几乎一致，但四组分别是线性、抛物线、带离群点的直线、高杠杆点。它提醒我们可视化是 EDA 的必要步骤。D、A 恰是被该现象否定的结论；B 中探索两变量关系应使用散点图。",
           "relatedLessonId": "viz-l-1-1",
           "tags": [
             "可视化原则",
@@ -166,11 +166,11 @@
           "options": [
             {
               "value": "A",
-              "text": "折线图"
+              "text": "横向条形图"
             },
             {
               "value": "B",
-              "text": "饼图"
+              "text": "折线图"
             },
             {
               "value": "C",
@@ -178,10 +178,10 @@
             },
             {
               "value": "D",
-              "text": "横向条形图"
+              "text": "饼图"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "趋势类数据首选折线图：x 轴为连续时间，线段斜率直接表达变化速度。饼图表达构成，直方图表达分布，横向条形图适合类别排名。",
           "relatedLessonId": "viz-l-1-1",
           "tags": [
@@ -436,22 +436,22 @@
           "options": [
             {
               "value": "A",
-              "text": "长度为 6 的一维 ndarray"
-            },
-            {
-              "value": "B",
               "text": "形状为 (2, 3) 的二维 ndarray"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "一个 Axes 对象"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "一个 Figure 对象"
+            },
+            {
+              "value": "D",
+              "text": "长度为 6 的一维 ndarray"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "当 nrows>1 且 ncols>1 时，axes 是形状 (nrows, ncols) 的 ndarray；只有一行或一列时是一维数组；nrows=ncols=1 时是单个 Axes。常配合 .ravel() 使用。",
           "relatedLessonId": "viz-l-1-2",
           "tags": [
@@ -625,11 +625,11 @@
           "options": [
             {
               "value": "A",
-              "text": "整张画布"
+              "text": "一个具体的绘图区域（含坐标轴、标题）"
             },
             {
               "value": "B",
-              "text": "一个具体的绘图区域（含坐标轴、标题）"
+              "text": "图例"
             },
             {
               "value": "C",
@@ -637,10 +637,10 @@
             },
             {
               "value": "D",
-              "text": "图例"
+              "text": "整张画布"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Figure 是画布，Axes 是画布上的一个坐标系（一个 Figure 可以有多个 Axes），Artist 是画上去的元素（线、点、文字、图例）。",
           "tags": [
             "结构"
@@ -718,22 +718,22 @@
           "options": [
             {
               "value": "A",
-              "text": "单个 Axes 对象"
-            },
-            {
-              "value": "B",
-              "text": "一维数组，用 `axes[0]`、`axes[1]` 访问"
-            },
-            {
-              "value": "C",
               "text": "二维数组，用 `axes[0, 0]` 访问"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "单个 Axes 对象"
+            },
+            {
+              "value": "C",
               "text": "字典"
+            },
+            {
+              "value": "D",
+              "text": "一维数组，用 `axes[0]`、`axes[1]` 访问"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "只有一行或一列时返回一维数组；行列都大于 1 时返回二维数组。这是初学者最容易混淆的地方。",
           "tags": [
             "子图"
@@ -813,18 +813,18 @@
             },
             {
               "value": "B",
-              "text": "`show()` 之后图形可能被清空，保存出来是空白图"
+              "text": "`savefig` 只能保存最后一张图"
             },
             {
               "value": "C",
-              "text": "`savefig` 会自动调用 show"
+              "text": "`show()` 之后图形可能被清空，保存出来是空白图"
             },
             {
               "value": "D",
-              "text": "`savefig` 只能保存最后一张图"
+              "text": "`savefig` 会自动调用 show"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "在某些后端（尤其是交互式后端）中，`show()` 关闭后 Figure 会被释放，之后 `savefig` 得到空白图片。养成\"先保存再显示\"的习惯。",
           "tags": [
             "保存"
@@ -1141,22 +1141,22 @@
           "options": [
             {
               "value": "A",
-              "text": "ax.hist"
+              "text": "ax.plot"
             },
             {
               "value": "B",
-              "text": "ax.boxplot"
-            },
-            {
-              "value": "C",
               "text": "ax.pie"
             },
             {
+              "value": "C",
+              "text": "ax.hist"
+            },
+            {
               "value": "D",
-              "text": "ax.plot"
+              "text": "ax.boxplot"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "箱线图直接给出五数概括（最小值、Q1、中位数、Q3、最大值）以及 1.5 倍 IQR 之外的离群点。ax.hist 只能画直方图，看不出离群点的标记；pie 与 plot 与分布无关。",
           "relatedLessonId": "viz-l-2-2",
           "tags": [
@@ -1394,22 +1394,22 @@
           "options": [
             {
               "value": "A",
-              "text": "展示过去 12 个月的销售额变化"
-            },
-            {
-              "value": "B",
               "text": "展示 20 个商品品类的销量占比"
             },
             {
+              "value": "B",
+              "text": "比较三个区域与去年的增长率"
+            },
+            {
               "value": "C",
-              "text": "展示 4 个渠道的流量构成，其中第一渠道占比 55%"
+              "text": "展示过去 12 个月的销售额变化"
             },
             {
               "value": "D",
-              "text": "比较三个区域与去年的增长率"
+              "text": "展示 4 个渠道的流量构成，其中第一渠道占比 55%"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "饼图适合 3 至 5 个部分、且存在明显主导项时的构成展示。时间序列应用折线图，20 个类别应用排序条形图，增长率比较应用柱状图。",
           "relatedLessonId": "viz-l-2-3",
           "tags": [
@@ -1570,22 +1570,22 @@
           "options": [
             {
               "value": "A",
-              "text": "面积是半径的平方，数值翻倍会让视觉面积变成 4 倍，差异被夸大"
-            },
-            {
-              "value": "B",
               "text": "气泡会变成椭圆"
             },
             {
+              "value": "B",
+              "text": "没有任何问题，这是推荐做法"
+            },
+            {
               "value": "C",
-              "text": "图例无法显示"
+              "text": "面积是半径的平方，数值翻倍会让视觉面积变成 4 倍，差异被夸大"
             },
             {
               "value": "D",
-              "text": "没有任何问题，这是推荐做法"
+              "text": "图例无法显示"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "视觉对面积的比较与数值近似线性，所以应该让面积与数值成正比；如果用半径编码，面积随数值平方增长，会严重夸大差异。「ax.scatter」的 s 参数本身就是面积，直接传数值并乘以统一系数即可。",
           "relatedLessonId": "viz-l-2-3",
           "tags": [
@@ -1606,18 +1606,18 @@
             },
             {
               "value": "B",
-              "text": "直方图"
+              "text": "饼图"
             },
             {
               "value": "C",
-              "text": "饼图"
+              "text": "直方图"
             },
             {
               "value": "D",
               "text": "散点图"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "直方图专门用于展示连续数值的分布形态（集中趋势、偏态、多峰）。折线适合趋势、饼图适合构成、散点适合两变量关系。",
           "tags": [
             "图表选择"
@@ -1711,22 +1711,22 @@
           "options": [
             {
               "value": "A",
-              "text": "柱状图 / 条形图"
+              "text": "散点图"
             },
             {
               "value": "B",
-              "text": "饼图"
+              "text": "柱状图 / 条形图"
             },
             {
               "value": "C",
-              "text": "散点图"
+              "text": "饼图"
             },
             {
               "value": "D",
               "text": "直方图"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "类别比较用柱状图/条形图。类别名较长或数量多时用横向条形图（排序后），更易阅读。",
           "tags": [
             "图表选择"
@@ -1769,11 +1769,11 @@
           "options": [
             {
               "value": "A",
-              "text": "平均值柱状图"
+              "text": "折线图"
             },
             {
               "value": "B",
-              "text": "分布图（直方图或箱线图）"
+              "text": "平均值柱状图"
             },
             {
               "value": "C",
@@ -1781,10 +1781,10 @@
             },
             {
               "value": "D",
-              "text": "折线图"
+              "text": "分布图（直方图或箱线图）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "平均值会掩盖分布差异。直方图或箱线图能一眼看出集中/双峰/离群点，这是\"只看平均数\"陷阱的解药。",
           "tags": [
             "分布",
@@ -1931,22 +1931,22 @@
           "options": [
             {
               "value": "A",
-              "text": "竖向柱状图"
+              "text": "散点图"
             },
             {
               "value": "B",
-              "text": "横向条形图（按数值排序）"
+              "text": "竖向柱状图"
             },
             {
               "value": "C",
-              "text": "饼图"
+              "text": "横向条形图（按数值排序）"
             },
             {
               "value": "D",
-              "text": "散点图"
+              "text": "饼图"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "横向条形图让长类别名水平排列，不用旋转文字；排序后还能一眼看出高低次序。",
           "tags": [
             "条形图"
@@ -2075,22 +2075,22 @@
           "options": [
             {
               "value": "A",
-              "text": "每个类别的求和"
+              "text": "每个类别的计数"
             },
             {
               "value": "B",
-              "text": "每个类别的均值，并附带 95% 置信区间误差条"
-            },
-            {
-              "value": "C",
               "text": "每个类别的中位数"
             },
             {
+              "value": "C",
+              "text": "每个类别的均值，并附带 95% 置信区间误差条"
+            },
+            {
               "value": "D",
-              "text": "每个类别的计数"
+              "text": "每个类别的求和"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "barplot 的 estimator 默认是 mean，ci 默认按 95% 置信区间计算并画误差条。要画求和需要传 estimator=sum，要计数应使用 countplot。这一点不搞清楚，很容易把「均值」误读成「总量」。",
           "relatedLessonId": "viz-l-3-1",
           "tags": [
@@ -2106,7 +2106,7 @@
           "options": [
             {
               "value": "A",
-              "text": "因为相关系数有正负两个方向，发散色能把「正相关、零、负相关」直观区分开"
+              "text": "因为顺序色无法表示小数"
             },
             {
               "value": "B",
@@ -2114,14 +2114,14 @@
             },
             {
               "value": "C",
-              "text": "因为顺序色无法表示小数"
+              "text": "因为 imshow 只接受 RdBu_r"
             },
             {
               "value": "D",
-              "text": "因为 imshow 只接受 RdBu_r"
+              "text": "因为相关系数有正负两个方向，发散色能把「正相关、零、负相关」直观区分开"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "相关系数是以 0 为中心的对称量，发散型 colormap 用两种颜色表示正负、白色表示零，语义最准确。顺序色（如 viridis）会让读者误以为 -1 到 1 之间存在大小顺序。",
           "relatedLessonId": "viz-l-3-2",
           "tags": [
@@ -2351,23 +2351,23 @@
           "options": [
             {
               "value": "A",
-              "text": "用 tab10 循环取色，12 个城市各用一种颜色"
-            },
-            {
-              "value": "B",
               "text": "用 viridis 连续色阶把城市映射为颜色"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "按总量排序，只高亮前 3 到 5 个城市，其余合并为「其他」"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "用 12 种灰度，从黑到白"
+            },
+            {
+              "value": "D",
+              "text": "用 tab10 循环取色，12 个城市各用一种颜色"
             }
           ],
-          "answer": "C",
-          "explanation": "12 种颜色超过了人眼的可靠区分能力（经验上限约 7 到 8 类），且循环取色会导致颜色语义重复。B 把类别当作连续量，语义错误；D 的灰度更难区分。正确做法是减少类别数量或改用分面。",
+          "answer": "B",
+          "explanation": "12 种颜色超过了人眼的可靠区分能力（经验上限约 7 到 8 类），且循环取色会导致颜色语义重复。A 把类别当作连续量，语义错误；C 的灰度更难区分。正确做法是减少类别数量或改用分面。",
           "relatedLessonId": "viz-l-3-3",
           "tags": [
             "颜色编码"
@@ -2542,7 +2542,7 @@
             },
             {
               "value": "B",
-              "text": "饼图"
+              "text": "折线图"
             },
             {
               "value": "C",
@@ -2550,7 +2550,7 @@
             },
             {
               "value": "D",
-              "text": "折线图"
+              "text": "饼图"
             }
           ],
           "answer": "A",
@@ -2646,7 +2646,7 @@
           "options": [
             {
               "value": "A",
-              "text": "继续用 8 种以上的颜色区分"
+              "text": "改用饼图"
             },
             {
               "value": "B",
@@ -2658,7 +2658,7 @@
             },
             {
               "value": "D",
-              "text": "改用饼图"
+              "text": "继续用 8 种以上的颜色区分"
             }
           ],
           "answer": "B",
@@ -2704,22 +2704,22 @@
           "options": [
             {
               "value": "A",
-              "text": "让所有子图共享 x 轴标签"
-            },
-            {
-              "value": "B",
               "text": "让各子图 y 轴刻度一致，便于横向比较"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "隐藏 y 轴"
+            },
+            {
+              "value": "C",
+              "text": "让所有子图共享 x 轴标签"
             },
             {
               "value": "D",
               "text": "自动调整子图数量"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "共享坐标轴刻度是分面图的核心价值：不同子图的可视高度可直接比较。若各子图自动缩放，视觉大小会误导。",
           "tags": [
             "分面"

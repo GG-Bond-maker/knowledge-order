@@ -50,9 +50,9 @@ const BACKEND_ONLY_PACKAGES = [
   'tokenizers',
 ];
 
-/** 后端不可用时的统一中文提示 */
+/** 后端不可用或未开启时的统一中文提示 */
 export const BACKEND_UNAVAILABLE_HINT =
-  '请运行 pnpm run dev:all 启动本地后端，并确认 .venv-pytorch 已安装 requirements-pytorch.txt 中的依赖';
+  '本地 Python 执行接口默认关闭（纯静态部署或未启用本地后端时无法运行 torch/sklearn/scipy 等重型包）。如需启用，请先确认 .venv-pytorch 已安装 requirements-pytorch.txt 中的依赖，再设置 ENABLE_LOCAL_PYTHON=1 后运行 pnpm run dev:all 启动本地服务';
 
 /** 执行后端类型 */
 export type RunnerKind = 'pyodide' | 'backend';
@@ -222,7 +222,10 @@ export async function runInBackend(
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      const hint = res.status >= 500 || res.status === 404 ? ` ${BACKEND_UNAVAILABLE_HINT}` : '';
+      const hint =
+        res.status === 403 || res.status >= 500 || res.status === 404
+          ? ` ${BACKEND_UNAVAILABLE_HINT}`
+          : '';
       return {
         ok: false,
         stdout: '',

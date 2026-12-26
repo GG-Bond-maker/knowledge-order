@@ -58,22 +58,22 @@
           "options": [
             {
               "value": "A",
-              "text": "给模型注入新的知识"
+              "text": "替代预训练"
             },
             {
               "value": "B",
-              "text": "教会模型按指令回答的格式与风格，激活预训练已有能力"
+              "text": "给模型注入新的知识"
             },
             {
               "value": "C",
-              "text": "提升模型的参数规模"
+              "text": "教会模型按指令回答的格式与风格，激活预训练已有能力"
             },
             {
               "value": "D",
-              "text": "替代预训练"
+              "text": "提升模型的参数规模"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "SFT 是激活而非注入。模型做不到的事 SFT 也教不会，它只是让模型把预训练中已具备的能力以正确格式表现出来。",
           "tags": [
             "SFT"
@@ -279,7 +279,7 @@
           "options": [
             {
               "value": "A",
-              "text": "预训练 → 奖励模型 → PPO"
+              "text": "奖励模型 → 预训练 → SFT"
             },
             {
               "value": "B",
@@ -291,7 +291,7 @@
             },
             {
               "value": "D",
-              "text": "奖励模型 → 预训练 → SFT"
+              "text": "预训练 → 奖励模型 → PPO"
             }
           ],
           "answer": "B",
@@ -514,11 +514,11 @@
           "options": [
             {
               "value": "A",
-              "text": "使用更大的 batch size"
+              "text": "使用了更强的模型"
             },
             {
               "value": "B",
-              "text": "去掉 Critic 模型，用同一问题多个回答的组内相对优势作为 baseline"
+              "text": "使用更大的 batch size"
             },
             {
               "value": "C",
@@ -526,10 +526,10 @@
             },
             {
               "value": "D",
-              "text": "使用了更强的模型"
+              "text": "去掉 Critic 模型，用同一问题多个回答的组内相对优势作为 baseline"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "PPO 需要与策略同规模的 Critic 估计 baseline，显存翻倍。GRPO 对同一问题采样 G 个回答，用组内均值作 baseline、标准差归一化，省掉 Critic。",
           "tags": [
             "GRPO"
@@ -700,11 +700,11 @@
             },
             {
               "value": "B",
-              "text": "优势是完全消除对 KL 惩罚的需求；代价是模型参数量翻倍"
+              "text": "优势是能直接在开放性作文上跑通 RL；代价是无法验证数学题"
             },
             {
               "value": "C",
-              "text": "优势是能直接在开放性作文上跑通 RL；代价是无法验证数学题"
+              "text": "优势是完全消除对 KL 惩罚的需求；代价是模型参数量翻倍"
             },
             {
               "value": "D",
@@ -731,18 +731,18 @@
             },
             {
               "value": "B",
-              "text": "模型在复杂题上通过拓展测试时计算（Test-Time Compute）以多轮反思排查错误，从而获得更高的准确性最终奖励"
+              "text": "基座模型的预训练上下文窗口被强行截断"
             },
             {
               "value": "C",
-              "text": "Softmax 温度系数被设置为了负数"
+              "text": "模型在复杂题上通过拓展测试时计算（Test-Time Compute）以多轮反思排查错误，从而获得更高的准确性最终奖励"
             },
             {
               "value": "D",
-              "text": "基座模型的预训练上下文窗口被强行截断"
+              "text": "Softmax 温度系数被设置为了负数"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "R1-Zero 的奖励中绝无鼓励冗长的条款。长度爆炸完全是强化学习在复杂数学代码目标下涌现的“测试时计算策略”，更充分的思考链换取了更高成功率。",
           "tags": [
             "R1-Zero",
@@ -771,22 +771,22 @@
           "options": [
             {
               "value": "A",
-              "text": "沙箱单元测试判定具有客观确定性，彻底杜绝了模型走捷径（Reward Hacking）与主观幻觉评分"
+              "text": "单元测试能直接修改策略模型的权重参数"
             },
             {
               "value": "B",
-              "text": "LLM-as-a-Judge 无法处理英文字符"
+              "text": "沙箱单元测试判定具有客观确定性，彻底杜绝了模型走捷径（Reward Hacking）与主观幻觉评分"
             },
             {
               "value": "C",
-              "text": "沙箱执行不需要消耗任何 CPU 或网络资源"
+              "text": "LLM-as-a-Judge 无法处理英文字符"
             },
             {
               "value": "D",
-              "text": "单元测试能直接修改策略模型的权重参数"
+              "text": "沙箱执行不需要消耗任何 CPU 或网络资源"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "LLM 裁判存在谄媚性、长度偏见与自相矛盾的漏洞，策略模型极易学会产生表面花哨实则包含语法错误的伪代码；而沙箱测试用例是严苛的真实执行，客观零欺骗。",
           "tags": [
             "RLVR",

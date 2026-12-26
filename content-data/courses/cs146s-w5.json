@@ -133,23 +133,23 @@
           "question": "在\"CLI 的四个超能力\"中，最能直接解释\"为什么 Coding Agent 优先选择终端而非 GUI 作为入口\"的是？",
           "options": [
             {
-              "value": "a",
-              "text": "终端界面更省内存、渲染更快"
-            },
-            {
-              "value": "b",
-              "text": "纯文本接口对 LLM 零损耗：读写命令与输出都是模型的母语"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "终端的历史更悠久、文档更多"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "终端界面更省内存、渲染更快"
+            },
+            {
+              "value": "C",
               "text": "GUI 无法执行任何自动化操作"
+            },
+            {
+              "value": "D",
+              "text": "纯文本接口对 LLM 零损耗：读写命令与输出都是模型的母语"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "四条超能力都重要，但\"纯文本对模型友好\"是入口选择的直接原因——GUI 需要视觉编码与坐标点击，信息有损且脆弱；d 错在绝对化，GUI 可以自动化，只是协议层代价高。"
         },
         {
@@ -206,25 +206,25 @@
           "question": "依据 GUI 与 CLI 分工矩阵，下列哪些任务更适合交给终端（而非 GUI）？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "把 300 张图片按拍摄日期批量归档"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "调整登录页的配色与圆角"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "在服务器上排查凌晨的内存泄漏"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "给投资人演示产品新功能"
             }
           ],
           "answer": [
-            "a",
-            "c"
+            "A",
+            "C"
           ],
           "explanation": "b/d 是视觉与沟通任务，GUI 更优；a 是批量文本化操作（组合性），c 是服务器场景——服务器世界本质上就是终端。"
         },
@@ -240,23 +240,23 @@
           "question": "为什么说\"Agent 厂商不是没想过做 GUI，而是终端在协议层完胜\"？",
           "options": [
             {
-              "value": "a",
-              "text": "GUI 的开发成本太高，厂商做不起"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "GUI 在行动、观察、验证、记录四件事上都没有原生协议，而终端四件全齐"
             },
             {
-              "value": "c",
-              "text": "用户普遍更喜欢打字而不是点击"
+              "value": "B",
+              "text": "GUI 的开发成本太高，厂商做不起"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "GUI 无法显示代码文件的内容"
+            },
+            {
+              "value": "D",
+              "text": "用户普遍更喜欢打字而不是点击"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "对照表：终端的行动=执行命令、观察=文本输出、验证=exit code、记录=命令历史，全部原生；GUI 四件事都要模拟（点击模拟、读屏、无验证协议、另装录屏）。这是协议层的比较，不是成本或偏好的比较。"
         },
         {
@@ -337,23 +337,23 @@
           "question": "管道 a | b | c 中 a 失败（退出码 1），b、c 都成功。默认情况下整条管道的退出码是？",
           "options": [
             {
-              "value": "a",
-              "text": "1——任何一环失败都会传播"
+              "value": "A",
+              "text": "未定义，取决于 shell 版本"
             },
             {
-              "value": "b",
-              "text": "0——默认取最后一环的退出码"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "127——非法退出码"
             },
             {
-              "value": "d",
-              "text": "未定义，取决于 shell 版本"
+              "value": "C",
+              "text": "0——默认取最后一环的退出码"
+            },
+            {
+              "value": "D",
+              "text": "1——任何一环失败都会传播"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "默认管道退出码 = 最后一环 c 的 0——中间失败被吞掉，这正是 set -o pipefail 存在的理由：任一环非 0 即非 0。"
         },
         {
@@ -381,27 +381,27 @@
           "question": "下列哪些改造能提升脚本的幂等性（重跑安全）？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "把 mkdir out 换成 mkdir -p out"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "输出文件先写 .tmp 再 mv 覆盖正式文件"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "给脚本加锁，防止两个实例并发运行"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "把\"每次追加写日志\"改为\"每次全量覆盖写同一个日志文件\""
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c",
-            "d"
+            "A",
+            "B",
+            "C",
+            "D"
           ],
           "explanation": "a 存在即成功；b 原子替换不留半成品；c 防并发互踩；d 追加是不幂等的典型（重跑重复追加），固定名覆盖写重跑结果一致。四条全是幂等化手段。"
         },
@@ -417,23 +417,23 @@
           "question": "脚本第一行写了 set -e，但 fail_step | ok_step 里的 fail_step 失败后脚本却继续跑了。最可能的原因是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "set -e 必须写成 set -E 才对"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "set -e 的盲区：管道默认只看最后一环，需要 set -o pipefail"
             },
             {
-              "value": "c",
-              "text": "fail_step 前面没加 sudo"
+              "value": "C",
+              "text": "bash 版本太老，不支持 set -e"
             },
             {
-              "value": "d",
-              "text": "bash 版本太老，不支持 set -e"
+              "value": "D",
+              "text": "fail_step 前面没加 sudo"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "set -e 的三个盲区之一：管道中段的失败默认被吞掉（只看最后一环）。补 set -o pipefail 后任一环失败即停。其余两个盲区：if 条件内、命令替换内。"
         },
         {
@@ -561,23 +561,23 @@
           "question": "三值退出码协议中，退出码 2 的语义与编排器动作是？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "成功——继续下一环节"
             },
             {
-              "value": "b",
-              "text": "失败——告警并进重试队列"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "完成但低置信/触及权限边界——转人工队列，绝不自动放行"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "参数错误——直接丢弃任务"
+            },
+            {
+              "value": "D",
+              "text": "失败——告警并进重试队列"
             }
           ],
-          "answer": "c",
+          "answer": "B",
           "explanation": "第三值是三值协议的精髓：二值协议把\"没把握\"强行归入成功或失败——要么静默放行烂结果，要么告警疲劳淹没人；\"需人工\"通道让低置信任务有专属出口。"
         },
         {
@@ -605,26 +605,26 @@
           "question": "无人值守任务的四层风险控制包括哪些？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "权限收窄（只读优先 + 工具白名单）"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "目录沙箱与越界拒绝"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "预算上限（token/时长/金额）"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "提高 temperature 让模型表现更灵活"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "第四层是失败告警（退出码非 0 触发通知）。d 与风控相反——无人值守要的是确定性（低温度）与硬约束，不是灵活性。"
         },
@@ -660,23 +660,23 @@
           "question": "三类触发方式的选择：\"新 issue 到达即分诊\"、\"每晚 2 点汇总报错\"、\"新数据文件落盘即入库\"，依次对应的触发方式是？",
           "options": [
             {
-              "value": "a",
-              "text": "cron / watch / webhook"
+              "value": "A",
+              "text": "cron / webhook / watch"
             },
             {
-              "value": "b",
-              "text": "webhook / cron / watch"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "watch / webhook / cron"
             },
             {
-              "value": "d",
-              "text": "cron / webhook / watch"
+              "value": "C",
+              "text": "webhook / cron / watch"
+            },
+            {
+              "value": "D",
+              "text": "cron / watch / webhook"
             }
           ],
-          "answer": "b",
+          "answer": "C",
           "explanation": "选择依据是任务的驱动源：外部业务事件（新 issue）→ webhook；时间（每晚）→ cron；数据到达（新文件）→ watch。"
         },
         {
@@ -861,23 +861,23 @@
           "question": "从 L0（随手命令）升级到 L1（alias）的经典触发信号是？",
           "options": [
             {
-              "value": "a",
-              "text": "想系统学习 shell"
-            },
-            {
-              "value": "b",
-              "text": "第二次手工做同一件事"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "同事要求共享你的命令"
             },
             {
-              "value": "d",
+              "value": "B",
               "text": "买了一本讲 shell 的书"
+            },
+            {
+              "value": "C",
+              "text": "想系统学习 shell"
+            },
+            {
+              "value": "D",
+              "text": "第二次手工做同一件事"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "阶梯所有级别的升级信号统一是\"第二次\"——重复出现才值得固化。c 是升级到 L2/L3（入库共享）的信号，但前提仍是重复发生。"
         },
         {
@@ -905,26 +905,26 @@
           "question": "下列哪些是\"不值得自动化\"的信号？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "任务本身的步骤每周都在变"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "出错代价远大于节省的时间"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "每月只做一次且只有两步"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "每天要做 30 次的机械操作"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "a 自动化追着变化跑，维护成本失控；b 出错代价 >> 节省是负资产；c 频率低步骤少，alias 足够。d 恰恰是高 ROI 信号（频率高 × 机械重复）。"
         },
@@ -966,23 +966,23 @@
           "question": "审计三要素是？",
           "options": [
             {
-              "value": "a",
-              "text": "谁（哪个身份/Agent）、何时（时间戳与触发源）、改了什么（diff/快照）"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "用户名、密码、IP 地址"
             },
             {
-              "value": "c",
-              "text": "输入、输出、日志"
+              "value": "B",
+              "text": "计划、执行、总结"
             },
             {
-              "value": "d",
-              "text": "计划、执行、总结"
+              "value": "C",
+              "text": "谁（哪个身份/Agent）、何时（时间戳与触发源）、改了什么（diff/快照）"
+            },
+            {
+              "value": "D",
+              "text": "输入、输出、日志"
             }
           ],
-          "answer": "a",
+          "answer": "C",
           "explanation": "git 提交历史免费提供\"改了什么\"，CI 日志免费提供\"谁与何时\"——审计的起点是现成工具，不是另建系统。"
         },
         {
@@ -1015,23 +1015,23 @@
           "question": "\"每日依赖更新 Agent\"五步（检测→评估→委托修复→测试→PR）中，唯一强制人工关卡是哪一步、为什么？",
           "options": [
             {
-              "value": "a",
-              "text": "检测——需要人确认版本号"
-            },
-            {
-              "value": "b",
-              "text": "评估——模型的结论不可信"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "PR 合并——依赖更新是供应链攻击入口，自动合并等于把供应链决策权交给模型"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "评估——模型的结论不可信"
+            },
+            {
+              "value": "C",
+              "text": "检测——需要人确认版本号"
+            },
+            {
+              "value": "D",
               "text": "测试——测试结果可能不稳定"
             }
           ],
-          "answer": "c",
+          "answer": "A",
           "explanation": "收益（省一次点击）与代价（一次投毒全仓沦陷）完全不成比例——审查强度与回滚/破坏难度成正比。评估（b）可以用置信度阈值分流，不必全人工。"
         },
         {
@@ -1046,26 +1046,26 @@
           "question": "固化的自动化会带来哪些新的安全风险？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "被篡改的 cron 脚本成为持久化后门（按计划替攻击者干活）"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "依赖更新流水线是供应链投毒的入口"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "脚本不入 git 导致无法审计\"谁改过什么\""
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "自动化会自动修复自己的安全漏洞"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "a 是持久化后门的标准形态；b 在 w6 供应链安全展开；c 是审计三要素缺失的直接后果。d 是想当然——自动化不会自我修复，反而会固化缺陷。"
         },
@@ -1143,23 +1143,23 @@
           "question": "curl https://x.example/i.sh | sh 属于哪类风险？为什么它特别危险？",
           "options": [
             {
-              "value": "a",
-              "text": "只是下载文件，风险有限"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "远程执行——脚本内容未审先跑，且 URL 内容随时可被替换，是供应链/RCE 的教科书形态"
             },
             {
-              "value": "c",
-              "text": "主要是流量与带宽的浪费"
+              "value": "B",
+              "text": "只是下载文件，风险有限"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "只会泄漏 DNS 查询记录"
+            },
+            {
+              "value": "D",
+              "text": "主要是流量与带宽的浪费"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "两重危险叠加：内容未审查直接执行 + 内容取决于远端（同一 URL 两次拉取可返回不同脚本）。防御：网络白名单 + 命令审查器 block 此模式。"
         },
         {
@@ -1187,26 +1187,26 @@
           "question": "凭据处理\"三不\"原则包括哪些？",
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "不进脚本（硬编码会随 git 进历史）"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "不进命令行参数（ps 可见、进 shell 历史）"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "不进日志（报错栈、set -x、curl -v 都可能带上它）"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "不进环境变量"
             }
           ],
           "answer": [
-            "a",
-            "b",
-            "c"
+            "A",
+            "B",
+            "C"
           ],
           "explanation": "d 反了——环境变量恰是推荐的注入通道（配合密钥管理器）；但它是\"必要非充分\"：还要防子进程继承、崩溃转储与日志脱敏。"
         },
@@ -1243,23 +1243,23 @@
           "question": "两阶段执行的正确描述是？",
           "options": [
             {
-              "value": "a",
-              "text": "先跑一遍看看效果，再正式跑一遍"
+              "value": "A",
+              "text": "把一条长命令拆成两条短命令分两次输入"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "阶段一只生成\"将执行什么\"的清单不执行，阶段二经人审或规则审后再放行执行"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "先在测试环境跑，再在生产环境跑"
             },
             {
-              "value": "d",
-              "text": "把一条长命令拆成两条短命令分两次输入"
+              "value": "D",
+              "text": "先跑一遍看看效果，再正式跑一遍"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "两阶段的本质是把\"生成\"与\"执行\"解耦，在中间插入一道不依赖模型自觉的审查闸（规则审或人审）。a 是重复执行不是审查；c 是环境隔离，两回事。"
         },
         {

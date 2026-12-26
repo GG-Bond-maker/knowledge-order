@@ -15,7 +15,6 @@
  */
 
 import express from 'express';
-import cors from 'cors';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve, sep } from 'node:path';
 import {
@@ -53,6 +52,8 @@ const USER_DATA_DIR = process.env.USER_DATA_DIR ? resolve(ROOT, process.env.USER
 const userStore = createUserStore({ dir: USER_DATA_DIR });
 
 const PORT = Number(process.env.PORT || process.argv.find((a) => a.startsWith('--port='))?.split('=')[1] || 3001);
+/** 本地 Python / 模型执行默认关闭；仅显式设置 ENABLE_LOCAL_PYTHON=1 时启用 */
+const LOCAL_PYTHON_ENABLED = process.env.ENABLE_LOCAL_PYTHON === '1';
 
 /* ─────────────────── 安全策略 ─────────────────── */
 
@@ -66,6 +67,15 @@ const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 function isAllowedOrigin(origin) {
   if (!origin) return true;
   return ENV_ALLOWED_ORIGINS.includes(origin) || LOCAL_ORIGIN_RE.test(origin);
+}
+
+function isAllowedHost(hostHeader) {
+  if (!hostHeader) return true;
+  const trimmed = String(hostHeader).trim();
+  const hostname = trimmed.startsWith('[')
+    ? trimmed.replace(/^\[([^\]]+)\](?::\d+)?$/, '$1').toLowerCase()
+    : trimmed.replace(/:\d+$/, '').toLowerCase();
+  return hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '::1';
 }
 
 /** 课程 id 只允许安全字符，同时杜绝路径穿越（..%2F 等） */
@@ -227,8 +237,31 @@ function validateCourse(course) {
       if ((ex.type === 'single' || ex.type === 'multiple') && !(ex.options?.length >= 2)) {
         errors.push(`习题 ${ex.id} 至少需要 2 个选项`);
       }
+      if (ex.type === 'single' || ex.type === 'multiple') {
+        (ex.options ?? []).forEach((opt, oi) => {
+          if (!opt || typeof opt !== 'object') {
+            errors.push(`习题 ${ex.id} 第 ${oi + 1} 个选项格式无效`);
+            return;
+          }
+          if ('label' in opt) {
+            errors.push(`习题 ${ex.id} 选项禁止使用 label 字段，请统一使用 text`);
+          }
+          if (typeof opt.value !== 'string' || !opt.value.trim()) {
+            errors.push(`习题 ${ex.id} 第 ${oi + 1} 个选项缺少有效 value`);
+          }
+          if (typeof opt.text !== 'string' || !opt.text.trim()) {
+            errors.push(`习题 ${ex.id} 第 ${oi + 1} 个选项缺少有效 text`);
+          }
+        });
+      }
+      if (ex.type === 'judge' && typeof ex.answer !== 'boolean') {
+        errors.push(`判断题 ${ex.id} 的 answer 必须是布尔值`);
+      }
       if (ex.type === 'fill' && !(ex.blanks?.length >= 1)) errors.push(`习题 ${ex.id} 缺少填空答案`);
       if (ex.type === 'code' && !ex.tests) errors.push(`习题 ${ex.id} 缺少测试用例`);
+      if (ex.type === 'code' && (typeof ex.answer !== 'string' || !ex.answer.trim())) {
+        errors.push(`编程题 ${ex.id} 缺少参考答案 answer`);
+      }
       if (ex.type === 'sql' && !ex.referenceSql) errors.push(`习题 ${ex.id} 缺少参考 SQL`);
     });
   });
@@ -240,30 +273,28 @@ function validateCourse(course) {
 ensureDirs();
 const app = express();
 
-// 纵深防御：仅接受本机 Host，拒绝带外站 Origin 的跨域请求
+// 纵深防御：不使用开放 cors()，严格校验本机 Host 与 Origin
 app.use((req, res, next) => {
   const hostHeader = req.headers.host;
-  if (hostHeader) {
-    const hostname = hostHeader.replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
-    if (hostname !== '127.0.0.1' && hostname !== 'localhost' && hostname !== '::1') {
-      return res.status(403).json({ error: '仅允许本机访问内容服务' });
-    }
+  if (hostHeader && !isAllowedHost(hostHeader)) {
+    return res.status(403).json({ error: '仅允许本机访问内容服务' });
   }
   const origin = req.headers.origin;
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ error: '拒绝未授权的跨域来源' });
   }
+  if (origin) {
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
   return next();
 });
-
-app.use(
-  cors({
-    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type'],
-    maxAge: 600,
-  }),
-);
 app.use(express.json({ limit: '20mb' }));
 
 // 所有课程路由统一先校验 id，阻止路径穿越
@@ -285,21 +316,38 @@ const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** 执行环境状态（含解释器与已安装包） */
 app.get('/api/python/status', async (_req, res) => {
+  if (!LOCAL_PYTHON_ENABLED) {
+    return res.json({
+      ok: false,
+      enabled: false,
+      interpreter: null,
+      error: '本地 Python 执行接口默认关闭。如需运行本地重型依赖，请设置环境变量 ENABLE_LOCAL_PYTHON=1 后重启本地服务。',
+      runner: getRunnerStatus(),
+    });
+  }
   const interpreter = resolveInterpreter(PROJECT_ROOT);
   if (!interpreter) {
     return res.json({
       ok: false,
+      enabled: true,
       interpreter: null,
       error: '未找到 Python 解释器。请运行 pnpm run dev:all 并确认 .venv-pytorch 已安装 requirements-pytorch.txt',
       runner: getRunnerStatus(),
     });
   }
   const info = await probeInterpreter(interpreter);
-  return res.json({ ...info, interpreter, runner: getRunnerStatus() });
+  return res.json({ ...info, enabled: true, interpreter, runner: getRunnerStatus() });
 });
 
-/** 执行 Python 代码 */
+/** 执行 Python 代码（默认关闭，需 ENABLE_LOCAL_PYTHON=1） */
 app.post('/api/python/run', async (req, res) => {
+  if (!LOCAL_PYTHON_ENABLED) {
+    return res.status(403).json({
+      ok: false,
+      enabled: false,
+      error: '本地 Python 执行接口默认关闭（出于安全考虑）。如需启用，请设置环境变量 ENABLE_LOCAL_PYTHON=1 后重启本地服务。',
+    });
+  }
   const { code, setupCode, timeoutMs } = req.body ?? {};
   if (typeof code !== 'string' || !code.trim()) {
     return res.status(400).json({ ok: false, error: '缺少 code 字段' });
@@ -315,15 +363,34 @@ app.post('/api/python/run', async (req, res) => {
   return res.json(result);
 });
 
-/* ── 常驻模型服务（Qwen3 等大模型：加载一次，后续复用） ── */
+/* ── 常驻模型服务（Qwen3 等大模型：默认关闭，需 ENABLE_LOCAL_PYTHON=1） ── */
+
+function requireLocalPythonEnabled(_req, res, next) {
+  if (!LOCAL_PYTHON_ENABLED) {
+    return res.status(403).json({
+      ok: false,
+      enabled: false,
+      error: '本地模型执行接口默认关闭（出于安全考虑）。如需启用，请设置环境变量 ENABLE_LOCAL_PYTHON=1 后重启本地服务。',
+    });
+  }
+  return next();
+}
 
 /** 模型服务状态 */
 app.get('/api/model/status', (_req, res) => {
-  return res.json({ ok: true, ...getModelStatus(), interpreter: resolveInterpreter(PROJECT_ROOT) });
+  if (!LOCAL_PYTHON_ENABLED) {
+    return res.json({
+      ok: false,
+      enabled: false,
+      interpreter: null,
+      error: '本地模型执行接口默认关闭。如需启用，请设置环境变量 ENABLE_LOCAL_PYTHON=1 后重启本地服务。',
+    });
+  }
+  return res.json({ ok: true, enabled: true, ...getModelStatus(), interpreter: resolveInterpreter(PROJECT_ROOT) });
 });
 
 /** 显式加载模型（首次约 10-20 秒） */
-app.post('/api/model/load', async (_req, res) => {
+app.post('/api/model/load', requireLocalPythonEnabled, async (_req, res) => {
   const interpreter = resolveInterpreter(PROJECT_ROOT);
   if (!interpreter) return res.status(503).json({ ok: false, error: '未找到 Python 解释器' });
   try {
@@ -335,7 +402,7 @@ app.post('/api/model/load', async (_req, res) => {
 });
 
 /** 模型信息（参数量、层数等） */
-app.get('/api/model/info', async (_req, res) => {
+app.get('/api/model/info', requireLocalPythonEnabled, async (_req, res) => {
   const interpreter = resolveInterpreter(PROJECT_ROOT);
   if (!interpreter) return res.status(503).json({ ok: false, error: '未找到 Python 解释器' });
   try {
@@ -347,7 +414,7 @@ app.get('/api/model/info', async (_req, res) => {
 });
 
 /** 生成文本 */
-app.post('/api/model/generate', async (req, res) => {
+app.post('/api/model/generate', requireLocalPythonEnabled, async (req, res) => {
   const { prompt, maxNewTokens, doSample, temperature, topP, numReturnSequences, seed, timeoutMs } = req.body ?? {};
   if (typeof prompt !== 'string' || !prompt.trim()) {
     return res.status(400).json({ ok: false, error: '缺少 prompt 字段' });
@@ -375,7 +442,7 @@ app.post('/api/model/generate', async (req, res) => {
 });
 
 /** 给文本打分（平均 logprob） */
-app.post('/api/model/score', async (req, res) => {
+app.post('/api/model/score', requireLocalPythonEnabled, async (req, res) => {
   const { prompt, answer, timeoutMs } = req.body ?? {};
   if (typeof prompt !== 'string' || typeof answer !== 'string') {
     return res.status(400).json({ ok: false, error: '需要 prompt 与 answer 字段' });
@@ -596,5 +663,6 @@ if (existsSync(DIST_DIR)) {
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`[server] 内容服务已启动: http://127.0.0.1:${PORT}`);
   console.log(`[server] 数据目录: ${DATA_DIR}`);
+  console.log(`[server] 本地 Python/模型执行接口: ${LOCAL_PYTHON_ENABLED ? '已启用（ENABLE_LOCAL_PYTHON=1）' : '默认关闭（设 ENABLE_LOCAL_PYTHON=1 开启）'}`);
   if (existsSync(DIST_DIR)) console.log('[server] 已托管前端产物 dist/');
 });

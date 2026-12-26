@@ -58,7 +58,7 @@
           "options": [
             {
               "value": "A",
-              "text": "减少训练数据需求"
+              "text": "消除注意力机制"
             },
             {
               "value": "B",
@@ -66,11 +66,11 @@
             },
             {
               "value": "C",
-              "text": "消除注意力机制"
+              "text": "减少层数"
             },
             {
               "value": "D",
-              "text": "减少层数"
+              "text": "减少训练数据需求"
             }
           ],
           "answer": "B",
@@ -100,22 +100,22 @@
           "options": [
             {
               "value": "A",
-              "text": "去掉负载均衡损失"
-            },
-            {
-              "value": "B",
               "text": "把 Top-2 路由简化为 Top-1 路由"
             },
             {
+              "value": "B",
+              "text": "去掉负载均衡损失"
+            },
+            {
               "value": "C",
-              "text": "不再使用门控网络"
+              "text": "只用一个专家"
             },
             {
               "value": "D",
-              "text": "只用一个专家"
+              "text": "不再使用门控网络"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "Top-1 大幅降低了通信量、计算量与实现复杂度，同时通过一系列稳定性技巧保证效果。这证明了\"最简单的路由也足够好\"。",
           "tags": [
             "Switch Transformer"
@@ -213,22 +213,22 @@
           "options": [
             {
               "value": "A",
-              "text": "计算量太大"
-            },
-            {
-              "value": "B",
-              "text": "显存要容纳全部专家参数，且专家并行带来通信开销"
-            },
-            {
-              "value": "C",
               "text": "无法训练"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "计算量太大"
+            },
+            {
+              "value": "C",
               "text": "不支持 GPU"
+            },
+            {
+              "value": "D",
+              "text": "显存要容纳全部专家参数，且专家并行带来通信开销"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "MoE 的算力虽低，但所有权重都必须加载（如 Mixtral 8×7B 约 47B 总参数）。此外专家分布在不同设备上，路由需要 all-to-all 通信。",
           "tags": [
             "部署"
@@ -329,18 +329,18 @@
             },
             {
               "value": "B",
-              "text": "为每个专家预分配固定大小的缓冲区，超出容量的 token 被丢弃"
+              "text": "控制学习率"
             },
             {
               "value": "C",
-              "text": "决定专家数量"
+              "text": "为每个专家预分配固定大小的缓冲区，超出容量的 token 被丢弃"
             },
             {
               "value": "D",
-              "text": "控制学习率"
+              "text": "决定专家数量"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "GPU 上专家计算需要固定形状的张量才能并行。容量因子决定缓冲区大小：平均水平 × 因子。太小丢弃多，太大浪费算力。",
           "tags": [
             "容量因子"
@@ -516,7 +516,7 @@
             },
             {
               "value": "B",
-              "text": "模型效果必定大幅提升"
+              "text": "专家数量增加"
             },
             {
               "value": "C",
@@ -524,7 +524,7 @@
             },
             {
               "value": "D",
-              "text": "专家数量增加"
+              "text": "模型效果必定大幅提升"
             }
           ],
           "answer": "A",
@@ -628,11 +628,11 @@
           "options": [
             {
               "value": "A",
-              "text": "bf16 精度更高"
+              "text": "bf16 的动态范围与 fp32 相同，避免 MoE 中的数值溢出"
             },
             {
               "value": "B",
-              "text": "bf16 的动态范围与 fp32 相同，避免 MoE 中的数值溢出"
+              "text": "bf16 显存占用更小"
             },
             {
               "value": "C",
@@ -640,10 +640,10 @@
             },
             {
               "value": "D",
-              "text": "bf16 显存占用更小"
+              "text": "bf16 精度更高"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "fp16 最大约 65504，MoE 的路由与专家输出容易出现极大/极小值导致溢出。bf16 的指数位与 fp32 相同，动态范围一致。",
           "tags": [
             "bf16"
@@ -723,22 +723,22 @@
           "options": [
             {
               "value": "A",
-              "text": "MoE 比稠密模型慢"
-            },
-            {
-              "value": "B",
-              "text": "相同算力下，MoE 的预训练速度明显更快（约 7 倍）"
-            },
-            {
-              "value": "C",
               "text": "专家越多效果一定越好"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "MoE 不需要负载均衡"
+            },
+            {
+              "value": "C",
+              "text": "MoE 比稠密模型慢"
+            },
+            {
+              "value": "D",
+              "text": "相同算力下，MoE 的预训练速度明显更快（约 7 倍）"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "论文报告相同 FLOPs 预算下 Switch-Base 达到相同 loss 的速度约为稠密 T5-Base 的 7 倍。但专家数量存在收益递减。",
           "tags": [
             "实验结论"
@@ -803,18 +803,18 @@
             },
             {
               "value": "B",
-              "text": "细粒度专家划分 + 共享专家（捕获通用知识）"
+              "text": "不再需要负载均衡"
             },
             {
               "value": "C",
-              "text": "只用一个专家"
+              "text": "细粒度专家划分 + 共享专家（捕获通用知识）"
             },
             {
               "value": "D",
-              "text": "不再需要负载均衡"
+              "text": "只用一个专家"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "把专家拆得更细（更多更小的专家）提高组合灵活性；再加若干共享专家让所有 token 都经过，负责通用知识，让其他专家更专注专门知识。",
           "tags": [
             "DeepSeek-MoE"
@@ -916,23 +916,23 @@
           "difficulty": 2,
           "options": [
             {
-              "value": "a",
-              "text": "约 0.88"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "约 0.50"
             },
             {
-              "value": "c",
+              "value": "B",
               "text": "约 0.95"
             },
             {
-              "value": "d",
+              "value": "C",
               "text": "约 0.73"
+            },
+            {
+              "value": "D",
+              "text": "约 0.88"
             }
           ],
-          "answer": "a",
+          "answer": "D",
           "explanation": "重新归一化只在选中的 Top-2 专家打分上执行 Softmax：w1 = exp(3.0) / (exp(3.0) + exp(1.0)) = 20.0855 / (20.0855 + 2.7183) = 20.0855 / 22.8038 ≈ 0.8808。"
         },
         {
@@ -943,23 +943,23 @@
           "difficulty": 1,
           "options": [
             {
-              "value": "a",
-              "text": "16 种"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "28 种"
             },
             {
-              "value": "c",
+              "value": "B",
               "text": "56 种"
             },
             {
-              "value": "d",
+              "value": "C",
+              "text": "16 种"
+            },
+            {
+              "value": "D",
               "text": "64 种"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "从 8 个互不相同的专家中无序挑选 2 个，组合数为 C(8, 2) = (8 × 7) / (2 × 1) = 28 种。"
         },
         {
@@ -970,23 +970,23 @@
           "difficulty": 2,
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "减少为原来的 1/4"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "保持严格相等"
             },
             {
-              "value": "c",
-              "text": "增加为原来的 4 倍"
+              "value": "C",
+              "text": "增加为原来的 2 倍"
             },
             {
-              "value": "d",
-              "text": "增加为原来的 2 倍"
+              "value": "D",
+              "text": "增加为原来的 4 倍"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "原粗粒度专家激活总隐层维度 = 2 × 4096 = 8192。细粒度切分后，每个小专家隐层维度 = 4096 / 4 = 1024，激活 8 个小专家后的总隐层维度 = 8 × 1024 = 8192。因此每个 Token 的激活矩阵乘法计算量严格保持不变！"
         },
         {
@@ -997,23 +997,23 @@
           "difficulty": 2,
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "约 4 倍"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "约 375 倍"
             },
             {
-              "value": "c",
+              "value": "C",
               "text": "约 37.5 万倍（> 1000 万种组合）"
             },
             {
-              "value": "d",
+              "value": "D",
               "text": "约 100 万倍"
             }
           ],
-          "answer": "c",
+          "answer": "C",
           "explanation": "C(32, 8) = 10,518,300。原组合数 C(8, 2) = 28。10,518,300 / 28 ≈ 375,653 倍（约 37.5 万倍）！组合表达能力发生质的飞跃。"
         },
         {
@@ -1024,23 +1024,23 @@
           "difficulty": 1,
           "options": [
             {
-              "value": "a",
-              "text": "专门处理长文档尾部 token"
+              "value": "A",
+              "text": "替代 Self-Attention 层的位置编码"
             },
             {
-              "value": "b",
-              "text": "无条件吸收各领域通用的基础语言常识，避免动态路由专家重复学习冗余知识"
-            },
-            {
-              "value": "c",
+              "value": "B",
               "text": "在所有 GPU 节点之间同步梯度"
             },
             {
-              "value": "d",
-              "text": "替代 Self-Attention 层的位置编码"
+              "value": "C",
+              "text": "专门处理长文档尾部 token"
+            },
+            {
+              "value": "D",
+              "text": "无条件吸收各领域通用的基础语言常识，避免动态路由专家重复学习冗余知识"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "共享专家无条件参与所有 Token 计算，专门捕获全局高频通用语言特征，使路由专家能够专注专精于细分特异领域。"
         },
         {
@@ -1163,23 +1163,23 @@
           "difficulty": 2,
           "options": [
             {
-              "value": "a",
-              "text": "门控网络崩溃为单一专家，发生死锁"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "模型主任务交叉熵损失（Perplexity）恶化，强行将无关 token 路由给冷门专家"
             },
             {
-              "value": "c",
+              "value": "B",
               "text": "GPU 通信带宽被降至零"
             },
             {
-              "value": "d",
+              "value": "C",
+              "text": "门控网络崩溃为单一专家，发生死锁"
+            },
+            {
+              "value": "D",
               "text": "注意力矩阵出现梯度爆炸"
             }
           ],
-          "answer": "b",
+          "answer": "A",
           "explanation": "辅助损失若权重过大，模型会把优化重心偏向“让专家利用率看起来均等”，导致 token 被错误地强行分配到不对口的不匹配专家，从而损害语言建模本身的质量。"
         },
         {
@@ -1190,23 +1190,23 @@
           "difficulty": 1,
           "options": [
             {
-              "value": "a",
-              "text": "将 b_A 加上一个正步长 gamma"
-            },
-            {
-              "value": "b",
-              "text": "将 b_A 减去一个正步长 gamma，降低其在后续选路中的竞争力"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "直接将 b_A 重置为零"
             },
             {
-              "value": "d",
+              "value": "B",
               "text": "通过反向传播计算 dLoss/db_A 梯度更新"
+            },
+            {
+              "value": "C",
+              "text": "将 b_A 加上一个正步长 gamma"
+            },
+            {
+              "value": "D",
+              "text": "将 b_A 减去一个正步长 gamma，降低其在后续选路中的竞争力"
             }
           ],
-          "answer": "b",
+          "answer": "D",
           "explanation": "当某个专家过载时，自适应控制器会向下微调其偏置项（b_i ← b_i - gamma），使其得分在后续 token 的竞争中略微处于劣势，从而平滑地将流量引导至其他相对空闲的专家。"
         },
         {
@@ -1226,23 +1226,23 @@
           "difficulty": 1,
           "options": [
             {
-              "value": "a",
-              "text": "大幅减少跨节点（跨机）All-to-All 网络通信的并发链接数和传输拥塞"
-            },
-            {
-              "value": "b",
+              "value": "A",
               "text": "完全省去自注意力计算"
             },
             {
-              "value": "c",
-              "text": "使模型参数量减少一半"
+              "value": "B",
+              "text": "消除对 RoPE 位置编码的需求"
             },
             {
-              "value": "d",
-              "text": "消除对 RoPE 位置编码的需求"
+              "value": "C",
+              "text": "大幅减少跨节点（跨机）All-to-All 网络通信的并发链接数和传输拥塞"
+            },
+            {
+              "value": "D",
+              "text": "使模型参数量减少一半"
             }
           ],
-          "answer": "a",
+          "answer": "C",
           "explanation": "在超大规模专家并行（EP）集群中，跨机网络带宽是最大吞吐瓶颈。限制每个 token 的跨机路由范围，能成倍减少慢速跨机网络的数据包交换，显著降低通信开销。"
         },
         {
@@ -1253,23 +1253,23 @@
           "difficulty": 1,
           "options": [
             {
-              "value": "a",
+              "value": "A",
               "text": "约 7B"
             },
             {
-              "value": "b",
+              "value": "B",
               "text": "约 37B（含共享专家与注意力）"
             },
             {
-              "value": "c",
-              "text": "约 120B"
+              "value": "C",
+              "text": "约 671B"
             },
             {
-              "value": "d",
-              "text": "约 671B"
+              "value": "D",
+              "text": "约 120B"
             }
           ],
-          "answer": "b",
+          "answer": "B",
           "explanation": "DeepSeek-V3 的总参数为 671B，但凭借 256 选 8 的细粒度路由专家加上 1 个常驻共享专家，每 token 的激活参数仅约 37B，计算成本极其亲民。"
         },
         {
@@ -1313,23 +1313,23 @@
           "difficulty": 2,
           "options": [
             {
-              "value": "a",
-              "text": "1）62.5B；2）约 400 GB"
-            },
-            {
-              "value": "b",
-              "text": "1）40B；2）约 200 GB"
-            },
-            {
-              "value": "c",
+              "value": "A",
               "text": "1）100B；2）约 800 GB"
             },
             {
-              "value": "d",
+              "value": "B",
+              "text": "1）40B；2）约 200 GB"
+            },
+            {
+              "value": "C",
+              "text": "1）62.5B；2）约 400 GB"
+            },
+            {
+              "value": "D",
               "text": "1）22.5B；2）约 360 GB"
             }
           ],
-          "answer": "a",
+          "answer": "C",
           "explanation": "1）单专家参数量 = 360B / 64 = 5.625B。激活 4 个专家的参数量 = 4 × 5.625B = 22.5B。加上共享参数 40B，总激活参数量 = 40B + 22.5B = 62.5B；2）FP8 权重每参数占 1 字节，400B 参数需要 400 GB 显存。"
         },
         {

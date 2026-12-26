@@ -100,22 +100,22 @@
           "options": [
             {
               "value": "A",
-              "text": "原数组 `arr` 中对应的元素也会被同步修改为 999，因为基础切片返回的是共享底层缓冲区的视图（View）"
-            },
-            {
-              "value": "B",
               "text": "原数组 `arr` 完全不受影响，因为切片会深拷贝全部数据"
             },
             {
+              "value": "B",
+              "text": "原数组 `arr` 会被清空为全 0"
+            },
+            {
               "value": "C",
-              "text": "NumPy 会抛出只读内存不可篡改异常（ReadOnlyError）"
+              "text": "原数组 `arr` 中对应的元素也会被同步修改为 999，因为基础切片返回的是共享底层缓冲区的视图（View）"
             },
             {
               "value": "D",
-              "text": "原数组 `arr` 会被清空为全 0"
+              "text": "NumPy 会抛出只读内存不可篡改异常（ReadOnlyError）"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "NumPy 的基础切片操作返回的是原数组的视图（View），其 `.base` 指向原数组，二者在底层共享同一个物理数据缓冲区。因此修改切片中的数值会直接反映在原数组上。若需独立副本必须显式调用 `.copy()`。",
           "relatedLessonId": "ml-data-l1-1",
           "tags": [
@@ -261,22 +261,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`np.select`"
-            },
-            {
-              "value": "B",
               "text": "`np.vectorize`"
             },
             {
+              "value": "B",
+              "text": "`np.select`"
+            },
+            {
               "value": "C",
-              "text": "Python 原生 `map` 结合 `lambda`"
+              "text": "`np.apply_along_axis`"
             },
             {
               "value": "D",
-              "text": "`np.apply_along_axis`"
+              "text": "Python 原生 `map` 结合 `lambda`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "`np.select(condlist, choicelist, default=...)` 专门用于多分支条件向量化分拣，既避免了多重嵌套 `np.where` 的冗长晦涩，又具备底层 C 级别的纯向量化执行性能。而 `np.vectorize` 和 `map` 本质上依然是 Python 层面的低效循环封装。",
           "relatedLessonId": "ml-data-l1-3",
           "tags": [
@@ -377,7 +377,7 @@
             },
             {
               "value": "B",
-              "text": "因为 `category` 自动删除了除了前 100 行以外的所有样本数据"
+              "text": "因为 `category` 类型只允许在 64 位操作系统上运行"
             },
             {
               "value": "C",
@@ -385,7 +385,7 @@
             },
             {
               "value": "D",
-              "text": "因为 `category` 类型只允许在 64 位操作系统上运行"
+              "text": "因为 `category` 自动删除了除了前 100 行以外的所有样本数据"
             }
           ],
           "answer": "A",
@@ -534,22 +534,22 @@
           "options": [
             {
               "value": "A",
-              "text": "通过列表推导式使用下划线将多重索引级别拼接展平为单层字符串列名（如 `['_'.join(col) for col in df.columns]`）"
-            },
-            {
-              "value": "B",
-              "text": "直接忽略，LightGBM 可以原生解析任何多级列名元组"
-            },
-            {
-              "value": "C",
               "text": "将所有列名强制重命名为连续的阿拉伯数字 1, 2, 3... 并丢弃原始特征名"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "只能放弃透视表，改用双重 Python 循环逐行提取特征"
+            },
+            {
+              "value": "C",
+              "text": "直接忽略，LightGBM 可以原生解析任何多级列名元组"
+            },
+            {
+              "value": "D",
+              "text": "通过列表推导式使用下划线将多重索引级别拼接展平为单层字符串列名（如 `['_'.join(col) for col in df.columns]`）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "透视后产生的 MultiIndex 列名不兼容大多数底层 C++ 编写的机器学习包。最佳实践是通过列表推导式使用下划线拼接展平为描述清晰的单层字符串（如 `spend_2026_01`），既保留了特征物理含义，又保障了框架兼容性。",
           "relatedLessonId": "ml-data-l2-3",
           "tags": [
@@ -646,7 +646,7 @@
           "options": [
             {
               "value": "A",
-              "text": "非随机缺失（Missing Not at Random, MNAR）"
+              "text": "系统内部网络丢失（Hardware Fault）"
             },
             {
               "value": "B",
@@ -658,10 +658,10 @@
             },
             {
               "value": "D",
-              "text": "系统内部网络丢失（Hardware Fault）"
+              "text": "非随机缺失（Missing Not at Random, MNAR）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "explanation": "当缺失发生的概率取决于缺失变量本身的数值时，被称为非随机缺失（MNAR）。例如高收入者更不愿报告收入。处理 MNAR 数据时，缺失本身就是极具预测价值的关键信号，必须加入 `MissingIndicator` 缺失指示特征。",
           "relatedLessonId": "ml-data-l3-1",
           "tags": [
@@ -807,22 +807,22 @@
           "options": [
             {
               "value": "A",
-              "text": "使用 Pandas 底层 C 编译优化的 `.str.extract(r'...')` 向量化字符串方法"
-            },
-            {
-              "value": "B",
               "text": "使用标准 Python 原生 `for` 循环配合单次 `re.search`"
             },
             {
+              "value": "B",
+              "text": "使用 Pandas 底层 C 编译优化的 `.str.extract(r'...')` 向量化字符串方法"
+            },
+            {
               "value": "C",
-              "text": "使用 `df.apply(lambda row: re.match(...))`"
+              "text": "将所有文本导出到纯文本文件后用 Bash sed 命令再读回"
             },
             {
               "value": "D",
-              "text": "将所有文本导出到纯文本文件后用 Bash sed 命令再读回"
+              "text": "使用 `df.apply(lambda row: re.match(...))`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "Pandas 的 `.str` 访问器（如 `.str.extract`、`.str.contains`）在底层调用了高度优化的 C 级别正则表达式循环引擎，避免了 Python 逐行解释执行带来的开销，其速度显著快于纯 Python 循环或 `df.apply`。",
           "relatedLessonId": "ml-data-l3-3",
           "tags": [
@@ -919,22 +919,22 @@
           "options": [
             {
               "value": "A",
-              "text": "皮尔逊相关系数接近 0（对非线性关系完全失明），而互信息显著大于 0（能够精准捕获非线性依赖）"
-            },
-            {
-              "value": "B",
-              "text": "两者都严格等于 1.0"
-            },
-            {
-              "value": "C",
               "text": "皮尔逊相关系数严格等于 1.0，而互信息为 0"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "两者都会抛出数学不可计算异常"
+            },
+            {
+              "value": "C",
+              "text": "皮尔逊相关系数接近 0（对非线性关系完全失明），而互信息显著大于 0（能够精准捕获非线性依赖）"
+            },
+            {
+              "value": "D",
+              "text": "两者都严格等于 1.0"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "皮尔逊相关系数仅能度量严格的线性依赖，在对称非线性关系中正负协方差相互抵消导致相关系数接近 0；而互信息建立在香农熵之上，能够捕获任何形式的线性和非线性函数依赖。",
           "relatedLessonId": "ml-data-l4-2",
           "tags": [
@@ -1082,22 +1082,22 @@
           "options": [
             {
               "value": "A",
-              "text": "Yeo-Johnson 变换（`PowerTransformer(method='yeo-johnson')`）"
+              "text": "`np.log1p`"
             },
             {
               "value": "B",
-              "text": "标准 Box-Cox 变换"
+              "text": "Yeo-Johnson 变换（`PowerTransformer(method='yeo-johnson')`）"
             },
             {
               "value": "C",
-              "text": "纯自然对数变换 `np.log`"
+              "text": "标准 Box-Cox 变换"
             },
             {
               "value": "D",
-              "text": "`np.log1p`"
+              "text": "纯自然对数变换 `np.log`"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "标准 Box-Cox 变换严格要求数据严格大于 0（$y > 0$），遇到负数会抛出 ValueError；而 Yeo-Johnson 变换扩展了分段幂变换公式，对正数和非正数采用平滑对偶公式，是 Scikit-learn 官方支持负数的通用正态幂变换引擎。",
           "relatedLessonId": "ml-data-l4-1",
           "tags": [
@@ -1199,15 +1199,15 @@
             },
             {
               "value": "B",
-              "text": "在训练集上计算均值并用该均值去填补测试集中的缺失值"
-            },
-            {
-              "value": "C",
               "text": "使用 `Pipeline` 将特征预处理器与最终分类器串联在一起"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "在训练模型前剔除了与目标完全无关的唯一自增主键 ID"
+            },
+            {
+              "value": "D",
+              "text": "在训练集上计算均值并用该均值去填补测试集中的缺失值"
             }
           ],
           "answer": "A",

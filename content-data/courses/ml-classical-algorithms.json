@@ -113,22 +113,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为特征矩阵 $X$ 不再列满秩，导致方阵 $X^\\top X$ 不可逆（行列式为 0），无法直接求解 $(X^\\top X)^{-1}$"
-            },
-            {
-              "value": "B",
               "text": "因为梯度下降法无法计算任何含有共线性特征的梯度"
             },
             {
+              "value": "B",
+              "text": "因为特征矩阵 $X$ 不再列满秩，导致方阵 $X^\\top X$ 不可逆（行列式为 0），无法直接求解 $(X^\\top X)^{-1}$"
+            },
+            {
               "value": "C",
-              "text": "因为高斯-马尔可夫定理要求特征必须服从均匀分布"
+              "text": "因为多重共线性会导致训练集损失函数自动转变为非凸函数"
             },
             {
               "value": "D",
-              "text": "因为多重共线性会导致训练集损失函数自动转变为非凸函数"
+              "text": "因为高斯-马尔可夫定理要求特征必须服从均匀分布"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "hints": [
             "先回想正规方程的推导：对 $\\|X\\mathbf{w}-\\mathbf{y}\\|_2^2$ 求梯度并令其为零会得到什么方程？解出 $\\mathbf{w}$ 需要 $X^\\top X$ 满足什么条件？",
             "完全共线意味着某一列可由其他列线性表示，$\\operatorname{rank}(X) < p$，于是方阵 $X^\\top X$ 的行列式为 0、不可逆。再排除其余选项：梯度是否仍可计算？平方损失关于 $\\mathbf{w}$ 是否仍是凸二次函数？",
@@ -293,22 +293,22 @@
           "options": [
             {
               "value": "A",
-              "text": "$\\frac{1}{2}$（该方向被保留一半）"
-            },
-            {
-              "value": "B",
-              "text": "$\\frac{1}{3}$"
-            },
-            {
-              "value": "C",
               "text": "$\\frac{1}{6}$"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "$\\frac{2}{3}$"
+            },
+            {
+              "value": "C",
+              "text": "$\\frac{1}{3}$"
+            },
+            {
+              "value": "D",
+              "text": "$\\frac{1}{2}$（该方向被保留一半）"
             }
           ],
-          "answer": "A",
+          "answer": "D",
           "hints": [
             "先写出 Ridge 与 OLS 的 SVD 谱展开式，再看同一奇异方向上两者系数之比。",
             "OLS 的系数为 $\\frac{1}{d_j}(\\mathbf{u}_j^\\top\\mathbf{y})$，Ridge 的系数为 $\\frac{d_j}{d_j^2+\\alpha}(\\mathbf{u}_j^\\top\\mathbf{y})$，相除得 $\\phi_j = \\frac{d_j^2}{d_j^2+\\alpha}$；代入 $d_j = 3$、$\\alpha = 9$。",
@@ -583,22 +583,22 @@
           "options": [
             {
               "value": "A",
-              "text": "偏差极小、方差极大（模型极度复杂，容易死记硬背训练集中的孤立噪声点，导致严重的过拟合）"
-            },
-            {
-              "value": "B",
-              "text": "偏差极大、方差极小（模型极度欠拟合）"
-            },
-            {
-              "value": "C",
               "text": "偏差和方差同时变为严格的 0"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "模型自动退化为全剧常量预测"
+            },
+            {
+              "value": "C",
+              "text": "偏差极小、方差极大（模型极度复杂，容易死记硬背训练集中的孤立噪声点，导致严重的过拟合）"
+            },
+            {
+              "value": "D",
+              "text": "偏差极大、方差极小（模型极度欠拟合）"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "当 $k=1$ 时，预测结果完全取决于距离最近的单个样本，决策边界极度破碎扭曲，训练集误差为 0（极低偏差），但对任何细微扰动或噪声点极其敏感（极高方差），呈现典型的高方差过拟合状态。",
           "relatedLessonId": "ml-algo-l2-1",
           "tags": [
@@ -748,11 +748,11 @@
           "options": [
             {
               "value": "A",
-              "text": "在高维文本中几十个小于 1 的概率直接连乘会迅速触发计算机的浮点数下溢（Underflow）而归零，对数转换可将连乘化为加法并保证数值绝对稳定"
+              "text": "因为对数转换能够自动将非线性模型转化为深度神经网络"
             },
             {
               "value": "B",
-              "text": "因为对数转换能够自动将非线性模型转化为深度神经网络"
+              "text": "在高维文本中几十个小于 1 的概率直接连乘会迅速触发计算机的浮点数下溢（Underflow）而归零，对数转换可将连乘化为加法并保证数值绝对稳定"
             },
             {
               "value": "C",
@@ -763,7 +763,7 @@
               "text": "因为取对数后可以完全忽略先验概率"
             }
           ],
-          "answer": "A",
+          "answer": "B",
           "explanation": "由于概率值均在 $(0, 1)$ 区间，数百个小概率连续相乘在计算机 IEEE 754 浮点数表示下会以指数级衰减至零（浮点下溢）。转换为对数连加不仅防止数值下溢，而且加法运算在硬件上比乘法更加高效。",
           "relatedLessonId": "ml-algo-l2-2",
           "tags": [
@@ -1007,7 +1007,7 @@
           "options": [
             {
               "value": "A",
-              "text": "决策边界变得极度平滑，模型严重欠拟合"
+              "text": "核矩阵退化为单位矩阵，算法直接转化为普通线性回归"
             },
             {
               "value": "B",
@@ -1015,11 +1015,11 @@
             },
             {
               "value": "C",
-              "text": "核矩阵退化为单位矩阵，算法直接转化为普通线性回归"
+              "text": "拉格朗日乘子 alpha 全部落在边界 C 处"
             },
             {
               "value": "D",
-              "text": "拉格朗日乘子 alpha 全部落在边界 C 处"
+              "text": "决策边界变得极度平滑，模型严重欠拟合"
             }
           ],
           "answer": "B",
@@ -1135,11 +1135,11 @@
             },
             {
               "value": "B",
-              "text": "权重被除以 $\\exp(\\alpha_t)$ 进而衰减，防止异常值干扰"
+              "text": "权重重置为 $1/N$ 的均等初始值"
             },
             {
               "value": "C",
-              "text": "权重重置为 $1/N$ 的均等初始值"
+              "text": "权重被除以 $\\exp(\\alpha_t)$ 进而衰减，防止异常值干扰"
             },
             {
               "value": "D",
@@ -1279,22 +1279,22 @@
           "options": [
             {
               "value": "A",
-              "text": "仅保留一阶梯度最小的样本，完全抛弃大梯度样本"
-            },
-            {
-              "value": "B",
-              "text": "保留所有梯度绝对值排名前 $a\\%$ 的大梯度样本，并对剩余的小梯度样本随机抽样 $b\\%$，同时将这部分小样本的梯度乘以补偿系数 $\\frac{1-a}{b}$"
-            },
-            {
-              "value": "C",
               "text": "使用主成分分析（PCA）将所有样本投影至一维"
             },
             {
-              "value": "D",
+              "value": "B",
+              "text": "仅保留一阶梯度最小的样本，完全抛弃大梯度样本"
+            },
+            {
+              "value": "C",
               "text": "对所有样本的梯度进行 Min-Max 归一化处理"
+            },
+            {
+              "value": "D",
+              "text": "保留所有梯度绝对值排名前 $a\\%$ 的大梯度样本，并对剩余的小梯度样本随机抽样 $b\\%$，同时将这部分小样本的梯度乘以补偿系数 $\\frac{1-a}{b}$"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "GOSS 认识到梯度大的样本对信息增益贡献最大。因此 GOSS 完整保留头部大梯度样本（前 a%），并在尾部小梯度样本中随机抽取比例 b%，同时为这部分被抽中小样本乘以 (1-a)/b 的放大补偿权重，从数学上严格保证了样本分布梯度的无偏估计。",
           "relatedLessonId": "ml-algo-l4-4",
           "tags": [
@@ -1311,22 +1311,22 @@
           "options": [
             {
               "value": "A",
-              "text": "`learning_rate`"
+              "text": "`max_depth`"
             },
             {
               "value": "B",
-              "text": "`scale_pos_weight`（设置约为 99，即负样本数/正样本数）"
+              "text": "`learning_rate`"
             },
             {
               "value": "C",
-              "text": "`colsample_bytree`"
+              "text": "`scale_pos_weight`（设置约为 99，即负样本数/正样本数）"
             },
             {
               "value": "D",
-              "text": "`max_depth`"
+              "text": "`colsample_bytree`"
             }
           ],
-          "answer": "B",
+          "answer": "C",
           "explanation": "scale_pos_weight 是提升树算法专为样本极度不平衡设计的正样本梯度放大权重。通常将其设为负样本总数与正样本总数的比值，直接在二阶展开目标函数中成倍放大正样本的一阶与二阶梯度，显著提升稀有类的召回率。",
           "relatedLessonId": "ml-algo-l4-4",
           "tags": [
@@ -1416,7 +1416,7 @@
           "options": [
             {
               "value": "A",
-              "text": "具有明显双重嵌套同心环形（Concentric Rings）分布的数据"
+              "text": "各簇样本数量完全相同的规则多面体点群"
             },
             {
               "value": "B",
@@ -1424,14 +1424,14 @@
             },
             {
               "value": "C",
-              "text": "各簇样本数量完全相同的规则多面体点群"
+              "text": "具有明显双重嵌套同心环形（Concentric Rings）分布的数据"
             },
             {
               "value": "D",
               "text": "簇间距极其巨大的孤立致密点团"
             }
           ],
-          "answer": "A",
+          "answer": "C",
           "explanation": "K-Means 最小化欧氏距离平方和，几何本质是用垂直平分超平面（Voronoi 胞腔）划分空间，隐式假设所有簇为凸球体（Concentric rings 是典型的非凸环形几何），会导致 K-Means 将外环割碎成若干段并与内圈强行混合。",
           "relatedLessonId": "ml-algo-l5-1",
           "tags": [
@@ -1562,22 +1562,22 @@
           "options": [
             {
               "value": "A",
-              "text": "核心点（Core Point）"
-            },
-            {
-              "value": "B",
-              "text": "边界点（Border Point）并被纳入点 $q$ 所在的簇"
-            },
-            {
-              "value": "C",
               "text": "离群噪声点（Noise Point）被标记为 -1"
             },
             {
-              "value": "D",
+              "value": "B",
               "text": "独立成为一个新的孤立簇的中心"
+            },
+            {
+              "value": "C",
+              "text": "核心点（Core Point）"
+            },
+            {
+              "value": "D",
+              "text": "边界点（Border Point）并被纳入点 $q$ 所在的簇"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "根据 DBSCAN 定义，核心点必须满足邻域内样本数 >= MinPts；若自身邻域不达标，但落在至少一个核心点的 eps 邻域内，则属于边界点，被收编至该核心点所在的簇中。",
           "relatedLessonId": "ml-algo-l5-2",
           "tags": [
@@ -1594,22 +1594,22 @@
           "options": [
             {
               "value": "A",
-              "text": "因为 t-SNE 无法处理连续特征"
-            },
-            {
-              "value": "B",
               "text": "因为 t-SNE 是非参数流形嵌入算法，不存在固定的解析正交投影矩阵，无法直接对未知的线上新测试样本做 `transform()` 实时推理，且计算代价随样本数呈二次方增长"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "因为 t-SNE 只能用于一维数据"
+            },
+            {
+              "value": "C",
+              "text": "因为 t-SNE 无法处理连续特征"
             },
             {
               "value": "D",
               "text": "因为 PCA 的分类准确率在任何场景下都严格优于 t-SNE"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "t-SNE 的核心定位是探索性可视化。它直接优化这组固定训练样本在低维空间的坐标位置，没有产生像 PCA 那样可以泛化复用的线性变换权重投影阵 W，因此新测试样本无法直接 transform 嵌入，不适合作线上特征管道。",
           "relatedLessonId": "ml-algo-l5-3",
           "tags": [

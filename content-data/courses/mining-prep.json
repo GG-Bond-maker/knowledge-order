@@ -56,22 +56,22 @@
           "options": [
             {
               "value": "A",
-              "text": "MCAR（完全随机缺失）"
-            },
-            {
-              "value": "B",
               "text": "MAR（随机缺失，依赖其他可观测变量）"
             },
             {
+              "value": "B",
+              "text": "不是缺失"
+            },
+            {
               "value": "C",
-              "text": "MNAR（非随机缺失，依赖未观测的值本身）"
+              "text": "MCAR（完全随机缺失）"
             },
             {
               "value": "D",
-              "text": "不是缺失"
+              "text": "MNAR（非随机缺失，依赖未观测的值本身）"
             }
           ],
-          "answer": "C",
+          "answer": "D",
           "explanation": "缺失与收入值本身相关（收入越高越不填），而收入正是未观测的那个值，所以是 MNAR。若缺失只与年龄、地区等已观测变量相关，则是 MAR。",
           "tags": [
             "缺失机制"
@@ -280,7 +280,7 @@
             },
             {
               "value": "B",
-              "text": "SVM（RBF 核）"
+              "text": "K-Means"
             },
             {
               "value": "C",
@@ -288,7 +288,7 @@
             },
             {
               "value": "D",
-              "text": "K-Means"
+              "text": "SVM（RBF 核）"
             }
           ],
           "answer": "C",
@@ -434,7 +434,7 @@
           "options": [
             {
               "value": "A",
-              "text": "等宽分箱"
+              "text": "不装箱"
             },
             {
               "value": "B",
@@ -442,7 +442,7 @@
             },
             {
               "value": "C",
-              "text": "不装箱"
+              "text": "等宽分箱"
             },
             {
               "value": "D",
@@ -549,22 +549,22 @@
           "options": [
             {
               "value": "A",
-              "text": "数值更大"
-            },
-            {
-              "value": "B",
               "text": "引入了相对位置的上下文，消除了用户间消费水平的差异"
             },
             {
+              "value": "B",
+              "text": "数值更大"
+            },
+            {
               "value": "C",
-              "text": "计算更简单"
+              "text": "不需要原始数据"
             },
             {
               "value": "D",
-              "text": "不需要原始数据"
+              "text": "计算更简单"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "绝对值对不同消费水平的用户含义不同（5000 对大客户是常态、对普通用户是异常）。相对值把\"个体值\"变成\"相对群体的位置\"，这是聚合特征最有价值的地方。",
           "tags": [
             "聚合特征"
@@ -705,7 +705,7 @@
           "options": [
             {
               "value": "A",
-              "text": "完全不考虑特征交互"
+              "text": "无法处理类别特征"
             },
             {
               "value": "B",
@@ -713,11 +713,11 @@
             },
             {
               "value": "C",
-              "text": "只能用于线性模型"
+              "text": "完全不考虑特征交互"
             },
             {
               "value": "D",
-              "text": "无法处理类别特征"
+              "text": "只能用于线性模型"
             }
           ],
           "answer": "B",
@@ -820,22 +820,22 @@
           "options": [
             {
               "value": "A",
-              "text": "AUC 计算有 bug"
-            },
-            {
-              "value": "B",
               "text": "假阳性数量巨大但 FPR 仍很小，掩盖了 Precision 极低的事实"
             },
             {
-              "value": "C",
+              "value": "B",
               "text": "AUC 只适合多分类"
             },
             {
-              "value": "D",
+              "value": "C",
               "text": "正例太少无法计算"
+            },
+            {
+              "value": "D",
+              "text": "AUC 计算有 bug"
             }
           ],
-          "answer": "B",
+          "answer": "A",
           "explanation": "FPR = FP / (FP + TN)。负例极多时，即使 FP 数量很大，FPR 仍然很小。ROC 曲线因此看起来漂亮，但实际 Precision 可能极低。极不平衡场景应看 PR 曲线 / AUPRC。",
           "tags": [
             "评估指标"
@@ -961,11 +961,11 @@
           "options": [
             {
               "value": "A",
-              "text": "训练变慢"
+              "text": "没有影响"
             },
             {
               "value": "B",
-              "text": "重复样本泄漏：模型记住实体而非学规律，评估虚高"
+              "text": "训练变慢"
             },
             {
               "value": "C",
@@ -973,10 +973,10 @@
             },
             {
               "value": "D",
-              "text": "没有影响"
+              "text": "重复样本泄漏：模型记住实体而非学规律，评估虚高"
             }
           ],
-          "answer": "B",
+          "answer": "D",
           "explanation": "同一用户的历史与未来同时出现在训练和测试中，模型可以\"认出\"这个用户。正确做法是按实体（用户/店铺/患者）分组切分，即 GroupKFold。",
           "tags": [
             "样本泄漏"
