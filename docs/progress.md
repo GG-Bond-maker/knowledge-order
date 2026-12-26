@@ -99,12 +99,53 @@
 - `pnpm run test:api` → **11/11 通过**；`pnpm run test:user-api` → **26/26 通过**
 - 纯静态部署检查（`vite preview --port 4179`，无后端）：`/`、`/builtin/catalog.json`（74 门）、`/builtin/courses/python.json`、`/builtin/glossary.json`（20 条）、`/pyodide/pyodide.js`、`/sqljs/sql-wasm.wasm` 全部 **HTTP 200**
 
+## 阶段 3：Python 样板课 `/course/python`（已完成，2026-12-26）
+
+- [x] **知识地图与权威来源落盘**：新建 `docs/python-knowledge-map.md`，对照 **Python 3.13 官方文档（PSF v2 / 0BSD）**、**Harvard CS50P（CC BY-NC-SA 4.0）** 与 **MIT 6.100L Fall 2022（CC BY-NC-SA 4.0）** 登记 11 章 34 节、11 个章节小项目与 1 个结课项目。
+- [x] **懒加载图解与校验基建**：
+  - 新增 `src/components/diagrams/PythonDiagrams.{tsx,css}`（12 张深浅色自适应响应式 SVG 图解，按需懒加载，`dist/assets/PythonDiagrams-*.js` 为 35.12 kB / gzip 8.01 kB，未进入首屏）并接入 `src/components/Markdown.tsx`（`<PythonSvg name="..." />`）
+  - 新增 `scripts/verify-python-course.mjs`（校验结构、题型、选项 `text`、布尔 `judge`、3 条 `hints`、单选均衡、`<Term>`、`<PythonSvg>`、`mermaid` 的 `caption`+`alt`、`step-trace`、货币 `$`、真实 Python demos 与 `_da_judge` 判题防误过）
+- [x] **全站术语表扩充**：`content-data/glossary.json` 由 20 条扩充至 **80 条**，覆盖 Ch1–Ch11 全部首次出现核心术语。
+- [x] **全课正文、练习与项目编写（11 章 · 34 节 · 237 题 · 11 小项目 + 1 结课项目，每批 ≤ 3 节）**：
+  - 题型分布：`single 66 · judge 34 · fill 34 · code 67 · multiple 25 · open 11`
+  - 单选分布：`{ A: 15 (22.7%), B: 18 (27.3%), C: 17 (25.8%), D: 16 (24.2%) }`
+  - 图解覆盖：19 张 Mermaid（0 错）、12 张 `<PythonSvg>`（0 缺）、5 个交互式 `StepPlayer` 单步演示、23 处 KaTeX 公式
+  - 全课 34 节均严格执行 10 环节结构、≥2 个可运行 demos、真实 Python 输出/报错与零基础递进；自第 7 章起全部 `code` 题均要求编写 `def` 函数并附多组边界测试
+  - 同步更新 `src/data/curriculumMeta.ts`（`python.status = 'published'`）、`src/data/courseMeta.ts`（移除 `python.equivalentTo`，更新 `universityRef` 为 MIT 6.100L / CS50P / Python 3.13 文档）与 `content-data/courses/python-engineering-practices.json`（先修改为 `["python"]`），并执行 `node scripts/apply-course-meta.mjs`
+  - 全站当前规模（`content-audit.mjs`）：**74 门课程 · 409 章 · 1,298 个知识点 · 5,862 道习题**
+- [x] **独立挑错审校发现与修改记录**：
+  1. `py-l-6-4` 合并了第 2/3 节 → 已拆分为独立标准的 `## 2. 为什么需要它` 与 `## 3. 通俗解释与准确定义`，全课 34/34 节严格对齐 1–10 标题。
+  2. `py-proj-10` 参考实现使用了 `__post_init__` → 已在 `py-l-10-3` 补充 `4.2 用 __post_init__ 做字段校验` 小节。
+  3. 真实浏览器 QA 抓出 `py-l-2-3`、`py-l-4-2`、`py-l-6-4` 三处 Mermaid 菱形节点花括号 `{"..."}` 在 Python f-string 生成时被转义吞掉 → 已全部修复并在真实 Chromium 中复测 19/19 通过（0 错误）。
+  4. `py-11-e18` 与 `py-proj-11` 初次在测试中复用同一 `unittest.TestSuite` 触发 `NoneType object is not callable` → 已改为每次运行前通过 `loadTestsFromTestCase` 重新构建 suite。
+  5. `py-1-e20`、`py-2-e21`、`py-11-e20` 初次缺少完整 3 条 `hints` → 已补齐。
+  6. `py-proj-6` 验收标准文案 `stock == 6` 与实际 `10 - 2 = 8` 不符 → 已修正为 `stock == 8`、`B == 3`。
+  7. 外部链接白名单扫描：全部 35 条延伸阅读外链均位于 `docs.python.org`、`peps.python.org`、`cs50.harvard.edu`、`ocw.mit.edu`、`www.python.org` 5 个已核对域名内。
+  8. 版本口径核对：站内浏览器 Pyodide 实测 **Python `3.13.2`**，本地验证环境 `.venv-pytorch` 为 Python `3.11.15`；`py-l-3-3`（PEP 701）与 `py-l-8-3`（`venv`/`pip` 本地终端）已显式标注版本与运行环境。
+
+### 阶段 3 验证命令与结果
+
+- `node scripts/verify-python-course.mjs` → **`EXIT=0`**：11 章 · 34 节 · 237 题 · 12 项目；Demos `68/68` 通过；判题参考答案 `79/79` 通过，`starterCode`/空代码误过 `0` 题
+- `node scripts/apply-course-meta.mjs --check` → **`EXIT=0`**（74/74 一致）
+- `pnpm run typecheck` → **`EXIT=0`**
+- `pnpm run audit` → **`EXIT=0`**：内容校验通过、题目体检通过；Stage 1: `23/0`、Stage 2: `13/0`、Phase 1: `31/0`、Phase 2: `64/0`、Phase 3: `90/0`、Phase 4: `92/0`
+- `pnpm run build` → **`EXIT=0`**（13.54s，2239 modules transformed；`PythonDiagrams` 独立异步 chunk）
+- `pnpm run budget` → **`EXIT=0`**（首屏 JS **`253,313` 字节 / `247.4 KiB < 1,000,000` 字节**）
+- `test:api`（11/11 通过，`EXIT=0`）与 `test:user-api`（26/26 通过，`EXIT=0`）
+- **Playwright 无头 Chrome + Pyodide `3.13.2` 全量验收**：
+  - 首页未开 `?drafts=1` 默认显示已发布的「Python 零基础到工程实践」；`/glossary` 渲染 `80` 张术语卡；`/course/python` 渲染结课项目卡
+  - 全部 11 章渲染汇总：`mermaid: 19 (err=0)`、`pySvg: 12 (miss=0)`、`stepPlayer: 5`、`katex: 23`、`projectCard: 11`
+  - 桌面深色模式抽检 6 章（ch1/2/6/7/10/11）：`0` Mermaid 错误
+  - 手机竖屏 `390×844` 全部 11 章横向溢出检查：**`0/11` 溢出**
+  - **Pyodide `3.13.2` 真实浏览器判题**：**`79/79` 全部通过**（67 道编程题 + 11 个小项目 + 1 个结课项目）
+  - 注：纯静态 `vite preview` 下控制台仅出现预期内未启动 Express 时的 `/api/catalog`、`/api/user/state`、`/api/glossary` 代理 500（前端正常回退 `/builtin/*.json`），以及首页 `favicon.ico` 404，零 JS/React/渲染错误
+
 ## 待办阶段
 
-- **阶段 3**：Python 样板课 `/course/python`（先提交双权威来源知识地图经用户确认 → 分批编写每批 ≤ 3 节 → 零基础走查 → 独立审校 → 项目与验收）
-- **阶段 4**：按 `数据分析 → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门
+- **阶段 4**：按 `数据分析 (excel → sql → pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门
 
 ## 待核实项
 
-- 权威课程/文档链接与许可（将在阶段 3 编写 Python 知识地图前逐一核对并登记）
+- 权威课程/文档链接与许可已完成 Python 样板课 3 个来源核对（其余课程在阶段 4 各自立项前核对）
 - 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`（未改动，留待用户确认是否清理或归档）
+- 纯静态部署模式下 `/favicon.ico` 404 属既有小瑕疵，可于后续按需补充站标图标

@@ -76,16 +76,10 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
   /* ─────────────── data 数据分析（9 门） ─────────────── */
   python: {
     role: 'core',
-    equivalentTo: [
-      {
-        courseId: 'python-foundations-data',
-        reason: 'Python 主线地基课已系统覆盖语法、数据结构与 NumPy/pandas 实战，学完可跳过本课',
-      },
-    ],
     universityRef: {
-      university: 'University of Michigan',
-      course: 'Python for Everybody (PY4E)',
-      textbook: 'Python for Data Analysis (Wes McKinney)',
+      university: 'MIT / Harvard',
+      course: 'MIT 6.100L & Harvard CS50P (Python 3.13 Official Docs)',
+      url: 'https://docs.python.org/3.13/tutorial/',
     },
   },
   pandas: {

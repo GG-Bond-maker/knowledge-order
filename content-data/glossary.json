@@ -187,6 +187,606 @@
       "summary": "先从外部知识库检索相关资料，再把资料放进提示词让模型作答。",
       "explanation": "RAG 可以让大模型基于最新、私有且可溯源的文档回答问题，无需重新训练模型参数，是降低幻觉的重要工程手段。",
       "firstSeenCourse": "llm-b1"
+    },
+    {
+      "id": "bytecode",
+      "term": "字节码",
+      "en": "Bytecode",
+      "category": "编程基础",
+      "summary": "Python 解释器把源代码编译后生成的中间指令。",
+      "explanation": "当你运行 .py 文件时，CPython 不会直接让 CPU 读文本，而是先将源代码翻译为跨平台的字节码（常缓存在 __pycache__/*.pyc 中），再由 Python 虚拟机逐条执行。",
+      "example": "python -m py_compile hello.py",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "repl",
+      "term": "交互式解释器",
+      "en": "REPL (Read-Eval-Print Loop)",
+      "category": "编程基础",
+      "summary": "输入一行代码就立即执行并打印结果的交互环境。",
+      "explanation": "REPL 是“读取-求值-打印-循环”的缩写。在终端输入 python（或 python3）看到 >>> 提示符后，你可以快速测试小段表达式；输入 exit() 退出。",
+      "example": ">>> 1 + 2\n3",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "indentation",
+      "term": "缩进",
+      "en": "Indentation",
+      "category": "编程基础",
+      "summary": "Python 用来表示代码归属层级与代码块边界的前导空格。",
+      "explanation": "许多语言用大括号 {} 划分代码块，而 Python 强制用缩进（PEP 8 规定每级 4 个空格，不要与 Tab 混用）。顶层语句必须顶格写，否则会触发 IndentationError。",
+      "example": "print(\"顶格执行\")",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "comment",
+      "term": "注释",
+      "en": "Comment",
+      "category": "编程基础",
+      "summary": "写给人看、执行时被 Python 解释器忽略的说明文字。",
+      "explanation": "Python 中以 # 开头直到行尾的内容都是单行注释。好的注释解释“为什么这样做”，而不是重复代码字面意思。",
+      "example": "# 计算含税总价\nprint(100 * 1.13)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "identifier",
+      "term": "标识符",
+      "en": "Identifier",
+      "category": "编程基础",
+      "summary": "代码中给变量、函数、类或模块起的名字。",
+      "explanation": "标识符只能由字母、数字和下划线 _ 组成（也支持 Unicode 汉字，但工程中通常用英文），不能以数字开头，不能包含空格或连字符，也不能使用 if、for、class 等关键字。",
+      "example": "user_name",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "pep8",
+      "term": "PEP 8 规范",
+      "en": "PEP 8 Style Guide",
+      "category": "工程基础",
+      "summary": "Python 官方社区推荐的代码书写与排版风格指南。",
+      "explanation": "核心约定包括：每级缩进 4 个空格、变量和函数用蛇形小写命名（snake_case）、常量用全大写（UPPER_CASE）、逗号后留一个空格、每行尽量不超过 79–88 个字符。",
+      "example": "total_price = 99",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "syntax-error",
+      "term": "语法错误",
+      "en": "SyntaxError",
+      "category": "编程基础",
+      "summary": "代码还没开始运行就被解析器拦下的写法错误。",
+      "explanation": "常见原因包括漏写右括号、字符串引号不成对、误用中文全角标点（如 “” 或 （））。语法错误发生在编译为字节码阶段，因此整份文件一行也不会执行。",
+      "example": "print(\"hello\"  # 缺少右括号",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "runtime-error",
+      "term": "运行时异常",
+      "en": "Runtime Exception",
+      "category": "编程基础",
+      "summary": "语法完全合法，但在执行某一行时发生的错误。",
+      "explanation": "例如拼错函数名（NameError）、把文字和数字相加（TypeError）、除以零（ZeroDivisionError）。在报错行之前的语句通常已经执行并打印了输出。",
+      "example": "print(10 / 0)  # ZeroDivisionError",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "string-literal",
+      "term": "字符串字面量",
+      "en": "String Literal",
+      "category": "编程基础",
+      "summary": "直接写在代码中、用成对引号包裹的一段文本值。",
+      "explanation": "Python 中可以用英文单引号 '...' 或双引号 \"...\" 包裹文本，两者等价；三引号 '''...''' 或 \"\"\"...\"\"\" 可以写跨多行的文本。",
+      "example": "\"你好，Python\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "dynamic-typing",
+      "term": "动态类型",
+      "en": "Dynamic Typing",
+      "category": "编程基础",
+      "summary": "变量名本身不绑定固定类型，类型跟着它当前指向的对象走。",
+      "explanation": "在 Python 中你可以先写 x = 10（此时 x 指向 int），下一行再写 x = \"你好\"（此时 x 改指 str）。动态类型写起来灵活，但也要求开发者清楚每个变量的当前类型。",
+      "example": "x = 10\nx = \"hi\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "int-type",
+      "term": "整数类型",
+      "en": "int",
+      "category": "数据类型",
+      "summary": "没有小数部分的精确整数，在 Python 中支持任意大精度。",
+      "explanation": "Python 的 int 不会像固定位宽语言那样在 32 位或 64 位处溢出，只要内存允许就能精确表示超大整数。可用下划线分隔提高可读性，如 1_000_000。",
+      "example": "population = 1_400_000_000",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "float-type",
+      "term": "浮点数",
+      "en": "float",
+      "category": "数据类型",
+      "summary": "用二进制科学计数法存储的带小数点近似数。",
+      "explanation": "float 遵循 IEEE 754 双精度标准（约 15~17 位有效数字）。像 0.1、0.2 在二进制下是无限循环小数，直接相加会出现 0.30000000000000004 这样的微小误差。",
+      "example": "0.1 + 0.2  # 0.30000000000000004",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "decimal-type",
+      "term": "Decimal 精确小数",
+      "en": "decimal.Decimal",
+      "category": "数据类型",
+      "summary": "标准库提供的十进制精确数值类型，专为财务与金额计算设计。",
+      "explanation": "构造 Decimal 时务必传入字符串（如 Decimal(\"0.1\")）而不是 float（如 Decimal(0.1)），否则会把 float 已经产生的二进制误差一起带进去。",
+      "example": "from decimal import Decimal\nDecimal(\"0.1\") + Decimal(\"0.2\")",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "bool-type",
+      "term": "布尔值",
+      "en": "bool",
+      "category": "数据类型",
+      "summary": "只有 True 和 False 两个取值的逻辑类型。",
+      "explanation": "布尔值用于表达条件是否成立。注意 Python 中 bool 是 int 的子类（True == 1、False == 0），且首字母必须大写。",
+      "example": "is_ready = True",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "none-value",
+      "term": "None 空值",
+      "en": "None",
+      "category": "数据类型",
+      "summary": "Python 中表示“暂时没有值 / 缺失结果”的唯一单例对象。",
+      "explanation": "None 不等于 0、不等于 False、也不等于空字符串 \"\"。判断是否为空值时应使用 is None 或 is not None，而不是 == None。",
+      "example": "discount = None\ndiscount is None  # True",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "truthiness",
+      "term": "真值规则",
+      "en": "Truthiness",
+      "category": "数据类型",
+      "summary": "任意对象在布尔上下文中被视作“真”或“假”的规则。",
+      "explanation": "常见假值包括：False、None、0、0.0、Decimal(\"0\")、\"\"、[]、()、{}、set()。其余非零数字和非空内容几乎全部为真值。",
+      "example": "bool(\"\")   # False\nbool(\"0\")  # True",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "operator-precedence",
+      "term": "运算符优先级",
+      "en": "Operator Precedence",
+      "category": "编程基础",
+      "summary": "一个表达式同时含多个运算符时决定先算谁、后算谁的规则。",
+      "explanation": "例如乘除优先于加减，幂运算 ** 优先于一元负号 -（所以 -2 ** 2 等于 -4），比较运算优先于 and/or。不确定时用括号 () 显式分组是最清晰的习惯。",
+      "example": "(2 + 3) * 4  # 20",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "string-slicing",
+      "term": "切片",
+      "en": "Slicing",
+      "category": "数据类型",
+      "summary": "使用 [start:stop:step] 从序列中截取子片段的语法。",
+      "explanation": "切片遵循左闭右开规则：包含 start 索引，不包含 stop 索引。省略 start 表示从头开始，省略 stop 表示切到末尾，step 为 -1 可以反转字符串。",
+      "example": "\"PYTHON\"[1:4]  # \"YTH\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "f-string",
+      "term": "f-string 格式化字符串",
+      "en": "Formatted String Literal",
+      "category": "数据类型",
+      "summary": "在引号前加 f，直接在花括号 {} 中嵌入变量、表达式与格式规范。",
+      "explanation": "f-string 是 Python 3.6+ 推荐的字符串格式化方式，支持保留小数位（:.2f）、千分位（:,.2f）与对齐（:<10）。Python 3.12+ 还允许在花括号内直接嵌套同一种引号。",
+      "example": "f\"合计 {price:,.2f} 元\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "short-circuit",
+      "term": "短路求值",
+      "en": "Short-circuit Evaluation",
+      "category": "流程控制",
+      "summary": "逻辑运算 and / or 只要提前确定结果，就不再计算右侧表达式。",
+      "explanation": "在 A and B 中，如果 A 为假，B 根本不会被执行；在 A or B 中，如果 A 为真，B 也不会被执行。工程中常用 divisor != 0 and total / divisor > 10 来防止除零。",
+      "example": "n != 0 and 100 / n > 10",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "guard-clause",
+      "term": "卫语句",
+      "en": "Guard Clause",
+      "category": "流程控制",
+      "summary": "把异常或提前结束的条件放在前面处理，避免多层嵌套 if 的写法。",
+      "explanation": "相比一层套一层的“金字塔式 if”，卫语句先拦截非法输入或边界条件，让主流程保持扁平、清晰易读。",
+      "example": "if age < 0:\n    msg = \"无效年龄\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "match-case",
+      "term": "结构模式匹配",
+      "en": "Structural Pattern Matching (match/case)",
+      "category": "流程控制",
+      "summary": "Python 3.10+ 引入的分支语法，按模式顺序匹配并支持通配符 _。",
+      "explanation": "match 会从上到下依次尝试每个 case，命中第一个后立即结束；可以用 | 合并多个候选值、用 if 添加守卫条件，并用 case _: 兜底处理未匹配情况。",
+      "example": "match cmd:\n    case \"quit\": ...",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "loop",
+      "term": "循环",
+      "en": "Loop",
+      "category": "流程控制",
+      "summary": "让一段代码块按条件或按序列重复执行的控制结构。",
+      "explanation": "Python 提供两种循环：for 循环适合遍历已知序列或固定次数（常配合 range），while 循环适合在条件持续成立时重复执行（必须确保条件最终会变为假，否则死循环）。",
+      "example": "for i in range(3):\n    print(i)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "iteration",
+      "term": "迭代",
+      "en": "Iteration",
+      "category": "流程控制",
+      "summary": "按照顺序逐个取出并处理可迭代对象中的每个元素。",
+      "explanation": "字符串、range、列表、元组、字典、集合以及生成器都可以迭代。for 循环配合 enumerate()、zip() 和 reversed() 能写出更清晰的迭代代码。",
+      "example": "for idx, item in enumerate(items, start=1):\n    print(idx, item)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "binary-search",
+      "term": "二分查找",
+      "en": "Binary Search",
+      "category": "算法与数据结构",
+      "summary": "在有序序列中每次排除一半搜索区间的高效查找算法。",
+      "explanation": "线性查找最坏需要检查 n 个元素（O(n)），而二分查找每次取中点 mid 比较大小，只需要约 log₂(n) 步（O(log n)）。100 万条有序数据最多只需约 20 步。",
+      "example": "mid = (low + high) // 2",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "list-type",
+      "term": "列表",
+      "en": "list",
+      "category": "数据结构",
+      "summary": "有序、可变、允许重复且可混装不同类型元素的序列容器。",
+      "explanation": "用方括号 [] 创建。支持索引、切片、append/extend/pop/sort 等原地操作。适合需要按顺序保存并频繁增删改的数据集合。",
+      "example": "prices = [19.9, 25.0, 9.5]",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "aliasing",
+      "term": "别名引用",
+      "en": "Aliasing",
+      "category": "数据结构",
+      "summary": "两个变量标签同时指向同一个可变对象的现象。",
+      "explanation": "执行 b = a 后，如果 a 是列表或字典等可变对象，通过 b 原地修改内容（如 b.append(4)）也会反映在 a 上。不想互相影响时必须创建独立副本。",
+      "example": "a = [1, 2]; b = a; b.append(3)  # a 也变成 [1, 2, 3]",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "shallow-deep-copy",
+      "term": "浅拷贝与深拷贝",
+      "en": "Shallow Copy / Deep Copy",
+      "category": "数据结构",
+      "summary": "复制外层容器还是连同内部嵌套对象一起递归复制。",
+      "explanation": "a.copy() 或 a[:] 是浅拷贝，只复制外层容器，内层子列表仍然共享；copy.deepcopy(a) 是深拷贝，会把嵌套的每一层可变对象都彻底独立复制。",
+      "example": "import copy\nb = copy.deepcopy(a)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "tuple-type",
+      "term": "元组",
+      "en": "tuple",
+      "category": "数据结构",
+      "summary": "有序、不可变（不能增删替换槽位）的序列容器。",
+      "explanation": "用圆括号 () 创建，单元素元组必须加逗号如 (42,)。适合表示固定结构记录（如坐标、数据库一行）或函数多返回值，且元素均可哈希时可作字典键。",
+      "example": "point = (10, 20)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "unpacking",
+      "term": "序列解包",
+      "en": "Sequence Unpacking",
+      "category": "数据结构",
+      "summary": "把元组或列表中的多个元素按位置一次性赋给多个变量。",
+      "explanation": "左右数量必须一致；若想吸收不定数量的中间元素，可用单个星号表达式如 first, *middle, last = items（middle 会被打包成列表）。",
+      "example": "head, *rest = [1, 2, 3, 4]",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "dict-type",
+      "term": "字典",
+      "en": "dict",
+      "category": "数据结构",
+      "summary": "通过键（Key）快速映射到值（Value）的可变哈希映射容器。",
+      "explanation": "用花括号 {k: v} 创建，Python 3.7+ 保证保留键的插入顺序。按 key 查找平均 O(1)，常用 get()、setdefault()、items() 以及 3.9+ 的合并运算符 |。",
+      "example": "counts = {\"apple\": 3, \"tea\": 5}",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "hashable",
+      "term": "可哈希",
+      "en": "Hashable",
+      "category": "数据结构",
+      "summary": "生命周期内哈希值不变、因此可以作为字典键或集合元素的对象。",
+      "explanation": "int、float、str、bool 和元素全部不可变的 tuple 都是可哈希的；list、dict、set 因为可以原地改动，属于不可哈希对象，作键会报 TypeError。",
+      "example": "hash(\"apple\")",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "set-type",
+      "term": "集合",
+      "en": "set",
+      "category": "数据结构",
+      "summary": "无序、元素唯一且支持高效成员判断与集合运算的可变容器。",
+      "explanation": "空集合必须写 set()（{} 是空字典！）。支持并 |、交 &、差 -、对称差 ^ 运算，用 x in s 检查成员平均 O(1)。",
+      "example": "unique_ids = set([1, 2, 2, 3])",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "comprehension",
+      "term": "推导式",
+      "en": "Comprehension",
+      "category": "编程基础",
+      "summary": "用一行简洁表达式从可迭代对象构造列表、字典或集合的语法。",
+      "explanation": "形式如 [expr for x in xs if cond]（过滤放末尾）或 [a if cond else b for x in xs]（三元转换放开头）。嵌套超过两层时应退回普通 for 循环以保可读性。",
+      "example": "evens = [x for x in range(10) if x % 2 == 0]",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "generator",
+      "term": "生成器",
+      "en": "Generator",
+      "category": "编程基础",
+      "summary": "按需惰性产出数据、不会一次性把全部结果放进内存的迭代器。",
+      "explanation": "可通过生成器表达式 (expr for x in xs) 或含 yield 的函数创建。生成器的最大特点是省内存，但只能完整消费一次，第二次遍历会为空。",
+      "example": "total = sum(x * x for x in range(1_000_000))",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "function",
+      "term": "函数",
+      "en": "Function",
+      "category": "编程基础",
+      "summary": "把一段可复用逻辑封装起来、接收参数并返回结果的命名代码块。",
+      "explanation": "用 def 关键字定义，用 return 返回结果（没有 return 或空 return 默认返回 None）。好的函数职责单一、名字清晰、文档字符串简明。",
+      "example": "def add(a, b):\n    return a + b",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "legb",
+      "term": "LEGB 作用域规则",
+      "en": "LEGB Rule",
+      "category": "编程基础",
+      "summary": "Python 查找变量名的四级顺序：局部 → 外层闭包 → 全局 → 内置。",
+      "explanation": "Local（当前函数内部）→ Enclosing（外层嵌套函数）→ Global（当前模块顶层）→ Built-in（如 len/print）。若在函数内对同名变量赋值，Python 默认它为局部变量，可能引发 UnboundLocalError。",
+      "example": "def f():\n    x = 1  # Local",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "call-stack",
+      "term": "调用栈",
+      "en": "Call Stack",
+      "category": "编程基础",
+      "summary": "记录正在执行的函数调用层次与各自局部变量的“后进先出”栈结构。",
+      "explanation": "每调用一个函数就压入一个新栈帧，返回时弹出销毁。报错 Traceback 打印的正是崩溃瞬间的调用栈快照。",
+      "example": "main() -> compute() -> helper()",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "pure-function",
+      "term": "纯函数",
+      "en": "Pure Function",
+      "category": "工程基础",
+      "summary": "相同输入永远返回相同输出、且不修改外部状态或入参的函数。",
+      "explanation": "纯函数不依赖全局变量、不原地篡改传入的列表/字典，也不偷偷打印或读写磁盘，因此极其容易理解和编写单元测试。",
+      "example": "def double(nums):\n    return [x * 2 for x in nums]",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "closure",
+      "term": "闭包",
+      "en": "Closure",
+      "category": "编程基础",
+      "summary": "内层函数记住了外层函数已返回后依然保留的自由变量。",
+      "explanation": "当外层函数返回一个内层函数，且内层函数引用了外层局部变量时，这些变量会被打包留存下来，常用于定制带配置的小函数或装饰器。",
+      "example": "def make_mul(k):\n    return lambda x: x * k",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "recursion",
+      "term": "递归",
+      "en": "Recursion",
+      "category": "算法与数据结构",
+      "summary": "函数直接或间接调用自身、把大问题拆成同类小问题的求解方法。",
+      "explanation": "每个递归函数必须具备两要素：清晰的递归基（终止条件）与每步严格缩小的规模。缺少终止条件会耗尽调用栈抛出 RecursionError。",
+      "example": "def fact(n):\n    return 1 if n <= 1 else n * fact(n - 1)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "module-package",
+      "term": "模块与包",
+      "en": "Module & Package",
+      "category": "工程基础",
+      "summary": "单个 .py 文件是模块；包含 __init__.py（或命名空间）组织多个模块的目录是包。",
+      "explanation": "用 import 导入后会优先查 sys.modules 缓存，再查内置模块和 sys.path 目录列表。用 if __name__ == \"__main__\": 可以隔离演示代码，防止被导入时意外运行。",
+      "example": "from pathlib import Path",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "regex",
+      "term": "正则表达式",
+      "en": "Regular Expression (regex)",
+      "category": "数据处理",
+      "summary": "用特殊符号模式描述、查找与提取文本规律的工具（re 模块）。",
+      "explanation": "编写正则时务必使用原始字符串 r\"...\"（如 r\"\\d{4}-\\d{2}-\\d{2}\" 提取日期）。简单固定分隔符优先用 split/replace，复杂模式再用 re。",
+      "example": "re.findall(r\"\\d+\", \"订单123金额45\")",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "pip-manager",
+      "term": "包管理器 pip",
+      "en": "pip",
+      "category": "工程基础",
+      "summary": "Python 官方的第三方库安装、升级、卸载与依赖清单导出工具。",
+      "explanation": "推荐用 python -m pip install 包名 调用，确保包精确装进当前正在使用的解释器/虚拟环境中，并用 requirements.txt 或 pyproject.toml 记录版本以便复现。",
+      "example": "python -m pip install -r requirements.txt",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "context-manager",
+      "term": "上下文管理器",
+      "en": "Context Manager (with)",
+      "category": "工程基础",
+      "summary": "使用 with 语句自动完成资源获取与安全释放（即使中途报错）的协议。",
+      "explanation": "读写文件时写 with open(...) as f:，离开缩进块后无论正常结束还是抛出异常，Python 都会自动关闭文件句柄，杜绝资源泄漏。",
+      "example": "with open(\"data.txt\", encoding=\"utf-8\") as f:\n    text = f.read()",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "utf8-encoding",
+      "term": "UTF-8 编码",
+      "en": "UTF-8 Encoding",
+      "category": "数据处理",
+      "summary": "全球通用的变长字符编码，能够无损表示中文、英文与各种符号。",
+      "explanation": "Windows 上不显式指定 encoding 时 open() 可能默认使用 GBK，遇到 UTF-8 文件会报 UnicodeDecodeError 或出现乱码。读写文本文件务必显式写 encoding=\"utf-8\"。",
+      "example": "open(\"orders.csv\", encoding=\"utf-8\")",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "csv-json",
+      "term": "CSV 与 JSON",
+      "en": "CSV / JSON",
+      "category": "数据处理",
+      "summary": "最常见的两种纯文本数据交换格式：CSV 存二维表格，JSON 存层级结构。",
+      "explanation": "CSV 读出的所有字段默认都是字符串 str（写 CSV 时必加 newline=\"\" 防空行）；JSON 支持对象/数组/字符串/数字/布尔/null，不支持 set 与 datetime。",
+      "example": "json.dumps(data, ensure_ascii=False, indent=2)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "custom-exception",
+      "term": "自定义异常",
+      "en": "Custom Exception",
+      "category": "编程基础",
+      "summary": "继承 Exception 定义的、贴合业务语义的专用错误类型。",
+      "explanation": "相比到处抛出笼统的 Exception，定义如 InvalidOrderError(ValueError) 能让调用方精准捕获特定业务故障，并可用 raise ... from e 保留原始原因链。",
+      "example": "class InvalidOrderError(ValueError):\n    pass",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "oop",
+      "term": "面向对象编程",
+      "en": "Object-Oriented Programming (OOP)",
+      "category": "编程基础",
+      "summary": "把相关数据（属性）和操作这些数据的行为（方法）打包成对象的编程范式。",
+      "explanation": "OOP 适合建模具有状态和行为的业务实体（如账户、订单、记账本）。Python 同时支持面向过程、函数式与面向对象，应按问题复杂度合理选用。",
+      "example": "class Product:\n    pass",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "class-instance",
+      "term": "类与实例",
+      "en": "Class & Instance",
+      "category": "编程基础",
+      "summary": "类是创建对象的蓝图，实例是根据蓝图在内存中造出的具体对象。",
+      "explanation": "每个实例拥有独立的属性字典 __dict__；方法定义与类属性只保存在类对象上供所有实例共享。可变对象（如 []）绝不能直接定义为类属性以免跨实例污染。",
+      "example": "p1 = Product(\"咖啡\", 28)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "encapsulation",
+      "term": "封装与 @property",
+      "en": "Encapsulation / @property",
+      "category": "编程基础",
+      "summary": "隐藏内部实现细节、并通过受控接口暴露和校验属性访问。",
+      "explanation": "Python 约定单下划线前缀 _balance 表示内部属性；用 @property 与 @balance.setter 可以像普通属性一样读写，同时自动执行非法值拦截。",
+      "example": "@property\ndef balance(self):\n    return self._balance",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "inheritance-composition",
+      "term": "继承与组合",
+      "en": "Inheritance & Composition",
+      "category": "工程基础",
+      "summary": "两种代码复用方式：继承表达 is-a 关系，组合表达 has-a 关系。",
+      "explanation": "过度继承会导致类层次僵化难改；工程上普遍遵循“组合优先于继承”——让一个类持有另一个类的实例来协作完成任务。",
+      "example": "class Order:\n    def __init__(self, discount_policy): ...",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "dunder-methods",
+      "term": "魔法方法",
+      "en": "Dunder (Special) Methods",
+      "category": "编程基础",
+      "summary": "以双下划线开头和结尾、让自定义对象融入 Python 内置语法的特殊方法。",
+      "explanation": "例如 __init__ 初始化对象、__repr__ 给开发者提供精确调试表示、__str__ 给用户看友好文本、__eq__ 定义 == 比较、__len__ 支持 len(obj)。",
+      "example": "def __repr__(self):\n    return f\"Product({self.name!r})\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "dataclass",
+      "term": "数据类 @dataclass",
+      "en": "dataclass",
+      "category": "工程基础",
+      "summary": "标准库装饰器，自动为数据实体类生成 __init__、__repr__ 与 __eq__。",
+      "explanation": "适合主要用来保存字段的模型类；注意带可变默认值（如列表）的字段必须写 field(default_factory=list) 防止跨实例共享。",
+      "example": "@dataclass\nclass Order:\n    id: str\n    amount: float",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "type-hints",
+      "term": "类型注解",
+      "en": "Type Hints",
+      "category": "工程基础",
+      "summary": "在变量、参数与返回值上标注预期类型，提升可读性与编辑器静态检查能力。",
+      "explanation": "Python 3.10+ 可直接写 list[str]、dict[str, float]、int | None。注意类型注解在运行时默认不强制拦截错误，需配合 mypy/pyright 等静态工具或显式校验。",
+      "example": "def total(prices: list[float]) -> float:",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "debugging",
+      "term": "系统化调试",
+      "en": "Systematic Debugging",
+      "category": "工程基础",
+      "summary": "通过“稳定复现 → 二分缩小范围 → 验证假设 → 回归固化”科学定位 Bug。",
+      "explanation": "相比盲目改代码碰运气，系统化调试强调每次只改一个变量、记录观察证据，并在修好后立刻补一条单元测试防止 Bug 复发。",
+      "example": "复现 → 假设 → 隔离 → 验证 → 写测试",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "logging-lib",
+      "term": "分级日志 logging",
+      "en": "logging module",
+      "category": "工程基础",
+      "summary": "Python 标准库提供的可分级、可开关、可落盘的日志系统。",
+      "explanation": "提供 DEBUG / INFO / WARNING / ERROR / CRITICAL 五个级别。相比临时乱加 print()，logging 可以在生产环境一键过滤噪音、带上时间戳和模块名。",
+      "example": "logging.warning(\"库存偏低: %s\", sku)",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "assertion",
+      "term": "断言 assert",
+      "en": "assert statement",
+      "category": "工程基础",
+      "summary": "检查程序内部假设（不变量）是否成立的调试声明。",
+      "explanation": "当运行 python -O（优化模式）时，所有 assert 语句会被直接剥离！因此 assert 绝对不能用来校验外部用户输入或权限，外部校验必须写 if ...: raise ValueError(...)。",
+      "example": "assert total >= 0, \"内部不变量被破坏\"",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "boundary-testing",
+      "term": "边界条件测试",
+      "en": "Boundary Value Testing",
+      "category": "工程基础",
+      "summary": "专门针对空值、0、负数、区间临界点前后与非法类型设计的测试用例。",
+      "explanation": "绝大多数逻辑缺陷藏在 < 与 <= 写错、空列表除零、重复记录等边界处。按等价类划分后，务必同时测试阈值本身及其左右相邻值。",
+      "example": "测试 99、100、101、0、-1、None",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "tdd",
+      "term": "测试驱动思维",
+      "en": "Test-Driven Development (TDD)",
+      "category": "工程基础",
+      "summary": "遵循“先写失败测试（红）→ 写最小实现通过（绿）→ 重构优化”的迭代节奏。",
+      "explanation": "在写实现前先明确验收标准与边界用例，能倒逼代码拆分成职责清晰、易于调用和测试的小函数。",
+      "example": "红 → 绿 → 重构",
+      "firstSeenCourse": "python"
     }
   ]
 }

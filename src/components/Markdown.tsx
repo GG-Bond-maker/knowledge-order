@@ -34,6 +34,9 @@ const StepPlayer = lazy(() =>
 const TermBadge = lazy(() =>
   import('./TermBadge').then((m) => ({ default: m.TermBadge })),
 );
+const PythonSvgDiagram = lazy(() =>
+  import('./diagrams/PythonDiagrams').then((m) => ({ default: m.PythonSvgDiagram })),
+);
 
 function StepTraceBlock({ code }: { code: string }) {
   const parsed = useMemo(() => {
@@ -77,6 +80,7 @@ type Block =
   | { type: 'hr' }
   | { type: 'math'; math: string }
   | { type: 'diagram'; kind: DiagramKind; name?: string; steps?: string; note?: string }
+  | { type: 'python-svg'; name: string }
   | { type: 'pro'; tag: string }
   | { type: 'attention-workbench' }
   | { type: 'cross-entropy-lab' };
@@ -126,6 +130,10 @@ function parseDiagramTag(line: string): Block | null {
 
   if (tag === 'CrossEntropyLab') {
     return { type: 'cross-entropy-lab' };
+  }
+
+  if (tag === 'PythonSvg' && attrs.name) {
+    return { type: 'python-svg', name: attrs.name };
   }
 
   if (tag === 'Diagram') {
@@ -1179,6 +1187,12 @@ export function Markdown({ text, className }: MdProps) {
         case 'diagram':
           return (
             <DiagramRenderer key={key} kind={b.kind} name={b.name} steps={b.steps} note={b.note} />
+          );
+        case 'python-svg':
+          return (
+            <Suspense key={key} fallback={<DiagramSkeleton />}>
+              <PythonSvgDiagram name={b.name} />
+            </Suspense>
           );
         case 'pro': {
           const Comp = PRO_COMPONENTS[b.tag];

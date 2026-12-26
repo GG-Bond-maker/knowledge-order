@@ -63,10 +63,11 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
     track: 'foundation',
     level: 'beginner',
     outcomes: [
-      '独立编写结构清晰的 Python 脚本处理日常数据、文本与文件任务',
-      '读懂常见报错 Traceback，并用断点、断言与基础单元测试排查问题',
+      '从零独立搭建并运行 Python 脚本，读懂常见报错 Traceback 并用调试与分级日志定位问题',
+      '熟练掌握变量引用、精确小数 Decimal、字符串清洗、控制流、四大容器、推导式、函数/作用域与标准库/venv',
+      '独立编写容错的文件/CSV/JSON 清洗管道、面向对象 @dataclass 模型及 unittest 自动化回归测试套件',
     ],
-    status: 'draft',
+    status: 'published',
   },
   'python-foundations-data': {
     track: 'foundation',
