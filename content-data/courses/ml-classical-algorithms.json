@@ -20,75 +20,80 @@
       "id": "ml-algo-c1",
       "courseId": "ml-classical-algorithms",
       "order": 1,
-      "title": "广义线性模型与判别分类",
-      "goal": "掌握 OLS 正规方程与几何投影，剖析 Ridge/Lasso 正则化稀疏对偶，掌握逻辑回归凸性与极大似然推导。",
+      "title": "线性模型与正则化",
+      "goal": "从高斯噪声 MLE 推导出最小二乘与正规方程，掌握条件数与 QR/SVD 数值求解；推导偏差-方差分解、Ridge 谱滤波与 Lasso 软阈值坐标下降；在广义线性模型框架下推导逻辑回归的凸性、Newton-IRLS 与数值稳定实现。",
       "lessons": [
         {
           "id": "ml-algo-l1-1",
-          "title": "线性回归与多项式回归：从正规方程到梯度优化",
-          "content": "### 学习目标\n学完本节，你应该能够：\n1. 掌握多元线性回归的数学建模形式、矩阵表达与高斯马尔可夫定理（Gauss-Markov Theorem）；\n2. 严密推导普通最小二乘法（OLS）的正规方程闭式解 $\\mathbf{w}^* = (X^T X)^{-1} X^T \\mathbf{y}$；\n3. 从几何正交投影视角解释残差正交性，理解为什么正规方程等价于将标签向量投影到特征列空间；\n4. 掌握多项式回归（Polynomial Regression）的特征增广机制与多项式阶数引起的过拟合波动；\n5. 编写代码同时实现解析正规方程求解与小批量梯度下降（Mini-batch GD）求解，对比参数估计与收敛轨迹。\n\n### 前置知识\n- 矩阵转置、逆矩阵与矩阵微分求导；\n- 凸二次型与极值驻点条件。\n\n### 问题背景与 ML 用途\n无论深度学习与大语言模型发展得多么繁荣，**线性回归永远是所有连续值预测任务的最核心基线（Baseline）**：\n- 计量经济学中的资本资产定价模型（CAPM）与因子暴露分析；\n- 工业界销售量预测、能源负载需求预测与广告出价 CTR 基础分；\n- 现代特征归因与模型可解释性算法（如 LIME）本质上是在局部拟合一个线性模型。\n作为监督学习中理论最完备的模型，线性回归清晰展现了“假说空间设计”、“似然损失函数构建”、“解析求解”与“数值迭代求解”的标准机器学习全景闭环。\n\n### 直觉理解\n- **弹簧平衡与影子映射**：想象每个样本点是一颗钉在墙面上的铁钉，拟合超平面是一块悬空的平直刚性铁板。每个铁钉到铁板之间都连着一根垂直的弹簧（残差）。当所有弹簧的拉力势能（平方误差和）达到全系统最低稳态时，铁板悬停的姿态就是**最小二乘解**！从投影视角看，正规方程就是把悬空的真实标签向量 $\\mathbf{y}$，垂直正交投影到特征子空间地面上，影子的顶点就是模型的最佳预测值。\n\n### 核心概念与符号对照表\n| 核心概念 | 符号 / 公式 | 数学与物理意义 | 在机器学习中的核心用途 |\n| --- | --- | --- | --- |\n| **设计矩阵** | $X \\in \\mathbb{R}^{n \\times (d+1)}$ | 包含截距偏置列（全 1 列）的特征矩阵 | 批量前向线性映射基础 |\n| **正规方程** | $(X^T X) \\mathbf{w} = X^T \\mathbf{y}$ | 极小化 MSE 损失的一阶驻点充要方程 | 小规模满秩数据集上的精确解析解 |\n| **正规方程闭式解** | $\\mathbf{w}^* = (X^T X)^{-1} X^T \\mathbf{y}$ | 列满秩时的唯一全局最小二乘权重 | OLS 闭式拟合 |\n| **高斯-马尔可夫定理** | BLUE | 最佳线性无偏估计（Best Linear Unbiased Estimator） | 奠定 OLS 在所有线性无偏估计中的最小方差王者地位 |\n| **多项式增广** | $\\phi(x) = [1, x, x^2, \\dots, x^p]^T$ | 将低维非线性映射为高维线性空间 | 赋予线性模型强大的局部曲线拟合能力 |\n\n### 数学原理与逐步推导\n#### 1. 最小二乘正规方程的矩阵微分严格推导\n设样本集特征矩阵为 $X \\in \\mathbb{R}^{n \\times p}$，目标观测值为 $\\mathbf{y} \\in \\mathbb{R}^n$。\n均方误差损失函数（MSE）定义为残差向量的欧氏范数平方：\n$$\\mathcal{L}(\\mathbf{w}) = \\frac{1}{2} \\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 = \\frac{1}{2} (\\mathbf{y} - X\\mathbf{w})^T (\\mathbf{y} - X\\mathbf{w})$$\n展开该二次型：\n$$\\mathcal{L}(\\mathbf{w}) = \\frac{1}{2} \\left( \\mathbf{y}^T \\mathbf{y} - \\mathbf{y}^T X\\mathbf{w} - \\mathbf{w}^T X^T \\mathbf{y} + \\mathbf{w}^T X^T X \\mathbf{w} \\right)$$\n由于标量的转置等于其本身，$\\mathbf{y}^T X\\mathbf{w} = \\mathbf{w}^T X^T \\mathbf{y}$，因此：\n$$\\mathcal{L}(\\mathbf{w}) = \\frac{1}{2} \\mathbf{y}^T \\mathbf{y} - \\mathbf{w}^T X^T \\mathbf{y} + \\frac{1}{2} \\mathbf{w}^T (X^T X) \\mathbf{w}$$\n对权重向量 $\\mathbf{w}$ 计算一阶梯度：\n$$\\nabla_{\\mathbf{w}} \\mathcal{L}(\\mathbf{w}) = -X^T \\mathbf{y} + X^T X \\mathbf{w}$$\n令梯度严格等于零向量：\n$$\\nabla_{\\mathbf{w}} \\mathcal{L}(\\mathbf{w}) = \\mathbf{0} \\implies (X^T X) \\mathbf{w} = X^T \\mathbf{y}$$\n若特征矩阵 $X$ 为列满秩（$\\text{rank}(X) = p$），则方阵 $X^T X \\in \\mathbb{R}^{p \\times p}$ 严格正定可逆，两边左乘逆矩阵即可求出**唯一全局最优闭式解**：\n$$\\mathbf{w}^* = (X^T X)^{-1} X^T \\mathbf{y}$$\n若 $X^T X$ 不可逆（存在多重共线性或特征数大于样本数 $p > n$），则采用 Moore-Penrose 伪逆求解：$\\mathbf{w}^* = X^+ \\mathbf{y}$。\n\n### 几何图景与计算图\n```\n最小二乘正规方程的几何正交投影：\n真实标签向量 y (位于 R^n 空间)\n       │       /\n       │      /  残差向量 e = y - ŷ (严格正交于特征平面!)\n       │     /\n       ▼    /\n预测点 ŷ = X w* ──────── 特征列空间 C(X) (由 X 的各列张成)\n       ▲\n       │ 此时预测点 ŷ 到真实点 y 的欧氏距离被压缩至绝对全局最短！\n```\n\n### 认知负荷与常见误区辨析\n> [!CAUTION] 常见误区：既然有正规方程解析解，工业界为什么还要用梯度下降？\n> 1. **计算复杂度瓶颈**：正规方程中计算 $(X^T X)^{-1}$ 的时间复杂度为 $O(p^3)$。当特征数量达到 $10^5$ 时，矩阵求逆的算力开销是任何超级计算机都无法承受的；\n> 2. **内存瓶颈**：当样本量 $n = 10^8$ 时，全量矩阵 $X$ 根本无法一次性载入内存；\n> 3. **不可逆风险**：实际数据中特征常有强共线性，$X^T X$ 极易病态近奇异导致求逆数值爆炸。而随机梯度下降（SGD）只需每次读取微小的 Mini-batch，计算复杂度仅为 $O(B p)$，且对共线性天然具备正则平滑稳定性。\n\n### 工业界实践与工程考量\n- 在 Scikit-learn 的 `LinearRegression` 源码中，内部并没有直接调用 `np.linalg.inv`，而是基于 LAPACK 的 `gelsd` 驱动库执行**奇异值分解（SVD）或 QR 分解**。因为 QR 分解的条件数是 $X^T X$ 的平方根（$\\kappa(X)$ 对比 $\\kappa(X)^2$），其数值稳定性高出几个数量级。\n\n### 延伸思考与进阶阅读\n- 阅读 Trevor Hastie 等《The Elements of Statistical Learning》第 3 章：线性回归与高斯-马尔可夫定理。\n- 思考：如果样本观测误差的方差是不相等的（异方差性 $\\text{Var}(\\epsilon_i) = \\sigma_i^2$），普通最小二乘法就不再是最佳线性无偏估计（BLUE），此时应该如何通过加权最小二乘法（WLS）进行校正？\n\n### 本节小结\n- OLS 最小二乘在几何上是将标签向量投影至特征列空间；\n- 正规方程提供精确解，梯度下降与 QR/SVD 分解解决大规模工程落地中的算力与数值瓶颈。\n\n## 机制图解\n\n<Diagram type=\"lr\" />\n\n上图是线性回归的拟合过程：寻找一条直线（高维时是超平面）使残差平方和最小。正规方程给出闭式解，梯度下降给出迭代解。\n\n",
+          "title": "线性回归的概率视角与数值求解",
           "difficulty": 3,
+          "content": "## 一、问题动机与直觉\n\n给定 $n$ 个样本 $(\\mathbf{x}_i, y_i)$，其中 $\\mathbf{x}_i \\in \\mathbb{R}^d$，线性回归假设目标值是特征的线性组合加上一个偏置和随机噪声：\n\n$$y_i = \\mathbf{w}^\\top \\mathbf{x}_i + b + \\varepsilon_i$$\n\n为什么偏偏用平方误差 $\\sum_i (y_i - \\hat{y}_i)^2$ 而不是绝对误差？有两种互补的回答。\n\n**统计回答**：若噪声 $\\varepsilon_i$ 独立同分布于 $\\mathcal{N}(0, \\sigma^2)$，最小化负对数似然恰好等价于最小化平方误差——最小二乘正是高斯噪声假设下的最大似然估计（MLE）。\n\n**几何回答**：把所有标签排成向量 $\\mathbf{y} \\in \\mathbb{R}^n$，所有预测值都是设计矩阵 $X$ 各列的线性组合。最小化 $\\|\\mathbf{y} - X\\mathbf{w}\\|_2$ 就是在 $\\mathbb{R}^n$ 中寻找 $X$ 列空间里离 $\\mathbf{y}$ 最近的向量，答案正是 $\\mathbf{y}$ 在该列空间上的正交投影——岭回归是「收缩的投影」，主成分分析是「最大方差方向的投影」。\n\n## 二、形式化定义与完整数学推导\n\n### 2.1 模型假设与似然函数\n\n把偏置 $b$ 吸收进权重：在 $X$ 中追加一列全 1，参数记为 $\\mathbf{w} \\in \\mathbb{R}^d$。模型写作\n\n$$\\mathbf{y} = X\\mathbf{w} + \\boldsymbol{\\varepsilon}, \\qquad \\varepsilon_i \\stackrel{\\text{i.i.d.}}{\\sim} \\mathcal{N}(0, \\sigma^2)$$\n\n由高斯密度与样本独立性，整个观测数据的似然函数为\n\n$$L(\\mathbf{w}, \\sigma^2) = \\prod_{i=1}^{n} \\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\!\\left(-\\frac{(y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2}{2\\sigma^2}\\right)$$\n\n取对数，把乘积变成求和：\n\n$$\\ell(\\mathbf{w}, \\sigma^2) = -\\frac{n}{2}\\log(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum_{i=1}^{n}(y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2 = -\\frac{n}{2}\\log(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2$$\n\n给定 $\\sigma^2$ 时，关于 $\\mathbf{w}$ 最大化 $\\ell$ 等价于最小化 $\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2$：高斯噪声下的最大似然估计就是最小二乘估计。\n\n### 2.2 正规方程与闭式解\n\n记目标函数\n\n$$J(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 = \\frac{1}{2}(\\mathbf{y} - X\\mathbf{w})^\\top(\\mathbf{y} - X\\mathbf{w}) = \\frac{1}{2}\\mathbf{y}^\\top\\mathbf{y} - \\mathbf{w}^\\top X^\\top\\mathbf{y} + \\frac{1}{2}\\mathbf{w}^\\top X^\\top X\\mathbf{w}$$\n\n对 $\\mathbf{w}$ 求梯度（$\\nabla_{\\mathbf{w}}(\\mathbf{a}^\\top\\mathbf{w}) = \\mathbf{a}$，$\\nabla_{\\mathbf{w}}(\\mathbf{w}^\\top A\\mathbf{w}) = (A + A^\\top)\\mathbf{w}$）：\n\n$$\\nabla_{\\mathbf{w}} J = -X^\\top\\mathbf{y} + X^\\top X\\mathbf{w}$$\n\n令梯度为零，得到**正规方程**：\n\n$$X^\\top X\\mathbf{w} = X^\\top\\mathbf{y}$$\n\n当 $X$ 列满秩（$\\operatorname{rank}(X) = d$，因而 $n \\ge d$）时，$X^\\top X$ 正定可逆，唯一解为\n\n$$\\hat{\\mathbf{w}} = (X^\\top X)^{-1}X^\\top\\mathbf{y}$$\n\n$J$ 的 Hessian $X^\\top X \\succeq 0$，故驻点即全局最小点。\n\n### 2.3 几何解释：正交投影\n\n预测向量 $\\hat{\\mathbf{y}} = X\\hat{\\mathbf{w}} = P\\mathbf{y}$，其中 $P = X(X^\\top X)^{-1}X^\\top$。容易验证 $P^\\top = P$、$P^2 = P$、$PX = X$：$P$ 把任意向量正交投影到 $X$ 的列空间 $\\operatorname{col}(X)$。正规方程等价于残差正交条件\n\n$$X^\\top(\\mathbf{y} - X\\hat{\\mathbf{w}}) = \\mathbf{0} \\iff X^\\top\\mathbf{e} = \\mathbf{0}$$\n\n即残差 $\\mathbf{e} = \\mathbf{y} - \\hat{\\mathbf{y}}$ 与 $X$ 的每一列都正交。于是对任意 $\\mathbf{w}$，由勾股定理\n\n$$\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 = \\|\\mathbf{y} - \\hat{\\mathbf{y}}\\|_2^2 + \\|\\hat{\\mathbf{y}} - X\\mathbf{w}\\|_2^2 \\ge \\|\\mathbf{y} - \\hat{\\mathbf{y}}\\|_2^2$$\n\n### 2.4 数值求解：条件数为什么被平方\n\n用 2-范数条件数 $\\kappa(A) = \\sigma_{\\max}(A)/\\sigma_{\\min}(A)$ 衡量病态程度。由于 $X^\\top X$ 实对称，其特征值恰为 $X$ 奇异值的平方，因此\n\n$$\\kappa(X^\\top X) = \\kappa(X)^2$$\n\n若 $\\kappa(X) = 10^8$，则 $\\kappa(X^\\top X) = 10^{16}$，超过 float64 约 $2.2 \\times 10^{-16}$ 的机器精度：形成 $X^\\top X$ 会损失约 $\\log_{10}\\kappa(X^\\top X)$ 位有效数字，解可能毫无意义。\n\n| 方法 | 做法 | 误差随条件数增长 | 复杂度 | 适用场景 |\n|---|---|---|---|---|\n| 正规方程 | 形成 $X^\\top X$ 后求解 | $\\kappa(X)^2$ | $O(nd^2) + O(d^3)$ | 良态、$d$ 小 |\n| QR 分解 | $X = QR$，解 $R\\mathbf{w} = Q^\\top\\mathbf{y}$ | $\\kappa(X)$ | $O(nd^2)$ | 列满秩首选 |\n| SVD | $X = U\\Sigma V^\\top$，$\\hat{\\mathbf{w}} = V\\Sigma^{+}U^\\top\\mathbf{y}$ | $\\kappa(X)$ | $O(nd^2)$ | 秩亏、$d>n$、最小范数 |\n\n**QR 推导**：设 $X = QR$，$Q$ 的列标准正交（$Q^\\top Q = I$），$R$ 为上三角。对任意 $\\mathbf{w}$，\n\n$$\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 = \\|\\mathbf{y} - QR\\mathbf{w}\\|_2^2 = \\|Q^\\top\\mathbf{y} - R\\mathbf{w}\\|_2^2 + \\|(I - QQ^\\top)\\mathbf{y}\\|_2^2$$\n\n第二项与 $\\mathbf{w}$ 无关，因此只需回代求解上三角方程 $R\\mathbf{w} = Q^\\top\\mathbf{y}$。\n\n**SVD 推导**：设 $X = U\\Sigma V^\\top$，$r = \\operatorname{rank}(X)$，$\\Sigma = \\operatorname{diag}(s_1, \\dots, s_r)$。令 $\\mathbf{c} = V^\\top\\mathbf{w}$，则\n\n$$\\|X\\mathbf{w} - \\mathbf{y}\\|_2^2 = \\|\\Sigma\\mathbf{c} - U^\\top\\mathbf{y}\\|_2^2 + \\|(I - UU^\\top)\\mathbf{y}\\|_2^2$$\n\n逐分量最小化得 $c_j = (\\mathbf{u}_j^\\top\\mathbf{y})/s_j$，即\n\n$$\\hat{\\mathbf{w}}_{\\text{SVD}} = \\sum_{j=1}^{r}\\frac{\\mathbf{u}_j^\\top\\mathbf{y}}{s_j}\\mathbf{v}_j = V\\Sigma^{+}U^\\top\\mathbf{y}$$\n\n当 $X$ 秩亏时零奇异值方向取 $c_j = 0$，得到最小范数解；`np.linalg.lstsq` 用的正是 SVD 路线。\n\n### 2.5 多项式回归：线性模型的非线性扩展\n\n对一维输入 $x$，取基函数 $\\phi(x) = (1, x, x^2, \\dots, x^m)$，模型 $y = \\sum_{j=0}^{m} w_j x^j$ 对参数 $\\mathbf{w}$ 仍是线性的。设计矩阵 $X_{ij} = x_i^{j-1}$ 是 Vandermonde 矩阵：阶数 $m$ 增大时训练误差单调下降，但方差迅速增大（边界处最剧烈，即 Runge 现象），$\\kappa(X)$ 也急剧恶化。工程上先标准化特征，或用正交多项式。\n\n## 三、几何、统计与系统直觉：边界与失效分析\n\n- **高斯假设并不神圣**：噪声重尾或含离群点时，平方损失会被大残差主导，L1 或 Huber 损失更稳健；异方差时应使用加权最小二乘。\n- **共线性使系数方差膨胀**：$\\operatorname{Var}(\\hat{w}_j) = \\sigma^2 [(X^\\top X)^{-1}]_{jj}$ 与 $1/(1 - R_j^2)$ 成正比，其中 $R_j^2$ 是第 $j$ 个特征对其余特征回归的决定系数。$\\text{VIF}_j = 1/(1 - R_j^2)$ 越大，单个系数越不稳定，但预测值 $\\hat{\\mathbf{y}}$ 仍可能稳定。\n- **秩亏与欠定**：$d > n$ 或列相关时 $X^\\top X$ 不可逆，最小二乘解有无穷多个；SVD 给出最小范数解，下一节的岭回归给出有偏但稳定的唯一解。\n- **复杂度与工程选择**：形成 $X^\\top X$ 需 $O(nd^2)$，分解需 $O(d^3)$；$n \\gg d$ 时正规方程最快，$n$、$d$ 都大时用 `lstsq` 或迭代法。\n- **何时失效**：基函数选错导致模型误设、遗漏变量、外推超出特征范围、特征存在测量误差（errors-in-variables 会使系数向零衰减）。\n\n## 四、从零手写 + 工程调库双代码演示\n\n演示分两部分：① 在条件数随阶数指数增长的 $8 \\times 8$ Hilbert 矩阵 $H_{ij} = 1/(i+j-1)$ 上对比正规方程、QR 与 SVD 的精度；② 观察多项式回归设计矩阵的条件数随阶数恶化的现象。演示用 NumPy 手写三种求解并用 `np.linalg.lstsq` 作工程对照。\n\n运行结果：$\\kappa(H) \\approx 1.5 \\times 10^{10}$，$\\kappa(H^\\top H) \\approx 2.8 \\times 10^{19}$ 已超过 float64 精度；正规方程的解与真值相差约 9.5，而 QR、SVD 与 `lstsq` 的误差都在 $10^{-7}$ 量级。**永远不要显式用正规方程求解中等规模以上的最小二乘问题**。\n\n## 五、分层随堂习题\n\n本节对应 ex1（多重共线性）与 ex5 的前两步（OLS 展开与正规方程）；并思考：为什么 `np.linalg.lstsq` 在 $d > n$ 时仍能给出唯一答案？先独立作答，再按 L1 → L2 → L3 查看提示。\n\n## 六、延伸阅读与经典文献\n\n- T. Hastie, R. Tibshirani, J. Friedman, *The Elements of Statistical Learning* (2nd ed., 2009), §3.2 Linear Regression（含 §3.2.2 Gauss–Markov 定理）。\n- C. M. Bishop, *Pattern Recognition and Machine Learning* (2006), §3.1 Linear Basis Function Models（§3.1.1–§3.1.2）。\n- K. P. Murphy, *Machine Learning: A Probabilistic Perspective* (2012), Chapter 7 Linear Regression.\n- G. H. Golub, C. F. Van Loan, *Matrix Computations* (4th ed., 2013), §5.2–§5.3（QR）与 §5.5（SVD）。\n- A.-M. Legendre (1805)、C. F. Gauss (1809)：最小二乘的早期文献。",
           "tips": [
             {
               "kind": "pitfall",
-              "text": "高阶多项式剧烈振荡：多项式回归阶数切忌过高（Runge 现象），在数据边界处高阶曲线会发生剧烈的过拟合翘尾振荡。"
+              "text": "直接求逆的陷阱：用 `np.linalg.inv(X.T @ X) @ X.T @ y` 求解看似简洁，但形成 $X^T X$ 会把条件数平方（$\\kappa(X^T X)=\\kappa(X)^2$）。特征相关或多项式阶数稍高时，请改用 `np.linalg.lstsq`（SVD）或 QR 分解。"
             },
             {
               "kind": "performance",
-              "text": "SVD 替代直接求逆：工程实践中若直接用正规方程，使用 `np.linalg.pinv`（基于 SVD）而非 `np.linalg.inv`，可防范共线性不可逆异常。"
+              "text": "复杂度速记：形成 $X^T X$ 为 $O(nd^2)$、分解求逆为 $O(d^3)$。样本多、特征少（$n \\gg d$）时正规方程最快；特征数很大或秩亏时改用 `lstsq`、共轭梯度或随机梯度法。"
             }
           ],
           "demos": [
             {
+              "title": "正规方程 vs QR vs SVD：病态 Hilbert 矩阵与多项式回归设计矩阵",
               "lang": "python",
-              "code": "import numpy as np\n\n# 构造一个含噪声的一元二次非线性数据: y = 0.5 * x^2 - 2 * x + 1 + 噪声\nnp.random.seed(42)\nn_samples = 50\nx = np.linspace(-2, 4, n_samples)\ny = 0.5 * x**2 - 2.0 * x + 1.0 + np.random.normal(0, 0.5, size=n_samples)\n\n# 1. 多项式特征增广 (阶数 p = 2): 构造设计矩阵 X = [1, x, x^2]\nX_design = np.column_stack([np.ones(n_samples), x, x**2])\n\n# 2. 正规方程闭式解: w* = (X^T X)^(-1) X^T y\nw_analytical = np.linalg.inv(X_design.T @ X_design) @ X_design.T @ y\n\nprint(\"=== 1. 正规方程解析解 (Normal Equation) ===\")\nprint(f\"拟合多项式系数: 偏置 = {w_analytical[0]:.4f}, x 项 = {w_analytical[1]:.4f}, x^2 项 = {w_analytical[2]:.4f}\")\nprint(f\"真实理论系数: 偏置 = 1.0000, x 项 = -2.0000, x^2 项 = 0.5000\")\n\n# 3. 批量梯度下降数值求解 (Batch Gradient Descent)\nw_gd = np.zeros(3)\nlearning_rate = 0.02\nn_epochs = 1000\n\n# 特征缩放防梯度爆炸 (对多项式列除以最大绝对值)\nX_norm = X_design.copy()\nscales = np.max(np.abs(X_design), axis=0)\nscales[0] = 1.0 # 偏置列不缩放\nX_norm = X_norm / scales\n\nw_norm = np.zeros(3)\nfor epoch in range(n_epochs):\n    y_pred = X_norm @ w_norm\n    error = y_pred - y\n    grad = (X_norm.T @ error) / n_samples\n    w_norm -= learning_rate * grad\n\n# 还原缩放后的真实参数权重\nw_gd = w_norm / scales\n\nprint(\"\\n=== 2. 批量梯度下降数值解 (BGD) ===\")\nprint(f\"BGD 拟合系数: 偏置 = {w_gd[0]:.4f}, x 项 = {w_gd[1]:.4f}, x^2 项 = {w_gd[2]:.4f}\")\nprint(\"解析解与梯度下降解最大绝对误差:\", np.max(np.abs(w_analytical - w_gd)))\n",
-              "title": "多项式回归设计矩阵构建、正规方程与梯度下降对比"
+              "code": "import numpy as np\n\n# 1) 病态 Hilbert 矩阵 H_ij = 1/(i+j-1)：正规方程 vs QR vs SVD\nn = 8\nH = 1.0 / (np.arange(1, n + 1)[:, None] + np.arange(1, n + 1)[None, :] - 1.0)\nw_true = np.ones(n)\ny = H @ w_true\nprint(\"cond(H)     =\", f\"{np.linalg.cond(H):.3e}\")\nprint(\"cond(H^T H) =\", f\"{np.linalg.cond(H.T @ H):.3e}\")\n\nw_normal = np.linalg.solve(H.T @ H, H.T @ y)          # 正规方程\nQ, R = np.linalg.qr(H)                                 # QR 分解\nw_qr = np.linalg.solve(R, Q.T @ y)\nw_svd = np.linalg.lstsq(H, y, rcond=None)[0]           # SVD（工程调库）\n\nfor name, w in [(\"normal\", w_normal), (\"QR\", w_qr), (\"SVD\", w_svd)]:\n    print(f\"{name:6s} max|w - w_true| = {np.max(np.abs(w - w_true)):.3e}\")\n\n# 2) 多项式回归：设计矩阵条件数随阶数恶化\nx = np.linspace(-1, 1, 40)\nrng = np.random.default_rng(0)\ny_poly = 1 + 2 * x - 3 * x ** 2 + 0.3 * rng.standard_normal(x.size)\nfor deg in (1, 3, 9):\n    X = np.vander(x, deg + 1, increasing=True)\n    coef = np.linalg.lstsq(X, y_poly, rcond=None)[0]\n    rmse = np.sqrt(np.mean((X @ coef - y_poly) ** 2))\n    print(f\"deg={deg}  cond(X)={np.linalg.cond(X):.2e}  train_rmse={rmse:.4f}\")"
             }
           ]
         },
         {
           "id": "ml-algo-l1-2",
-          "title": "正则化线性模型：Ridge、Lasso 与稀疏性几何之谜",
-          "content": "### 学习目标\n学完本节，你应该能够：\n1. 掌握三大经典正则化线性模型：**岭回归（Ridge，$L_2$）**、**Lasso 回归（$L_1$）**与**弹性网络（ElasticNet）**的数学表达；\n2. 从等高线几何切线图景，严密证明为什么 $L_1$ 正则化的菱形尖角能够精确产生参数稀疏解（权重置零）；\n3. 掌握 Lasso 在不可导点处的次梯度（Subgradient）与**坐标下降法（Coordinate Descent）**软阈值更新算法；\n4. 掌握岭回归通过向对角线注入 $\\alpha I$ 根除矩阵不可逆与病态多重共线性的代数机制；\n5. 编写代码追踪特征权重随正则化强度 $\\alpha$ 变化的**正则化路径（Regularization Path）**，直观观察 Lasso 的逐步特征淘汰过程。\n\n### 前置知识\n- 向量的 $L_1$ 与 $L_2$ 范数；\n- 凸优化拉格朗日乘子法与次梯度概念。\n\n### 问题背景与 ML 用途\n普通线性回归在特征之间存在多重共线性（Multicollinearity）或特征数远大于样本数（$p > n$）时，会产生灾难性的过拟合：\n- 矩阵 $X^T X$ 接近奇异不可逆，权重解向量模长会爆炸式膨胀到几百万；\n- 两个完全等价的特征可能被赋予一正一负两个天文数字权重（$+10^6$ 和 $-10^6$），彼此对冲抵消，模型极度脆弱。\n如何驯服这种病态参数爆炸？\n- **Ridge（岭回归）**通过施加 $L_2$ 权重收缩，给参数戴上平滑紧箍咒，保证解的数值绝对稳定；\n- **Lasso** 通过施加 $L_1$ 范数约束，能在训练过程中**自动将无用或冗余特征的权重精确压缩至严格的 0**，从而天然兼具“模型拟合”与“自动特征筛选”的双重神效！\n\n### 直觉理解\n- **圆球约束 vs 菱形尖角（稀疏性几何之谜）**：\n  想象均方误差的损失等高线是一圈圈向外扩散的同心椭圆，最优解是椭圆中心。现在我们给参数加上预算约束：\n  - $L_2$ 正则化约束区域是一个**光滑的正圆形球体**（$\\sum w_j^2 \\le C$）。当椭圆等高线从外向内膨胀接触到圆形边界时，切点几乎必然落在平滑的圆弧曲面上，此时两个参数都不为 0，只是被均匀收缩变小。\n  - $L_1$ 正则化约束区域是一个**带有锋利棱角的四边形菱形**（$\\sum |w_j| \\le C$）。膨胀的等高线椭圆在碰到菱形边界时，**极大概率会首先碰撞到菱形突出在坐标轴上的尖角（Vertex）**！而坐标轴上的尖角位置，恰恰意味着另一个特征的权重分量严格为 0（$w_2 = 0$）！这就是 Lasso 能自动挑选特征并产生稀疏解的几何第一性原理！\n\n### 核心概念与符号对照表\n| 核心概念 | 目标损失函数 | 正则化约束形态 | 核心优势与输出特性 |\n| --- | --- | --- | --- |\n| **Ridge 岭回归** | $\\frac{1}{2n}\\|y - Xw\\|_2^2 + \\frac{\\alpha}{2}\\|w\\|_2^2$ | $L_2$ 范数圆球 | 拥有解析闭式解，彻底消除病态共线性，参数平滑收缩 |\n| **Lasso 回归** | $\\frac{1}{2n}\\|y - Xw\\|_2^2 + \\alpha \\|w\\|_1$ | $L_1$ 范数菱形 | **稀疏参数解**（自动特征选择，不重要特征直接为 0） |\n| **ElasticNet 弹性网络** | $\\text{MSE} + \\alpha \\rho \\|w\\|_1 + \\frac{\\alpha(1-\\rho)}{2}\\|w\\|_2^2$ | $L_1 + L_2$ 凸组合 | 兼具 Lasso 稀疏特征筛选与 Ridge 群组效应（Group Effect） |\n| **软阈值算子** | $\\mathcal{S}_{\\tau}(z) = \\text{sign}(z)\\max(|z|-\\tau, 0)$ | 坐标下降一维更新解析解 | Lasso 核心优化引擎 |\n\n### 数学原理与逐步推导\n#### 1. 岭回归闭式解对奇异性的根治\n岭回归的目标函数为：\n$$\\mathcal{L}_{\\text{Ridge}}(\\mathbf{w}) = \\frac{1}{2} \\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2} \\|\\mathbf{w}\\|_2^2$$\n对其求导并令梯度为零：\n$$\\nabla_{\\mathbf{w}} \\mathcal{L} = X^T (X\\mathbf{w} - \\mathbf{y}) + \\alpha \\mathbf{w} = (X^T X + \\alpha I_p) \\mathbf{w} - X^T \\mathbf{y} = \\mathbf{0}$$\n得出闭式解：\n$$\\mathbf{w}^*_{\\text{Ridge}} = (X^T X + \\alpha I_p)^{-1} X^T \\mathbf{y}$$\n**数学保证**：\n半正定矩阵 $X^T X$ 的所有特征值均为非负数 $\\lambda_i \\ge 0$。\n加上 $\\alpha I_p$（$\\alpha > 0$）后，新矩阵 $(X^T X + \\alpha I_p)$ 的所有特征值严格变为 $\\lambda_i + \\alpha \\ge \\alpha > 0$！\n因此新矩阵**必定为严格正定矩阵，100% 可逆**，且其条件数被牢牢控制在有界范围内，彻底消除了除以零的数值奇点。\n\n#### 2. Lasso 的软阈值算子（Soft-Thresholding）\n在特征正交化假定下，考虑单变量 Lasso 问题：\n$$\\min_{w} \\frac{1}{2} (w - z)^2 + \\alpha |w|$$\n由于绝对值函数在 $w = 0$ 处不可导，使用次梯度：\n- 当 $w > 0$ 时，导数为 $(w - z) + \\alpha = 0 \\implies w = z - \\alpha$（仅当 $z > \\alpha$ 时成立）；\n- 当 $w < 0$ 时，导数为 $(w - z) - \\alpha = 0 \\implies w = z + \\alpha$（仅当 $z < -\\alpha$ 时成立）；\n- 当 $|z| \\le \\alpha$ 时，极小值严格锁定在不可导点 $w = 0$！\n统一写为**软阈值算子**：\n$$w^* = \\mathcal{S}_{\\alpha}(z) = \\text{sign}(z) \\max(|z| - \\alpha, 0)$$\n当相关性信号强度 $|z|$ 弱于阈值 $\\alpha$ 时，权重被强行直接抹平为严格的 0！\n\n### 几何图景与计算图\n```\nL2 平滑收缩 vs L1 菱形尖角产生稀疏解几何对比：\nL2 岭回归 (光滑圆球):                 L1 Lasso (尖锐菱形):\n      w2 ^                                  w2 ^\n         │     (椭圆等高线)                    │     (椭圆等高线)\n         │    /     \\                          │    /         ─────┼───o───────*──────▶ w1          ─────┼───o───────[★]────▶ w1 (切点必在尖角!)\n         │  切点不在轴上                       │  切在坐标轴上: w2 严格等于 0!\n         │  (w1, w2 均非零)                    │  (自动剔除特征 2，达成特征稀疏化!)\n```\n\n### 认知负荷与常见误区辨析\n> [!CAUTION] 常见误区：做 Ridge 或 Lasso 之前不进行特征标准化\n> 正则化项 $\\sum w_j^2$ 或 $\\sum |w_j|$ 对所有特征的惩罚力度是完全一视同仁的！如果特征 1 的量纲极大（导致其理论权重很小），特征 2 的量纲极小（导致其理论权重极大），正则化项会疯狂惩罚特征 2，而放任特征 1 不管，造成严重的偏向失衡。**在使用 Ridge、Lasso、ElasticNet 之前，必须对所有特征进行 StandardScaler 标准化！**\n\n### 工业界实践与工程考量\n- 当特征集包含成组高度相关的特征（例如图像中相邻的一片像素）时，Lasso 会随机挑选其中一个特征而将其余全部置零，表现出不稳定的波动；而 ElasticNet 结合了 $L_2$ 范数的强凸性，能产生**群组效应（Group Effect）**，将这组相关特征作为一个整体同时保留，是工业界综合表现最稳健的正则化选择。\n\n### 延伸思考与进阶阅读\n- 阅读 Robert Tibshirani 奠基之作《Regression shrinkage and selection via the lasso》(JRSS-B, 1996)。\n- 思考：为什么带有 $L_1$ 正则项的优化问题无法使用普通光滑梯度下降法求解？近端梯度法（Proximal Gradient Method / ISTA）是如何将光滑梯度步与非光滑软阈值步完美融合的？\n\n### 本节小结\n- Ridge 消除多重共线性，保证参数平滑稳健；\n- Lasso 菱形几何角切点产生稀疏解，兼具参数收缩与自动特征筛选。\n\n## 机制图解\n\n<Diagram type=\"regularizer\" />\n\n上图对比 Ridge 与 Lasso 的解路径。Ridge 系数平滑收缩到零，Lasso 会把部分系数直接压成零——这就是 Lasso 能做特征选择的来源。\n\n",
+          "title": "偏差-方差分解与正则化：Ridge、Lasso 与稀疏性几何",
           "difficulty": 4,
+          "content": "## 一、问题动机与直觉\n\n最小二乘在训练集上总是最优的：特征越多、阶数越高，训练残差越小；但测试误差往往先降后升——模型把噪声也背了下来，即过拟合。偏差-方差分解给出解释：模型越复杂，偏差降、方差升，总误差在两者平衡处最小。\n\n正则化是另一条控制复杂度的杠杆：在损失里加入对权重的惩罚，把参数拉向 0。Ridge（L2）把系数均匀压缩并解决 $X^\\top X$ 的病态；Lasso（L1）能把部分系数精确压成 0，自动完成特征选择。只差一个范数，解的性质为何截然不同？答案在约束区域的几何形状里。\n\n## 二、形式化定义与完整数学推导\n\n### 2.1 偏差-方差分解\n\n设 $y = f(x) + \\varepsilon$，$\\mathbb{E}[\\varepsilon] = 0$、$\\operatorname{Var}(\\varepsilon) = \\sigma^2$，$\\varepsilon$ 与训练集独立。给定训练集 $\\mathcal{D}$ 学到 $\\hat{f}(x; \\mathcal{D})$；对同一测试点 $x$（期望同时对 $\\varepsilon$ 与 $\\mathcal{D}$ 取）：\n\n$$\\mathbb{E}\\left[(y - \\hat{f}(x))^2\\right] = \\mathbb{E}\\left[(f(x) + \\varepsilon - \\hat{f}(x))^2\\right] = \\mathbb{E}\\left[(f(x) - \\hat{f}(x))^2\\right] + \\sigma^2$$\n\n交叉项 $2\\mathbb{E}[\\varepsilon(f - \\hat{f})] = 2\\mathbb{E}[\\varepsilon]\\,\\mathbb{E}[f - \\hat{f}] = 0$；再对第一项加减 $\\mathbb{E}[\\hat{f}(x)]$ 并展开平方，得到**偏差-方差分解**：\n\n$$\\mathbb{E}\\left[(y - \\hat{f}(x))^2\\right] = \\underbrace{\\left(f(x) - \\mathbb{E}[\\hat{f}(x)]\\right)^2}_{\\text{Bias}^2} + \\underbrace{\\operatorname{Var}\\left(\\hat{f}(x)\\right)}_{\\text{Variance}} + \\underbrace{\\sigma^2}_{\\text{不可约噪声}}$$\n\n偏差大对应欠拟合，方差大对应过拟合，$\\sigma^2$ 是模型无法消除的下界。对 OLS 有 $\\operatorname{Cov}(\\hat{\\mathbf{w}}) = \\sigma^2 (X^\\top X)^{-1}$，故 $\\operatorname{Var}(\\hat{f}(x)) = \\sigma^2 \\mathbf{x}^\\top (X^\\top X)^{-1} \\mathbf{x}$；共线性使方差爆炸——这正是岭回归的动机。\n\n### 2.2 Ridge：L2 正则化、闭式解与谱滤波\n\nRidge 的目标函数为\n\n$$J_{\\text{Ridge}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2}\\|\\mathbf{w}\\|_2^2, \\qquad \\alpha > 0$$\n\n求梯度并令其为零，得正规方程与闭式解：\n\n$$\\nabla J_{\\text{Ridge}} = X^\\top X\\mathbf{w} - X^\\top\\mathbf{y} + \\alpha\\mathbf{w} = \\mathbf{0} \\;\\Longrightarrow\\; \\hat{\\mathbf{w}}_{\\text{Ridge}} = (X^\\top X + \\alpha I)^{-1} X^\\top\\mathbf{y}$$\n\n因为 $X^\\top X$ 半正定，$X^\\top X + \\alpha I$ 的特征值全部 $\\ge \\alpha > 0$，严格正定、**永远可逆**。设 $X = U\\Sigma V^\\top$（奇异值 $d_1 \\ge \\dots \\ge d_r > 0$），代入闭式解得：\n\n$$\\hat{\\mathbf{w}}_{\\text{Ridge}} = \\sum_{j=1}^{r} \\frac{d_j}{d_j^2 + \\alpha}\\,(\\mathbf{u}_j^\\top\\mathbf{y})\\,\\mathbf{v}_j$$\n\n对比 OLS 的 $\\sum_j \\frac{1}{d_j}(\\mathbf{u}_j^\\top\\mathbf{y})\\mathbf{v}_j$，Ridge 相当于给每个奇异方向乘上滤波因子 $\\phi_j = \\frac{d_j^2}{d_j^2 + \\alpha} \\in (0, 1)$：$d_j$ 越小（越接近共线方向）压得越狠，$d_j$ 越大越接近 1。$\\alpha \\to 0$ 退化为 OLS，$\\alpha \\to \\infty$ 时 $\\mathbf{w} \\to \\mathbf{0}$；有效自由度 $\\operatorname{df}(\\alpha) = \\sum_j \\phi_j$ 随 $\\alpha$ 单调下降。贝叶斯视角下，高斯先验 $\\mathcal{N}(\\mathbf{0}, \\tau^2 I)$ 的 MAP 估计即 $\\alpha = \\sigma^2/\\tau^2$ 的 Ridge。\n\n### 2.3 Lasso：L1 正则化、KKT 条件与软阈值\n\nLasso 的目标函数为\n\n$$J_{\\text{Lasso}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\alpha\\|\\mathbf{w}\\|_1, \\qquad \\|\\mathbf{w}\\|_1 = \\sum_{j=1}^{p}|w_j|$$\n\n$|w_j|$ 在 0 处不可导，用**次梯度**代替梯度：$w_j \\ne 0$ 时 $\\partial |w_j| = \\operatorname{sign}(w_j)$，$w_j = 0$ 时 $\\partial |w_j| \\in [-1, 1]$。最优解满足 KKT 条件（残差 $\\mathbf{r} = \\mathbf{y} - X\\mathbf{w}$）：\n\n$$w_j \\ne 0 \\Rightarrow \\mathbf{x}_j^\\top\\mathbf{r} = \\alpha\\,\\operatorname{sign}(w_j), \\qquad w_j = 0 \\Rightarrow |\\mathbf{x}_j^\\top\\mathbf{r}| \\le \\alpha$$\n\n第二行说明：若特征与残差的相关性不够强（$|\\mathbf{x}_j^\\top\\mathbf{r}| \\le \\alpha$），Lasso 就把 $w_j$ **精确压成 0**。当特征正交（$X^\\top X = I$）时可直接解出：\n\n$$\\hat{w}_j = S_\\alpha(\\mathbf{x}_j^\\top\\mathbf{y}) = \\operatorname{sign}(\\mathbf{x}_j^\\top\\mathbf{y})\\,\\max\\left(|\\mathbf{x}_j^\\top\\mathbf{y}| - \\alpha,\\, 0\\right)$$\n\n这正是**软阈值**算子：小于 $\\alpha$ 的信号归零，大于 $\\alpha$ 的向零收缩 $\\alpha$；与硬阈值不同，它在大的系数上也引入偏差——Lasso 有偏的根源。\n\n### 2.4 几何直觉：为什么 L1 给稀疏解\n\n把问题改写为约束形式 $\\min\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2$ s.t. $\\|\\mathbf{w}\\|_q \\le t$。二维平面上 L1 球是尖角在坐标轴上的**菱形**，L2 球是**圆**；损失等高线是以 OLS 解为中心的椭圆，向外膨胀第一次碰到约束区域的点就是解。椭圆大概率先撞上菱形的尖角 $(t, 0)$，另一系数严格为 0；圆没有尖角，切点几乎不落在坐标轴上，Ridge 只能把系数压小。高维时 L1 球有 $2^p$ 个尖角，稀疏性更明显。\n\n### 2.5 坐标下降、Elastic Net 与标准化\n\n**坐标下降（Coordinate Descent）**：固定其余坐标，只优化单个 $w_j$。记部分残差 $\\mathbf{r}^{(-j)} = \\mathbf{y} - \\sum_{k \\ne j}\\mathbf{x}_k w_k$，则\n\n$$w_j \\leftarrow \\frac{S_\\alpha\\left(\\mathbf{x}_j^\\top \\mathbf{r}^{(-j)}\\right)}{\\|\\mathbf{x}_j\\|_2^2}$$\n\n每轮遍历 $p$ 个坐标，代价仅 $O(np)$，配合 warm start 极其高效，是 `sklearn.linear_model.Lasso` 的默认算法（Friedman et al., 2010）。注意**约定差异**：sklearn 最小化 $\\frac{1}{2n}\\|\\mathbf{y}-X\\mathbf{w}\\|^2 + \\alpha\\|\\mathbf{w}\\|_1$，理论写法是 $\\frac{1}{2}\\|\\mathbf{y}-X\\mathbf{w}\\|^2 + \\alpha\\|\\mathbf{w}\\|_1$，两者同一个 $\\alpha$ 相差 $n$ 倍。\n\n**Elastic Net**：$J = \\frac{1}{2n}\\|\\mathbf{y}-X\\mathbf{w}\\|^2 + \\alpha\\rho\\|\\mathbf{w}\\|_1 + \\frac{\\alpha(1-\\rho)}{2}\\|\\mathbf{w}\\|_2^2$（$\\rho \\in [0, 1]$），兼具 Lasso 稀疏性与 Ridge 稳定性：严格凸（$\\rho < 1$），能把高度相关的特征**成组**选入，弥补 Lasso 随机只留一个的缺陷。\n\n**标准化**：惩罚项对所有系数一视同仁，而系数大小取决于量纲：应先将特征标准化为单位方差（`StandardScaler`），$y$ 中心化，且**不惩罚截距**。\n\n## 三、几何、统计与系统直觉：边界与失效分析\n\n- **Ridge 不稀疏、Lasso 不稳定**：$\\phi_j = d_j^2/(d_j^2+\\alpha) > 0$ 使 Ridge 只收缩不筛选；高度相关特征组中 Lasso 往往只留一个且对扰动敏感，$p > n$ 时最多选出 $n$ 个非零系数，需组选择时用 Elastic Net。\n- **$\\alpha$ 的标度依赖**：合理范围随样本量、特征尺度、目标方差变化，不能硬编码；实践中用交叉验证选 $\\alpha$ 并做路径分析。\n- **计算与收敛**：坐标下降每轮 $O(np)$，通常十几轮即收敛；特征强相关时变慢并触发 `ConvergenceWarning`，应增大 `max_iter` 或先标准化。Ridge 的 SVD 解法为 $O(nd^2)$，$d$ 很大时改用 `lsqr` 或随机化 SVD。\n\n## 四、从零手写 + 工程调库双代码演示\n\n**演示 1**：构造 $n=100$、$p=8$ 的回归数据（前两个特征高度相关，真实权重仅 4 个非零）。先手写 Ridge 的 SVD 谱滤波公式并与 `sklearn.linear_model.Ridge` 对比（误差约 $10^{-15}$）；再手写 Lasso 坐标下降并与 `Lasso` 对比（误差约 $10^{-11}$），观察其稀疏性。\n\n**Lab 1**（第二个演示）：把本章核心实验合并为可断言的验收脚本：在 $8\\times 8$ Hilbert 矩阵上对比正规方程、QR、SVD 的精度，并断言手写 Ridge / Lasso 与 sklearn 误差均小于 $10^{-6}$。两个演示依赖 scikit-learn，自动路由到本地 `.venv-pytorch` 后端。\n\n## 五、分层随堂习题\n\n本节对应 ex2（Lasso 稀疏几何）、ex4（填空）、ex5（推导）、ex6 / ex12（Ridge 闭式解与 SVD 编码）、ex8（谱滤波因子）、ex10（Lasso 坐标下降）与 ex13（标准化排错）。\n\n## 六、延伸阅读与经典文献\n\n- Hoerl & Kennard (1970), \"Ridge Regression: Biased Estimation for Nonorthogonal Problems\", *Technometrics* 12(1): 55–67.\n- Tibshirani (1996), \"Regression Shrinkage and Selection via the Lasso\", *JRSS B* 58(1): 267–288.\n- Zou & Hastie (2005), \"Regularization and Variable Selection via the Elastic Net\", *JRSS B* 67(2): 301–320.\n- Friedman, Hastie & Tibshirani (2010), \"Regularization Paths for Generalized Linear Models via Coordinate Descent\", *J. Stat. Softw.* 33(1): 1–22.\n- 教材：Hastie, Tibshirani & Friedman, *The Elements of Statistical Learning* (2009) §3.3–3.4；Bishop, *PRML* (2006) §3.1.4、§3.3；Murphy, *PML* (2012) §7.5。",
           "tips": [
             {
               "kind": "pitfall",
-              "text": "必须在正则化前标准化：正则化算子对所有维度的参数惩罚权重相同，未做 StandardScale 会导致大尺度特征逃脱惩罚、小尺度特征被过度扼杀。"
+              "text": "惩罚项对量纲敏感：Ridge / Lasso 的 $\\alpha$ 会同等惩罚所有系数，未标准化的特征量纲相差几个数量级时，惩罚几乎只作用在大尺度特征上。务必先标准化特征，且不要惩罚截距。"
             },
             {
               "kind": "interview",
-              "text": "高相关特征用 ElasticNet：特征间存在成团高度相关时，Lasso 会随机盲选一个，此时选用 ElasticNet 能够稳定捕获群组特征。"
+              "text": "面试高频：为什么 Lasso 产生稀疏解而 Ridge 不会？几何上 L1 球是带尖角的菱形，损失椭圆等高线大概率先碰到坐标轴上的顶点；代数上 L1 的次梯度条件允许 $|x_j^T r| \\le \\alpha$ 时 $w_j = 0$。再补一句「相关特征组下 Lasso 只随机保留一个，Elastic Net 能成组选择」会更完整。"
             }
           ],
           "demos": [
             {
+              "title": "手写 Ridge（SVD 谱滤波）与 Lasso（坐标下降）对照 sklearn",
               "lang": "python",
-              "code": "import numpy as np\nfrom sklearn.linear_model import Ridge, Lasso\nfrom sklearn.preprocessing import StandardScaler\n\n# 构造一个包含多重共线性与无关噪声特征的数据集 (50 个样本，5 个特征)\nnp.random.seed(42)\nn_samples = 50\nX_base = np.random.randn(n_samples, 2)\n# 特征 1, 2 为真实有效信号\n# 特征 3 为特征 1 的强共线性拷贝 (加上微小噪声)\nx3_collinear = X_base[:, 0] + np.random.normal(0, 0.01, size=n_samples)\n# 特征 4, 5 为纯随机无关白噪声\nx4_noise = np.random.randn(n_samples)\nx5_noise = np.random.randn(n_samples)\n\nX_raw = np.column_stack([X_base, x3_collinear, x4_noise, x5_noise])\n# 真实数据生成机制: y = 3 * x1 - 2 * x2 + 噪声 (特征 3, 4, 5 均为冗余)\ny = 3.0 * X_raw[:, 0] - 2.0 * X_raw[:, 1] + np.random.normal(0, 0.2, size=n_samples)\n\n# 必须先做标准化，保证正则化惩罚尺度公平\nX = StandardScaler().fit_transform(X_raw)\n\n# 1. 拟合未正则化最小二乘 OLS\nw_ols = np.linalg.pinv(X) @ y\nprint(\"=== 1. 未正则化 OLS 权重 (受共线性影响，权重被撕裂) ===\")\nprint(\"特征权重 [x1, x2, x3_共线, x4_噪声, x5_噪声]:\")\nprint(np.round(w_ols, 3))\n\n# 2. 拟合 Ridge 岭回归 (L2 正则化: alpha = 10.0)\nridge = Ridge(alpha=10.0, fit_intercept=False).fit(X, y)\nprint(\"\\n=== 2. Ridge 岭回归权重 (L2: 平滑收缩，权重数值健康缩小) ===\")\nprint(np.round(ridge.coef_, 3))\n\n# 3. 拟合 Lasso 稀疏回归 (L1 正则化: alpha = 0.5)\nlasso = Lasso(alpha=0.5, fit_intercept=False).fit(X, y)\nprint(\"\\n=== 3. Lasso 稀疏回归权重 (L1: 自动将共线性与噪声特征精确置零!) ===\")\nprint(np.round(lasso.coef_, 3))\nprint(f\"Lasso 自动剔除的特征数量: {np.sum(lasso.coef_ == 0)} 个 (成功实现稀疏特征选择!)\")\n",
-              "title": "共线性噪声数据下 OLS / Ridge / Lasso 权重稀疏性对比"
+              "code": "import numpy as np\nfrom sklearn.linear_model import Ridge, Lasso\n\nrng = np.random.default_rng(42)\nn, p = 100, 8\nX = rng.standard_normal((n, p))\nX[:, 1] = 0.95 * X[:, 0] + 0.31 * X[:, 1]       # 制造一组高度相关特征\nw_true = np.array([3.0, 0.0, 0.0, 1.5, 0.0, 0.0, -2.0, 0.0])\ny = X @ w_true + 0.5 * rng.standard_normal(n)\n\nalpha = 0.1\n# ---- 手写 Ridge：SVD 谱滤波（目标 1/2||y-Xw||^2 + alpha/2||w||^2）----\nU, s, Vt = np.linalg.svd(X, full_matrices=False)\nw_ridge_hand = Vt.T @ (s / (s ** 2 + alpha) * (U.T @ y))\nw_ridge_sk = Ridge(alpha=alpha, fit_intercept=False).fit(X, y).coef_\nprint(\"Ridge max|hand - sklearn| =\", f\"{np.max(np.abs(w_ridge_hand - w_ridge_sk)):.2e}\")\nprint(\"Ridge w (hand) =\", np.round(w_ridge_hand, 4))\n\n# ---- 手写 Lasso：坐标下降（目标 1/(2n)||y-Xw||^2 + alpha||w||_1）----\ndef lasso_cd(X, y, alpha, max_iter=1000, tol=1e-8):\n    n, p = X.shape\n    w = np.zeros(p)\n    col_sq = np.sum(X ** 2, axis=0) / n\n    r = y - X @ w\n    for _ in range(max_iter):\n        w_old = w.copy()\n        for j in range(p):\n            r = r + X[:, j] * w[j]                       # 去掉第 j 列后的部分残差\n            rho = X[:, j] @ r / n\n            w[j] = np.sign(rho) * max(abs(rho) - alpha, 0.0) / col_sq[j]\n            r = r - X[:, j] * w[j]\n        if np.max(np.abs(w - w_old)) < tol:\n            break\n    return w\n\nw_lasso_hand = lasso_cd(X, y, alpha)\nw_lasso_sk = Lasso(alpha=alpha, fit_intercept=False, max_iter=10000, tol=1e-10).fit(X, y).coef_\nprint(\"Lasso max|hand - sklearn| =\", f\"{np.max(np.abs(w_lasso_hand - w_lasso_sk)):.2e}\")\nprint(\"Lasso w (hand) =\", np.round(w_lasso_hand, 4))\nprint(\"Lasso 非零个数 =\", int(np.sum(np.abs(w_lasso_hand) > 1e-8)))"
+            },
+            {
+              "title": "Lab 1：手写 Ridge / Lasso 对照 sklearn 与 Hilbert 病态矩阵精度实验",
+              "lang": "python",
+              "code": "import numpy as np\nfrom sklearn.linear_model import Ridge, Lasso\n\n# ---------- Part A：Hilbert 病态矩阵：正规方程 vs QR vs SVD ----------\nn = 8\nH = 1.0 / (np.arange(1, n + 1)[:, None] + np.arange(1, n + 1)[None, :] - 1.0)\nw_true = np.ones(n)\ny = H @ w_true\nw_ne = np.linalg.solve(H.T @ H, H.T @ y)\nQ, R = np.linalg.qr(H)\nw_qr = np.linalg.solve(R, Q.T @ y)\nw_svd = np.linalg.lstsq(H, y, rcond=None)[0]\nprint(f\"cond(H) = {np.linalg.cond(H):.2e}   cond(H^T H) = {np.linalg.cond(H.T @ H):.2e}\")\nprint(\"max|w - w_true|: normal=%.2e  QR=%.2e  SVD=%.2e\" % (\n    np.max(np.abs(w_ne - w_true)),\n    np.max(np.abs(w_qr - w_true)),\n    np.max(np.abs(w_svd - w_true)),\n))\nassert np.max(np.abs(w_qr - w_true)) < 1e-5\nassert np.max(np.abs(w_svd - w_true)) < 1e-5\n\n# ---------- Part B：手写 Ridge(SVD) / Lasso(CD) 对照 sklearn ----------\nrng = np.random.default_rng(42)\nn, p = 100, 8\nX = rng.standard_normal((n, p))\nX[:, 1] = 0.95 * X[:, 0] + 0.31 * X[:, 1]\nw_true = np.array([3.0, 0.0, 0.0, 1.5, 0.0, 0.0, -2.0, 0.0])\ny = X @ w_true + 0.5 * rng.standard_normal(n)\n\nalpha = 0.1\nU, s, Vt = np.linalg.svd(X, full_matrices=False)\nw_ridge = Vt.T @ (s / (s ** 2 + alpha) * (U.T @ y))\nw_ridge_sk = Ridge(alpha=alpha, fit_intercept=False).fit(X, y).coef_\nerr_ridge = np.max(np.abs(w_ridge - w_ridge_sk))\n\ndef lasso_cd(X, y, alpha, max_iter=1000, tol=1e-10):\n    n, p = X.shape\n    w = np.zeros(p)\n    col_sq = np.sum(X ** 2, axis=0) / n\n    r = y - X @ w\n    for _ in range(max_iter):\n        w_old = w.copy()\n        for j in range(p):\n            r = r + X[:, j] * w[j]\n            rho = X[:, j] @ r / n\n            w[j] = np.sign(rho) * max(abs(rho) - alpha, 0.0) / col_sq[j]\n            r = r - X[:, j] * w[j]\n        if np.max(np.abs(w - w_old)) < tol:\n            break\n    return w\n\nw_lasso = lasso_cd(X, y, alpha)\nw_lasso_sk = Lasso(alpha=alpha, fit_intercept=False, max_iter=10000, tol=1e-10).fit(X, y).coef_\nerr_lasso = np.max(np.abs(w_lasso - w_lasso_sk))\nprint(f\"Ridge max|hand-sklearn| = {err_ridge:.2e}\")\nprint(f\"Lasso max|hand-sklearn| = {err_lasso:.2e}\")\nprint(\"Ridge 权重 =\", np.round(w_ridge, 4))\nprint(\"Lasso 权重 =\", np.round(w_lasso, 4))\nprint(\"Lasso 非零权重个数 =\", int(np.sum(np.abs(w_lasso) > 1e-6)))\nassert err_ridge < 1e-6 and err_lasso < 1e-6\nprint(\"Lab 1 全部断言通过\")"
             }
           ]
         },
         {
           "id": "ml-algo-l1-3",
-          "title": "逻辑回归与最大似然：几率比、二元交叉熵与凸优化",
-          "content": "### 学习目标\n学完本节，你应该能够：\n1. 掌握广义线性模型（GLM）架构与**逻辑回归（Logistic Regression）**的 Sigmoid 激活函数映射；\n2. 理解**几率（Odds）**与**对数几率（Log-Odds / Logit）**的概念，推导逻辑回归在对数几率意义下的严格线性决策边界；\n3. 从伯努利分布构建二元交叉熵损失函数（BCE Loss），严密证明其关于权重 $\\mathbf{w}$ 的严格凸性（严格无局部极小）；\n4. 推导逻辑回归损失函数的梯度向量与 Hessian 矩阵，掌握牛顿-拉夫逊（Newton-Raphson / IRLS）优化算法；\n5. 编写代码从零实现带 L2 正则化的逻辑回归梯度下降二分类器，输出概率校准曲线与决策超平面。\n\n### 前置知识\n- 导数链式法则；\n- 极大似然估计与伯努利分布似然度。\n\n### 问题背景与 ML 用途\n如果直接用线性回归去预测分类问题（如预测患者是否有心脏病，标签 $y \\in \\{0, 1\\}$）：\n- 线性模型的输出范围是 $(-\\infty, +\\infty)$，会荒谬地预测出 $-0.8$ 或 $1.7$ 的概率；\n- 远离分类超平面的极端正确样本（如健康状况极佳的年轻人）会产生巨大的残差平方惩罚，强行将原本正确的分类边界推离最优位置。\n**逻辑回归（Logistic Regression）是整个分类算法王国中最坚固的基石**：\n- 它通过 Sigmoid 单调光滑压缩，将实数域输出映射为合法的区间 $(0, 1)$ 概率；\n- 在互联网广告点击率预估（CTR）、反欺诈风控、医学流行病学危险度评分中，逻辑回归不仅给出二分类判决，更能输出**高度可信的后验概率值**。\n\n### 直觉理解\n- **S 型压缩阀与几率的对数转换**：\n  我们希望预测一匹马在比赛中获胜的几率。如果获胜概率是 $p = 0.8$，输掉的概率是 $1 - p = 0.2$，那么“赢面几率（Odds）”是 $0.8 / 0.2 = 4$（赢是输的 4 倍）。\n  对几率取自然对数，得到对数几率 $\\text{logit}(p) = \\ln\\left(\\frac{p}{1-p}\\right)$。\n  逻辑回归的核心假设极其优美直观：**对数几率与输入特征呈严格的线性加权关系！**\n  $$\\ln\\left(\\frac{p}{1-p}\\right) = \\mathbf{w}^T \\mathbf{x}$$\n  通过对两边反解出 $p$，就自然推导出了经典的 S 型 **Sigmoid 函数**！\n\n### 核心概念与符号对照表\n| 核心概念 | 符号 / 公式 | 域与范围 | 在机器学习中的核心用途 |\n| --- | --- | --- | --- |\n| **Sigmoid 激活** | $\\sigma(z) = \\frac{1}{1 + e^{-z}}$ | $\\mathbb{R} \\to (0, 1)$ | 将线性打分连续单调压缩为合法概率 |\n| **Sigmoid 导数对称性** | $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$ | 极值在 $z=0$ 处取得 0.25 | 反向传播梯度推导的核心简化利器 |\n| **对数几率 (Logit)** | $\\ln\\frac{p}{1-p} = \\mathbf{w}^T \\mathbf{x}$ | $(-\\infty, +\\infty)$ | 线性决策超平面的代数本质（边界为 $\\mathbf{w}^T \\mathbf{x} = 0$） |\n| **二元交叉熵损失** | $\\mathcal{L}(\\mathbf{w}) = -\\frac{1}{n}\\sum [y_i \\ln \\hat{y}_i + (1-y_i)\\ln(1-\\hat{y}_i)]$ | 恒非负 | 逻辑回归极大似然等价损失函数 |\n| **Softmax 多分类扩展** | $P(y=k \\mid \\mathbf{x}) = \\frac{e^{\\mathbf{w}_k^T \\mathbf{x}}}{\\sum e^{\\mathbf{w}_j^T \\mathbf{x}}}$ | 概率和恒为 1 | 多分类逻辑回归与深度学习分类输出层 |\n\n### 数学原理与逐步推导\n#### 1. 逻辑回归梯度公式推导\n设模型预测概率为 $\\hat{y}_i = \\sigma(\\mathbf{w}^T \\mathbf{x}_i)$。单个样本的对数似然损失为：\n$$\\ell_i(\\mathbf{w}) = -y_i \\ln(\\hat{y}_i) - (1 - y_i) \\ln(1 - \\hat{y}_i)$$\n利用链式法则对参数 $\\mathbf{w}$ 求偏导：\n$$\\frac{\\partial \\ell_i}{\\partial \\mathbf{w}} = \\frac{\\partial \\ell_i}{\\partial \\hat{y}_i} \\cdot \\frac{\\partial \\hat{y}_i}{\\partial z_i} \\cdot \\frac{\\partial z_i}{\\partial \\mathbf{w}}$$\n分别计算三个偏导项：\n1. $\\frac{\\partial \\ell_i}{\\partial \\hat{y}_i} = -\\frac{y_i}{\\hat{y}_i} + \\frac{1 - y_i}{1 - \\hat{y}_i} = \\frac{\\hat{y}_i - y_i}{\\hat{y}_i (1 - \\hat{y}_i)}$\n2. $\\frac{\\partial \\hat{y}_i}{\\partial z_i} = \\sigma'(z_i) = \\hat{y}_i (1 - \\hat{y}_i)$\n3. $\\frac{\\partial z_i}{\\partial \\mathbf{w}} = \\mathbf{x}_i$\n将三项相乘，**中间项 $\\hat{y}_i (1 - \\hat{y}_i)$ 发生惊人而优雅的绝对抵消**！\n$$\\frac{\\partial \\ell_i}{\\partial \\mathbf{w}} = \\frac{\\hat{y}_i - y_i}{\\hat{y}_i (1 - \\hat{y}_i)} \\cdot \\hat{y}_i (1 - \\hat{y}_i) \\cdot \\mathbf{x}_i = (\\hat{y}_i - y_i) \\mathbf{x}_i$$\n全数据集的总梯度为：\n$$\\nabla_{\\mathbf{w}} \\mathcal{L}(\\mathbf{w}) = \\frac{1}{n} \\sum_{i=1}^n (\\hat{y}_i - y_i) \\mathbf{x}_i = \\frac{1}{n} X^T (\\hat{\\mathbf{y}} - \\mathbf{y})$$\n**结论**：其梯度形式与线性回归的 $\\frac{1}{n} X^T (X\\mathbf{w} - \\mathbf{y})$ 在代数结构上惊人一致！只是将连续预测值替换为了概率预测值 $\\hat{\\mathbf{y}}$。\n\n#### 2. 二阶 Hessian 与严格凸性证明\n对一阶梯度再次求导，得到 Hessian 矩阵：\n$$\\nabla^2 \\mathcal{L}(\\mathbf{w}) = \\frac{1}{n} \\sum_{i=1}^n \\hat{y}_i (1 - \\hat{y}_i) \\mathbf{x}_i \\mathbf{x}_i^T = \\frac{1}{n} X^T S X$$\n其中权重矩阵 $S = \\text{diag}(\\hat{y}_1(1-\\hat{y}_1), \\dots, \\hat{y}_n(1-\\hat{y}_n))$。\n由于 Sigmoid 输出 $\\hat{y}_i \\in (0, 1)$，其方差项 $\\hat{y}_i (1 - \\hat{y}_i) > 0$ 恒大于零！\n对于任意非零向量 $\\mathbf{v}$：\n$$\\mathbf{v}^T \\nabla^2 \\mathcal{L}(\\mathbf{w}) \\mathbf{v} = \\frac{1}{n} (X \\mathbf{v})^T S (X \\mathbf{v}) = \\frac{1}{n} \\sum_{i=1}^n \\hat{y}_i(1-\\hat{y}_i) (\\mathbf{x}_i^T \\mathbf{v})^2 \\ge 0$$\n**定理得证**：逻辑回归损失函数的 Hessian 矩阵全域半正定，**目标函数是严格的凸函数（Convex Function）**！这保证了无论采用梯度下降、拟牛顿法（L-BFGS）还是坐标下降，都**必定能够收敛到全局唯一最优解，绝不可能陷入任何不良局部极小**！\n\n### 几何图景与计算图\n```\n逻辑回归前向决策计算图：\n输入特征向量 x ──▶ 线性点积加权 z = w^T x ──▶ Sigmoid 激活 p = 1 / (1 + e^-z) ──▶ 输出预测概率\n                                              │\n                                              ▼\n                    决策分界超平面 (p = 0.5 <==> z = w^T x = 0)\n```\n\n### 认知负荷与常见误区辨析\n> [!CAUTION] 常见误区：样本线性不可分时，逻辑回归就完全不能用了\n> 逻辑回归自身的超平面在原始特征空间中是线性的。但正如多项式回归一样，只要我们对原始特征施加非线性特征变换（例如构造多项式特征、交叉特征、或者使用连续特征分箱 One-Hot），**逻辑回归就能在原始空间拟合出极其复杂的非线性双峰决策曲面**！工业界亿级参数的推荐 CTR 预估（如经典的 LR+GBDT 或 FTRL）正是利用海量交叉特征构建出的强大非线性模型。\n\n### 工业界实践与工程考量\n- 工业界训练逻辑回归时，几乎**永远默认开启 L2 正则化（`C=1.0`）**。为什么？因为在数据完全线性可分（Linearly Separable）的极端理想情况下，为了让交叉熵损失逼近 0，未正则化的逻辑回归权重会无限向无穷大发散（$\\mathbf{w} \\to \\infty$），导致数值溢出。L2 正则项能够牢牢锚定权重模长。\n\n### 延伸思考与进阶阅读\n- 阅读 Christopher M. Bishop《PRML》第 4.3 节：概率判别式模型与 IRLS 迭代加权最小二乘法。\n- 思考：在正负样本极度不均衡（例如欺诈率只有 0.1%）时，逻辑回归预测出的概率会出现整体偏低。如何通过对偏置项 $b$ 进行理论后验概率校准公式调整，将预测概率还原至真实分布？\n\n### 本节小结\n- 逻辑回归是对数几率的线性模型，极大似然导出二元交叉熵损失；\n- 损失函数具备严格凸性，梯度形式优美，L2 正则化可保障参数稳定性。\n\n## 机制图解\n\n<Diagram type=\"lr\" />\n\n上图是逻辑回归的决策边界与概率输出。它把线性得分通过 sigmoid 压到 (0,1)，用交叉熵作为损失——本质是伯努利分布的极大似然。\n\n",
-          "difficulty": 3,
+          "title": "广义线性模型：逻辑回归、Softmax 回归与数值稳定",
+          "difficulty": 4,
+          "content": "## 一、问题动机与直觉\n\n把线性回归直接用在 0/1 分类上会出问题：预测值可以是任意实数，不是概率；平方损失对「已分对但置信度很高」的样本仍施加惩罚（如 $y=1$、$\\eta=5$ 时损失为 $(1-5)^2=16$）；残差方差也随均值变化。需要把线性预测 $\\eta = \\mathbf{w}^\\top\\mathbf{x}$ 映射到概率的模型。\n\n逻辑回归的答案是 Sigmoid：$p = \\sigma(\\eta) = 1/(1+e^{-\\eta})$，把 $(-\\infty, +\\infty)$ 单调压到 $(0, 1)$，且有优美解释——$\\eta = \\log\\frac{p}{1-p}$ 是**对数几率（log-odds）**，特征对 log-odds 线性可加。从伯努利似然出发还能证明负对数似然是凸函数，局部最优即全局最优。本节把逻辑回归、Softmax 放进统一的**广义线性模型（GLM）**框架，并解决工程里天天踩的坑：数值溢出。\n\n## 二、形式化定义与完整数学推导\n\n### 2.1 指数族与广义线性模型三要素\n\n**指数族**分布可统一写成\n\n$$p(y \\mid \\theta) = h(y)\\exp\\left(\\theta\\,T(y) - A(\\theta)\\right)$$\n\n其中 $\\theta$ 是自然参数，$T(y)$ 是充分统计量，$A(\\theta)$ 是对数配分函数。由 $\\int p(y\\mid\\theta)\\,dy = 1$ 对 $\\theta$ 求导得 $\\mathbb{E}[T(y)] = A'(\\theta)$、$\\operatorname{Var}(T(y)) = A''(\\theta)$。伯努利分布 $p^y(1-p)^{1-y}$ 取 $\\theta = \\log\\frac{p}{1-p}$ 时 $h(y)=1$、$T(y)=y$、$A(\\theta) = \\log(1 + e^\\theta)$，故 $\\mu = A'(\\theta) = \\frac{e^\\theta}{1+e^\\theta} = \\sigma(\\theta)$。\n\n**GLM 由三部分组成**：① 随机成分 $y \\mid \\mathbf{x}$ 服从指数族；② 线性预测子 $\\eta = \\mathbf{w}^\\top\\mathbf{x}$；③ 连接函数 $g$ 满足 $g(\\mu) = \\eta$。取自然参数为连接函数（canonical link）时计算最简洁：高斯族取 identity，伯努利族取 logit，泊松族取 log。\n\n### 2.2 逻辑回归的极大似然\n\n模型：$P(y=1\\mid\\mathbf{x}) = \\sigma(\\eta)$，$\\eta = \\mathbf{w}^\\top\\mathbf{x}$。对 $n$ 个独立样本，对数似然为\n\n$$\\ell(\\mathbf{w}) = \\sum_{i=1}^{n}\\left[y_i\\log\\sigma(\\eta_i) + (1-y_i)\\log(1-\\sigma(\\eta_i))\\right]$$\n\n利用 $\\log\\sigma(\\eta) = -\\log(1+e^{-\\eta}) = \\eta - \\log(1+e^{\\eta})$ 与 $\\log(1-\\sigma(\\eta)) = -\\log(1+e^{\\eta})$，可化简为\n\n$$\\ell(\\mathbf{w}) = \\sum_{i=1}^{n}\\left[y_i\\eta_i - \\log(1 + e^{\\eta_i})\\right] = \\mathbf{y}^\\top X\\mathbf{w} - \\sum_{i=1}^{n}\\operatorname{logaddexp}(0, \\eta_i)$$\n\n**梯度**：利用 $\\frac{d}{d\\eta}\\log(1+e^\\eta) = \\sigma(\\eta)$，\n\n$$\\nabla_{\\mathbf{w}}\\ell = \\sum_{i=1}^{n}(y_i - p_i)\\mathbf{x}_i = X^\\top(\\mathbf{y} - \\mathbf{p})$$\n\n**Hessian**：$\\frac{\\partial p_i}{\\partial \\eta_i} = p_i(1-p_i)$，记 $W = \\operatorname{diag}(p_1(1-p_1), \\dots, p_n(1-p_n))$，\n\n$$\\nabla^2_{\\mathbf{w}}\\ell = -\\sum_{i=1}^{n}p_i(1-p_i)\\mathbf{x}_i\\mathbf{x}_i^\\top = -X^\\top W X$$\n\n因为 $p_i(1-p_i) > 0$，$W \\succeq 0$，故 $X^\\top W X \\succeq 0$，$\\ell$ 是凹函数、负对数似然 $-\\ell$ 是**凸函数**；当 $X$ 列满秩且所有 $p_i \\in (0, 1)$ 时严格凸，局部最优即全局最优。这回答了「为什么逻辑回归可以用梯度法放心求解」。\n\n### 2.3 Newton 法与 IRLS\n\n令梯度为零没有闭式解，需要迭代。**梯度下降**更新 $\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta_{\\text{lr}} X^\\top(\\mathbf{y} - \\mathbf{p})$，步长需要调、对特征尺度敏感。**Newton 法**利用二阶信息：\n\n$$\\mathbf{w}^{(t+1)} = \\mathbf{w}^{(t)} - \\left(\\nabla^2\\ell\\right)^{-1}\\nabla\\ell = \\mathbf{w}^{(t)} + \\left(X^\\top W X\\right)^{-1}X^\\top(\\mathbf{y} - \\mathbf{p})$$\n\n定义工作响应 $\\mathbf{z} = \\eta + W^{-1}(\\mathbf{y} - \\mathbf{p})$，则 $\\mathbf{w}^{(t+1)} = (X^\\top W X)^{-1}X^\\top W \\mathbf{z}$，这正是**迭代重加权最小二乘（IRLS）**，也是 GLM 的标准求解框架（Nelder & Wedderburn, 1972）。Newton 法二次收敛，通常 5–8 步达 $10^{-10}$ 精度；代价是每步构建并求解 $d\\times d$ Hessian，复杂度 $O(nd^2 + d^3)$。\n\n### 2.4 数值稳定：log-sum-exp 技术\n\n直接按定义计算 $\\log(1+e^{\\eta})$ 在 $\\eta > 709$ 时 $e^\\eta$ 溢出为 `inf`；先算 $p=\\sigma(\\eta)$ 再取 $\\log p$，在 $\\eta < -36$ 附近 $p$ 下溢为 0，得到 `log(0) = -inf`，进而 `0 * inf = nan`。解决办法是代数恒等式\n\n$$\\log(1 + e^{\\eta}) = \\max(0, \\eta) + \\log\\left(1 + e^{-|\\eta|}\\right)$$\n\n右侧的指数自变量永远 $\\le 0$，不会溢出。NumPy 的 `np.logaddexp(0, eta)` 就是这一实现。用它写出「带 logits 的二元交叉熵」（BCE with logits）：\n\n$$\\ell_i = \\operatorname{logaddexp}(0, \\eta_i) - y_i\\eta_i$$\n\n它同时避开了 Sigmoid 饱和区与 $\\log 0$，是深度学习框架中 `BCEWithLogitsLoss` 的标准做法。\n\n### 2.5 Softmax 回归与多分类\n\n$K$ 个类别，每个类别有参数 $\\mathbf{w}_k$，得分 $z_k = \\mathbf{w}_k^\\top\\mathbf{x}$。Softmax 定义\n\n$$p_k = \\frac{e^{z_k}}{\\sum_{j=1}^{K}e^{z_j}} = \\frac{e^{z_k - m}}{\\sum_{j=1}^{K}e^{z_j - m}}, \\qquad m = \\max_j z_j$$\n\n减去最大值 $m$ 不改变结果，却保证所有指数 $\\le 0$。单样本的交叉熵损失为\n\n$$-\\log p_y = -z_y + \\log\\sum_{j=1}^{K}e^{z_j} = \\operatorname{logsumexp}(\\mathbf{z}) - z_y$$\n\n对参数求梯度：$\\frac{\\partial (-\\log p_y)}{\\partial \\mathbf{w}_k} = (p_k - \\mathbb{1}[k=y])\\mathbf{x}$，批量形式为 $X^\\top(P - Y)$（$P$ 为预测概率矩阵，$Y$ 为 one-hot 标签）。注意：给所有 $\\mathbf{w}_k$ 同加一个向量，$p_k$ 不变（冗余参数化），不加正则时解不唯一，实践中靠 L2 正则或固定一类 $\\mathbf{w}=0$ 消除。$K=2$ 且 $\\mathbf{w}_0 = \\mathbf{0}$ 时 Softmax 退化为 Sigmoid。$-\\log p_y$ 就是多分类负对数似然，即「交叉熵 = 负对数似然」。\n\n### 2.6 可分数据与类别不平衡\n\n若训练集线性可分，把 $\\mathbf{w}$ 沿分离方向放大 $t$ 倍（$t\\to\\infty$），每个样本的 $y_i\\eta_i \\to +\\infty$，似然趋近 1——最大似然估计不存在，权重会无限膨胀（Albert & Anderson, 1984 给出了 MLE 存在性的充要条件）。加入 L2 惩罚 $\\frac{\\alpha}{2}\\|\\mathbf{w}\\|^2$ 后目标变成严格凸，解有限且唯一。\n\n类别不平衡时，默认阈值 0.5 往往不是业务最优：对正负类分别加权（如 sklearn 的 `class_weight='balanced'` 取 $c_k \\propto 1/n_k$）等价于改变不同错误的代价；也可以不改训练、只在预测时按代价曲线调整阈值。加权会改变输出概率的校准性——概率校准（Platt scaling、Isotonic）在第 8 章展开。\n\n## 三、几何、统计与系统直觉：边界与失效分析\n\n- **决策边界**：$p = 0.5 \\iff \\mathbf{w}^\\top\\mathbf{x} = 0$，即特征空间中的超平面；用多项式特征、分箱或特征交叉可拟合非线性边界，但模型仍是对参数线性的 GLM。\n- **共线性与特征尺度**：Hessian $X^\\top W X$ 在特征相关或量纲悬殊时病态。梯度下降对尺度敏感，训练前须标准化；Newton / IRLS 对线性缩放不变，但同样受共线性影响，病态时需加 L2 或改用 `lbfgs`。\n- **概率饱和**：$p_i$ 接近 0 或 1 时 $W_{ii} = p_i(1-p_i) \\to 0$，IRLS 加权矩阵接近奇异、步长不稳定；L2 正则或截断可缓解。\n- **何时失效**：非线性边界缺失导致欠拟合；离群点在 logits 空间被线性放大，影响大于线性回归；严重不平衡下准确率无意义，应看 AUC、PR-AUC 与业务代价。\n- **工程复杂度**：梯度下降每步 $O(nd)$；Newton 每步 $O(nd^2 + d^3)$；sklearn 默认 `lbfgs`（拟牛顿）在 $d$ 中等时又快又稳，大规模稀疏数据常用 SGD / `saga`。\n\n## 四、从零手写 + 工程调库双代码演示\n\n演示从零实现分段稳定的 `sigmoid`、带 logits 的 `bce_with_logits`、梯度下降与 Newton / IRLS，并打印极端输入 $\\eta = \\pm 1000$ 下稳定实现的结果（`[0. 0.5 1.]`，损失 `0.0`，无溢出警告）。再与 `sklearn.linear_model.LogisticRegression(C=np.inf)` 对照：Newton 法 8 步收敛（步长阈值 $10^{-10}$），系数最大差异约 $7\\times 10^{-11}$；3000 步梯度下降也收敛到同一点（损失 0.352821，与 Newton 解相差约 $2\\times 10^{-12}$）。演示依赖 scikit-learn，自动路由到本地 `.venv-pytorch` 后端。\n\n## 五、分层随堂习题\n\n本节对应 ex3（逻辑回归性质多选）、ex7（BCE 溢出排错）、ex9（梯度 / Hessian 与 `logaddexp` 填空）与 ex11（稳定 sigmoid 与 BCE 编码）。做 ex7、ex11 时请亲手构造 $|\\eta| = 1000$ 的输入，观察溢出与 NaN 如何发生。\n\n## 六、延伸阅读与经典文献\n\n- McCullagh & Nelder (1989), *Generalized Linear Models* (2nd ed.).\n- Nelder & Wedderburn (1972), \"Generalized Linear Models\", *JRSS A* 135(3): 370–384.\n- Albert & Anderson (1984), \"On the Existence of Maximum Likelihood Estimates in Logistic Regression Models\", *Biometrika* 71(1): 1–10.\n- Hastie, Tibshirani & Friedman, *The Elements of Statistical Learning* (2009), §4.4。\n- Bishop, *PRML* (2006), §4.3。\n- Murphy, *PML* (2012), Chapter 8。",
           "tips": [
             {
-              "kind": "performance",
-              "text": "概率饱和截断防越界：在计算 Sigmoid 或交叉熵损失时，必须对线性打分做 `np.clip(z, -20, 20)`，防止 `exp` 计算发生浮点下溢/上溢。"
+              "kind": "pitfall",
+              "text": "不要在 `sigmoid` 之后算 `log`：先算 $p=\\sigma(\\eta)$ 再写 $-y\\log p-(1-y)\\log(1-p)$，在 $|\\eta|$ 稍大时就会因 $p$ 下溢为 0 而得到 `inf`/`nan`。直接对 logits 使用 `np.logaddexp(0, eta) - y * eta`，梯度用 $p-y$，全程不取对数。"
             },
             {
               "kind": "interview",
-              "text": "永远开启 L2 正则防发散：在完全线性可分的数据上，未加正则项的逻辑回归权重会趋于无穷大发散，必须通过 L2 正则化约束参数模长。"
+              "text": "面试高频：为什么逻辑回归是凸的？写出负对数似然 Hessian $X^T W X$（$W=\\operatorname{diag}(p_i(1-p_i))$），它是半正定矩阵的加权和；再补一句「线性可分时 MLE 不存在、权重会发散，需要 L2 正则化」即可。"
             }
           ],
           "demos": [
             {
+              "title": "从零实现稳定 Sigmoid / BCE、梯度下降与 Newton-IRLS 对照 sklearn",
               "lang": "python",
-              "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# 构造一个 2 维二分类线性可分玩具数据集 (40 个样本)\nnp.random.seed(42)\nn_pts = 20\nclass_0 = np.random.normal(loc=[-1.5, -1.5], scale=0.8, size=(n_pts, 2))\nclass_1 = np.random.normal(loc=[1.5, 1.5], scale=0.8, size=(n_pts, 2))\n\nX = np.vstack([class_0, class_1])\ny = np.array([0] * n_pts + [1] * n_pts)\n\n# 1. 从零手写带 L2 正则化的逻辑回归梯度下降训练器\ndef train_logistic_regression(X, y, lr=0.1, alpha=0.1, epochs=300):\n    n, d = X.shape\n    # 增加偏置列\n    X_b = np.column_stack([np.ones(n), X])\n    w = np.zeros(d + 1)\n\n    for epoch in range(epochs):\n        z = X_b @ w\n        # 数值稳定版 Sigmoid\n        p = 1.0 / (1.0 + np.exp(-np.clip(z, -20, 20)))\n        # 梯度: 1/n * X^T (p - y) + alpha * w (偏置项不正则化)\n        grad = (X_b.T @ (p - y)) / n\n        grad[1:] += alpha * w[1:]\n        w -= lr * grad\n\n    return w\n\nw_scratch = train_logistic_regression(X, y, lr=0.2, alpha=0.01, epochs=500)\nprint(\"=== 1. 从零手写逻辑回归训练结果 ===\")\nprint(f\"偏置权重 b = {w_scratch[0]:.4f}\")\nprint(f\"特征权重 w1 = {w_scratch[1]:.4f}, w2 = {w_scratch[2]:.4f}\")\n\n# 2. 与 Scikit-Learn 官方标准实现对比\nclf = LogisticRegression(C=100.0, fit_intercept=True).fit(X, y)\nprint(\"\\n=== 2. Scikit-Learn 官方模型参数对比 ===\")\nprint(f\"官方偏置 b = {clf.intercept_[0]:.4f}\")\nprint(f\"官方特征权重 w = {clf.coef_[0]}\")\n\n# 3. 测试一个新样本的分类与后验概率输出\nx_test = np.array([[0.0, 0.0], [2.0, 2.0]])\nprob_scratch = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(2), x_test]) @ w_scratch, -20, 20)))\nprob_sklearn = clf.predict_proba(x_test)[:, 1]\n\nprint(\"\\n=== 3. 预测点后验概率对比 ===\")\nprint(\"测试点 [0, 0] (分界中线附近) 预测概率:\", round(prob_scratch[0], 4), \"vs 官方:\", round(prob_sklearn[0], 4))\nprint(\"测试点 [2, 2] (正类核心深处) 预测概率:\", round(prob_scratch[1], 4), \"vs 官方:\", round(prob_sklearn[1], 4))\n",
-              "title": "从零实现逻辑回归梯度下降与 Scikit-Learn 权重及概率对标"
+              "code": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\nrng = np.random.default_rng(7)\nn = 200\nX0 = rng.standard_normal((n, 2))\nX = np.column_stack([np.ones(n), X0])          # 第 0 列为截距\nw_true = np.array([-1.0, 2.5, -1.5])\np_true = 1.0 / (1.0 + np.exp(-X @ w_true))\ny = (rng.random(n) < p_true).astype(float)\n\ndef sigmoid(z):\n    \"\"\"分段稳定实现：z >= 0 用 1/(1+e^-z)，z < 0 用 e^z/(1+e^z)，指数自变量永远 <= 0\"\"\"\n    z = np.asarray(z, dtype=float)\n    out = np.empty_like(z)\n    pos = z >= 0\n    out[pos] = 1.0 / (1.0 + np.exp(-z[pos]))\n    ez = np.exp(z[~pos])\n    out[~pos] = ez / (1.0 + ez)\n    return out\n\ndef bce_with_logits(z, y):\n    # -[y*log(sigma(z)) + (1-y)*log(1-sigma(z))] = log(1+e^z) - y*z\n    return float(np.mean(np.logaddexp(0.0, z) - y * z))\n\ndef grad_hess(w, X, y):\n    p = sigmoid(X @ w)\n    g = X.T @ (p - y) / len(y)\n    H = (X * (p * (1.0 - p))[:, None]).T @ X / len(y)\n    return p, g, H\n\nprint(\"极端输入 sigmoid(-1000, 0, 1000) =\", sigmoid(np.array([-1000.0, 0.0, 1000.0])))\nprint(\"稳定 BCE(z=1000, y=1) =\", bce_with_logits(np.array([1000.0]), np.array([1.0])))\n\nw_gd = np.zeros(3)                                  # 梯度下降\nfor _ in range(3000):\n    _, g, _ = grad_hess(w_gd, X, y)\n    w_gd -= 0.5 * g\n\nw_newton = np.zeros(3)                              # Newton / IRLS\nfor it in range(1, 20):\n    _, g, H = grad_hess(w_newton, X, y)\n    step = np.linalg.solve(H + 1e-10 * np.eye(3), g)\n    w_newton -= step\n    if np.max(np.abs(step)) < 1e-10:\n        break\n\nw_sk = LogisticRegression(C=np.inf, fit_intercept=False, tol=1e-10, max_iter=1000).fit(X, y).coef_[0]\nprint(\"GD     w =\", np.round(w_gd, 4), \" loss =\", f\"{bce_with_logits(X @ w_gd, y):.6f}\")\nprint(\"Newton w =\", np.round(w_newton, 4), \" loss =\", f\"{bce_with_logits(X @ w_newton, y):.6f}\", \" iters =\", it)\nprint(\"sklearn w =\", np.round(w_sk, 4))\nprint(f\"max|Newton - sklearn| = {np.max(np.abs(w_newton - w_sk)):.2e}\")\nprint(f\"max|GD - Newton| = {np.max(np.abs(w_gd - w_newton)):.2e}\")"
             }
           ]
         }
@@ -98,11 +103,17 @@
           "id": "ml-algo-c1-ex1",
           "type": "single",
           "difficulty": 2,
+          "relatedLessonId": "ml-algo-l1-1",
+          "tags": [
+            "正规方程",
+            "多重共线性",
+            "数值稳定性"
+          ],
           "question": "为什么在最小二乘线性回归（OLS）中，当特征之间存在严重的多重共线性（例如某两个特征完全线性相关）时，通过正规方程求解权重会失败？",
           "options": [
             {
               "value": "A",
-              "text": "因为特征矩阵 $X$ 不再列满秩，导致方阵 $X^T X$ 不可逆（行列式为 0），无法直接求解其逆矩阵 $(X^T X)^{-1}$"
+              "text": "因为特征矩阵 $X$ 不再列满秩，导致方阵 $X^\\top X$ 不可逆（行列式为 0），无法直接求解 $(X^\\top X)^{-1}$"
             },
             {
               "value": "B",
@@ -110,7 +121,7 @@
             },
             {
               "value": "C",
-              "text": "因为高斯马尔可夫定理要求特征必须服从均匀分布"
+              "text": "因为高斯-马尔可夫定理要求特征必须服从均匀分布"
             },
             {
               "value": "D",
@@ -118,51 +129,59 @@
             }
           ],
           "answer": "A",
-          "explanation": "正规方程闭式解 $\\mathbf{w}^* = (X^T X)^{-1} X^T \\mathbf{y}$ 的数学前提是 $X^T X$ 严格可逆。当特征存在完全共线性时，列空间退化，$\\text{rank}(X) < p$，方阵 $X^T X$ 为奇异矩阵（不可逆），导致普通最小二乘无法求得唯一解。",
-          "relatedLessonId": "ml-algo-l1-1",
-          "tags": [
-            "正规方程",
-            "多重共线性",
-            "奇异矩阵",
-            "线性代数条件"
-          ]
+          "hints": [
+            "先回想正规方程的推导：对 $\\|X\\mathbf{w}-\\mathbf{y}\\|_2^2$ 求梯度并令其为零会得到什么方程？解出 $\\mathbf{w}$ 需要 $X^\\top X$ 满足什么条件？",
+            "完全共线意味着某一列可由其他列线性表示，$\\operatorname{rank}(X) < p$，于是方阵 $X^\\top X$ 的行列式为 0、不可逆。再排除其余选项：梯度是否仍可计算？平方损失关于 $\\mathbf{w}$ 是否仍是凸二次函数？",
+            "选 A。完全共线时 $X$ 不满列秩，$X^\\top X$ 奇异、$(X^\\top X)^{-1}$ 不存在，OLS 没有唯一解；但梯度 $X^\\top(X\\mathbf{w}-\\mathbf{y})$ 仍可计算、损失仍是凸二次函数，只是最优解不唯一（接近共线时条件数极大，数值求逆还会放大误差）。"
+          ],
+          "explanation": "正规方程闭式解 $\\hat{\\mathbf{w}} = (X^\\top X)^{-1}X^\\top\\mathbf{y}$ 的前提是 $X^\\top X$ 严格可逆。完全共线时 $\\operatorname{rank}(X) < p$，$X^\\top X$ 为奇异矩阵，OLS 没有唯一解（无穷多组权重给出相同残差）。即便只是「接近奇异」，条件数 $\\kappa(X^\\top X) = \\kappa(X)^2$ 极大，显式求逆也会放大舍入误差——这正是第 1.1 节改用 QR / SVD（`np.linalg.lstsq`）求解、第 1.2 节引入 Ridge 的原因。B 错：梯度仍可计算；C、D 无依据，平方损失对 $\\mathbf{w}$ 始终是凸二次函数。"
         },
         {
           "id": "ml-algo-c1-ex2",
           "type": "judge",
           "difficulty": 2,
-          "question": "Lasso 回归（$L_1$ 正则化）之所以能够将部分无关或冗余特征的权重精确压缩至严格为 0（产生稀疏参数解），其几何本质是因为其 $L_1$ 约束区域在坐标轴上具有锋利的尖角（Vertex），等高线与尖角相切的概率极高。",
-          "answer": true,
-          "explanation": "正确。从拉格朗日几何切点视角看，$L_1$ 范数单位球是具有锐利顶点的多面体菱形，二次损失函数的椭圆等高线在膨胀接触菱形时极大概率碰撞到位于坐标轴上的顶点，而在坐标轴上的顶点处，其余非轴向的特征权重严格为零。",
           "relatedLessonId": "ml-algo-l1-2",
           "tags": [
-            "Lasso稀疏性",
-            "L1范数",
-            "几何切点",
-            "特征选择"
-          ]
+            "Lasso",
+            "稀疏性",
+            "L1正则化"
+          ],
+          "question": "Lasso 回归（$L_1$ 正则化）之所以能把部分无关或冗余特征的权重精确压缩为严格 0（产生稀疏解），其几何本质是：$L_1$ 约束区域在坐标轴上具有尖锐的顶点（Vertex），损失函数的椭圆等高线膨胀时与顶点相切的概率很高。",
+          "answer": true,
+          "hints": [
+            "把带惩罚的目标函数想成约束形式：在什么形状的约束区域内最小化残差平方和？损失等高线又是什么形状？",
+            "在二维参数平面上画出 $L_1$ 单位球（菱形，四个顶点恰在坐标轴上）与 $L_2$ 单位球（圆），再想以 OLS 解为中心的椭圆等高线向外膨胀时最先碰到哪里。",
+            "判断为「正确」。$L_1$ 球的顶点位于坐标轴上，椭圆等高线最可能先接触某个顶点，使非轴向系数严格为 0；$L_2$ 球没有尖角，所以 Ridge 只收缩、不置零。"
+          ],
+          "explanation": "正确。把 Lasso 写成约束形式 $\\min\\|X\\mathbf{w}-\\mathbf{y}\\|_2^2$ s.t. $\\|\\mathbf{w}\\|_1 \\le t$：二维平面上 $L_1$ 球是尖角落在坐标轴上的菱形，二次损失等高线是以 OLS 解为中心的椭圆。椭圆向外膨胀首次接触菱形时，大概率先撞到某个顶点（如 $(t, 0)$），该点其余坐标严格为 0。$L_2$ 球是圆、没有尖角，切点几乎不会恰好落在坐标轴上，因此 Ridge 只能把系数压小而不能精确置零。"
         },
         {
           "id": "ml-algo-c1-ex3",
           "type": "multiple",
           "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-3",
+          "tags": [
+            "逻辑回归",
+            "凸优化",
+            "极大似然"
+          ],
           "question": "关于逻辑回归（Logistic Regression）的数理性质与工程特性，下列说法正确的有：",
           "options": [
             {
               "value": "A",
-              "text": "逻辑回归输出的概率值在对数几率（Log-odds / Logit）空间中与输入特征呈严格的线性加权关系"
+              "text": "逻辑回归输出的概率在对数几率（log-odds）空间中与输入特征呈线性加权关系"
             },
             {
               "value": "B",
-              "text": "二元交叉熵损失函数（BCE）关于模型权重 $\\mathbf{w}$ 的 Hessian 矩阵全域半正定，是严格的凸优化问题，无局部极小陷阱"
+              "text": "负对数似然关于权重 $\\mathbf{w}$ 的 Hessian 为 $X^\\top W X$（$W=\\operatorname{diag}(p_i(1-p_i))$），半正定，因此问题是凸优化，没有局部极小陷阱"
             },
             {
               "value": "C",
-              "text": "若训练数据是严格线性可分的，未添加正则化的逻辑回归在梯度优化中权重参数模长会无限发散膨胀"
+              "text": "若训练数据严格线性可分，未加正则化的逻辑回归在优化中权重模长会不断增大、趋于发散"
             },
             {
               "value": "D",
-              "text": "逻辑回归仅能解决严格线性可分问题，无论如何添加多项式特征或特征交叉都无法形成非线性决策边界"
+              "text": "逻辑回归只能处理线性可分问题，无论怎样添加多项式特征或特征交叉都无法形成非线性决策边界"
             }
           ],
           "answer": [
@@ -170,126 +189,334 @@
             "B",
             "C"
           ],
-          "explanation": "A、B、C 均为逻辑回归的核心数理性质。D 是错误的：通过对输入特征进行多项式增广、核映射或连续分箱特征交叉，逻辑回归在原始特征空间中能够拟合出极其高度非线性的复杂分离曲面。",
-          "relatedLessonId": "ml-algo-l1-3",
-          "tags": [
-            "逻辑回归",
-            "凸函数",
-            "对数几率",
-            "BCE损失"
-          ]
+          "hints": [
+            "逐项独立判断：A 看 logit 的定义；B 写出负对数似然的二阶导；C 想线性可分时把权重沿分离方向放大几倍会发生什么；D 区分「对参数线性」与「对特征线性」。",
+            "B 中 $\\nabla^2_{\\mathbf{w}}\\ell = -X^\\top W X$，$W$ 的对角元为 $p_i(1-p_i) > 0$；C 中令 $\\mathbf{w} \\to t\\mathbf{w}$ 观察 $y_i\\eta_i \\to +\\infty$；D 中特征可以先做非线性映射 $\\phi(\\mathbf{x})$。",
+            "选 A、B、C。D 错在把「对参数线性」误当成「决策边界必为直线」——加入多项式特征或特征交叉后，$\\mathbf{w}^\\top\\phi(\\mathbf{x}) = 0$ 在原始空间中可以是高度非线性的。"
+          ],
+          "explanation": "A 正确：模型定义就是 $\\log\\frac{p}{1-p} = \\mathbf{w}^\\top\\mathbf{x}$。B 正确：$p_i(1-p_i) > 0$ 使 $W \\succeq 0$，故 $X^\\top W X \\succeq 0$，负对数似然是凸函数（列满秩且 $p_i \\in (0,1)$ 时严格凸）。C 正确：可分时把 $\\mathbf{w}$ 沿分离方向放大 $t$ 倍可使每个 $y_i\\eta_i \\to +\\infty$，似然趋于 1 却取不到，MLE 不存在；加 $L_2$ 正则后解有限且唯一。D 错误：模型对参数是线性的，但输入可以先做多项式展开、分箱或特征交叉，决策边界在原始特征空间中可以是高度非线性的。"
         },
         {
           "id": "ml-algo-c1-ex4",
           "type": "fill",
           "difficulty": 2,
-          "question": "在岭回归（Ridge）中，为防止矩阵奇异并平滑收缩权重，正规方程闭式解在 $X^T X$ 上注入了一个对角矩阵，其公式为 $\\mathbf{w}^* = (X^T X + $____$)^{-1} X^T \\mathbf{y}$；综合结合了 $L_1$ 稀疏特征筛选与 $L_2$ 消除共线性稳定性的混合正则化模型被称为 ____ 网络（ElasticNet）。",
+          "relatedLessonId": "ml-algo-l1-2",
+          "tags": [
+            "岭回归",
+            "弹性网络",
+            "正则化"
+          ],
+          "question": "岭回归（Ridge）的目标函数为 $\\frac{1}{2}\\|\\mathbf{y}-X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2}\\|\\mathbf{w}\\|_2^2$（$\\alpha > 0$）。令梯度为零可得闭式解 $\\hat{\\mathbf{w}} = (X^\\top X + \\text{第 1 空})^{-1}X^\\top\\mathbf{y}$：第 1 空是在 $X^\\top X$ 上加入的对角正则化矩阵（用 $\\alpha$ 与单位矩阵 $I$ 表示）；同时结合 $L_1$ 稀疏特征筛选与 $L_2$ 稳定性的混合正则化模型被称为「第 2 空」网络（Elastic Net）。请依次填写这两个空。",
           "blanks": [
             [
               "\\alpha I",
               "\\alpha I_p",
+              "\\alpha I_d",
+              "alpha I",
               "alpha * I",
+              "alpha*I",
+              "αI",
+              "α I",
               "lambda I",
-              "\\lambda I"
+              "\\lambda I",
+              "/^\\\\?alpha\\s*\\*?\\s*I(?:_?[dp])?$/i"
             ],
             [
               "弹性",
               "弹性网络",
-              "ElasticNet"
+              "ElasticNet",
+              "elastic net",
+              "Elastic Net"
             ]
           ],
-          "explanation": "岭回归注入对角正则化项为 $\\alpha I$；结合 L1 与 L2 惩罚项的模型被称为弹性网络（ElasticNet）。",
-          "relatedLessonId": "ml-algo-l1-2",
-          "tags": [
-            "岭回归公式",
-            "弹性网络",
-            "正则化对偶"
-          ]
+          "hints": [
+            "写出 Ridge 目标函数的梯度并令其为零，观察 $\\alpha\\mathbf{w}$ 这一项如何与 $X^\\top X$ 合并。",
+            "$\\alpha\\mathbf{w} = (\\alpha I)\\mathbf{w}$，所以闭式解里是 $X^\\top X$ 加上一个数量矩阵；第 2 空回忆「$L_1$ + $L_2$」组合模型的名称（Elastic Net 的中文叫法）。",
+            "第 1 空填 $\\alpha I$（或 $\\alpha I_p$），第 2 空填「弹性网络」（ElasticNet）。"
+          ],
+          "explanation": "第 1 空：$\\alpha I$。梯度 $\\nabla = X^\\top X\\mathbf{w} - X^\\top\\mathbf{y} + \\alpha\\mathbf{w}$ 令零得 $(X^\\top X + \\alpha I)\\mathbf{w} = X^\\top\\mathbf{y}$；由于 $X^\\top X \\succeq 0$，加 $\\alpha I$ 后所有特征值 $\\ge \\alpha > 0$，矩阵永远可逆。第 2 空：弹性网络（Elastic Net），目标为 $\\frac{1}{2n}\\|\\mathbf{y}-X\\mathbf{w}\\|_2^2 + \\alpha\\rho\\|\\mathbf{w}\\|_1 + \\frac{\\alpha(1-\\rho)}{2}\\|\\mathbf{w}\\|_2^2$，兼具 Lasso 的稀疏性与 Ridge 的稳定性（相关特征成组选入）。"
         },
         {
           "id": "ml-algo-c1-ex5",
           "type": "open",
           "difficulty": 4,
-          "question": "【严谨数理推导题】请系统完成普通最小二乘法（OLS）到岭回归（Ridge）的矩阵微积分推导：\n1. 明确写出多元线性回归在特征矩阵 $X \\in \\mathbb{R}^{n \\times p}$ 下的均方误差损失函数 $\\mathcal{L}_{\\text{OLS}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2$ 的矩阵展开式；\n2. 运用矩阵求导法则，推导出一阶梯度表达式 $\\nabla_{\\mathbf{w}} \\mathcal{L}$，并得出正规方程 $(X^T X)\\mathbf{w} = X^T \\mathbf{y}$；\n3. 加入 $L_2$ 正则化惩罚项 $\\frac{\\alpha}{2}\\|\\mathbf{w}\\|_2^2$（$\\alpha > 0$），写出目标函数并求出岭回归闭式解；\n4. 从矩阵特征谱（Eigenvalues）的角度，严格证明为什么岭回归的闭式解能够彻底解决 $X^T X$ 不可逆的奇异性病态问题。",
-          "referenceAnswer": "推导与谱分析如下：\n1. 均方误差矩阵展开：\n   $$\\mathcal{L}_{\\text{OLS}}(\\mathbf{w}) = \\frac{1}{2} (\\mathbf{y} - X\\mathbf{w})^T (\\mathbf{y} - X\\mathbf{w}) = \\frac{1}{2} \\left( \\mathbf{y}^T \\mathbf{y} - 2 \\mathbf{w}^T X^T \\mathbf{y} + \\mathbf{w}^T X^T X \\mathbf{w} \\right)$$\n\n2. 一阶求导与正规方程：\n   根据矩阵微积分法则 $\\nabla_{\\mathbf{w}} (\\mathbf{w}^T A) = A$ 以及 $\\nabla_{\\mathbf{w}} (\\mathbf{w}^T B \\mathbf{w}) = (B + B^T)\\mathbf{w}$：\n   $$\\nabla_{\\mathbf{w}} \\mathcal{L} = -X^T \\mathbf{y} + X^T X \\mathbf{w} = X^T (X\\mathbf{w} - \\mathbf{y})$$\n   令一阶梯度等于零，得出经典正规方程：\n   $$(X^T X) \\mathbf{w} = X^T \\mathbf{y}$$\n\n3. 岭回归目标函数与闭式解：\n   引入 $L_2$ 正则项：\n   $$\\mathcal{L}_{\\text{Ridge}}(\\mathbf{w}) = \\frac{1}{2} \\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2} \\|\\mathbf{w}\\|_2^2$$\n   求梯度：\n   $$\\nabla_{\\mathbf{w}} \\mathcal{L}_{\\text{Ridge}} = (X^T X)\\mathbf{w} - X^T \\mathbf{y} + \\alpha \\mathbf{w} = (X^T X + \\alpha I_p) \\mathbf{w} - X^T \\mathbf{y} = \\mathbf{0}$$\n   两边左乘逆矩阵，得出岭回归解析闭式解：\n   $$\\mathbf{w}^*_{\\text{Ridge}} = (X^T X + \\alpha I_p)^{-1} X^T \\mathbf{y}$$\n\n4. 谱分析证明可逆性：\n   实对称矩阵 $X^T X$ 为半正定矩阵，其所有特征值满足 $\\lambda_i \\ge 0$。\n   加入 $\\alpha I_p$（$\\alpha > 0$）后，新矩阵 $M = X^T X + \\alpha I_p$ 具有相同的特征向量基底，且其对应的特征值变为：\n   $$\\mu_i = \\lambda_i + \\alpha \\ge \\alpha > 0$$\n   由于所有特征值均严格大于正常数 $\\alpha$，矩阵 $M$ 的行列式 $\\det(M) = \\prod \\mu_i \\ge \\alpha^p > 0$ 恒严格非零，因此矩阵 $M$ 严格正定，**在数学上 100% 绝对可逆**，且其逆矩阵的最大范数被控制在 $1/\\alpha$ 之内，彻底根除了数值奇异爆炸。",
-          "explanation": "系统结合矩阵微积分展开、正规方程推导、岭回归闭式解以及基于特征值下界大于 0 的严密可逆性代数证明。",
+          "relatedLessonId": "ml-algo-l1-2",
+          "tags": [
+            "岭回归",
+            "正规方程",
+            "特征值"
+          ],
+          "question": "【严谨数理推导题】请系统完成普通最小二乘法（OLS）到岭回归（Ridge）的矩阵微积分推导：\n1. 写出多元线性回归在特征矩阵 $X \\in \\mathbb{R}^{n \\times p}$ 下的平方损失函数 $\\mathcal{L}_{\\text{OLS}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2$ 的矩阵展开式；\n2. 运用矩阵求导法则推导一阶梯度 $\\nabla_{\\mathbf{w}} \\mathcal{L}$，并得到正规方程 $(X^\\top X)\\mathbf{w} = X^\\top \\mathbf{y}$；\n3. 加入 $L_2$ 正则化项 $\\frac{\\alpha}{2}\\|\\mathbf{w}\\|_2^2$（$\\alpha > 0$），写出目标函数并求出岭回归闭式解；\n4. 从矩阵特征值（谱）的角度，说明为什么加 $\\alpha I$ 能彻底解决 $X^\\top X$ 不可逆的问题。",
+          "referenceAnswer": "**1. 矩阵展开**：$\\|\\mathbf{y}-X\\mathbf{w}\\|_2^2 = (\\mathbf{y}-X\\mathbf{w})^\\top(\\mathbf{y}-X\\mathbf{w}) = \\mathbf{y}^\\top\\mathbf{y} - 2\\mathbf{y}^\\top X\\mathbf{w} + \\mathbf{w}^\\top X^\\top X\\mathbf{w}$，故\n\n$$\\mathcal{L}_{\\text{OLS}}(\\mathbf{w}) = \\frac{1}{2}\\mathbf{y}^\\top\\mathbf{y} - \\mathbf{y}^\\top X\\mathbf{w} + \\frac{1}{2}\\mathbf{w}^\\top X^\\top X\\mathbf{w}$$\n\n**2. 求梯度**：由 $\\nabla_{\\mathbf{w}}(\\mathbf{a}^\\top\\mathbf{w}) = \\mathbf{a}$ 与 $\\nabla_{\\mathbf{w}}(\\mathbf{w}^\\top A\\mathbf{w}) = (A + A^\\top)\\mathbf{w}$（$A = X^\\top X$ 对称），得\n\n$$\\nabla_{\\mathbf{w}}\\mathcal{L}_{\\text{OLS}} = X^\\top X\\mathbf{w} - X^\\top\\mathbf{y}$$\n\n令其为零得正规方程 $X^\\top X\\mathbf{w} = X^\\top\\mathbf{y}$；当 $X$ 列满秩时 $\\hat{\\mathbf{w}}_{\\text{OLS}} = (X^\\top X)^{-1}X^\\top\\mathbf{y}$。\n\n**3. 岭回归**：$J(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{y}-X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2}\\|\\mathbf{w}\\|_2^2$，梯度 $\\nabla J = X^\\top X\\mathbf{w} - X^\\top\\mathbf{y} + \\alpha\\mathbf{w} = (X^\\top X + \\alpha I)\\mathbf{w} - X^\\top\\mathbf{y}$。令其为零得\n\n$$\\hat{\\mathbf{w}}_{\\text{Ridge}} = (X^\\top X + \\alpha I)^{-1}X^\\top\\mathbf{y}$$\n\n**4. 谱分析**：$X^\\top X$ 对称半正定，可正交对角化 $X^\\top X = Q\\Lambda Q^\\top$，特征值 $\\lambda_i \\ge 0$。加入 $\\alpha I$ 后\n\n$$X^\\top X + \\alpha I = Q(\\Lambda + \\alpha I)Q^\\top$$\n\n特征值变为 $\\lambda_i + \\alpha \\ge \\alpha > 0$，全部严格为正，$\\det(X^\\top X + \\alpha I) = \\prod_i(\\lambda_i + \\alpha) > 0$，矩阵严格正定、必然可逆。即使存在 $\\lambda_i = 0$ 的共线方向也会被抬升到 $\\alpha$；从谱展开看，Ridge 还把每个方向按 $\\phi_i = \\lambda_i/(\\lambda_i+\\alpha)$ 收缩，小特征值方向被压得最狠，从而抑制方差。",
           "rubric": [
             {
-              "point": "正确写出矩阵展开式并准确应用矩阵求导法则推导正规方程",
+              "point": "写出平方损失的矩阵展开并应用矩阵求导法则推出正规方程",
               "score": 25
             },
             {
-              "point": "准确建立岭回归目标函数并推导出闭式解 (X^T X + \\alpha I)^(-1) X^T y",
+              "point": "正确构造岭回归目标函数并推导出闭式解 (XᵀX + αI)⁻¹Xᵀy",
               "score": 25
             },
             {
-              "point": "深刻分析 X^T X 的半正定特征值 \\lambda_i >= 0 性质",
+              "point": "指出 XᵀX 对称半正定、特征值 λᵢ ≥ 0，可正交对角化",
               "score": 25
             },
             {
-              "point": "严谨证明加 \\alpha I 后特征值严格大于 \\alpha > 0 并得出绝对可逆结论",
+              "point": "证明加 αI 后特征值为 λᵢ + α ≥ α > 0，矩阵严格正定、必然可逆",
               "score": 25
             }
           ],
-          "exemplar": "推导与谱分析如下：\n1. 均方误差矩阵展开：\n   $$\\mathcal{L}_{\\text{OLS}}(\\mathbf{w}) = \\frac{1}{2} (\\mathbf{y} - X\\mathbf{w})^T (\\mathbf{y} - X\\mathbf{w}) = \\frac{1}{2} \\left( \\mathbf{y}^T \\mathbf{y} - 2 \\mathbf{w}^T X^T \\mathbf{y} + \\mathbf{w}^T X^T X \\mathbf{w} \\right)$$\n\n2. 一阶求导与正规方程：\n   根据矩阵微积分法则 $\\nabla_{\\mathbf{w}} (\\mathbf{w}^T A) = A$ 以及 $\\nabla_{\\mathbf{w}} (\\mathbf{w}^T B \\mathbf{w}) = (B + B^T)\\mathbf{w}$：\n   $$\\nabla_{\\mathbf{w}} \\mathcal{L} = -X^T \\mathbf{y} + X^T X \\mathbf{w} = X^T (X\\mathbf{w} - \\mathbf{y})$$\n   令一阶梯度等于零，得出经典正规方程：\n   $$(X^T X) \\mathbf{w} = X^T \\mathbf{y}$$\n\n3. 岭回归目标函数与闭式解：\n   引入 $L_2$ 正则项：\n   $$\\mathcal{L}_{\\text{Ridge}}(\\mathbf{w}) = \\frac{1}{2} \\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\frac{\\alpha}{2} \\|\\mathbf{w}\\|_2^2$$\n   求梯度：\n   $$\\nabla_{\\mathbf{w}} \\mathcal{L}_{\\text{Ridge}} = (X^T X)\\mathbf{w} - X^T \\mathbf{y} + \\alpha \\mathbf{w} = (X^T X + \\alpha I_p) \\mathbf{w} - X^T \\mathbf{y} = \\mathbf{0}$$\n   两边左乘逆矩阵，得出岭回归解析闭式解：\n   $$\\mathbf{w}^*_{\\text{Ridge}} = (X^T X + \\alpha I_p)^{-1} X^T \\mathbf{y}$$\n\n4. 谱分析证明可逆性：\n   实对称矩阵 $X^T X$ 为半正定矩阵，其所有特征值满足 $\\lambda_i \\ge 0$。\n   加入 $\\alpha I_p$（$\\alpha > 0$）后，新矩阵 $M = X^T X + \\alpha I_p$ 具有相同的特征向量基底，且其对应的特征值变为：\n   $$\\mu_i = \\lambda_i + \\alpha \\ge \\alpha > 0$$\n   由于所有特征值均严格大于正常数 $\\alpha$，矩阵 $M$ 的行列式 $\\det(M) = \\prod \\mu_i \\ge \\alpha^p > 0$ 恒严格非零，因此矩阵 $M$ 严格正定，**在数学上 100% 绝对可逆**，且其逆矩阵的最大范数被控制在 $1/\\alpha$ 之内，彻底根除了数值奇异爆炸。",
+          "keywords": [
+            "正规方程",
+            "半正定",
+            "特征值",
+            "可逆"
+          ],
+          "hints": [
+            "按四步作答：先把平方范数展开成矩阵乘积，再对 $\\mathbf{w}$ 求导；第二步把 $\\alpha\\mathbf{w}$ 看成 $(\\alpha I)\\mathbf{w}$ 合并进 $X^\\top X$；最后用正交对角化论证可逆性。",
+            "关键恒等式：$\\|X\\mathbf{w}-\\mathbf{y}\\|^2 = \\mathbf{y}^\\top\\mathbf{y} - 2\\mathbf{y}^\\top X\\mathbf{w} + \\mathbf{w}^\\top X^\\top X\\mathbf{w}$，以及 $\\nabla_{\\mathbf{w}}(\\mathbf{w}^\\top A\\mathbf{w}) = 2A\\mathbf{w}$（$A$ 对称）。谱分析时写 $X^\\top X = Q\\Lambda Q^\\top$，观察 $Q(\\Lambda + \\alpha I)Q^\\top$ 的特征值。",
+            "核心结论：$\\hat{\\mathbf{w}}_{\\text{Ridge}} = (X^\\top X + \\alpha I)^{-1}X^\\top\\mathbf{y}$；$X^\\top X + \\alpha I = Q(\\Lambda+\\alpha I)Q^\\top$ 的特征值为 $\\lambda_i + \\alpha \\ge \\alpha > 0$，严格正定、永远可逆。"
+          ],
+          "explanation": "本题串联 1.1 与 1.2 两节的主线：矩阵求导得到正规方程，加 $\\alpha I$ 后由半正定变为严格正定；谱视角还揭示了 Ridge 对小特征值方向的强收缩效应。评分重点看第 4 步是否用「特征值下界 $\\ge \\alpha > 0$」来论证可逆，而不是仅凭「加了一个正数」。"
+        },
+        {
+          "id": "ml-algo-c1-ex8",
+          "type": "single",
+          "difficulty": 3,
           "relatedLessonId": "ml-algo-l1-2",
           "tags": [
-            "正规方程",
-            "岭回归闭式解",
-            "矩阵微积分",
-            "特征值谱分析"
-          ]
+            "岭回归",
+            "谱滤波",
+            "SVD"
+          ],
+          "question": "设特征矩阵 $X$ 的某个奇异值为 $d_j = 3$，岭回归的正则化参数 $\\alpha = 9$。在该奇异方向上，Ridge 解相对 OLS 解的收缩因子（滤波因子）$\\phi_j = \\frac{d_j^2}{d_j^2 + \\alpha}$ 等于多少？",
+          "options": [
+            {
+              "value": "A",
+              "text": "$\\frac{1}{2}$（该方向被保留一半）"
+            },
+            {
+              "value": "B",
+              "text": "$\\frac{1}{3}$"
+            },
+            {
+              "value": "C",
+              "text": "$\\frac{1}{6}$"
+            },
+            {
+              "value": "D",
+              "text": "$\\frac{2}{3}$"
+            }
+          ],
+          "answer": "A",
+          "hints": [
+            "先写出 Ridge 与 OLS 的 SVD 谱展开式，再看同一奇异方向上两者系数之比。",
+            "OLS 的系数为 $\\frac{1}{d_j}(\\mathbf{u}_j^\\top\\mathbf{y})$，Ridge 的系数为 $\\frac{d_j}{d_j^2+\\alpha}(\\mathbf{u}_j^\\top\\mathbf{y})$，相除得 $\\phi_j = \\frac{d_j^2}{d_j^2+\\alpha}$；代入 $d_j = 3$、$\\alpha = 9$。",
+            "选 A：$\\phi_j = \\frac{3^2}{3^2 + 9} = \\frac{9}{18} = \\frac{1}{2}$。"
+          ],
+          "explanation": "$\\phi_j = \\frac{d_j^2}{d_j^2+\\alpha} = \\frac{9}{9+9} = \\frac{1}{2}$。滤波因子 $\\phi_j \\in (0, 1)$ 越小说明该方向被压得越狠：$\\alpha = 0$ 时 $\\phi_j = 1$ 退化为 OLS；$d_j$ 很小（接近共线方向）时 $\\phi_j \\approx d_j^2/\\alpha \\to 0$，方差被大幅抑制。选 $\\frac{1}{3}$ 通常是把 $d_j$ 直接代入 $\\frac{d_j}{d_j+\\alpha}$ 的误算。"
+        },
+        {
+          "id": "ml-algo-c1-ex9",
+          "type": "fill",
+          "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-3",
+          "tags": [
+            "逻辑回归",
+            "Hessian",
+            "log-sum-exp"
+          ],
+          "question": "逻辑回归的负对数似然可写成 $\\sum_i\\left[\\log(1+e^{\\eta_i}) - y_i\\eta_i\\right]$。在 NumPy 中，$\\log(1+e^{\\eta})$ 应调用 `np.____(0, eta)` 以数值稳定地计算（第 1 空）；负对数似然的 Hessian 为 $X^\\top W X$，其中对角矩阵 $W = \\operatorname{diag}(w_1, \\dots, w_n)$ 的元素 $w_i$ 等于第 2 空（用 $p_i$ 表示，$p_i = \\sigma(\\eta_i)$）。请依次填写两个空。",
+          "blanks": [
+            [
+              "logaddexp",
+              "np.logaddexp",
+              "numpy.logaddexp"
+            ],
+            [
+              "p_i(1-p_i)",
+              "p_i(1 - p_i)",
+              "p(1-p)",
+              "p(1 - p)",
+              "p_i*(1-p_i)",
+              "p_i * (1 - p_i)",
+              "p*(1-p)",
+              "/^p(?:_i)?\\s*\\*?\\s*\\(\\s*1\\s*[-−]\\s*p(?:_i)?\\s*\\)$/i"
+            ]
+          ],
+          "hints": [
+            "第 1 空回忆 1.3 节 2.4：哪个 NumPy 函数用 $\\max(0, \\eta) + \\log(1 + e^{-|\\eta|})$ 的恒等式计算 $\\log(1+e^\\eta)$？第 2 空对 $\\ell$ 求二阶导，看 $\\partial p_i/\\partial \\eta_i$ 等于什么。",
+            "$\\frac{d}{d\\eta}\\log(1+e^\\eta) = \\sigma(\\eta) = p$，再对 $\\eta$ 求一次导得 $p(1-p)$；于是 Hessian $= -X^\\top W X$，$W$ 的对角元为 $p_i(1-p_i)$。",
+            "第 1 空填 `logaddexp`（即 `np.logaddexp(0, eta)`），第 2 空填 $p_i(1-p_i)$。"
+          ],
+          "explanation": "第 1 空：`np.logaddexp(0, eta)` 计算 $\\log(e^0 + e^\\eta) = \\log(1+e^\\eta)$，内部按 $\\max(0,\\eta) + \\log(1+e^{-|\\eta|})$ 实现，指数自变量永远 $\\le 0$，不会溢出。第 2 空：$\\frac{\\partial p_i}{\\partial \\eta_i} = \\sigma(\\eta_i)(1-\\sigma(\\eta_i)) = p_i(1-p_i)$，故 $\\nabla^2_{\\mathbf{w}}\\ell = -X^\\top W X$，$W = \\operatorname{diag}(p_1(1-p_1), \\dots, p_n(1-p_n))$；因为 $p_i(1-p_i) > 0$，$W \\succeq 0$，Hessian 半负定，$\\ell$ 是凹函数。"
         },
         {
           "id": "ml-algo-c1-ex6",
           "type": "code",
           "difficulty": 3,
-          "question": "【编程实战】实现带 L2 正则化的岭回归（Ridge Regression）闭式解求解器：\n编写函数 `linear_regression_ridge_closed_form(X, y, alpha=1.0)`：\n接收一个 2D 数组或列表 $X \\in \\mathbb{R}^{n \\times d}$（假定已包含必要的偏置常数列或经过标准化，特征数为 $d$）和一个 1D 数组或列表 $y \\in \\mathbb{R}^n$（目标标签），以及正则化参数 $\\alpha \\ge 0$。\n根据岭回归闭式解公式：\n$$\\mathbf{w}^* = (X^T X + \\alpha I_d)^{-1} X^T \\mathbf{y}$$\n计算并返回权重参数向量（NumPy 浮点数组转化为嵌套 Python 列表，每个权重元素使用 `round(float(w), 4)` 保留 4 位小数）。\n\n最后一行请返回调用示例在测试数据 `X_demo = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0]]`, `y_demo = [5.0, 4.0, 11.0, 10.0]`（$\\alpha = 0.1$）下的计算结果。",
-          "starterCode": "import numpy as np\n\ndef linear_regression_ridge_closed_form(X, y, alpha: float = 1.0) -> list:\n    \"\"\"利用正规方程闭式解计算带 L2 正则化的岭回归最优参数权重\"\"\"\n    # 请在此实现\n    ___\n\nX_demo = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0]]\ny_demo = [5.0, 4.0, 11.0, 10.0]\nlinear_regression_ridge_closed_form(X_demo, y_demo, alpha=0.1)\n",
-          "setupCode": "",
-          "expectedOutput": "[1.0212, 1.9736]",
-          "answer": "import numpy as np\n\ndef linear_regression_ridge_closed_form(X, y, alpha: float = 1.0) -> list:\n    X = np.array(X, dtype=float)\n    y = np.array(y, dtype=float)\n    d = X.shape[1]\n    I = np.eye(d)\n    w = np.linalg.inv(X.T @ X + alpha * I) @ X.T @ y\n    return [round(float(x), 4) for x in w]\n\nX_demo = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0]]\ny_demo = [5.0, 4.0, 11.0, 10.0]\nlinear_regression_ridge_closed_form(X_demo, y_demo, alpha=0.1)\n",
-          "tests": "X_t = [[1.0], [2.0], [3.0]]\ny_t = [2.0, 4.0, 6.0]\nres_t = linear_regression_ridge_closed_form(X_t, y_t, alpha=1.0)\nassert res_t == [1.8667], f\"闭式解计算错误: {res_t}\"\n",
-          "explanation": "利用 np.eye(d) 构建单位矩阵注入 X^T X 中，使用 np.linalg.inv 计算闭式解析解。",
+          "relatedLessonId": "ml-algo-l1-2",
           "tags": [
             "岭回归",
-            "正规方程",
             "闭式解",
-            "NumPy编程实战"
+            "NumPy"
           ],
-          "related_lesson_id": "ml-algo-l1-2"
+          "question": "【编程实战】实现带 L2 正则化的岭回归闭式解求解器。\n\n编写函数 `linear_regression_ridge_closed_form(X, y, alpha=1.0)`：接收 2D 数组或列表 $X \\in \\mathbb{R}^{n \\times d}$（已包含必要的偏置常数列或经过标准化）和 1D 数组或列表 $y \\in \\mathbb{R}^n$，以及正则化参数 $\\alpha \\ge 0$。根据岭回归闭式解\n\n$$\\hat{\\mathbf{w}} = (X^\\top X + \\alpha I_d)^{-1} X^\\top \\mathbf{y}$$\n\n计算并返回权重向量（NumPy 浮点数组转成 Python 列表，每个元素用 `round(float(w), 4)` 保留 4 位小数）。starter 代码最后一行已给出调用示例（$X$ 为 4×2、$\\alpha = 0.1$），请保留。",
+          "starterCode": "import numpy as np\n\ndef linear_regression_ridge_closed_form(X, y, alpha: float = 1.0) -> list:\n    \"\"\"利用正规方程闭式解计算带 L2 正则化的岭回归最优权重\"\"\"\n    # 请在此实现（提示：np.eye 构造单位矩阵，np.linalg.solve 解线性方程组）\n    ___\n\nX_demo = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0]]\ny_demo = [5.0, 4.0, 11.0, 10.0]\nlinear_regression_ridge_closed_form(X_demo, y_demo, alpha=0.1)\n",
+          "answer": "import numpy as np\n\ndef linear_regression_ridge_closed_form(X, y, alpha: float = 1.0) -> list:\n    \"\"\"利用正规方程闭式解计算带 L2 正则化的岭回归最优权重\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    d = X.shape[1]\n    w = np.linalg.solve(X.T @ X + alpha * np.eye(d), X.T @ y)\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0]]\ny_demo = [5.0, 4.0, 11.0, 10.0]\nlinear_regression_ridge_closed_form(X_demo, y_demo, alpha=0.1)\n",
+          "expectedOutput": "[1.0212, 1.9736]",
+          "tests": "X_t = [[1.0], [2.0], [3.0]]\ny_t = [2.0, 4.0, 6.0]\nres_t = linear_regression_ridge_closed_form(X_t, y_t, alpha=1.0)\nassert res_t == [1.8667], f\"alpha=1 闭式解错误: {res_t}\"\n\nX_t2 = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]\ny_t2 = [1.0, 2.0, 3.0]\nres_t2 = linear_regression_ridge_closed_form(X_t2, y_t2, alpha=2.0)\nassert res_t2 == [0.7333, 1.0667], f\"alpha=2 闭式解错误: {res_t2}\"\n\nres_t3 = linear_regression_ridge_closed_form(X_t2, y_t2, alpha=0.0)\nassert res_t3 == [1.0, 2.0], f\"alpha=0 应退化为 OLS: {res_t3}\"\n",
+          "allowedModules": [
+            "numpy"
+          ],
+          "setupCode": "",
+          "hints": [
+            "把公式 $\\hat{\\mathbf{w}} = (X^\\top X + \\alpha I_d)^{-1}X^\\top\\mathbf{y}$ 逐项翻译成 NumPy：矩阵乘法用 `@`，转置用 `.T`，单位矩阵用 `np.eye(d)`。",
+            "先 `X = np.asarray(X, dtype=float)`、`y = np.asarray(y, dtype=float)`，取 `d = X.shape[1]`；再构造 `A = X.T @ X + alpha * np.eye(d)` 与 `b = X.T @ y`；最后用 `np.linalg.solve(A, b)` 求解并逐个 `round(float(v), 4)`。",
+            "参考实现：`X = np.asarray(X, float); y = np.asarray(y, float); d = X.shape[1]; w = np.linalg.solve(X.T @ X + alpha * np.eye(d), X.T @ y); return [round(float(v), 4) for v in w]`。"
+          ],
+          "explanation": "用 `np.asarray` 统一输入为浮点数组，`d = X.shape[1]` 取特征数，`np.eye(d)` 构造 $I_d$；解线性方程组 $(X^\\top X + \\alpha I_d)\\mathbf{w} = X^\\top\\mathbf{y}$ 用 `np.linalg.solve(A, b)`，比显式求逆 `np.linalg.inv(A) @ b` 更快也更稳定。返回前逐个 `round(float(v), 4)`。注意 $\\alpha = 0$ 时退化为 OLS 正规方程。"
+        },
+        {
+          "id": "ml-algo-c1-ex10",
+          "type": "code",
+          "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-2",
+          "tags": [
+            "Lasso",
+            "坐标下降",
+            "软阈值"
+          ],
+          "question": "【编程实战】用坐标下降实现 Lasso 回归，最小化\n\n$$J(\\mathbf{w}) = \\frac{1}{2n}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\alpha\\|\\mathbf{w}\\|_1$$\n\n（与 sklearn 相同的 $\\frac{1}{2n}$ 约定）。请补全两个函数：\n\n1. `soft_threshold(rho, alpha)`：软阈值算子 $S_\\alpha(\\rho) = \\operatorname{sign}(\\rho)\\max(|\\rho| - \\alpha, 0)$，返回 Python 标量；\n2. `lasso_coordinate_descent(X, y, alpha=0.1, max_iter=500, tol=1e-8)`：按坐标依次更新\n\n$$w_j \\leftarrow \\frac{S_\\alpha\\left(\\mathbf{x}_j^\\top \\mathbf{r}^{(-j)} / n\\right)}{\\|\\mathbf{x}_j\\|_2^2 / n}$$\n\n其中 $\\mathbf{r}^{(-j)} = \\mathbf{y} - \\sum_{k \\ne j}\\mathbf{x}_k w_k$ 为部分残差；当一轮内权重最大变化小于 `tol` 时提前停止，返回四舍五入到 4 位小数的权重列表。",
+          "starterCode": "import numpy as np\n\ndef soft_threshold(rho, alpha):\n    \"\"\"软阈值算子 S_alpha(rho) = sign(rho) * max(|rho| - alpha, 0)\"\"\"\n    # 请在此实现\n    ___\n\ndef lasso_coordinate_descent(X, y, alpha=0.1, max_iter=500, tol=1e-8):\n    \"\"\"最小化 (1/(2n)) * ||y - Xw||^2 + alpha * ||w||_1，返回保留 4 位小数的权重列表\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, p = X.shape\n    col_sq = np.sum(X ** 2, axis=0) / n     # 每个坐标的 ||x_j||^2 / n\n    w = np.zeros(p)\n    # 请在此实现坐标下降主循环\n    # 提示：维护残差 r = y - X @ w；更新第 j 个坐标时\n    #   rho = X[:, j] @ r / n + col_sq[j] * w[j]\n    #   w_new = soft_threshold(rho, alpha) / col_sq[j]\n    #   再用 r -= X[:, j] * (w_new - w[j]) 增量更新残差\n    ___\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0, 1.0], [1.0, -1.0], [1.0, 1.0], [1.0, -1.0]]\ny_demo = [3.0, 1.0, 5.0, -1.0]\nprint(lasso_coordinate_descent(X_demo, y_demo, alpha=1.0))\n",
+          "answer": "import numpy as np\n\ndef soft_threshold(rho, alpha):\n    \"\"\"软阈值算子 S_alpha(rho) = sign(rho) * max(|rho| - alpha, 0)\"\"\"\n    return float(np.sign(rho) * max(abs(rho) - alpha, 0.0))\n\ndef lasso_coordinate_descent(X, y, alpha=0.1, max_iter=500, tol=1e-8):\n    \"\"\"最小化 (1/(2n)) * ||y - Xw||^2 + alpha * ||w||_1，返回保留 4 位小数的权重列表\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, p = X.shape\n    col_sq = np.sum(X ** 2, axis=0) / n\n    w = np.zeros(p)\n    r = y - X @ w\n    for _ in range(max_iter):\n        w_old = w.copy()\n        for j in range(p):\n            rho = X[:, j] @ r / n + col_sq[j] * w[j]\n            w_new = soft_threshold(rho, alpha) / col_sq[j]\n            r -= X[:, j] * (w_new - w[j])\n            w[j] = w_new\n        if np.max(np.abs(w - w_old)) < tol:\n            break\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0, 1.0], [1.0, -1.0], [1.0, 1.0], [1.0, -1.0]]\ny_demo = [3.0, 1.0, 5.0, -1.0]\nprint(lasso_coordinate_descent(X_demo, y_demo, alpha=1.0))\n",
+          "expectedOutput": "[1.0, 1.0]",
+          "tests": "r1 = lasso_coordinate_descent([[1.0], [2.0], [3.0], [4.0]], [1.0, 2.0, 3.0, 4.0], alpha=0.5)\nassert r1 == [0.9333], f\"单特征软阈值结果错误: {r1}\"\n\nX_o = [[1.0, 1.0], [1.0, -1.0], [1.0, 1.0], [1.0, -1.0]]\ny_o = [3.0, 1.0, 5.0, -1.0]\nr2 = lasso_coordinate_descent(X_o, y_o, alpha=1.0)\nassert r2 == [1.0, 1.0], f\"正交特征 alpha=1 应得 [1.0, 1.0]: {r2}\"\n\nr3 = lasso_coordinate_descent(X_o, y_o, alpha=3.0)\nassert r3 == [0.0, 0.0], f\"alpha 足够大时所有系数应被压成 0: {r3}\"\n\nX_g = [[1.0, 0.9, 0.2], [2.0, 1.8, 0.5], [3.0, 3.1, -0.3], [4.0, 3.9, 0.1], [5.0, 4.8, -0.2], [6.0, 6.1, 0.4]]\ny_g = [1.0, 2.2, 2.9, 4.4, 4.9, 6.3]\nr4 = lasso_coordinate_descent(X_g, y_g, alpha=0.1)\nassert r4 == [1.0264, 0.0, 0.0], f\"相关特征组上 Lasso 只保留一个: {r4}\"\n\ns = soft_threshold(-2.5, 1.0)\nassert abs(s - (-1.5)) < 1e-12, f\"soft_threshold(-2.5, 1.0) 应为 -1.5: {s}\"\nassert soft_threshold(0.3, 1.0) == 0.0, \"|rho| <= alpha 时应返回 0\"\n",
+          "allowedModules": [
+            "numpy"
+          ],
+          "setupCode": "",
+          "hints": [
+            "软阈值就是「先向零收缩 $\\alpha$，再截断到 0」；坐标下降每轮固定其余坐标，只解单变量 Lasso 子问题，答案正是软阈值除以 $\\|\\mathbf{x}_j\\|^2/n$。",
+            "维护残差 `r = y - X @ w`：对第 $j$ 个坐标，`rho = X[:, j] @ r / n + col_sq[j] * w[j]`（把当前 $w_j$ 的贡献加回残差），`w_new = soft_threshold(rho, alpha) / col_sq[j]`，再增量更新 `r -= X[:, j] * (w_new - w[j])`；一轮内 `max|w - w_old| < tol` 即停。",
+            "`soft_threshold` 返回 `np.sign(rho) * max(abs(rho) - alpha, 0.0)`；主循环如上，`col_sq = np.sum(X ** 2, axis=0) / n`，最后 `[round(float(v), 4) for v in w]`。"
+          ],
+          "explanation": "单坐标子问题 $\\frac{1}{2n}\\|r^{(-j)} - x_j w_j\\|^2 + \\alpha|w_j|$ 的解就是软阈值 $S_\\alpha(x_j^\\top r^{(-j)}/n)/(\\|x_j\\|^2/n)$。实现时维护完整残差 `r`，用 `rho = X[:, j] @ r / n + col_sq[j] * w[j]` 把旧 $w_j$ 的贡献加回得到部分残差内积，避免每次重算 $\\mathbf{r}^{(-j)}$，每轮代价 $O(np)$。目标函数是凸的，坐标下降收敛到全局最优；相关特征组中 Lasso 只随机保留一个，正是第 1.2 节强调的现象。"
+        },
+        {
+          "id": "ml-algo-c1-ex11",
+          "type": "code",
+          "difficulty": 4,
+          "relatedLessonId": "ml-algo-l1-3",
+          "tags": [
+            "Sigmoid",
+            "交叉熵",
+            "数值稳定"
+          ],
+          "question": "【编程实战】实现数值稳定的 Sigmoid 与带 logits 的二元交叉熵，要求对任意大小的输入都不出现溢出、下溢警告或 `nan`：\n\n1. `stable_sigmoid(z)`：对数组 `z` 逐元素计算 $\\sigma(z) = 1/(1+e^{-z})$。用分段恒等式：$z \\ge 0$ 时 $1/(1+e^{-z})$，$z < 0$ 时 $e^{z}/(1+e^{z})$，保证 `np.exp` 的自变量永远 $\\le 0$；返回与输入同形状的浮点数组。\n2. `bce_with_logits(z, y)`：返回标量\n\n$$\\frac{1}{n}\\sum_{i=1}^{n}\\left[\\log(1+e^{z_i}) - y_i z_i\\right]$$\n\n其中 $\\log(1+e^{z})$ 用 `np.logaddexp(0.0, z)` 计算，全程不要先算 $p$ 再取 `np.log(p)`。",
+          "starterCode": "import numpy as np\n\ndef stable_sigmoid(z):\n    \"\"\"分段稳定实现 Sigmoid：z >= 0 用 1/(1+e^-z)，z < 0 用 e^z/(1+e^z)\"\"\"\n    z = np.asarray(z, dtype=float)\n    # 请在此实现\n    ___\n\ndef bce_with_logits(z, y):\n    \"\"\"带 logits 的二元交叉熵：mean(log(1+e^z) - y*z)，全程不取 log(0)\"\"\"\n    z = np.asarray(z, dtype=float)\n    y = np.asarray(y, dtype=float)\n    # 请在此实现\n    ___\n\nprint(stable_sigmoid(np.array([-1000.0, 0.0, 1000.0])))\nprint(bce_with_logits(np.array([1000.0]), np.array([1.0])))\n",
+          "answer": "import numpy as np\n\ndef stable_sigmoid(z):\n    \"\"\"分段稳定实现 Sigmoid：z >= 0 用 1/(1+e^-z)，z < 0 用 e^z/(1+e^z)\"\"\"\n    z = np.asarray(z, dtype=float)\n    out = np.empty_like(z)\n    pos = z >= 0\n    out[pos] = 1.0 / (1.0 + np.exp(-z[pos]))\n    ez = np.exp(z[~pos])\n    out[~pos] = ez / (1.0 + ez)\n    return out\n\ndef bce_with_logits(z, y):\n    \"\"\"带 logits 的二元交叉熵：mean(log(1+e^z) - y*z)，全程不取 log(0)\"\"\"\n    z = np.asarray(z, dtype=float)\n    y = np.asarray(y, dtype=float)\n    return float(np.mean(np.logaddexp(0.0, z) - y * z))\n\nprint(stable_sigmoid(np.array([-1000.0, 0.0, 1000.0])))\nprint(bce_with_logits(np.array([1000.0]), np.array([1.0])))\n",
+          "expectedOutput": "[0.  0.5 1. ]\n0.0",
+          "tests": "import numpy as np\n\nsig_ext = stable_sigmoid(np.array([-1000.0, 0.0, 1000.0]))\nassert np.allclose(sig_ext, [0.0, 0.5, 1.0]), f\"极端输入下 sigmoid 错误: {sig_ext}\"\nassert np.isfinite(stable_sigmoid(np.array([-800.0, 800.0]))).all(), \"±800 处出现 inf/nan\"\n\nsig_ref = 1.0 / (1.0 + np.exp(-np.array([-2.0, 2.0])))\nassert np.allclose(stable_sigmoid(np.array([-2.0, 2.0])), sig_ref), \"常规输入下与定义不一致\"\n\nassert abs(bce_with_logits(np.array([1000.0]), np.array([1.0])) - 0.0) < 1e-9, \"z=1000, y=1 时 BCE 应为 0\"\nassert abs(bce_with_logits(np.array([-1000.0]), np.array([0.0])) - 0.0) < 1e-9, \"z=-1000, y=0 时 BCE 应为 0\"\nbce_mid = bce_with_logits(np.array([0.0, 1.0]), np.array([1.0, 0.0]))\nassert abs(bce_mid - 1.0032044) < 1e-6, f\"z=[0,1], y=[1,0] 时 BCE 应为 1.0032044: {bce_mid}\"\n",
+          "allowedModules": [
+            "numpy"
+          ],
+          "setupCode": "",
+          "hints": [
+            "两个函数的关键都是「只对非正数做 exp」：Sigmoid 按 $z$ 的正负分段；BCE 用 `np.logaddexp(0, z)` 直接算 $\\log(1+e^z)$，不经过 $p$ 再取对数。",
+            "`stable_sigmoid`：先 `out = np.empty_like(z)`、`pos = z >= 0`；`out[pos] = 1/(1 + np.exp(-z[pos]))`，`ez = np.exp(z[~pos])`，`out[~pos] = ez/(1 + ez)`。`bce_with_logits`：`float(np.mean(np.logaddexp(0.0, z) - y * z))`。",
+            "分段 sigmoid 与 `np.logaddexp(0.0, z) - y * z` 即参考答案；测试覆盖 ±1000 极端输入、常规输入一致性，以及 $z=1000, y=1$ 与 $z=-1000, y=0$ 时损失恰为 0。"
+          ],
+          "explanation": "直接计算 $1/(1+e^{-z})$ 在 $z = -1000$ 时 `np.exp(1000)` 溢出为 `inf`；先算 $p$ 再取 `np.log(p)` 在 $z = -1000$ 时 $p = 0$、`np.log(0) = -inf`。分段恒等式让 `np.exp` 的自变量永远 $\\le 0$；BCE 使用 $-\\left[y\\log\\sigma(z) + (1-y)\\log(1-\\sigma(z))\\right] = \\log(1+e^z) - yz = \\operatorname{logaddexp}(0, z) - yz$，避开了 Sigmoid 饱和区与 $\\log 0$，这也是深度学习框架 `BCEWithLogitsLoss` 的标准做法。"
+        },
+        {
+          "id": "ml-algo-c1-ex12",
+          "type": "code",
+          "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-2",
+          "tags": [
+            "岭回归",
+            "SVD",
+            "谱分解"
+          ],
+          "question": "【编程实战】不显式构造 $X^\\top X$，直接用 SVD 求岭回归的解：\n\n编写函数 `ridge_svd(X, y, alpha=1.0)`，返回 `[round(float(v), 4) for v in w]`（权重列表）。设 `U, s, Vt = np.linalg.svd(X, full_matrices=False)`，利用谱展开\n\n$$\\hat{\\mathbf{w}} = V\\Sigma(\\Sigma^2 + \\alpha I)^{-1}U^\\top\\mathbf{y} = \\sum_j \\frac{d_j}{d_j^2 + \\alpha}(\\mathbf{u}_j^\\top\\mathbf{y})\\,\\mathbf{v}_j$$\n\n实现要点：对 `s` 逐元素计算 `s / (s ** 2 + alpha)` 再与 `U.T @ y` 相乘，最后用 `Vt.T` 变换回去。当 $\\alpha = 0$ 时，它应给出最小范数最小二乘解（与 `np.linalg.pinv(X) @ y` 一致）。",
+          "starterCode": "import numpy as np\n\ndef ridge_svd(X, y, alpha: float = 1.0) -> list:\n    \"\"\"用 SVD 谱滤波公式计算岭回归解，返回保留 4 位小数的权重列表\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    U, s, Vt = np.linalg.svd(X, full_matrices=False)\n    # 请在此实现：w = V @ diag(s / (s**2 + alpha)) @ U.T @ y\n    ___\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]\ny_demo = [1.0, 2.0, 3.0]\nprint(ridge_svd(X_demo, y_demo, alpha=2.0))\n",
+          "answer": "import numpy as np\n\ndef ridge_svd(X, y, alpha: float = 1.0) -> list:\n    \"\"\"用 SVD 谱滤波公式计算岭回归解，返回保留 4 位小数的权重列表\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    U, s, Vt = np.linalg.svd(X, full_matrices=False)\n    w = Vt.T @ ((s / (s ** 2 + alpha)) * (U.T @ y))\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]\ny_demo = [1.0, 2.0, 3.0]\nprint(ridge_svd(X_demo, y_demo, alpha=2.0))\n",
+          "expectedOutput": "[0.7333, 1.0667]",
+          "tests": "import numpy as np\n\nX_t = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]\ny_t = [1.0, 2.0, 3.0]\nw_t = ridge_svd(X_t, y_t, alpha=2.0)\nw_ref = np.linalg.solve(np.array(X_t).T @ np.array(X_t) + 2.0 * np.eye(2), np.array(X_t).T @ np.array(y_t))\nassert np.allclose(w_t, w_ref, atol=1e-4), f\"alpha=2 时应与正规方程解 {np.round(w_ref, 4)} 一致: {w_t}\"\n\nw_diag = ridge_svd([[2.0, 0.0], [0.0, 1.0]], [4.0, 1.0], alpha=2.0)\nassert w_diag == [1.3333, 0.3333], f\"对角阵应逐坐标收缩 d^2/(d^2+alpha): {w_diag}\"\n\nX_w = [[1.0, 0.0, 1.0], [0.0, 1.0, 1.0]]\ny_w = [2.0, 3.0]\nw_pinv = np.linalg.pinv(np.array(X_w)) @ np.array(y_w)\nw_zero = ridge_svd(X_w, y_w, alpha=0.0)\nassert np.allclose(w_zero, w_pinv, atol=1e-4), f\"alpha=0 时应给出最小范数最小二乘解 {np.round(w_pinv, 4)}: {w_zero}\"\n",
+          "allowedModules": [
+            "numpy"
+          ],
+          "setupCode": "",
+          "hints": [
+            "回忆 2.2 节的谱展开公式：Ridge 解 = 对每个奇异方向乘滤波因子 $d_j/(d_j^2+\\alpha)$。SVD 已把 $X$ 拆成 $U\\Sigma V^\\top$，剩下只是三次矩阵乘法。",
+            "`U, s, Vt = np.linalg.svd(X, full_matrices=False)` 后，先算 `coef = (s / (s ** 2 + alpha)) * (U.T @ y)`，再 `w = Vt.T @ coef`。",
+            "参考实现：`U, s, Vt = np.linalg.svd(X, full_matrices=False); w = Vt.T @ ((s / (s ** 2 + alpha)) * (U.T @ y))`，最后逐个 `round(float(v), 4)`。"
+          ],
+          "explanation": "$X = U\\Sigma V^\\top$ 时 $X^\\top X + \\alpha I = V(\\Sigma^2 + \\alpha I)V^\\top$，故 $(X^\\top X + \\alpha I)^{-1}X^\\top = V(\\Sigma^2+\\alpha I)^{-1}\\Sigma U^\\top$。`full_matrices=False` 得到「薄 SVD」，宽矩阵（$n < d$）时也能正确处理：零奇异值方向被滤除，因此 $\\alpha = 0$ 时结果就是最小范数最小二乘解（与 `pinv` 一致）。全程不构造 $X^\\top X$，避免了条件数平方放大（$\\kappa(X^\\top X) = \\kappa(X)^2$），这也是 `np.linalg.lstsq` 与 sklearn `Ridge(solver='svd')` 的底层思路。"
         },
         {
           "id": "ml-algo-c1-ex7",
           "type": "single",
-          "difficulty": 2,
-          "question": "在二分类逻辑回归中，若定义正类后验概率为 $p = P(y=1 \\mid \\mathbf{x})$，当对数几率 $\\mathbf{w}^T \\mathbf{x} = 0$ 时，模型输出的后验概率 $p$ 严格等于多少？",
+          "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-3",
+          "tags": [
+            "数值稳定",
+            "交叉熵",
+            "log-sum-exp"
+          ],
+          "question": "下面这段「按定义」实现的二元交叉熵在 $z = 1000$、$y = 1$ 时返回 `nan`，在 $z = -1000$、$y = 1$ 时返回 `inf`：\n\n```python\ndef bce_naive(z, y):\n    p = 1.0 / (1.0 + np.exp(-z))\n    return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))\n```\n\n下列哪种修改能同时消除两端的问题，且数学上与定义完全等价？",
           "options": [
             {
               "value": "A",
-              "text": "0.50（恰好位于决策超平面边界，分类不确定性最高）"
+              "text": "直接对 logits 计算 `np.mean(np.logaddexp(0.0, z) - y * z)`"
             },
             {
               "value": "B",
-              "text": "0.00"
+              "text": "把 `np.mean` 改成 `np.sum`，因为 `nan` 是均值归一化造成的"
             },
             {
               "value": "C",
-              "text": "1.00"
+              "text": "把两项相加的顺序改为 `(1 - y) * np.log(1 - p) + y * np.log(p)`，改变加法顺序即可避免溢出"
             },
             {
               "value": "D",
-              "text": "0.75"
+              "text": "在 `np.log(p)` 外层再套一层 `np.log1p`，即改为 `np.log1p(np.log(p))`"
             }
           ],
           "answer": "A",
-          "explanation": "由 Sigmoid 函数定义 $\\sigma(0) = \\frac{1}{1 + e^{-0}} = \\frac{1}{2} = 0.50$。当对数几率为 0 时，胜率几率 Odds 为 1（正负概率各半），对应二分类模型的决策超平面边界。",
-          "relatedLessonId": "ml-algo-l1-3",
+          "hints": [
+            "分别追踪 $z = 1000$ 与 $z = -1000$ 时 `np.exp(-z)`、`p`、`np.log(p)`、`np.log(1 - p)` 的取值，找出哪一步产生 `inf` 与 `0 * inf`。",
+            "关键恒等式：$-[y\\log\\sigma(z) + (1-y)\\log(1-\\sigma(z))] = \\log(1+e^z) - yz$；NumPy 中稳定计算 $\\log(1+e^z)$ 的函数是 `np.logaddexp(0, z)`（内部用 $\\max(0,z)+\\log(1+e^{-|z|})$）。",
+            "选 A。`np.mean(np.logaddexp(0.0, z) - y * z)` 全程不出现 `log(0)` 与 `exp(大正数)`；B、C 不改变溢出，D 既改变数学含义，又无法挽救 `log(p) = -inf`。"
+          ],
+          "explanation": "$z = 1000$ 时 `np.exp(-1000)` 下溢为 0，$p = 1.0$，$1 - p = 0$，`np.log(0) = -inf`，再乘 $(1-y) = 0$ 得到 `0 * (-inf) = nan`；$z = -1000$ 时 `np.exp(1000)` 溢出为 `inf`，$p = 0$，`np.log(p) = -inf`，结果为 `inf`。利用恒等式 $-\\left[y\\log\\sigma(z) + (1-y)\\log(1-\\sigma(z))\\right] = \\log(1+e^z) - yz = \\operatorname{logaddexp}(0, z) - yz$，全程不经过 `log(0)` 或 `exp(大正数)`：`np.logaddexp(0, z)` 按 $\\max(0,z) + \\log(1 + e^{-|z|})$ 计算，指数自变量永远 $\\le 0$。B 无济于事（`nan` 与求和无关）；C 的加法顺序不改变数值溢出；D 改变了数学含义且 `log(p)` 已经是 `-inf`。这正是 `BCEWithLogitsLoss` 的标准做法。"
+        },
+        {
+          "id": "ml-algo-c1-ex13",
+          "type": "code",
+          "difficulty": 3,
+          "relatedLessonId": "ml-algo-l1-2",
           "tags": [
-            "Sigmoid",
-            "决策边界",
-            "后验概率"
-          ]
+            "岭回归",
+            "特征标准化",
+            "代码排错"
+          ],
+          "question": "【排错题】下面的 `fit_ridge_standardized` 想在标准化特征后做岭回归，并把系数换算回原始特征尺度、返回 `[截距, w_1, ..., w_d]`（均 `round(..., 4)`），但其中至少有三处 Bug。请找出并修复所有 Bug：\n\n- 约定：特征标准化 $Z_j = (X_j - \\mu_j)/\\sigma_j$，其中 $\\sigma_j$ 为总体标准差（`np.std(..., axis=0)`，即 `ddof=0`）；\n- 在中心化后的 $y - \\bar{y}$ 上拟合**不惩罚截距**的岭回归，得到标准化空间的系数 $w^{(z)}$；\n- 换算回原始尺度：$w_j = w^{(z)}_j / \\sigma_j$，截距 $w_0 = \\bar{y} - \\sum_j w_j \\mu_j$。\n\n```python\ndef fit_ridge_standardized(X, y, alpha=1.0):\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    Z = X\n    y_mean = y.mean()\n    w = np.linalg.inv(Z.T @ Z + alpha) @ Z.T @ (y - y_mean)\n    return [round(float(v), 4) for v in w]\n```\n\n修复后，`fit_ridge_standardized([[1.0], [2.0], [3.0]], [2.0, 4.0, 6.0], alpha=1.0)` 应返回 `[1.0, 1.5]`。",
+          "starterCode": "import numpy as np\n\ndef fit_ridge_standardized(X, y, alpha=1.0):\n    \"\"\"标准化特征后做岭回归，返回原始特征尺度下的 [截距, w_1, ..., w_d]（保留 4 位小数）\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    Z = X\n    y_mean = y.mean()\n    w = np.linalg.inv(Z.T @ Z + alpha) @ Z.T @ (y - y_mean)\n    return [round(float(v), 4) for v in w]\n\nX_demo = [[1.0], [2.0], [3.0]]\ny_demo = [2.0, 4.0, 6.0]\nprint(fit_ridge_standardized(X_demo, y_demo, alpha=1.0))\n",
+          "answer": "import numpy as np\n\ndef fit_ridge_standardized(X, y, alpha=1.0):\n    \"\"\"标准化特征后做岭回归，返回原始特征尺度下的 [截距, w_1, ..., w_d]（保留 4 位小数）\"\"\"\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    x_mean = X.mean(axis=0)\n    x_std = X.std(axis=0)\n    Z = (X - x_mean) / x_std\n    y_mean = y.mean()\n    w = np.linalg.solve(Z.T @ Z + alpha * np.eye(d), Z.T @ (y - y_mean))\n    beta = w / x_std\n    w0 = y_mean - x_mean @ beta\n    return [round(float(w0), 4)] + [round(float(v), 4) for v in beta]\n\nX_demo = [[1.0], [2.0], [3.0]]\ny_demo = [2.0, 4.0, 6.0]\nprint(fit_ridge_standardized(X_demo, y_demo, alpha=1.0))\n",
+          "expectedOutput": "[1.0, 1.5]",
+          "tests": "r1 = fit_ridge_standardized([[1.0], [2.0], [3.0]], [2.0, 4.0, 6.0], alpha=1.0)\nassert r1 == [1.0, 1.5], f\"一维数据修复后应返回 [1.0, 1.5]，得到 {r1}\"\n\nX2 = [[1.0, 2.0], [2.0, 1.0], [3.0, 4.0], [4.0, 3.0], [5.0, 5.0], [6.0, 7.0]]\ny2 = [5.0, 4.0, 11.0, 10.0, 13.0, 17.0]\nr2 = fit_ridge_standardized(X2, y2, alpha=0.5)\nassert r2 == [1.5926, 0.9724, 1.3647], f\"二维数据修复后应返回 [1.5926, 0.9724, 1.3647]，得到 {r2}\"\n\nr3 = fit_ridge_standardized([[1.0], [2.0], [3.0]], [2.0, 4.0, 6.0], alpha=0.0)\nassert r3 == [0.0, 2.0], f\"alpha=0 时应退化为标准化 OLS（[0.0, 2.0]），得到 {r3}\"\n\nr4 = fit_ridge_standardized([[1000.0], [2000.0], [3000.0]], [2.0, 4.0, 6.0], alpha=1.0)\nassert r4 == [1.0, 0.0015], f\"特征放大 1000 倍后系数应同比例缩小: {r4}\"\n",
+          "allowedModules": [
+            "numpy"
+          ],
+          "setupCode": "",
+          "hints": [
+            "逐行审查：惩罚项对所有系数一视同仁，而系数大小取决于量纲——特征标准化了吗？`Z.T @ Z + alpha` 里的 `alpha` 加到了哪里？返回的系数是哪个尺度上的、截距算了吗？",
+            "修复三步：① `x_mean = X.mean(axis=0)`、`x_std = X.std(axis=0)`、`Z = (X - x_mean) / x_std`；② 把 `+ alpha` 改为 `+ alpha * np.eye(d)` 加到对角线上；③ `beta = w / x_std`、`w0 = y_mean - x_mean @ beta`，返回 `[round(w0, 4)] + [round(v, 4) for v in beta]`。",
+            "参考答案：标准化得到 `Z`，解 `np.linalg.solve(Z.T @ Z + alpha * np.eye(d), Z.T @ (y - y_mean))` 得 `w`，再 `beta = w / x_std`、`w0 = y_mean - x_mean @ beta`，返回 `[round(float(w0), 4)] + [round(float(v), 4) for v in beta]`。"
+          ],
+          "explanation": "三处 Bug：① `Z = X` 没有标准化——特征量纲悬殊时惩罚几乎只作用在大尺度特征上；② `Z.T @ Z + alpha` 把标量 `alpha` 广播加到矩阵的**每个元素**上，正确做法是只加在对角线上 `alpha * np.eye(d)`；③ 返回的是标准化空间的系数且缺少截距——需 `beta = w / x_std` 换算回原始尺度，并令 `w0 = y_mean - x_mean @ beta`。另外把 `np.linalg.inv(...) @ b` 换成 `np.linalg.solve(A, b)` 数值上更稳。"
         }
       ]
     },
@@ -1396,7 +1623,7 @@
     }
   ],
   "createdAt": 1793083474370,
-  "updatedAt": 1797745947649,
+  "updatedAt": 1798261676547,
   "role": "core",
   "universityRef": {
     "university": "Stanford University",

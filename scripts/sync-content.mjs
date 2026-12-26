@@ -78,9 +78,6 @@ for (const c of courses) {
     prerequisites: c.prerequisites ?? [],
     targetAudience: c.targetAudience,
     estimatedHours: c.estimatedHours,
-    role: c.role,
-    equivalentTo: c.equivalentTo,
-    universityRef: c.universityRef,
     source: 'builtin',
     chapters: c.chapters.map((ch, i) => ({
       id: ch.id,
@@ -93,6 +90,11 @@ for (const c of courses) {
     })),
     createdAt: existingCreatedAt(c.id) ?? now,
     updatedAt: now,
+    // 元数据三键置于末尾，与 scripts/apply-course-meta.mjs 的定点补丁键序保持一致
+    // （否则 sync 后 apply-course-meta --check 会因键序漂移报不一致）
+    role: c.role,
+    equivalentTo: c.equivalentTo,
+    universityRef: c.universityRef,
   };
   writeFileSync(join(coursesDir, `${c.id}.json`), JSON.stringify(course, null, 2), 'utf8');
   const lessons = course.chapters.reduce((s, x) => s + x.lessons.length, 0);

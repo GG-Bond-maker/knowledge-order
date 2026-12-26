@@ -38,7 +38,7 @@ import pythonAgentDevelopmentJson from '../../content-data/courses/python-agent-
 import mlFoundationsJson from '../../content-data/courses/ml-foundations.json';
 import mlMathJson from '../../content-data/courses/ml-math.json';
 import mlPythonDataJson from '../../content-data/courses/ml-python-data.json';
-import mlClassicalAlgorithmsJson from '../../content-data/courses/ml-classical-algorithms.json';
+import { mlClassicalAlgorithmsCourse } from './chapters/ml-classical';
 import mlEngineeringJson from '../../content-data/courses/ml-engineering.json';
 import mlDeepLearningJson from '../../content-data/courses/ml-deep-learning.json';
 import mlTransformerLlmJson from '../../content-data/courses/ml-transformer-llm.json';
@@ -57,7 +57,8 @@ const FOUNDATION_COURSES: Course[] = [
   mlFoundationsJson as unknown as Course,
   mlMathJson as unknown as Course,
   mlPythonDataJson as unknown as Course,
-  mlClassicalAlgorithmsJson as unknown as Course,
+  // Phase 4 子阶段 ②：ml-classical-algorithms 改由 TS 章节源组装（src/content/chapters/ml-classical）
+  mlClassicalAlgorithmsCourse,
   mlEngineeringJson as unknown as Course,
   mlDeepLearningJson as unknown as Course,
   mlTransformerLlmJson as unknown as Course,

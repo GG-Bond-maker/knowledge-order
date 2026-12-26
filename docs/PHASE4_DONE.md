@@ -13,6 +13,7 @@
   - **子阶段 ②**：`ml-classical-algorithms` 由 5 章 / 15 节 / 37 题重写为 8 章 / 26 节 / 107 题（六段式讲义、每节 ≥ 3,000 字、每题显式 3 级 `hints`、每章 1 个 Lab；每次只写 1 章共 8 批）；未写任何讲义正文，未改任何章节文件。
   - **子阶段 ③**：4 门新地基课（Git、Linux/Shell、计算机网络与 API、Docker 与 AI 部署）。
   - 非主攻学科（量化、财报、数据工程等）只做元数据标注，不扩写内容；74 门课全部保留。
+- **子阶段 ② 进展**（2026-12-26 起，按「每次 1 章」共 8 批推进）：第 1 章已重写并提交，进度、改动与每批验证见文末「七、子阶段 ② 写作批次记录」。
 - 数据兼容：
   - `knowledge-order:state:v2` 既有结构**未改动**（`version` 仍为 2，无新增字段）；薄弱点完全由既有 `mastery` 推导。
   - 内容 JSON 仅有两类改动：① B1 元数据补丁只写 `role` / `equivalentTo` / `universityRef` 三个顶层键（`apply-course-meta.mjs --check` 无漂移）；② 两批内容数据修复（`97f659c`、`991b8b8`）修复基础课 JSON 的结构漂移，未改题目语义。`llm-a1` 保持 16 章 / 44 节 / 313 题（`content-audit` 实测）。
@@ -285,3 +286,60 @@ Pyodide Worker 端到端：46/46 通过
 - **子阶段 ②**：`ml-classical-algorithms` 8 章 / 26 节 / 107 题重写（六段式讲义、每节 3,000–6,000 字、每题显式 3 级 `hints` + 完整 `explanation`、每章 12–15 题且动手题 ≥ 3、每章 1 个 Lab；`.venv-pytorch` 无 xgboost / lightgbm / umap-learn / shap：第 6 章用纯 NumPy + `HistGradientBoostingClassifier` 对照，Lab 7 仅 `sklearn.manifold.TSNE`，8.3 用 `permutation_importance` + 纯 NumPy 精确 Shapley，禁止 `import umap` / `import shap` / `import xgboost` / `import lightgbm`）；写作节奏为每批 1 章共 8 批；随后是 `ml-deep-learning`、`ml-transformer-llm`、`stats-foundations`、`causal-inference`、`sql`、`viz` 等。子阶段 ② 开始前需在 `phase4-guards.mjs`（或独立审计脚本）加入 `ml-classical-algorithms` 专属校验：每节字数 ≥ 3,000、每题显式 3 级 `hints`、每章题数 ≥ 12 且 code/sql ≥ 3、禁止上述 import。
 - **子阶段 ③**：4 门新地基课（Git、Linux/Shell、计算机网络与 API、Docker 与 AI 部署）先出 Syllabus 再实施。
 - **遗留（非阻塞）**：`/api/catalog` 已达 1.04 MB，若后续继续在目录投影中加字段需关注体积；速查卡未接入搜索（第 5 类文档）为 v1 范围外；1280px 宽度下顶栏右侧按钮（演练场 + 搜索 + 状态）存在换行为两行的既有观感问题（B5 引入额外按钮后更明显），未在本阶段处理。
+
+## 七、子阶段 ② 写作批次记录（`ml-classical-algorithms`）
+
+- 写作纪律：每次只写 1 章（共 8 批）；每批完成后 `node scripts/sync-content.mjs --id ml-classical-algorithms` → `pnpm typecheck` → `pnpm build` → `pnpm run audit` → 代码题浏览器实跑 → 回归 → 细粒度提交，并更新本节。
+- 进度表：
+
+| 批次 | 章节 | 节数 | 题数（单选 / 判断 / 多选 / 填空 / 简答 / 编程） | 动手题 | 讲义字数（原始字符） | 状态 |
+|---|---|---:|---|---:|---|---|
+| 1 | 第 1 章 线性模型与正则化（`ml-algo-c1`） | 3 | 13（3 / 1 / 1 / 2 / 1 / 5） | 5 | 5,987 / 5,995 / 5,951 | ✅ 2026-12-26 |
+| 2–8 | 第 2–8 章 | — | — | — | — | 待写（`ML_CLASSICAL_REWRITTEN_CHAPTERS` 逐批追加） |
+
+### 第 1 章 线性模型与正则化
+
+提交：`feat(content): rewrite ml-classical-algorithms chapter 1 linear models and regularization`（本批次提交）
+
+**源文件与组装**
+
+- 新增 `src/content/chapters/ml-classical/ch1.ts`：`mlClassicalCh1`（`id: 'ml-algo-c1'`，`title: '线性模型与正则化'`），3 节六段式讲义 + 4 个可运行 demo + 13 道题（每题显式 3 级 `hints`、完整 `explanation`、`relatedLessonId` 均在本章 3 节内、1–3 个有效 `tags`）。
+- 新增 `src/content/chapters/ml-classical/legacy.ts`：旧版第 2–5 章（`ml-algo-c2..c5`，12 节 / 30 题）以 TS 快照原样保留（含 4 处历史蛇形键 `related_lesson_id`，用 `as unknown as Omit<Chapter, 'courseId' | 'order'>[]` 断言保持内容字节不变），待后续批次逐章替换，第 5 章替换后删除。
+- 新增 `src/content/chapters/ml-classical/index.ts`：课程元信息 + `chapters: [mlClassicalCh1, ...mlClassicalLegacyChapters]`（自动补 `courseId` / `order`）；`src/content/index.ts` 用 `mlClassicalAlgorithmsCourse` 替换原 JSON 直导，防止旧 JSON 反向覆盖 TS 源。
+
+**讲义（3 节，六段式，每节 3,000–6,000 字）**
+
+| 节 | 标题 | 原始字数 | `$$` 公式块 | demo |
+|---|---|---:|---:|---|
+| `ml-algo-l1-1` | 线性回归的概率视角与数值求解 | 5,987 | 14 | 正规方程 vs QR vs SVD：病态 Hilbert 矩阵与多项式回归设计矩阵 |
+| `ml-algo-l1-2` | 偏差-方差分解与正则化：Ridge、Lasso 与稀疏性几何 | 5,995 | 9 | ① 手写 Ridge（SVD 谱滤波）与 Lasso（坐标下降）对照 sklearn；② **Lab 1**：手写 Ridge / Lasso 对照 sklearn 与 Hilbert 病态矩阵精度实验（全部断言通过，输出「Lab 1 全部断言通过」） |
+| `ml-algo-l1-3` | 广义线性模型：逻辑回归、Softmax 回归与数值稳定 | 5,951 | 10 | 从零实现稳定 Sigmoid / BCE、梯度下降与 Newton-IRLS 对照 sklearn |
+
+- 每节 2 条 tips（易错点 + 面试 / 性能提示）；页面实测 KaTeX 渲染 312 个公式节点、0 个 `.katex-error`。
+- 覆盖计划要点：高斯噪声 MLE → 最小二乘；正规方程投影与条件数 $\kappa(X^\top X)=\kappa(X)^2$；偏差-方差分解；Ridge 闭式解与谱滤波；Lasso 次梯度 / 软阈值与稀疏几何、Elastic Net；logistic 凸性、Hessian 与 IRLS；log-sum-exp 稳定实现；Softmax 交叉熵。
+
+**习题（13 道：难度 2 ×3 / 3 ×8 / 4 ×2；5 道纯 NumPy 编程题走 Pyodide，`allowedModules: ['numpy']`）**
+
+| 梯度 | 题号 | 题型 | 考点 |
+|---|---|---|---|
+| 概念 | ex1 / ex2 / ex3 | 单选 / 判断 / 多选 | 多重共线性与正规方程；L1 稀疏几何；逻辑回归凸性、极大似然、可分数据 |
+| 推导 | ex4 / ex5 / ex8 / ex9 | 填空 / 简答 / 单选 / 填空 | Ridge 与 Elastic Net 目标；OLS→Ridge 矩阵微积分推导（rubric 4×25）；SVD 谱滤波系数 $d_j/(d_j^2+\alpha)$；log-sum-exp 梯度与 Hessian 权重 $p(1-p)$ |
+| 实现 | ex6 / ex10 / ex11 / ex12 | 编程（numpy） | Ridge 闭式解；Lasso 坐标下降（软阈值）；数值稳定 Sigmoid 与 BCE-with-logits；SVD 岭回归（不显式构造 $X^\top X$） |
+| 排错 | ex7 / ex13 | 单选 / 编程 | 朴素 BCE 在 $z=\pm 1000$ 溢出（`nan` / `inf`）→ `logaddexp` 稳定写法；标准化后岭回归系数还原错误（漏还原 $\beta=w/s$ 与截距） |
+
+**同步与守卫**
+
+- `node scripts/sync-content.mjs --id ml-classical-algorithms`：`content-data/courses/ml-classical-algorithms.json` 更新为 5 章（第 1 章新 3 节 / 13 题 + 旧 c2–c5 12 节 / 30 题）/ 15 节 / 43 题；`createdAt` 保留、`updatedAt` 刷新。
+- `scripts/sync-content.mjs`：把 `role` / `equivalentTo` / `universityRef` 三个元数据键移到 `updatedAt` 之后写入，与 `scripts/apply-course-meta.mjs` 的定点补丁键序一致（修复 sync 后 `apply-course-meta --check` 因键序漂移报不一致的问题）。
+- `scripts/phase4-guards.mjs`：新增「子阶段 ②：`ml-classical-algorithms` 重写质量守卫」6 项（总数 86 → **92**）：`ML_CLASSICAL_REWRITTEN_CHAPTERS = ['ml-algo-c1']` 清单（逐批追加）；每节正文 ≥ 3,000 字（> 6,000 仅软告警）、六段式标题齐全、每题含 explanation / relatedLessonId / difficulty、code 题含 allowedModules；每题显式 3 级 hints（3 个非空字符串，≤ 2000 字）；每章 ≥ 12 题且 ≥ 3 道 code/sql 动手题；每节至少 1 个 demo；全课程禁止 `import umap / shap / xgboost / lightgbm`。
+
+**验证结果（2026-12-26）**
+
+- `pnpm typecheck` ✓；`pnpm build` ✓（built in 8.78s）；`pnpm budget` ✓ 首屏 JS 251,337 B < 1,000,000；`node scripts/apply-course-meta.mjs --check` ✓（74 份一致）。
+- `pnpm run audit` ✓：74 门课 / 404 章 / 1,298 节 / **5,820 题**（+6）；B5 双源一致、B7 控制字符与 `$`、B9、B10、B11、B12、B13（13 道题含显式 hints）、B14 全部通过；Phase 1 31/31、Phase 2 64/64、Phase 3 90/90、Phase 4 92/92。
+- 代码题实跑：`.venv-pytorch` 逐 demo / 逐题（答案 + 测试）全部通过；`node scripts/verify-course-browser.mjs ml-classical-algorithms http://127.0.0.1:5175` → **9/9 通过**（第 1 章 5 道 + 旧 c2–c5 4 道，Pyodide 真实判分）。
+- 页面实测（dev 5175）：`/course/ml-classical-algorithms/chapter/ml-algo-c1` 渲染 3 节、312 个 KaTeX 节点、0 个 `.katex-error`；`/practice/ml-classical-algorithms/ml-algo-c1` 练习导航 13 题、`.ex-runner` 与 `.hint-ladder` 正常、无 `pageerror`。
+- 回归：`pnpm test:phase4` 38/38、`pnpm test:phase3` 50/50、`pnpm test:phase2` 112/112、`e2e-nav-group` 28/28、`e2e-knowledge` 15/15、`e2e-migrate` 10/10、`e2e-pyodide-worker` 46/46、`test-user-api` 26/26；后端回归（临时 `USER_DATA_DIR=.tmp-user-c1 PORT=3001 node server/index.mjs`，跑完已停止进程并删除临时目录）：`test-api` 11/11、`security-guards` 28/28、`e2e-platform` 17/17。
+- 说明：`e2e-platform` 截图写入已 gitignore 的 `qa/`；`test-api` 的备份写入 `content-data/backups/`（不入库）。
+
+**下一批（第 2 章 概率生成模型与实例学习）**：写 `ch2.ts`（`ml-algo-c2`，3 节 / 12 题），从 `legacy.ts` 移除旧 c2，`ML_CLASSICAL_REWRITTEN_CHAPTERS` 追加 `'ml-algo-c2'`。

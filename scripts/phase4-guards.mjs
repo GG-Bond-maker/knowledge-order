@@ -24,6 +24,11 @@
  *   - 速查卡：meta.ts 6 张卡 ↔ 6 份 .md 一一对应；每张 ≥ 3000 字、含「常见坑 / 自检清单 / 延伸阅读」、
  *     ≥ 4 个 $$ 公式块、≥ 1 张表、≥ 1 个代码围栏、常见坑 ≥ 5 条、无控制字符、无未转义货币 $；
  *     loaders.ts 仅含显式动态 import(...?raw)、meta.ts 不引用 ?raw；两个页面与路由/侧栏接线
+ *
+ * 子阶段 ② 覆盖（ml-classical-algorithms 重写质量）：
+ *   - 已重写章节（ML_CLASSICAL_REWRITTEN_CHAPTERS，逐批扩充）：每节正文 ≥ 3,000 字（> 6,000 软告警）、
+ *     六段式标题齐全、每题显式 3 级 hints + explanation + 合法 relatedLessonId、每章 ≥ 12 题且 ≥ 3 道
+ *     code/sql 动手题、每节至少 1 个 demo；全课程禁止 import umap / shap / xgboost / lightgbm
  */
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
@@ -1167,6 +1172,104 @@ export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet
       pgCss.includes('@media (max-width: 820px)') &&
       pgCss.includes('prefers-reduced-motion'),
   );
+
+  /* ─────────────────── 子阶段 ②：ml-classical-algorithms 重写质量守卫 ─────────────────── */
+
+  // 重写进度清单：每完成一章（每次只写 1 章，共 8 批）把章节 id 加入此列表。
+  // 已重写章节须满足：每节正文 3,000–6,000 字（> 6,000 仅软告警）、六段式标题齐全、每题显式 3 级 hints、
+  // 每章 ≥ 12 题且 ≥ 3 道 code/sql 动手题、每节至少 1 个可运行 demo；全课程禁止 import 缺失包。
+  const ML_CLASSICAL_REWRITTEN_CHAPTERS = ['ml-algo-c1'];
+  const mlClassicalJson = readJson('content-data/courses/ml-classical-algorithms.json');
+  const mlChaptersById = new Map((mlClassicalJson.chapters ?? []).map((c) => [c.id, c]));
+  const mlSoftWarnings = [];
+  const mlLenIssues = [];
+  const mlHintIssues = [];
+  const mlShapeIssues = [];
+  const mlCountIssues = [];
+  const mlDemoIssues = [];
+  const mlForbiddenHits = [];
+
+  const mlForbiddenRe = /\b(?:import|from)\s+(?:umap|shap|xgboost|lightgbm)\b/;
+  const scanMlText = (where, text) => {
+    if (typeof text !== 'string') return;
+    if (mlForbiddenRe.test(text)) mlForbiddenHits.push(where);
+  };
+
+  for (const cid of ML_CLASSICAL_REWRITTEN_CHAPTERS) {
+    const ch = mlChaptersById.get(cid);
+    if (!ch) {
+      mlShapeIssues.push(`缺少章节 ${cid}`);
+      continue;
+    }
+    const lessonIds = new Set((ch.lessons ?? []).map((l) => l.id));
+    for (const l of ch.lessons ?? []) {
+      const len = (l.content ?? '').length;
+      if (len < 3000) mlLenIssues.push(`${l.id} 仅 ${len} 字（< 3000）`);
+      if (len > 6000) mlSoftWarnings.push(`${l.id} 为 ${len} 字（> 6000 软上限）`);
+      const six = ((l.content ?? '').match(/^## [一二三四五六]、/gm) ?? []).length;
+      if (six !== 6) mlShapeIssues.push(`${l.id} 六段式标题数 ${six} ≠ 6`);
+      if (!Array.isArray(l.demos) || l.demos.length < 1) mlDemoIssues.push(`${l.id} 缺少可运行 demo`);
+      scanMlText(`${l.id}.content`, l.content);
+      for (const t of l.tips ?? []) scanMlText(`${l.id}.tips`, t.text);
+      for (const d of l.demos ?? []) scanMlText(`${l.id}.demo`, d.code);
+    }
+    const exs = ch.exercises ?? [];
+    const handsOn = exs.filter((e) => e.type === 'code' || e.type === 'sql').length;
+    if (exs.length < 12) mlCountIssues.push(`${cid} 仅 ${exs.length} 题（< 12）`);
+    if (handsOn < 3) mlCountIssues.push(`${cid} 仅 ${handsOn} 道 code/sql 动手题（< 3）`);
+    for (const e of exs) {
+      const hs = e.hints;
+      if (!Array.isArray(hs) || hs.length !== 3 || hs.some((h) => typeof h !== 'string' || !h.trim() || h.length > 2000)) {
+        mlHintIssues.push(`${e.id} 缺少显式 3 级 hints`);
+      }
+      if (!e.explanation || !String(e.explanation).trim()) mlShapeIssues.push(`${e.id} 缺少 explanation`);
+      if (!e.relatedLessonId || !lessonIds.has(e.relatedLessonId)) mlShapeIssues.push(`${e.id} relatedLessonId 非法`);
+      if (!(Number.isInteger(e.difficulty) && e.difficulty >= 1 && e.difficulty <= 5)) mlShapeIssues.push(`${e.id} difficulty 非法`);
+      scanMlText(`${e.id}.question`, e.question);
+      scanMlText(`${e.id}.explanation`, e.explanation);
+      for (const h of Array.isArray(hs) ? hs : []) scanMlText(`${e.id}.hints`, h);
+      if (e.type === 'code') {
+        scanMlText(`${e.id}.starterCode`, e.starterCode);
+        scanMlText(`${e.id}.answer`, e.answer);
+        scanMlText(`${e.id}.tests`, e.tests);
+        if (!Array.isArray(e.allowedModules) || e.allowedModules.length === 0) mlShapeIssues.push(`${e.id} 缺少 allowedModules`);
+      }
+      if (e.type === 'open') scanMlText(`${e.id}.referenceAnswer`, e.referenceAnswer);
+    }
+  }
+  check(
+    `ml-classical-algorithms：已重写章节（${ML_CLASSICAL_REWRITTEN_CHAPTERS.join(', ')}）每节正文 ≥ 3,000 字`,
+    mlLenIssues.length === 0,
+    mlLenIssues.join('；') || '全部达标',
+  );
+  check(
+    'ml-classical-algorithms：已重写章节六段式标题齐全、每题含 explanation / relatedLessonId / difficulty，code 题含 allowedModules',
+    mlShapeIssues.length === 0,
+    mlShapeIssues.join('；') || '结构完整',
+  );
+  check(
+    'ml-classical-algorithms：已重写章节每题均含显式 3 级 hints（3 个非空字符串，≤ 2000 字）',
+    mlHintIssues.length === 0,
+    mlHintIssues.join('；') || '全部显式 hints',
+  );
+  check(
+    'ml-classical-algorithms：已重写章节每章 ≥ 12 题且 ≥ 3 道 code/sql 动手题',
+    mlCountIssues.length === 0,
+    mlCountIssues.join('；') || '题量与动手题达标',
+  );
+  check(
+    'ml-classical-algorithms：已重写章节每节至少 1 个可运行 demo',
+    mlDemoIssues.length === 0,
+    mlDemoIssues.join('；') || 'demo 齐全',
+  );
+  check(
+    'ml-classical-algorithms：全课程禁止 import umap / shap / xgboost / lightgbm',
+    mlForbiddenHits.length === 0,
+    mlForbiddenHits.join('；') || '无缺失包导入',
+  );
+  if (mlSoftWarnings.length) {
+    console.log(`⚠ 软上限告警（> 6,000 字，不计失败）：${mlSoftWarnings.join('；')}`);
+  }
 
   console.log(`\nPhase 4 守卫：${pass} 通过，${fail} 失败`);
   process.exitCode = fail === 0 ? 0 : 1;
