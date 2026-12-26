@@ -63,9 +63,44 @@
 - `pnpm run test:api`（临时启动本地服务）→ **11/11 通过**（`EXIT=0`）
 - `pnpm run build` → 通过（`EXIT=0`，`vite build` 8.41s，850 modules transformed）
 
+## 阶段 2：架构升级与课程体系（已完成，2026-12-26）
+
+- [x] **JSON 唯一内容源迁移完成**（前后核对 100% 一致：**74 门课 · 404 章 · 1,298 节 · 5,820 题**）：
+  - 将非课程共享模块 `difficulty.ts`、`series.ts`、`projects/guppylm.ts` 迁入 `src/data/` 并更新全部 6 处引用
+  - 新增共享加载器 `scripts/lib/load-courses.mjs`，迁移全部 7 个脚本（`audit-depth`、`check-web-crawling`、`difficulty-report`、`verify-course-browser`、`verify-judging`、`verify-viz-browser`、`verify-web-crawling-code`）及守卫脚本
+  - 删除 `src/content/`（204 个 TS 文件）、`scripts/sync-content.mjs`、`scripts/fix-a2-mem.mjs` 与 `package.json` 的 `sync` 脚本
+- [x] **课程元数据与 `draft`/`published` 机制**：
+  - 扩展 `src/types.ts`：`track`（5 路线）、`level`（入门/进阶/专题）、`outcomes`（学完能做什么）、`status`（`published`/`draft`）、`miniProject`、`capstoneProject`、`GlossaryTerm`
+  - 新增 `src/data/curriculumMeta.ts`，更新 `scripts/apply-course-meta.mjs` 并补丁全部 74 份 JSON；按决策 2 将尚未按新标准升级的 74 门旧课先统一设为 `status: 'draft'` 默认隐藏（零删除）
+  - 新增 `src/utils/draftMode.ts`（支持 `?drafts=1`/`?drafts=0` 与页面切换按钮），接入侧栏、搜索、首页、课程页与章节页
+- [x] **首页 5 大路线蓝图**：新增 `src/data/curriculumTracks.ts` 与 `src/styles/curriculum-blueprint.css`，首页展示「公共基础 / 数据分析 / AI 应用开发 / 大模型原理 / 选修」5 大路线与作者草稿预览开关
+- [x] **重复课程合并方案**：输出 `docs/merge-plan.md`（覆盖全部 74 门课与 7 组重叠簇，待用户确认后再合并内容）
+- [x] **Mermaid 本地打包**：安装 `mermaid@^13.0.0`，新增懒加载 `src/components/MermaidDiagram.{tsx,css}`（`strict` 安全模式、浅/深色自适应、支持 `caption`/`alt`、出错降级 `<pre>`），接入 `Markdown.tsx`
+- [x] **阶段 2 基础设施（决策 5）**：
+  - 全站术语表：`content-data/glossary.json`（20 条基础术语）+ `GET /api/glossary` + `/builtin/glossary.json` + `/glossary` 懒加载页面 + 行内 `<Term id="...">` 释义气泡
+  - 章节小项目 / 结课项目与 80% 达标判定：`src/components/ProjectCard.{tsx,css}`（清单自检 + Pyodide 自动判分）+ `studyState.ts` 的 `recordProjectResult` 与 `chapterMasteryStatus`（正确率 ≥ 80% 且小项目通过）+ `server/userStore.mjs` 支持 `projects`
+  - 单步执行播放器：`src/components/StepPlayer.{tsx,css}`，接入 `Markdown.tsx` 的 ```` ```step-trace ```` 代码块
+- [x] **阶段 2 专项守卫**：新增 `scripts/stage2-guards.mjs` 并纳入 `pnpm run audit`
+
+### 阶段 2 验证命令与结果
+
+- `pnpm run typecheck` → 通过（`EXIT=0`）
+- `node scripts/apply-course-meta.mjs --check` → 通过（74/74 一致，`EXIT=0`）
+- `pnpm run audit` → 通过（`EXIT=0`）：
+  - 内容校验通过（id 唯一、必填字段齐全）；题目体检通过（解析齐全、答案合法）
+  - Stage 1 守卫：**23 通过，0 失败**
+  - Stage 2 守卫：**13 通过，0 失败**
+  - Phase 1 守卫：**31 通过，0 失败**
+  - Phase 2 守卫：**64 通过，0 失败**
+  - Phase 3 守卫：**90 通过，0 失败**
+  - Phase 4 守卫：**92 通过，0 失败**
+- `pnpm run build` → 通过（`EXIT=0`，2237 modules transformed，耗时 15.39s）
+- `pnpm run budget` → 通过（`EXIT=0`，**首屏 JS 253,313 字节 / 247.4 KiB < 1,000,000 字节**，`mermaid` 未进入首屏）
+- `pnpm run test:api` → **11/11 通过**；`pnpm run test:user-api` → **26/26 通过**
+- 纯静态部署检查（`vite preview --port 4179`，无后端）：`/`、`/builtin/catalog.json`（74 门）、`/builtin/courses/python.json`、`/builtin/glossary.json`（20 条）、`/pyodide/pyodide.js`、`/sqljs/sql-wasm.wasm` 全部 **HTTP 200**
+
 ## 待办阶段
 
-- **阶段 2**：JSON 唯一内容源迁移（删除 `src/content/` 与 `sync-content.mjs`）、课程元数据与 `draft`/`published` 机制、首页 5 大路线与重复课程合并方案表（待用户确认）、本地打包 `mermaid`、术语表 + 小项目/结课项目/80% 达标线 + 单步执行播放器
 - **阶段 3**：Python 样板课 `/course/python`（先提交双权威来源知识地图经用户确认 → 分批编写每批 ≤ 3 节 → 零基础走查 → 独立审校 → 项目与验收）
 - **阶段 4**：按 `数据分析 → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门
 

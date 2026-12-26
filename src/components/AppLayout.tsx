@@ -8,6 +8,7 @@ import { getCourses, siteStats, useContent } from '../store/contentStore';
 import { dueExerciseIds } from '../store/reviewScheduler';
 import { chapterProgress, clearStorageWarning, countMastered, effectiveStreak, useStorageWarning, useStudyState } from '../store/studyState';
 import { isLearningMapActive, matchCourseRoute } from '../utils/navMatch';
+import { filterVisibleCourses, useShowDrafts } from '../utils/draftMode';
 import { DomainNavGroup } from './DomainNavGroup';
 import { CourseIcon } from './CourseIcon';
 import { SearchPalette } from './SearchPalette';
@@ -24,7 +25,8 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { courses, status, domains } = useContent();
-  const courseList = useMemo(() => getCourses(), [courses, status]);
+  const showDrafts = useShowDrafts();
+  const courseList = useMemo(() => filterVisibleCourses(getCourses(), showDrafts), [courses, status, showDrafts]);
 
   /* ─────────── 移动端抽屉与桌面端侧栏折叠 ─────────── */
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -243,6 +245,10 @@ export function AppLayout() {
           <NavLink to="/cheatsheets" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <span className="emoji">📇</span>
             <span>速查卡</span>
+          </NavLink>
+          <NavLink to="/glossary" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <span className="emoji">📖</span>
+            <span>术语表</span>
           </NavLink>
           {/* 各学科：一级导航，下挂该学科的全部课程（通用渲染，新增学科无需改代码） */}
           {domainGroups.map(({ domain, courses: groupCourses }) => {

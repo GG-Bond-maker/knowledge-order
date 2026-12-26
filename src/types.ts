@@ -49,6 +49,53 @@ export type Difficulty = 1 | 2 | 3 | 4 | 5;
 /** 课程角色：主线（必经主干）/ 专题（按需选修）/ 速通（可凭等价课跳过） */
 export type CourseRole = 'core' | 'track' | 'quick';
 
+/** 五大学习路线 */
+export type CourseTrack = 'foundation' | 'data-analysis' | 'ai-app' | 'llm-theory' | 'elective';
+
+/** 课程级别：入门 / 进阶 / 专题 */
+export type CourseLevel = 'beginner' | 'intermediate' | 'topic';
+
+/** 发布状态：未达新标准的课程设为 draft 并默认隐藏 */
+export type CourseStatus = 'published' | 'draft';
+
+/** 章节小项目 / 结课项目规范 */
+export interface ProjectSpec {
+  id: string;
+  title: string;
+  summary: string;
+  requirements: string[];
+  acceptanceCriteria: string[];
+  lang?: 'python' | 'sql' | 'checklist';
+  starterCode?: string;
+  setupCode?: string;
+  tests?: string;
+  referenceSolution: string;
+  independentNote?: string;
+}
+
+/** 项目完成记录 */
+export interface ProjectProgress {
+  projectId: string;
+  courseId: CourseId;
+  chapterId?: string;
+  passed: boolean;
+  completedAt: number;
+  checkedCriteria?: boolean[];
+}
+
+/** 全站术语表条目 */
+export interface GlossaryTerm {
+  id: string;
+  term: string;
+  aliases?: string[];
+  en?: string;
+  category: string;
+  summary: string;
+  explanation: string;
+  example?: string;
+  firstSeenCourse?: CourseId;
+}
+
 /** 等价主干课：学完对方即可跳过本课（或只做薄弱章节） */
 export interface CourseEquivalent {
   courseId: CourseId;
@@ -90,6 +137,16 @@ export interface Course {
   estimatedHours: number;
   /** 课程角色：主线 / 专题 / 速通（缺省按专题展示） */
   role?: CourseRole;
+  /** 所属五大学习路线 */
+  track?: CourseTrack;
+  /** 课程级别：入门 / 进阶 / 专题 */
+  level?: CourseLevel;
+  /** 学完能做什么（2~3 条具体可验证的能力） */
+  outcomes?: string[];
+  /** 发布状态：published / draft（未达标先设为 draft 隐藏） */
+  status?: CourseStatus;
+  /** 结课项目 */
+  capstoneProject?: ProjectSpec;
   /** 等价主干课：学完对方即可跳过本课 */
   equivalentTo?: CourseEquivalent[];
   /** 对标高校课程参考 */
@@ -110,6 +167,8 @@ export interface Chapter {
   goal: string;
   lessons: Lesson[];
   exercises: Exercise[];
+  /** 章节小项目（与 ≥80% 测验正确率共同决定本章达标） */
+  miniProject?: ProjectSpec;
 }
 
 /** 知识点小节 */
@@ -415,6 +474,8 @@ export interface AppState {
   lessons: Record<string, LessonProgress>;
   notes: Record<string, Note>;
   knowledge: Record<string, KnowledgeEntry>;
+  /** 章节小项目与结课项目完成记录 */
+  projects?: Record<string, ProjectProgress>;
   plan: StudyPlan;
   /** 当前进行中的挑战会话 */
   favoriteCourse?: CourseId;

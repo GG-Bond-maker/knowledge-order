@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { GuppyVisualKind } from '../../content/projects/guppylm';
+import type { GuppyVisualKind } from '../../data/projects/guppylm';
 
 function Figure({
   testId,

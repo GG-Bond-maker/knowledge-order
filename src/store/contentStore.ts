@@ -20,6 +20,9 @@ import type {
   Lesson,
   Domain,
   CourseRole,
+  CourseTrack,
+  CourseLevel,
+  CourseStatus,
   CourseEquivalent,
   UniversityRef,
 } from '../types';
@@ -48,6 +51,7 @@ export interface CatalogChapter {
   goal: string;
   lessons: CatalogLesson[];
   exercises: CatalogExercise[];
+  hasMiniProject?: boolean;
 }
 
 export interface CatalogStats {
@@ -69,6 +73,11 @@ export interface CatalogCourse {
   targetAudience: string;
   estimatedHours: number;
   role?: CourseRole;
+  track?: CourseTrack;
+  level?: CourseLevel;
+  outcomes?: string[];
+  status?: CourseStatus;
+  hasCapstone?: boolean;
   equivalentTo?: CourseEquivalent[];
   universityRef?: UniversityRef;
   source?: 'builtin' | 'custom';

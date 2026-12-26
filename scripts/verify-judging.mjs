@@ -10,27 +10,16 @@
  *
  * 用法：node scripts/verify-judging.mjs
  */
-import { build } from 'esbuild';
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { loadAllCourses } from './lib/load-courses.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = join(root, '.tmp-verify');
 mkdirSync(tmp, { recursive: true });
-const outFile = join(tmp, 'content.mjs');
-
-await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  outfile: outFile,
-  logLevel: 'error',
-  define: { 'import.meta.env': '{}' },
-});
-const { COURSES } = await import(pathToFileURL(outFile).href);
+const COURSES = loadAllCourses(root);
 
 const datasetsText = readFileSync(join(root, 'src/engine/datasets.ts'), 'utf8');
 const initSql = datasetsText.match(/export const RETAIL_INIT_SQL = `([\s\S]*?)`;/)[1];

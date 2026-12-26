@@ -1,8 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { findCourseSync, courseStatsSync, useContent } from '../store/contentStore';
-import { chapterDifficulty } from '../content/difficulty';
+import { findCourseSync, courseStatsSync, useContent, useCourse } from '../store/contentStore';
+import { chapterDifficulty } from '../data/difficulty';
 import { chapterProgress, useStudyState } from '../store/studyState';
 import { COURSE_ROLE_META, getCourseRole } from '../data/courseMeta';
+import { COURSE_LEVEL_META } from '../data/curriculumMeta';
+import { isDraftCourse, setShowDrafts, useShowDrafts } from '../utils/draftMode';
 import { sanitizeHref } from '../utils/markdownSafety';
 import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
@@ -10,16 +13,44 @@ import { PageLoading } from '../components/PageLoading';
 import { NotFoundPage } from './NotFoundPage';
 import './guppy-project.css';
 import './course-meta.css';
+import '../styles/curriculum-blueprint.css';
+
+const ProjectCard = lazy(() =>
+  import('../components/ProjectCard').then((m) => ({ default: m.ProjectCard })),
+);
 
 export function CoursePage() {
   const content = useContent();
   const { courseId } = useParams();
   const course = findCourseSync(courseId);
+  const { course: fullCourse } = useCourse(courseId);
   const state = useStudyState();
+  const showDrafts = useShowDrafts();
 
   // 目录尚在加载时不要误判为 404
   if (!course && content.status === 'loading') return <PageLoading label="正在加载课程目录…" />;
   if (!course) return <NotFoundPage />;
+
+  const isDraft = isDraftCourse(course);
+  if (isDraft && !showDrafts) {
+    return (
+      <div className="draft-gate-card">
+        <div className="badge badge-orange">草稿 · 升级建设中</div>
+        <h1>{course.title}</h1>
+        <p className="muted">
+          本课程尚未完成新标准升级（知识地图、10 步课节、零基础走查、图解与项目验收），已设为草稿并默认隐藏。
+        </p>
+        <div className="draft-gate-actions">
+          <Link to="/" className="btn btn-primary">
+            ← 返回五大学习路线
+          </Link>
+          <button type="button" className="btn" onClick={() => setShowDrafts(true)}>
+            开启草稿预览查看旧版内容
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const stats = courseStatsSync(course);
   const totalDone = course.chapters.reduce((s, ch) => s + chapterProgress(ch).done, 0);
@@ -51,6 +82,14 @@ export function CoursePage() {
 
   return (
     <div>
+      {isDraft && (
+        <div className="draft-banner" role="status">
+          <span>📝 当前处于草稿预览模式：本课程尚未按新标准验收发布。</span>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setShowDrafts(false)}>
+            退出预览
+          </button>
+        </div>
+      )}
       <div className="course-hero" style={{ ['--card-color' as string]: course.color }}>
         <div className="row" style={{ gap: 16 }}>
           <div className="course-icon" style={{ width: 56, height: 56, fontSize: 28, background: `${course.color}18`, overflow: 'hidden' }}>
@@ -66,6 +105,9 @@ export function CoursePage() {
           <span className={`badge course-role-badge is-${role}`} title={roleMeta.hint}>
             {roleMeta.icon} {roleMeta.label}
           </span>
+          {course.level && COURSE_LEVEL_META[course.level] && (
+            <span className="badge">{COURSE_LEVEL_META[course.level].label}</span>
+          )}
           <span className="badge badge-blue">
             {course.chapters.length} 章 · {stats.lessons} 个知识点
           </span>
@@ -102,6 +144,28 @@ export function CoursePage() {
           课程进度：{totalDone} / {stats.exercises} 题已答对（{Math.round((totalDone / Math.max(stats.exercises, 1)) * 100)}%）
         </div>
       </div>
+
+      {course.outcomes && course.outcomes.length > 0 && (
+        <section className="course-equivalent" aria-label="学完能做什么">
+          <div className="course-equivalent-head">
+            <span className="course-equivalent-icon" aria-hidden="true">🎯</span>
+            <div>
+              <h2>学完能做什么</h2>
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                {course.outcomes.map((o, i) => (
+                  <li key={i}>{o}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {fullCourse?.capstoneProject && (
+        <Suspense fallback={<PageLoading label="正在加载结课项目…" />}>
+          <ProjectCard spec={fullCourse.capstoneProject} courseId={course.id} kind="capstone" />
+        </Suspense>
+      )}
 
       {equivalents.length > 0 && (
         <section className="course-equivalent" aria-label="等价课程与跳过建议">

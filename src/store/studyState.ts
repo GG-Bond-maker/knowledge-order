@@ -16,6 +16,7 @@ import type {
   KnowledgeSource,
   LessonProgress,
   Note,
+  ProjectProgress,
   StateTombstones,
   StudyPlan,
 } from '../types';
@@ -51,6 +52,7 @@ function emptyState(): AppState {
     lessons: {},
     notes: {},
     knowledge: {},
+    projects: {},
     plan: defaultPlan(),
     streakDays: 0,
     longestStreak: 0,
@@ -83,6 +85,7 @@ export function normalizeState(parsed: unknown): AppState | null {
     lessons: p.lessons && typeof p.lessons === 'object' ? p.lessons : {},
     notes: p.notes ?? {},
     knowledge: p.knowledge ?? {},
+    projects: p.projects && typeof p.projects === 'object' ? p.projects : {},
     plan: { ...defaultPlan(), ...(p.plan ?? {}) },
     version: STATE_VERSION,
   };
@@ -623,6 +626,57 @@ export function chapterProgress(chapter: { exercises: { id: string }[] }): {
   const total = chapter.exercises.length;
   const done = chapter.exercises.filter((e) => isSolved(e.id)).length;
   return { done, total, ratio: total ? done / total : 0 };
+}
+
+/** 记录章节小项目或结课项目完成结果 */
+export function recordProjectResult(project: ProjectProgress): void {
+  const prev = state.projects ?? {};
+  commit({
+    ...state,
+    projects: {
+      ...prev,
+      [project.projectId]: project,
+    },
+  });
+}
+
+/**
+ * 章节达标判定（阶段 2 标准）：
+ * 测验正确率 ≥ 80% 且本章小项目通过（若本章配置了小项目）。
+ */
+export function chapterMasteryStatus(
+  chapter: {
+    id: string;
+    exercises: { id: string }[];
+    miniProject?: { id: string };
+    hasMiniProject?: boolean;
+  },
+  s: AppState = state,
+): {
+  correct: number;
+  total: number;
+  accuracy: number;
+  quizPassed: boolean;
+  projectRequired: boolean;
+  projectPassed: boolean;
+  mastered: boolean;
+} {
+  const total = chapter.exercises.length;
+  const correct = chapter.exercises.filter((e) => Boolean(s.mastery[e.id]?.lastCorrect)).length;
+  const accuracy = total ? correct / total : 1;
+  const quizPassed = accuracy >= 0.8;
+  const projectRequired = Boolean(chapter.miniProject || chapter.hasMiniProject);
+  const projectId = chapter.miniProject?.id ?? `${chapter.id}-project`;
+  const projectPassed = !projectRequired || Boolean(s.projects?.[projectId]?.passed);
+  return {
+    correct,
+    total,
+    accuracy,
+    quizPassed,
+    projectRequired,
+    projectPassed,
+    mastered: quizPassed && projectPassed,
+  };
 }
 
 /** 近 N 天的学习统计（含空白日，便于画折线） */

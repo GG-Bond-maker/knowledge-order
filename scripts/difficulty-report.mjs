@@ -2,24 +2,12 @@
  * 章节难度与题量分布报告：按章节列出题量、难度分级、知识点数。
  * 用法：node scripts/difficulty-report.mjs
  */
-import { build } from 'esbuild';
-import { mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { loadAllCourses } from './lib/load-courses.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = join(root, '.tmp-diff');
-mkdirSync(tmp, { recursive: true });
-await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  outfile: join(tmp, 'content.mjs'),
-  logLevel: 'error',
-  define: { 'import.meta.env': '{}' },
-});
-const { COURSES } = await import(pathToFileURL(join(tmp, 'content.mjs')).href);
+const COURSES = loadAllCourses(root);
 
 const width = (s) => [...String(s)].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 2 : 1), 0);
 const pad = (s, n, right = false) => {
@@ -50,4 +38,3 @@ for (const c of COURSES) {
   }
 }
 console.log(`\n总计 ${grand} 道习题`);
-rmSync(tmp, { recursive: true, force: true });

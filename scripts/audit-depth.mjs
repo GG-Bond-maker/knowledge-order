@@ -2,26 +2,12 @@
  * 内容深度盘点：逐课程/章节统计知识点数量、正文长度、图示数量、题型分布。
  * 用于与权威课程大纲对比。
  */
-import { build } from 'esbuild';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { loadAllCourses } from './lib/load-courses.mjs';
 
 const root = process.cwd();
-const tmp = join(root, '.tmp-audit-deep');
-mkdirSync(tmp, { recursive: true });
-const outFile = join(tmp, 'c.mjs');
-await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  outfile: outFile,
-  logLevel: 'error',
-  define: { 'import.meta.env': '{}' },
-});
-const { COURSES } = await import(pathToFileURL(outFile).href);
-rmSync(tmp, { recursive: true, force: true });
+const COURSES = loadAllCourses(root);
 
 const DIAGRAM_RE = /<(Diagram|TensorFlow|Heatmap|Slider|JoinDiagram|IndexDiagram|PivotDiagram|LrCurve|Flowchart|TreeView)\b[^>]*\/>/g;
 

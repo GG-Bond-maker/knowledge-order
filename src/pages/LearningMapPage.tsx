@@ -14,7 +14,7 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCourses, useContent, type CatalogCourse } from '../store/contentStore';
-import { mineSeriesByDomain } from '../content/series';
+import { mineSeriesByDomain } from '../data/series';
 import { chapterProgress, useStudyState } from '../store/studyState';
 import { tracksForDomain } from '../data/tracks';
 import { TrackRail } from '../components/TrackRail';

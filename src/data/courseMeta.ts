@@ -7,7 +7,7 @@
  *  - universityRef 对标的一门真实公开高校课程 / 经典教材（不编造链接，不确定就省略 url）
  *
  * 生效链路：
- *  - TS 侧：src/content/index.ts 组装完课程后统一 `RAW_COURSES.map(applyCourseMeta)`；
+ *  - JSON 侧：运行 `pnpm run meta:apply` 把元数据定点补丁到 `content-data/courses/*.json`；
  *  - JSON 侧：`node scripts/apply-course-meta.mjs` 只把这三个顶层键定点写入
  *    content-data/courses/*.json（不触碰 chapters 与 updatedAt）；
  *  - 目录侧：server/catalog.mjs 的 toCatalogCourse 透传三个字段到 /api/catalog。

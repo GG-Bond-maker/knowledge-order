@@ -29,6 +29,7 @@ export function builtinContentPlugin(options = {}) {
   const root = options.root ?? process.cwd();
   const coursesDir = join(root, 'content-data', 'courses');
   const domainsFile = join(root, 'content-data', 'domains.json');
+  const glossaryFile = join(root, 'content-data', 'glossary.json');
 
   /** @type {{ stamp: string | null, catalogJson: string, catalogGz: Buffer | null, searchJson: string | null, searchGz: Buffer | null }} */
   let cache = { stamp: null, catalogJson: '', catalogGz: null, searchJson: null, searchGz: null };
@@ -147,6 +148,12 @@ export function builtinContentPlugin(options = {}) {
         res.end(raw);
       }
     };
+    if (url === '/builtin/glossary.json') {
+      const raw = existsSync(glossaryFile)
+        ? readFileSync(glossaryFile, 'utf8')
+        : JSON.stringify({ version: 1, updatedAt: null, terms: [] });
+      return sendJson(raw, null);
+    }
     if (url === '/builtin/catalog.json') {
       const c = refreshCatalog();
       if (acceptsGzip && !c.catalogGz) c.catalogGz = gzipSync(c.catalogJson);
@@ -195,6 +202,13 @@ export function builtinContentPlugin(options = {}) {
       const ctx = /** @type {any} */ (this);
       ctx.emitFile({ type: 'asset', fileName: 'builtin/catalog.json', source: c.catalogJson });
       ctx.emitFile({ type: 'asset', fileName: 'builtin/search-index.json', source: c.searchJson });
+      ctx.emitFile({
+        type: 'asset',
+        fileName: 'builtin/glossary.json',
+        source: existsSync(glossaryFile)
+          ? readFileSync(glossaryFile, 'utf8')
+          : JSON.stringify({ version: 1, updatedAt: null, terms: [] }),
+      });
       for (const f of listFiles()) {
         ctx.emitFile({
           type: 'asset',

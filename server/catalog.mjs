@@ -98,6 +98,7 @@ export function toCatalogCourse(c) {
       goal: ch.goal ?? '',
       lessons: chLessons,
       exercises: chExercises,
+      ...(ch.miniProject && typeof ch.miniProject === 'object' ? { hasMiniProject: true } : {}),
     };
   });
   return {
@@ -113,6 +114,11 @@ export function toCatalogCourse(c) {
     targetAudience: c.targetAudience ?? '',
     estimatedHours: c.estimatedHours ?? 0,
     role: c.role,
+    track: c.track,
+    level: c.level,
+    outcomes: Array.isArray(c.outcomes) ? c.outcomes : undefined,
+    status: c.status === 'published' || c.status === 'draft' ? c.status : 'published',
+    ...(c.capstoneProject && typeof c.capstoneProject === 'object' ? { hasCapstone: true } : {}),
     equivalentTo: Array.isArray(c.equivalentTo) ? c.equivalentTo : undefined,
     universityRef: c.universityRef && typeof c.universityRef === 'object' ? c.universityRef : undefined,
     source: c.source,

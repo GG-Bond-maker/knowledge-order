@@ -11,7 +11,7 @@ import { PageLoading } from '../components/PageLoading';
 import { NotePanel } from '../components/NotePanel';
 import { recordAttempt, toggleBookmark, useStudyState } from '../store/studyState';
 import type { Exercise, JudgeResult } from '../types';
-import { chapterDifficulty, orderByTier, tierOf, TIERS, type TierKey } from '../content/difficulty';
+import { chapterDifficulty, orderByTier, tierOf, TIERS, type TierKey } from '../data/difficulty';
 import { NotFoundPage } from './NotFoundPage';
 
 const FILTERS = [

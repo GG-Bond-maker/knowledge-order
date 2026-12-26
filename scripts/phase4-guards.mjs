@@ -32,7 +32,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
-import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -759,21 +759,21 @@ export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet
 
   /* ─────────────────── 静态断言：接线 ─────────────────── */
 
-  const contentIndex = read('src/content/index.ts');
   check(
-    'content/index.ts：RAW_COURSES 统一经 applyCourseMeta 合并元数据',
-    contentIndex.includes("from '../data/courseMeta'") && contentIndex.includes('RAW_COURSES.map(applyCourseMeta)'),
+    'JSON 唯一内容源：src/content 与 scripts/sync-content.mjs 已移除',
+    !existsSync(join(root, 'src/content')) && !existsSync(join(root, 'scripts/sync-content.mjs')),
   );
+  const auditSrc = read('scripts/content-audit.mjs');
   check(
-    'content/index.ts：validateContent 校验 role / equivalentTo / universityRef / hints',
-    ['role', 'equivalentTo', 'universityRef', 'hints'].every((k) => contentIndex.includes(k)) &&
-      contentIndex.includes('https://'),
+    'content-audit.mjs：直接校验 content-data/courses/*.json 且校验 role / equivalentTo / universityRef / hints',
+    auditSrc.includes("join(root, 'content-data', 'courses')") &&
+      ['role', 'equivalentTo', 'universityRef', 'hints'].every((k) => auditSrc.includes(k)) &&
+      auditSrc.includes('https://'),
   );
-
-  const syncSrc = read('scripts/sync-content.mjs');
+  const loaderSrc = read('scripts/lib/load-courses.mjs');
   check(
-    'sync-content.mjs：课程白名单保留 role / equivalentTo / universityRef',
-    syncSrc.includes('role: c.role') && syncSrc.includes('equivalentTo: c.equivalentTo') && syncSrc.includes('universityRef: c.universityRef'),
+    'scripts/lib/load-courses.mjs：共享 JSON 课程加载器存在',
+    loaderSrc.includes('loadAllCourses') && loaderSrc.includes("'content-data', 'courses'"),
   );
 
   const p1 = read('scripts/phase1-content-checks.mjs');

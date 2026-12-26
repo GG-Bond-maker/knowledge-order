@@ -7,22 +7,30 @@ import { TYPE_META } from '../components/exerciseMeta';
 import { CourseIcon } from '../components/CourseIcon';
 import { TrackRail } from '../components/TrackRail';
 import { MAIN_TRACKS } from '../data/tracks';
+import { CURRICULUM_TRACKS } from '../data/curriculumTracks';
+import { COURSE_LEVEL_META } from '../data/curriculumMeta';
 import { COURSE_ROLE_META, getCourseRole } from '../data/courseMeta';
+import { filterVisibleCourses, isDraftCourse, setShowDrafts, useShowDrafts } from '../utils/draftMode';
 import { usePyodideStage } from '../hooks/usePyodideStage';
 import { latestReadingPosition } from '../utils/readingPosition';
+import '../styles/curriculum-blueprint.css';
 
 export function HomePage() {
   const navigate = useNavigate();
   const state = useStudyState();
   const { courses, status, source, domains } = useContent();
   const py = usePyodideStage();
+  const showDrafts = useShowDrafts();
 
   const [activeDomain, setActiveDomain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const stats = useMemo(() => siteStats(), [courses, status]);
   const days = useMemo(() => recentDays(7), [state]);
-  const courseList = useMemo(() => getCourses(), [courses, status]);
+  const allCourseList = useMemo(() => getCourses(), [courses, status]);
+  const courseList = useMemo(() => filterVisibleCourses(allCourseList, showDrafts), [allCourseList, showDrafts]);
+  const courseById = useMemo(() => new Map(allCourseList.map((c) => [c.id, c])), [allCourseList]);
+  const draftCount = useMemo(() => allCourseList.filter((c) => isDraftCourse(c)).length, [allCourseList]);
 
   const domainMap = useMemo(
     () => Object.fromEntries(domains.map((d) => [d.id, d])),
@@ -219,6 +227,73 @@ export function HomePage() {
           <Link to="/spaced-review" className="db-btn db-btn-outline" aria-label="进入艾宾浩斯复盘">
             <span>⏰ 艾宾浩斯复盘</span>
           </Link>
+          {draftCount > 0 && (
+            <button
+              type="button"
+              className="db-btn db-btn-outline"
+              onClick={() => setShowDrafts(!showDrafts)}
+              aria-pressed={showDrafts}
+            >
+              <span>{showDrafts ? '👁 退出草稿预览' : `📝 预览草稿课程（${draftCount}）`}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* ─────────── 1.5 五大学习路线蓝图（公共基础 / 数据分析 / AI 应用 / 大模型原理 / 选修） ─────────── */}
+      <section className="bp-tracks-section" aria-label="五大学习路线">
+        <div className="bp-tracks-head">
+          <h2 className="bp-tracks-title">五大学习路线（分门别类 · 层层递进）</h2>
+          <span className="bp-tracks-sub">
+            未达新标准的旧课程已设为草稿并默认隐藏（共 {draftCount} 门草稿，零删除）；点击「预览草稿课程」可查看升级进度
+          </span>
+        </div>
+        <div className="bp-tracks-grid">
+          {CURRICULUM_TRACKS.map((track) => (
+            <article
+              key={track.id}
+              className="bp-track-card"
+              style={{ ['--bp-color' as string]: track.color }}
+            >
+              <div className="bp-track-top">
+                <span className="bp-track-name">
+                  {track.icon} {track.title}
+                </span>
+                <span className="bp-pill bp-pill-level">{track.courseIds.length} 站</span>
+              </div>
+              <p className="bp-track-desc">{track.description}</p>
+              <ul className="bp-step-list">
+                {track.courseIds.map((cid) => {
+                  const c = courseById.get(cid);
+                  if (!c) return null;
+                  const isDraft = isDraftCourse(c);
+                  const levelLabel = c.level ? COURSE_LEVEL_META[c.level]?.label : '';
+                  const canEnter = !isDraft || showDrafts;
+                  return (
+                    <li
+                      key={cid}
+                      className="bp-step-item"
+                      title={c.outcomes?.length ? `学完能做什么：${c.outcomes.join('；')}` : c.subtitle}
+                    >
+                      {canEnter ? (
+                        <Link to={`/course/${c.id}`} className="bp-step-link">
+                          {c.title}
+                        </Link>
+                      ) : (
+                        <span className="bp-step-link">{c.title}</span>
+                      )}
+                      <span className="bp-step-badges">
+                        {levelLabel && <span className="bp-pill bp-pill-level">{levelLabel}</span>}
+                        <span className={`bp-pill ${isDraft ? 'bp-pill-draft' : 'bp-pill-pub'}`}>
+                          {isDraft ? '升级中' : '已发布'}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </article>
+          ))}
         </div>
       </section>
 

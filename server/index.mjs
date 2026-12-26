@@ -470,6 +470,18 @@ app.put('/api/domains', (req, res) => {
   return res.json({ ok: true });
 });
 
+/* ── 全站术语表 ── */
+app.get('/api/glossary', (_req, res) => {
+  const file = join(DATA_DIR, 'glossary.json');
+  res.setHeader('Cache-Control', 'no-store');
+  if (!existsSync(file)) return res.json({ version: 1, updatedAt: null, terms: [] });
+  try {
+    return res.json(JSON.parse(readFileSync(file, 'utf8')));
+  } catch (e) {
+    return res.status(500).json({ error: `术语表解析失败：${e instanceof Error ? e.message : String(e)}` });
+  }
+});
+
 /* ── 轻目录：首屏一次请求拿到全部学科 / 课程 / 章节 / 小节 / 习题元数据 ── */
 app.get('/api/catalog', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -533,6 +545,10 @@ app.get('/api/courses', (_req, res) => {
         prerequisites: c.prerequisites ?? [],
         targetAudience: c.targetAudience,
         estimatedHours: c.estimatedHours,
+        track: c.track,
+        level: c.level,
+        outcomes: c.outcomes,
+        status: c.status,
         chapterCount: c.chapters?.length ?? 0,
         lessonCount: (c.chapters ?? []).reduce((s, ch) => s + (ch.lessons?.length ?? 0), 0),
         exerciseCount: (c.chapters ?? []).reduce((s, ch) => s + (ch.exercises?.length ?? 0), 0),

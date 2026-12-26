@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "terms": [
+    {
+      "id": "interpreter",
+      "term": "解释器",
+      "en": "Interpreter",
+      "category": "编程基础",
+      "summary": "逐行读入并执行源代码的程序。",
+      "explanation": "Python 代码本身只是纯文本文件，不能直接被 CPU 运行。解释器负责把你写的 Python 代码翻译成字节码并交给虚拟机逐步执行，同时在出错时输出 Traceback 提示。",
+      "example": "python hello.py",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "variable",
+      "term": "变量",
+      "en": "Variable",
+      "category": "编程基础",
+      "summary": "给内存中的某个对象贴上的名字标签。",
+      "explanation": "在 Python 中，变量不是装数值的盒子，而是一个指向对象的标签。执行 a = 10 时，会创建一个整数对象 10，再把标签 a 贴到它身上；把 b = a 之后，两个标签指向同一个对象。",
+      "example": "price = 19.9",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "object-reference",
+      "term": "对象引用",
+      "en": "Object Reference",
+      "category": "编程基础",
+      "summary": "变量或容器元素指向实际对象的指针关系。",
+      "explanation": "当两个变量引用同一个可变对象（例如列表）时，通过其中一个变量修改对象内容，另一个变量也会看到变化。需要独立副本时应使用切片或 copy()。",
+      "example": "b = a.copy()",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "mutable-immutable",
+      "term": "可变与不可变",
+      "en": "Mutable / Immutable",
+      "category": "编程基础",
+      "summary": "对象创建后其内部内容是否允许原地修改。",
+      "explanation": "int、float、str、tuple 属于不可变对象，每次改动都会产生新对象；list、dict、set 属于可变对象，可以直接增删改元素。只有不可变（可哈希）对象能作为字典键或集合元素。",
+      "example": "s = 'hi'; s = s + '!'  # 新字符串",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "expression-statement",
+      "term": "表达式与语句",
+      "en": "Expression / Statement",
+      "category": "编程基础",
+      "summary": "表达式能算出一个值；语句执行一个动作。",
+      "explanation": "像 1 + 2、len(items) 这样会产出结果的代码叫表达式，可以放在赋值右侧或 print() 括号里；像 if、for、import、def 这样控制流程或定义结构的叫语句。",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "type-conversion",
+      "term": "类型转换",
+      "en": "Type Conversion",
+      "category": "编程基础",
+      "summary": "把一种数据类型显式转换为另一种类型。",
+      "explanation": "input() 读入的内容永远是字符串 str，要做数学计算必须先用 int() 或 float() 转换。转换失败时 Python 会抛出 ValueError。",
+      "example": "age = int('18')",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "scope",
+      "term": "作用域",
+      "en": "Scope",
+      "category": "编程基础",
+      "summary": "决定变量名在哪些代码区域可以被读取或修改。",
+      "explanation": "Python 按 LEGB 顺序查找变量：局部 Local → 外层闭包 Enclosing → 全局 Global → 内置 Built-in。函数内部赋值默认创建局部变量，避免意外污染全局状态。",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "exception",
+      "term": "异常",
+      "en": "Exception",
+      "category": "编程基础",
+      "summary": "程序在运行期间遇到的错误信号。",
+      "explanation": "例如除以零会抛出 ZeroDivisionError，读取不存在的字典键会抛出 KeyError。使用 try / except 可以有针对性地捕获并优雅处理预期内的异常。",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "traceback",
+      "term": "回溯信息",
+      "en": "Traceback",
+      "category": "编程基础",
+      "summary": "报错时 Python 打印的函数调用链路与出错行号。",
+      "explanation": "阅读 Traceback 的标准顺序是“从下往上”：先看最后一行确定错误类型和原因，再向上定位你自己写的文件名、行号和代码上下文。",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "virtual-env",
+      "term": "虚拟环境",
+      "en": "Virtual Environment",
+      "category": "工程基础",
+      "summary": "为单个项目隔离独立 Python 解释器与第三方包的目录。",
+      "explanation": "不同项目可能依赖同一库的不同版本。使用 python -m venv .venv 创建虚拟环境后，安装的包只会影响当前项目，避免全局环境冲突。",
+      "example": "python -m venv .venv",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "unit-test",
+      "term": "单元测试",
+      "en": "Unit Test",
+      "category": "工程基础",
+      "summary": "自动验证单个函数或模块是否符合预期的代码。",
+      "explanation": "与其每次改完代码都手动 print 检查，不如用 assert 或 pytest 写下输入和期望输出（包括边界条件），随时一键重跑防止改出回归错误。",
+      "firstSeenCourse": "python"
+    },
+    {
+      "id": "primary-key",
+      "term": "主键",
+      "en": "Primary Key",
+      "category": "数据库",
+      "summary": "表中用来唯一标识每一行记录的列或列组合。",
+      "explanation": "主键的值必须唯一且不能为 NULL。它保证了记录不会重复混淆，也是多表 JOIN 时防止行数放大的核心依据。",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "join",
+      "term": "表连接",
+      "en": "JOIN",
+      "category": "数据库",
+      "summary": "按照关联键把两张表的行拼在一起的查询操作。",
+      "explanation": "INNER JOIN 只保留两边都匹配的行；LEFT JOIN 保留左表全部行，右表没匹配上的字段填 NULL。做 JOIN 前一定要确认关联键的唯一性以免金额翻倍。",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "null-value",
+      "term": "空值",
+      "en": "NULL / NaN",
+      "category": "数据分析",
+      "summary": "表示“未知”或“缺失”的特殊标记，不等同于 0 或空字符串。",
+      "explanation": "在 SQL 中任何值与 NULL 用 = 比较结果都是 UNKNOWN，必须用 IS NULL 判断；在 Pandas 中常表现为 NaN/NaT，需用 isna()/fillna() 处理。",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "time-complexity",
+      "term": "时间复杂度",
+      "en": "Time Complexity",
+      "category": "算法与数据结构",
+      "summary": "衡量算法执行步数随输入规模 n 增长的趋势。",
+      "explanation": "常用大 O 记号表示：哈希表查找平均 O(1)，二分查找 O(log n)，单层遍历 O(n)，嵌套循环 O(n²)。规模大时低复杂度算法会快几个数量级。",
+      "firstSeenCourse": "algo"
+    },
+    {
+      "id": "overfitting",
+      "term": "过拟合",
+      "en": "Overfitting",
+      "category": "机器学习",
+      "summary": "模型死记硬背了训练数据中的噪声，导致新数据预测变差。",
+      "explanation": "典型症状是训练集误差极低、验证集误差明显偏高。常用缓解手段包括增加训练数据、简化模型、正则化与早停。",
+      "firstSeenCourse": "ml-foundations"
+    },
+    {
+      "id": "data-leakage",
+      "term": "数据泄漏",
+      "en": "Data Leakage",
+      "category": "机器学习",
+      "summary": "预测时本不可能获得的信息提前混入了训练或特征构造过程。",
+      "explanation": "常见形式包括先对全量数据做标准化再切分训练集/测试集，或使用未来时间点才产生的字段。泄漏会让离线指标虚高但线上失效。",
+      "firstSeenCourse": "ml-foundations"
+    },
+    {
+      "id": "token",
+      "term": "词元",
+      "en": "Token",
+      "category": "大模型",
+      "summary": "大模型实际读取和生成的最小文本切分单位。",
+      "explanation": "Token 可能是完整的单词、子词、单个汉字或标点符号。模型的上下文长度上限、输入输出计费与生成速度都以 Token 为单位计算。",
+      "firstSeenCourse": "llm-a1"
+    },
+    {
+      "id": "attention",
+      "term": "注意力机制",
+      "en": "Attention",
+      "category": "大模型",
+      "summary": "让模型在当前位置动态加权参考序列中其他位置信息的机制。",
+      "explanation": "通过查询（Query）、键（Key）、值（Value）三组向量计算相关性权重并加权求和，使模型能够跨长距离捕获语义关联。",
+      "firstSeenCourse": "ml-transformer-llm"
+    },
+    {
+      "id": "rag",
+      "term": "检索增强生成",
+      "en": "RAG (Retrieval-Augmented Generation)",
+      "category": "AI 应用",
+      "summary": "先从外部知识库检索相关资料，再把资料放进提示词让模型作答。",
+      "explanation": "RAG 可以让大模型基于最新、私有且可溯源的文档回答问题，无需重新训练模型参数，是降低幻觉的重要工程手段。",
+      "firstSeenCourse": "llm-b1"
+    }
+  ]
+}

@@ -7,16 +7,22 @@
  * - 滚动监听（ScrollSpy）使用 getBoundingClientRect + rAF 节流，显式点击滚动期间短暂锁定。
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Markdown } from '../components/Markdown';
 import { DemoBox, TipBox } from '../components/LessonView';
 import { NotePanel } from '../components/NotePanel';
 import { PageLoading } from '../components/PageLoading';
 import { useCourse } from '../store/contentStore';
-import { chapterProgress, markLessonRead, markChapterLessonsRead, useStudyState } from '../store/studyState';
+import { chapterMasteryStatus, chapterProgress, markLessonRead, markChapterLessonsRead, useStudyState } from '../store/studyState';
+import { isDraftCourse, setShowDrafts, useShowDrafts } from '../utils/draftMode';
 import { getReadingPosition, saveReadingPosition } from '../utils/readingPosition';
 import { NotFoundPage } from './NotFoundPage';
+import '../styles/curriculum-blueprint.css';
+
+const ProjectCard = lazy(() =>
+  import('../components/ProjectCard').then((m) => ({ default: m.ProjectCard })),
+);
 
 function getTopbarOffset(): number {
   const topbar = document.querySelector<HTMLElement>('.topbar');
@@ -34,6 +40,7 @@ function scrollToLessonEl(id: string, behavior: ScrollBehavior = 'smooth'): void
 export function ChapterPage() {
   const { courseId, chapterId } = useParams();
   const { course, loading } = useCourse(courseId);
+  const showDrafts = useShowDrafts();
   const chapter = course && chapterId ? course.chapters.find((c) => c.id === chapterId) : undefined;
   const state = useStudyState();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -328,10 +335,29 @@ export function ChapterPage() {
   if (loading) return <PageLoading label="正在加载章节内容…" />;
   if (!course || !chapter || !active) return <NotFoundPage />;
 
+  if (isDraftCourse(course) && !showDrafts) {
+    return (
+      <div className="draft-gate-card">
+        <div className="badge badge-orange">草稿 · 升级建设中</div>
+        <h1>{course.title}</h1>
+        <p className="muted">本课程尚未按新标准验收发布，已设为草稿并默认隐藏。</p>
+        <div className="draft-gate-actions">
+          <Link to="/" className="btn btn-primary">
+            ← 返回五大学习路线
+          </Link>
+          <button type="button" className="btn" onClick={() => setShowDrafts(true)}>
+            开启草稿预览查看内容
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const idx = course.chapters.findIndex((c) => c.id === chapter.id);
   const prev = course.chapters[idx - 1];
   const next = course.chapters[idx + 1];
   const p = chapterProgress(chapter);
+  const mastery = chapterMasteryStatus(chapter, state);
   const activeIdx = chapter.lessons.findIndex((l) => l.id === active.id);
   const readLessonsCount = chapter.lessons.filter((l) => Boolean(state.lessons[l.id]?.read)).length;
   const allLessonsRead = readLessonsCount === chapter.lessons.length;
@@ -372,6 +398,13 @@ export function ChapterPage() {
             </div>
             <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
               阅读：{readLessonsCount}/{chapter.lessons.length} 节 · 练习：已答对 {p.done}/{p.total} 题
+            </div>
+            <div style={{ marginTop: 6 }}>
+              <span className={`badge ${mastery.mastered ? 'badge-green' : 'badge-orange'}`} style={{ fontSize: 11 }}>
+                {mastery.mastered
+                  ? '本章已达标'
+                  : `达标线：正确率 ${Math.round(mastery.accuracy * 100)}%/80%${mastery.projectRequired ? (mastery.projectPassed ? ' · 小项目已通过' : ' · 小项目待完成') : ''}`}
+              </span>
             </div>
           </div>
 
@@ -569,6 +602,12 @@ export function ChapterPage() {
                   );
                 })}
               </div>
+
+              {chapter.miniProject && (
+                <Suspense fallback={<PageLoading label="正在加载本章小项目…" />}>
+                  <ProjectCard spec={chapter.miniProject} courseId={course.id} chapterId={chapter.id} kind="mini" />
+                </Suspense>
+              )}
 
               {/* 本章学完提示横幅 */}
               <div className="chapter-complete-card">

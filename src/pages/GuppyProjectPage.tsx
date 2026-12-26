@@ -8,7 +8,7 @@ import {
   GUPPY_TASKS,
   type GuppyTask,
   type GuppyTaskId,
-} from '../content/projects/guppylm';
+} from '../data/projects/guppylm';
 import { GuppyVisual } from '../components/guppylm/GuppyDiagrams';
 import './guppy-project.css';
 

@@ -718,11 +718,11 @@ try {
     }
     return out;
   };
-  const appFiles = walkTs(join(root, 'src')).filter((f) => !f.replace(/\\/g, '/').includes('/src/content/'));
-  const contentImporters = appFiles.filter((f) => /\bfrom\s+['"](?:\.\.?\/)+content(?:\/index)?['"]/.test(readFileSync(f, 'utf8')));
+  const appFiles = walkTs(join(root, 'src'));
+  const contentImporters = appFiles.filter((f) => /\bfrom\s+['"](?:\.\.?\/)+content(?:\/index|\/|$)/.test(readFileSync(f, 'utf8')));
   check(
-    'src 应用代码（除 src/content 自身）不再导入 src/content',
-    contentImporters.length === 0,
+    'src 应用代码不再导入 src/content（已迁移为 JSON 唯一源）',
+    !exists('src/content') && contentImporters.length === 0,
     contentImporters.map((f) => f.replace(root, '')).join(', ') || '0 files',
   );
   const contentStore = read('src/store/contentStore.ts');

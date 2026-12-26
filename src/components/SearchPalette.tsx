@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../store/contentStore';
 import { useStudyState } from '../store/studyState';
+import { filterVisibleCourses, useShowDrafts } from '../utils/draftMode';
 import { resultHref, tokenize, TYPE_LABEL, type SearchResult } from '../search/searchIndex';
 import { prefetchOfflineSearchIndex, searchRemote } from '../search/searchClient';
 import { latestReadingPosition } from '../utils/readingPosition';
@@ -69,6 +70,7 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
   const navigate = useNavigate();
   const state = useStudyState();
   const content = useContent();
+  const showDrafts = useShowDrafts();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [rawResults, setRawResults] = useState<SearchResult[]>([]);
@@ -80,7 +82,17 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
 
   const trimmedQuery = query.trim();
   const tokens = useMemo(() => tokenize(query), [query]);
-  const results = resultQuery === trimmedQuery ? rawResults : EMPTY_RESULTS;
+  const visibleIds = useMemo(
+    () => new Set(filterVisibleCourses(content.courses, showDrafts).map((c) => c.id)),
+    [content.courses, showDrafts],
+  );
+  const results = useMemo(
+    () =>
+      resultQuery === trimmedQuery
+        ? rawResults.filter((r) => !r.courseId || visibleIds.has(r.courseId))
+        : EMPTY_RESULTS,
+    [resultQuery, trimmedQuery, rawResults, visibleIds],
+  );
   const searching = tokens.length > 0 && resultQuery !== trimmedQuery;
 
   // 打开时：离线模式预热全文索引（在线模式服务端检索无需预热）

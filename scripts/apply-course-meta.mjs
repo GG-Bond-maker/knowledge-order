@@ -1,12 +1,7 @@
 /**
  * 把 src/data/courseMeta.ts 的课程元数据（role / equivalentTo / universityRef）
+ * 以及 src/data/curriculumMeta.ts 的路线体系元数据（track / level / outcomes / status）
  * 定点补丁到 content-data/courses/*.json。
- *
- * 设计要点：
- *  - 只写入三个顶层键，绝不触碰 chapters、updatedAt 等任何其它内容；
- *  - 值直接取自 esbuild 编译后的 COURSE_META 对象，保证与 TS 侧 JSON.stringify 完全一致；
- *  - 文本无变化时不写盘（幂等）；
- *  - `--check` 只检查「JSON 三个键是否与 COURSE_META 一致」，漂移时退出码 1（供守卫调用）。
  *
  * 用法：
  *   node scripts/apply-course-meta.mjs            # 写入补丁
@@ -24,9 +19,17 @@ mkdirSync(tmp, { recursive: true });
 const outFile = join(tmp, 'meta.mjs');
 
 let COURSE_META;
+let CURRICULUM_META;
 try {
   await build({
-    entryPoints: [join(root, 'src/data/courseMeta.ts')],
+    stdin: {
+      contents: `
+export { COURSE_META } from './src/data/courseMeta.ts';
+export { CURRICULUM_META } from './src/data/curriculumMeta.ts';
+`,
+      resolveDir: root,
+      loader: 'ts',
+    },
     bundle: true,
     format: 'esm',
     platform: 'node',
@@ -34,7 +37,7 @@ try {
     logLevel: 'error',
     define: { 'import.meta.env': '{}' },
   });
-  ({ COURSE_META } = await import(pathToFileURL(outFile).href));
+  ({ COURSE_META, CURRICULUM_META } = await import(pathToFileURL(outFile).href));
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
@@ -46,12 +49,14 @@ const files = readdirSync(coursesDir)
 const jsonIds = new Set(files.map((f) => f.replace(/\.json$/, '')));
 const metaIds = Object.keys(COURSE_META);
 
-const missingMeta = [...jsonIds].filter((id) => !COURSE_META[id]);
+const missingMeta = [...jsonIds].filter((id) => !COURSE_META[id] || !CURRICULUM_META[id]);
 const missingJson = metaIds.filter((id) => !jsonIds.has(id));
-if (missingMeta.length || missingJson.length) {
-  console.error('COURSE_META 与 content-data/courses/*.json 的课程集合不一致：');
-  missingMeta.forEach((id) => console.error(`  JSON 有但 COURSE_META 缺失：${id}`));
-  missingJson.forEach((id) => console.error(`  COURSE_META 有但 JSON 缺失：${id}`));
+const extraCurr = Object.keys(CURRICULUM_META).filter((id) => !jsonIds.has(id));
+if (missingMeta.length || missingJson.length || extraCurr.length) {
+  console.error('COURSE_META / CURRICULUM_META 与 content-data/courses/*.json 的课程集合不一致：');
+  missingMeta.forEach((id) => console.error(`  元数据缺失：${id}`));
+  missingJson.forEach((id) => console.error(`  COURSE_META 多出：${id}`));
+  extraCurr.forEach((id) => console.error(`  CURRICULUM_META 多出：${id}`));
   process.exit(1);
 }
 
@@ -64,13 +69,21 @@ for (const file of files) {
   const before = readFileSync(fp, 'utf8');
   const obj = JSON.parse(before);
   const meta = COURSE_META[obj.id];
-  // 只处理这三个顶层键：先删后写，保证键序与 COURSE_META 一致且不残留旧值
+  const curr = CURRICULUM_META[obj.id];
   delete obj.role;
   delete obj.equivalentTo;
   delete obj.universityRef;
+  delete obj.track;
+  delete obj.level;
+  delete obj.outcomes;
+  delete obj.status;
   obj.role = meta.role;
   if (meta.equivalentTo && meta.equivalentTo.length) obj.equivalentTo = meta.equivalentTo;
   if (meta.universityRef) obj.universityRef = meta.universityRef;
+  obj.track = curr.track;
+  obj.level = curr.level;
+  obj.outcomes = curr.outcomes;
+  obj.status = curr.status;
   const after = JSON.stringify(obj, null, 2);
   if (after === before) {
     unchanged += 1;

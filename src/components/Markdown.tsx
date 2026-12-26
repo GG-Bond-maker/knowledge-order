@@ -24,6 +24,43 @@ const AttentionWorkbench = lazy(() =>
 const CrossEntropyLab = lazy(() =>
   import('./CrossEntropyLab').then((m) => ({ default: m.CrossEntropyLab })),
 );
+/** 阶段 2：Mermaid 图解、单步执行播放器、行内术语气泡全部按需懒加载 */
+const MermaidDiagram = lazy(() =>
+  import('./MermaidDiagram').then((m) => ({ default: m.MermaidDiagram })),
+);
+const StepPlayer = lazy(() =>
+  import('./StepPlayer').then((m) => ({ default: m.StepPlayer })),
+);
+const TermBadge = lazy(() =>
+  import('./TermBadge').then((m) => ({ default: m.TermBadge })),
+);
+
+function StepTraceBlock({ code }: { code: string }) {
+  const parsed = useMemo(() => {
+    try {
+      const obj = JSON.parse(code);
+      if (
+        obj &&
+        typeof obj === 'object' &&
+        Array.isArray(obj.code) &&
+        obj.code.length > 0 &&
+        Array.isArray(obj.frames) &&
+        obj.frames.length > 0
+      ) {
+        return obj;
+      }
+    } catch {
+      /* fallback to CodeBlock */
+    }
+    return null;
+  }, [code]);
+  if (!parsed) return <CodeBlock lang="json" code={code} />;
+  return (
+    <Suspense fallback={<DiagramSkeleton />}>
+      <StepPlayer spec={parsed} />
+    </Suspense>
+  );
+}
 
 interface MdProps {
   text: string;
@@ -911,7 +948,7 @@ export function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
     .replace(/&amp;/g, '&');
   const nodes: ReactNode[] = [];
   const pattern =
-    /(`[^`]+`)|(\\[$])|(\$\$[^\$]+\$\$)|(\$\S(?:[^$\n]*?\S)?\$|\$[^$\s\n]\$)|(\*\*(?!\s)((?:[^*\n]|\*(?!\*))+?)(?<!\s)\*\*)|((?<!\*)\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?!\*))|(~~[^~]+~~)|(\[[^\]]+\]\([^)]+\))/g;
+    /(`[^`]+`)|(\\[$])|(\$\$[^\$]+\$\$)|(\$\S(?:[^$\n]*?\S)?\$|\$[^$\s\n]\$)|(<Term\s+id="[^"]+">[^<]*<\/Term>)|(\*\*(?!\s)((?:[^*\n]|\*(?!\*))+?)(?<!\s)\*\*)|((?<!\*)\*(?!\s|\*)([^*\n]+?)(?<!\s|\*)\*(?!\*))|(~~[^~]+~~)|(\[[^\]]+\]\([^)]+\))/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;
@@ -943,6 +980,15 @@ export function parseInline(rawText: string, keyPrefix = ''): ReactNode[] {
           dangerouslySetInnerHTML={{ __html: renderKatex(math, false) }}
         />,
       );
+    } else if (tok.startsWith('<Term ')) {
+      const tm = tok.match(/^<Term\s+id="([^"]+)">([^<]*)<\/Term>$/);
+      if (tm) {
+        nodes.push(
+          <Suspense key={key} fallback={<span>{tm[2] || tm[1]}</span>}>
+            <TermBadge id={tm[1]} label={tm[2] || undefined} />
+          </Suspense>,
+        );
+      } else nodes.push(tok);
     } else if (tok.startsWith('**') && tok.endsWith('**')) {
       nodes.push(<strong key={key}>{parseInline(tok.slice(2, -2), `${key}-`)}</strong>);
     } else if (tok.startsWith('*') && tok.endsWith('*')) {
@@ -1061,8 +1107,20 @@ export function Markdown({ text, className }: MdProps) {
         }
         case 'paragraph':
           return <p key={key}>{renderInlineWithBreaks(b.text, key)}</p>;
-        case 'code':
+        case 'code': {
+          const langLower = (b.lang ?? '').trim().toLowerCase();
+          if (langLower === 'mermaid') {
+            return (
+              <Suspense key={key} fallback={<DiagramSkeleton />}>
+                <MermaidDiagram code={b.code} />
+              </Suspense>
+            );
+          }
+          if (langLower === 'step-trace') {
+            return <StepTraceBlock key={key} code={b.code} />;
+          }
           return <CodeBlock key={key} lang={b.lang} code={b.code} />;
+        }
         case 'list':
           return b.ordered ? (
             <ol key={key}>

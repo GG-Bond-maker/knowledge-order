@@ -39,6 +39,7 @@ export function validateProgressData(data) {
     errors.push('favoriteCourse 必须是字符串');
   }
   if (data.tombstones !== undefined && !isPlainObject(data.tombstones)) errors.push('tombstones 必须是对象');
+  if (data.projects !== undefined && !isPlainObject(data.projects)) errors.push('projects 必须是对象');
   return errors;
 }
 
@@ -50,6 +51,7 @@ export function validateNotesData(data) {
     if (!isPlainObject(data[key])) errors.push(`${key} 必须是对象`);
   }
   if (data.tombstones !== undefined && !isPlainObject(data.tombstones)) errors.push('tombstones 必须是对象');
+  if (data.projects !== undefined && !isPlainObject(data.projects)) errors.push('projects 必须是对象');
   return errors;
 }
 

@@ -32,6 +32,9 @@ const CheatSheetsPage = lazy(() =>
 const CheatSheetPage = lazy(() =>
   import('./pages/CheatSheetPage').then((m) => ({ default: m.CheatSheetPage })),
 );
+const GlossaryPage = lazy(() =>
+  import('./pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const GuppyProjectPage = lazy(() =>
   import('./pages/GuppyProjectPage').then((m) => ({ default: m.GuppyProjectPage })),
@@ -166,6 +169,14 @@ export default function App() {
           element={
             <Suspense fallback={<PageLoading label="正在加载速查卡…" />}>
               <CheatSheetPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/glossary"
+          element={
+            <Suspense fallback={<PageLoading label="正在加载术语表…" />}>
+              <GlossaryPage />
             </Suspense>
           }
         />

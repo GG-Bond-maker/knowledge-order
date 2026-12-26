@@ -1,8 +1,8 @@
-import { build } from 'esbuild';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { loadAllCourses } from './lib/load-courses.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const chapterArg = process.argv.find((arg) => arg.startsWith('--chapter='));
@@ -14,19 +14,7 @@ if (chapterSuffix && !/^c\d{2}$/.test(chapterSuffix)) {
 
 const tmp = join(root, '.tmp-web-crawling-code');
 mkdirSync(tmp, { recursive: true });
-const bundle = join(tmp, 'content.mjs');
-
-await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  outfile: bundle,
-  logLevel: 'error',
-  define: { 'import.meta.env': '{}' },
-});
-
-const { COURSES } = await import(`${pathToFileURL(bundle).href}?t=${Date.now()}`);
+const COURSES = loadAllCourses(root);
 const course = COURSES.find((item) => item.id === 'web-crawling');
 if (!course) {
   console.error('找不到 web-crawling 课程');

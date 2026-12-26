@@ -3,18 +3,12 @@
  * 做法：执行 starterCode 的数据准备部分（去掉占位/输出行）→ 执行参考解法 answer → 执行 tests。
  */
 import { chromium } from 'playwright-core';
-import { build } from 'esbuild';
-import { mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { loadAllCourses } from './lib/load-courses.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = join(root, '.tmp-viz');
-mkdirSync(tmp, { recursive: true });
-const outFile = join(tmp, 'content.mjs');
-await build({ entryPoints: [join(root, 'src/content/index.ts')], bundle: true, format: 'esm', platform: 'node', outfile: outFile, logLevel: 'error' });
-const { COURSES } = await import(pathToFileURL(outFile).href);
-rmSync(tmp, { recursive: true, force: true });
+const COURSES = loadAllCourses(root);
 
 const vizCourse = COURSES.find((c) => c.id === 'viz');
 const codeExercises = [];

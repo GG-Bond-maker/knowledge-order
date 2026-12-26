@@ -5,10 +5,9 @@
  *   node scripts/check-web-crawling.mjs
  *   node scripts/check-web-crawling.mjs --chapter c01
  */
-import { build } from 'esbuild';
-import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { loadAllCourses } from './lib/load-courses.mjs';
 import {
   WEB_CRAWLING_CHAPTERS,
   WEB_CRAWLING_COURSE,
@@ -17,22 +16,7 @@ import {
 } from './web-crawling-spec.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tempDir = join(root, '.tmp-web-crawling-check');
-const outFile = join(tempDir, 'content.mjs');
-mkdirSync(tempDir, { recursive: true });
-
-await build({
-  entryPoints: [join(root, 'src/content/index.ts')],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  outfile: outFile,
-  logLevel: 'error',
-  define: { 'import.meta.env': '{}' },
-});
-
-const { COURSES } = await import(`${pathToFileURL(outFile).href}?t=${Date.now()}`);
-rmSync(tempDir, { recursive: true, force: true });
+const COURSES = loadAllCourses(root);
 
 const failures = [];
 const fail = (id, message) => failures.push({ id, message });

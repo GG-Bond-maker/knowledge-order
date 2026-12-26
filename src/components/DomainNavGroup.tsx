@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { findSeries } from '../content/series';
+import { findSeries } from '../data/series';
 import { chapterProgress } from '../store/studyState';
 import { isLearningMapActive, isNavTargetActive, matchCourseRoute } from '../utils/navMatch';
 import type { CatalogCourse } from '../store/contentStore';
