@@ -787,6 +787,216 @@
       "explanation": "在写实现前先明确验收标准与边界用例，能倒逼代码拆分成职责清晰、易于调用和测试的小函数。",
       "example": "红 → 绿 → 重构",
       "firstSeenCourse": "python"
+    },
+    {
+      "id": "cell-reference",
+      "term": "单元格引用",
+      "en": "Cell Reference",
+      "category": "电子表格",
+      "summary": "用列标与行号定位单元格并在公式中复用其值的地址机制。",
+      "explanation": "分为相对引用（A1）、绝对引用（$A$1）与混合引用（A$1 / $A1）。口诀是“$ 贴在谁前面，谁在复制公式时就不动”，在编辑栏按 F4 可循环切换。",
+      "example": "=A2*$B$1",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "tidy-table",
+      "term": "一维明细表",
+      "en": "Tidy Table",
+      "category": "数据分析",
+      "summary": "一行一条记录、一列一个字段、表头唯一且不合并的数据表形态。",
+      "explanation": "一维明细表是筛选、排序、条件汇总、数据透视表、Power Query 以及 SQL / Pandas 分析共同要求的标准输入形态，与“给人看的二维汇总报表”相对。",
+      "example": "日期 | 城市 | 产品 | 数量 | 金额",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "excel-table",
+      "term": "超级表",
+      "en": "Excel Table (Ctrl+T)",
+      "category": "电子表格",
+      "summary": "用 Ctrl+T 将普通区域升级为支持结构化引用与自动扩展的智能表对象。",
+      "explanation": "超级表新增行时会自动继承公式、格式与数据验证，透视表和图表引用表名后也能随数据自动扩容；公式可用 tbl_sales[金额] 这类易读的结构化引用。",
+      "example": "=SUM(tbl_sales[金额])",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "date-serial",
+      "term": "日期序列号",
+      "en": "Date Serial Number",
+      "category": "电子表格",
+      "summary": "Excel 底层用天数整数表示日期、用小数表示一天内时刻的存储方式。",
+      "explanation": "Windows 默认采用 1900 日期系统（2024-01-01 对应 45292，中午 12:00 对应 +0.5）；Mac 旧版曾默认 1904 系统，两套系统混用会导致日期整体相差 1462 天。",
+      "example": "2024-01-01 -> 45292",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "excel-error-values",
+      "term": "Excel 错误值",
+      "en": "Excel Error Values",
+      "category": "电子表格",
+      "summary": "公式执行违背类型、引用或除数契约时返回的诊断标记。",
+      "explanation": "常见包括 #N/A（找不到）、#VALUE!（类型错）、#REF!（引用失效）、#DIV/0!（除数为零）、#NAME?（拼写/引号错）、#NUM!（数值非法）、#####（列宽不足）和 #SPILL!（动态数组溢出受阻）。",
+      "example": "=IFNA(VLOOKUP(...), \"未匹配\")",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "data-validation",
+      "term": "数据验证",
+      "en": "Data Validation",
+      "category": "电子表格",
+      "summary": "在录入阶段限制单元格允许的值范围、类型或下拉列表。",
+      "explanation": "与其事后清洗“北京/北京市/北 京”等脏数据，不如在数据验证中设置下拉序列、数值区间或日期范围，从源头杜绝非法输入。",
+      "example": "数据 → 数据验证 → 序列",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "sumifs-countifs",
+      "term": "多条件统计函数",
+      "en": "SUMIFS / COUNTIFS / AVERAGEIFS",
+      "category": "电子表格",
+      "summary": "同时满足多个筛选条件（逻辑“与”）时执行求和、计数或平均的函数族。",
+      "explanation": "注意 SUMIFS 和 AVERAGEIFS 的统计区域放在第 1 个参数（与单条件 SUMIF 顺序相反），且所有区域行数必须严格一致；支持通配符 *、? 与转义 ~。",
+      "example": "=SUMIFS(D2:D100, B2:B100, \"北京\", C2:C100, \"手机\")",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "sumproduct",
+      "term": "数组乘积求和",
+      "en": "SUMPRODUCT",
+      "category": "电子表格",
+      "summary": "将多个同尺寸数组逐元素相乘后求和的函数。",
+      "explanation": "天然适合计算加权平均与销售额汇总；把逻辑条件写成 --(区域=条件) 转成 0/1 后，还能完成跨列运算或多条件“或”统计，兼容所有历史 Excel 版本。",
+      "example": "=SUMPRODUCT(B2:B10, C2:C10)/SUM(C2:C10)",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "vlookup",
+      "term": "纵向查找 VLOOKUP",
+      "en": "VLOOKUP",
+      "category": "电子表格",
+      "summary": "在表格首列按值匹配并返回同行右侧指定列数据的查找函数。",
+      "explanation": "四大注意事项：查找键必须在选区最左列、表区域必须锁定绝对引用、精确匹配必须显式传 FALSE 或 0、遇到重复键只返回第一条匹配结果。",
+      "example": "=VLOOKUP(A2, $G$2:$I$50, 3, FALSE)",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "index-match-xlookup",
+      "term": "INDEX+MATCH 与 XLOOKUP",
+      "en": "INDEX+MATCH / XLOOKUP",
+      "category": "电子表格",
+      "summary": "比 VLOOKUP 更灵活的查找组合，支持向左查、插列不崩与双向定位。",
+      "explanation": "INDEX+MATCH 通过位置解耦兼容所有 Excel 与 WPS 版本；XLOOKUP（Microsoft 365 / Excel 2021+）语法更直观，原生支持默认值、反向查找和未找到提示。",
+      "example": "=INDEX(A2:A50, MATCH(F2, C2:C50, 0))",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "dynamic-array",
+      "term": "动态数组",
+      "en": "Dynamic Array",
+      "category": "电子表格",
+      "summary": "单个公式自动向相邻空单元格“溢出”返回整块结果数组的计算引擎。",
+      "explanation": "Microsoft 365 与 Excel 2021+ 中引入，代表函数有 FILTER、UNIQUE、SORT、SEQUENCE、LET；可用 # 引用整块溢出区域（如 E2#），若目标区域有内容阻挡会报 #SPILL!。",
+      "example": "=SORT(UNIQUE(B2:B100))",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "pivot-table",
+      "term": "数据透视表",
+      "en": "PivotTable",
+      "category": "数据分析",
+      "summary": "无需手写公式、通过拖拽字段快速完成分组汇总与多维交叉分析的工具。",
+      "explanation": "把一维明细表拖入“筛选、列、行、值”四个区域即可实时变换分析视角；需注意字段含空值或文本时值字段会默认“计数”而非“求和”，且源数据更新后需手动点击“刷新”。",
+      "example": "插入 → 数据透视表（源选超级表 tbl_sales）",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "slicer-timeline",
+      "term": "切片器与日程表",
+      "en": "Slicer & Timeline",
+      "category": "数据分析",
+      "summary": "为数据透视表提供可视化按钮筛选与日期滑块筛选的交互控件。",
+      "explanation": "通过“报表连接”可将同一个切片器或日程表同时绑定到多张基于同一缓存的透视表和透视图，实现一键联动的管理层交互看板。",
+      "example": "透视表分析 → 插入切片器 → 报表连接",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "power-query",
+      "term": "Power Query（获取和转换）",
+      "en": "Power Query",
+      "category": "数据工程",
+      "summary": "Excel 内置的可视化 ETL 工具，把数据导入与清洗步骤录制为可一键刷新的管道。",
+      "explanation": "适合每周或每月重复处理同格式脏表、合并整个文件夹内的 CSV；所有清洗动作保存在右侧“应用步骤”中，不破坏原始文件，底层使用 M 语言。",
+      "example": "数据 → 获取数据 → 来自工作簿 / 文件夹",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "unpivot",
+      "term": "逆透视列",
+      "en": "Unpivot Columns",
+      "category": "数据清洗",
+      "summary": "把横向铺开的二维宽表（如 1月/2月/3月 列）旋转为一维明细表（属性列 + 值列）。",
+      "explanation": "Power Query 中最强大的清洗操作之一：选中固定维度列后执行“逆透视其他列”，今后源表新增 4月、5月 列时刷新即可自动并入明细。",
+      "example": "选中城市列 → 转换 → 逆透视其他列",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "append-merge-query",
+      "term": "追加查询与合并查询",
+      "en": "Append / Merge Queries",
+      "category": "数据工程",
+      "summary": "追加查询是上下纵向堆叠多张同结构表；合并查询是按关联键左右横向拼表。",
+      "explanation": "分别等价于 SQL 的 UNION ALL 与 JOIN（支持左外部、内部、完全外部、反连接等）；多月表汇总用“追加”，订单表关联商品维表用“合并”。",
+      "example": "主页 → 追加查询 / 合并查询",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "power-pivot",
+      "term": "Power Pivot 数据模型",
+      "en": "Power Pivot Data Model",
+      "category": "数据建模",
+      "summary": "内置列式压缩引擎的关系型建模工具，可在 Excel 中建立多表关联并承载百万级以上数据。",
+      "explanation": "无需再用 VLOOKUP 把维表塞成一张大宽表，而是按“星型模型”让事实表与多个维度表建立一对多（1:*）关系；注意原生 Power Pivot 管理窗口仅限 Windows 版 Excel。",
+      "example": "数据 → 管理数据模型 → 关系图视图",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "dax-measure",
+      "term": "DAX 度量值",
+      "en": "DAX Measure",
+      "category": "数据分析",
+      "summary": "在 Power Pivot / Power BI 数据模型中按当前筛选上下文动态计算的聚合公式。",
+      "explanation": "与逐行计算的“计算列”不同，显式度量值（如毛利率 = DIVIDE(SUM(毛利), SUM(营收))）只在透视展示时随行/列/切片器条件实时重算，节省内存且保证先汇总后求比率不出错。",
+      "example": "毛利率 := DIVIDE([总毛利], [总销售额], 0)",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "conditional-formatting",
+      "term": "条件格式",
+      "en": "Conditional Formatting",
+      "category": "可视化",
+      "summary": "根据单元格数值或公式逻辑结果动态改变背景色、字体、图标集或数据条。",
+      "explanation": "使用公式规则（如 =$E2>1000）并锁列不锁行，即可实现满足条件时整行高亮预警；多条规则按优先级顺序匹配，可勾选“如果为真则停止”。",
+      "example": "开始 → 条件格式 → 新建规则 → 使用公式",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "what-if-analysis",
+      "term": "假设分析",
+      "en": "What-If Analysis",
+      "category": "业务分析",
+      "summary": "在不破坏原表的前提下系统测试输入假设变化对结果指标影响的分析工具集。",
+      "explanation": "Excel 数据选项卡下的“模拟分析”包含三件套：方案管理器（多组假设对比）、单变量求解（反推输入）与模拟运算表（单/双变量敏感性矩阵）。",
+      "example": "数据 → 模拟分析 → 模拟运算表 / 方案管理器",
+      "firstSeenCourse": "excel"
+    },
+    {
+      "id": "goal-seek",
+      "term": "单变量求解",
+      "en": "Goal Seek",
+      "category": "业务分析",
+      "summary": "给定公式的目标结果值，让 Excel 自动迭代反推出某个单个输入变量的取值。",
+      "explanation": "典型场景是盈亏平衡分析（目标利润 = 0 时反推最低销量或最低售价）。注意目标单元格必须包含依赖可变单元格的公式，且每次只能调整一个输入变量。",
+      "example": "数据 → 模拟分析 → 单变量求解",
+      "firstSeenCourse": "excel"
     }
   ]
 }

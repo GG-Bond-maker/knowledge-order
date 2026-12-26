@@ -84,10 +84,11 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
     track: 'data-analysis',
     level: 'beginner',
     outcomes: [
-      '规范整理一维明细表，熟练使用常用函数、条件格式与透视表做分析',
-      '排查文本数字、查找失败（#N/A）与公式引用错位等高频表格问题',
+      '从零掌握工作簿管理、一维明细表规范（Ctrl+T 超级表）、相对/绝对/混合引用与类型/错误值/清洗全流程',
+      '熟练运用 IF/IFS、SUMIFS、SUMPRODUCT、VLOOKUP/INDEX+MATCH/XLOOKUP、动态数组及透视表切片器完成多维汇总分析',
+      '使用 Power Query 逆透视与合并防膨胀、星型模型 DAX 度量值、专业图表条件格式与假设分析交付经勾稽校验的经营分析报表',
     ],
-    status: 'draft',
+    status: 'published',
   },
   sql: {
     track: 'data-analysis',

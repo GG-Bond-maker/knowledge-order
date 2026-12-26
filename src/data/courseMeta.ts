@@ -132,7 +132,11 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
   },
   excel: {
     role: 'quick',
-    universityRef: { university: 'Macquarie University', course: 'Excel Skills for Business Specialization' },
+    universityRef: {
+      university: 'Microsoft / OpenStax',
+      course: 'Microsoft Excel 365 Docs, Power Query/DAX & OpenStax Workplace Software',
+      url: 'https://support.microsoft.com/en-us/office/excel-functions-by-category-5f91f4e9-7b42-46d2-9bd1-63f26a86c0eb',
+    },
   },
 
   /* ─────────────── ml 机器学习（8 门） ─────────────── */

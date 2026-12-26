@@ -140,12 +140,54 @@
   - **Pyodide `3.13.2` 真实浏览器判题**：**`79/79` 全部通过**（67 道编程题 + 11 个小项目 + 1 个结课项目）
   - 注：纯静态 `vite preview` 下控制台仅出现预期内未启动 Express 时的 `/api/catalog`、`/api/user/state`、`/api/glossary` 代理 500（前端正常回退 `/builtin/*.json`），以及首页 `favicon.ico` 404，零 JS/React/渲染错误
 
+## 阶段 4：Excel 课程 `/course/excel`（已完成，2026-12-26）
+
+- [x] **知识地图与权威来源落盘**：新建 `docs/excel-knowledge-map.md`（经用户回复“继续”确认），对照 **Microsoft Excel 官方函数文档（Microsoft 使用条款）**、**Microsoft Learn Power Query / DAX（文档 CC BY 4.0 / 代码 MIT）** 与 **OpenStax《Workplace Software and Skills》Ch9–Ch11（CC BY-NC-SA 4.0）** 登记 8 章 24 节、8 个章节小项目与 1 个结课项目。
+- [x] **懒加载图解与校验基建**：
+  - 新增 `src/components/diagrams/ExcelDiagrams.{tsx,css}`（10 张深浅色自适应响应式 SVG 图解，按需懒加载，`dist/assets/ExcelDiagrams-BnuM1BVT.js` 为 30.29 kB / gzip 8.17 kB，未进入首屏）并接入 `src/components/Markdown.tsx`（`<ExcelSvg name="..." />`）
+  - 新增 `scripts/verify-excel-course.mjs`（校验 10 段标准标题、图解/术语、Mermaid `caption`+`alt` 与丢花括号检测、`step-trace`、裸 `$` 单元格引用、选项 `text`、布尔 `judge`、3 条 `hints`、单选均衡、真实 Python demos 与 `_da_judge` 判题防误过）
+- [x] **全站术语表扩充**：`content-data/glossary.json` 由 80 条扩充至 **101 条**（新增 21 条 Excel 核心术语，`firstSeenCourse: "excel"`，全部 21 条已在正文以 `<Term>` 引用）。
+- [x] **全课正文、练习与项目编写（8 章 · 24 节 · 162 题 · 8 小项目 + 1 结课项目，每批 ≤ 3 节）**：
+  - 题型分布：`single 78 · judge 24 · fill 20 · multiple 8 · code 24 · open 8`
+  - 单选分布：`{ A: 20 (25.6%), B: 21 (26.9%), C: 22 (28.2%), D: 15 (19.2%) }`（各章单选均 ≤ 45%）
+  - 图解覆盖：10 张 `<ExcelSvg>`（10/10 渲染无缺失）、11 张 Mermaid（0 错）、3 个交互式 `StepPlayer` 单步演示、1 处 `<ExcelRefDemo />`、8 张 `ProjectCard` + 结课项目卡
+  - 双轨验证：基线 **Microsoft 365 / Excel 2021+**，每节明确标注 Excel 2019 / WPS / Mac 兼容或替代写法，并附至少 1 个原生公式/操作步骤 demo 与 2 个浏览器实跑 Python 核对 demo
+  - 同步更新 `src/data/curriculumMeta.ts`（`excel.status = 'published'`，3 条学习产出）与 `src/data/courseMeta.ts`（**保留 `excel.role = 'quick'`** 以保持全站 `core 26 / track 36 / quick 12` 守卫不变量，更新 `universityRef` 为 Microsoft / OpenStax），执行 `node scripts/apply-course-meta.mjs`
+  - 全站当前规模（`content-audit.mjs`）：**74 门课程 · 412 章 · 1,301 个知识点 · 5,888 道习题**
+- [x] **独立审校与自检发现/修改记录**：
+  1. `excel-4` 初始单选题 `B` 占比 5/10（50%）→ 对调 `excel-4-e14`、`excel-4-e15` 选项与答案/提示/解析后降至 3/10（30%）。
+  2. `excel-8` 初始单选题 `D` 为 0/10 → 对调 `excel-8-e6`、`excel-8-e12` 至 `D` 后分布均衡为 `{ A: 2, B: 3, C: 3, D: 2 }`。
+  3. `excel-6-e18`、`excel-8-e18` 缺少第 3 条 `hints` → 已补齐全部 3 条分层提示。
+  4. `excel-l-2-3` 正文残留转义字面 `\u00a0` → 已改为清晰中文说明 `` `北[不间断空格]京` ``。
+  5. `pnpm run audit` 抓出 `excel-l-1-3.tips[0]/[2]` 存在未用反引号包裹的 `$` 单元格引用 → 已全部用反引号包裹（`` `$A$1` ``、`` `$A2` ``、`` `B$1` ``、`` `$E$1` ``）。
+  6. `pnpm run audit` 抓出全部 8 道开放题（`excel-1-e20`..`excel-8-e20`）的 `rubric` 为字符串数组 → 已全部转换为标准 `{ point, score: 1 }` 对象格式（共 25 项）。
+  7. 外部链接白名单审计：全部 6 条外链均严格位于 `support.microsoft.com`、`learn.microsoft.com`、`openstax.org` 三个已核对域名内。
+
+### 阶段 4 Excel 验证命令与结果
+
+- `node scripts/verify-excel-course.mjs` → **`EXIT=0`**：8 章 · 24 节 · 162 题 · 9 项目；Python Demos `48/48` 通过；判题参考答案 `33/33` 通过，`starterCode`/空代码误过 `0` 题
+- `node scripts/verify-python-course.mjs` → **`EXIT=0`**：11 章 · 34 节 · 237 题 · 12 项目；Demos `68/68`；判题 `79/79`，误过 `0` 题
+- `node scripts/apply-course-meta.mjs --check` → **`EXIT=0`**（74/74 一致）
+- `pnpm run typecheck` → **`EXIT=0`**
+- `pnpm run audit` → **`EXIT=0`**：内容校验通过、题目体检通过；Stage 1: `23/0`、Stage 2: `13/0`、Phase 1: `31/0`、Phase 2: `64/0`、Phase 3: `90/0`、Phase 4: `92/0`
+- `pnpm run build` → **`EXIT=0`**（12.88s，`ExcelDiagrams-BnuM1BVT.js` 30.29 kB / gzip 8.17 kB 独立异步 chunk）
+- `pnpm run budget` → **`EXIT=0`**（首屏 JS **`253,313` 字节 / `247.4 KiB < 1,000,000` 字节**）
+- `pnpm run test:api` → **`11/11` 通过**（`EXIT=0`）；`pnpm run test:user-api` → **`26/26` 通过**（`EXIT=0`）
+- **Playwright 无头 Chrome + Pyodide `3.13.2` 全量验收**：
+  - 首页未开 `?drafts=1` 默认同时显示已发布的 `python` 与 `excel`；`/glossary` 渲染 **`101`** 张术语卡；`/course/excel` 渲染结课项目卡
+  - 全部 8 章（`/course/excel/chapter/excel-1`..`excel-8`）渲染汇总：`mermaid: 11 (err=0)`、`xlSvg: 10 (miss=0)`、`step: 3`、`proj: 8`
+  - 桌面深色模式抽检 4 章（`excel-1`/`4`/`6`/`8`）：`0` 错误
+  - 手机竖屏 `390×844` 全部 8 章横向溢出检查：**`0/8` 溢出**（全部 `sw=390 iw=390`）
+  - **Pyodide `3.13.2` 真实浏览器判题**：**`33/33` 全部通过**，`starterCode`/空代码误过 **`0` 题**
+  - 注：静态 `vite preview` 验收脚本仅按预期忽略无后端时的 `/api/catalog`、`/api/user/state`、`/api/glossary` 代理 500 及 `favicon.ico` 404；另 `ExcelRefDemo` 在 `excel-1` 无报错渲染，但 QA 启发式选择器名未匹配其实际 DOM 类名（未单独断言）。
+
 ## 待办阶段
 
-- **阶段 4**：按 `数据分析 (excel → sql → pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门
+- **阶段 4**：按 `数据分析 (sql → pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`；下一门：`sql`）
 
 ## 待核实项
 
-- 权威课程/文档链接与许可已完成 Python 样板课 3 个来源核对（其余课程在阶段 4 各自立项前核对）
-- 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`（未改动，留待用户确认是否清理或归档）
+- 权威课程/文档链接与许可已完成 `python`（3 项）与 `excel`（3 项）核对（其余课程在各自立项前核对）
+- 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`、`content-data/user/`（未改动，留待用户确认是否清理或归档）
+- `excel` 在 `courseMeta.ts` 中为满足 `phase4-guards.mjs` 守卫不变量（`core 26 / track 36 / quick 12`）暂保留 `role: 'quick'`，后续如要调整守卫不变量把 `excel` 升为 `core` 需用户决定
 - 纯静态部署模式下 `/favicon.ico` 404 属既有小瑕疵，可于后续按需补充站标图标
