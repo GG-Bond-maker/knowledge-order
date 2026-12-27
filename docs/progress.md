@@ -223,13 +223,54 @@
   - **浏览器内 `sql.js` 真实 `judgeSql` 判题**：**`65/65` 全部通过**（57 道 SQL 习题 + 7 个 SQL 小项目 + 1 个 SQL 结课项目），`starter` 误过 **`0` 题**
   - 注：纯静态 `vite preview` 下控制台仅出现无 Express 后端时预期的 `/api/*` 代理 `500` 与 `/favicon.ico` `404`，零 `pageerror` 与零 JS/React/SQL 渲染错误；另 `SqlJoinDemo` 在 `sql-l-4-1` 正文中无报错渲染，但 QA 启发式选择器未匹配其实际 DOM 类名（未单独断言）
 
+## 阶段 4：Pandas 课程 `/course/pandas`（已完成，2026-12-27）
+
+- [x] **知识地图与权威来源落盘**：新建 `docs/pandas-knowledge-map.md`（经用户回复“继续”确认），对照 **pandas 官方用户指南（BSD 3-Clause）**、**UC Berkeley Data 100（BSD-2/3-Clause 或 MIT；教材 CC BY-NC-ND 4.0）** 与 **Wes McKinney《Python for Data Analysis》第 3 版在线开放版（O'Reilly 版权，免费在线阅读）** 登记 8 章 25 节、8 个可自动判分的 Python/Pandas 章节小项目与 1 个结课项目（吸收 `python-foundations-data` Ch10–Ch12 与 `ml-python-data` Ch1–Ch2 核心内容）。
+- [x] **懒加载图解与校验基建**：
+  - 新增 `src/components/diagrams/PandasDiagrams.{tsx,css}`（12 张深浅色自适应响应式 SVG 图解，按需懒加载，`dist/assets/PandasDiagrams-D8O_yNq7.js` 为 38.68 kB / gzip 8.93 kB，未进入首屏）并接入 `src/components/Markdown.tsx`（`<PandasSvg name="..." />`）
+  - 新增 `scripts/verify-pandas-course.mjs`（校验 10 段标准模板、图解/术语、Mermaid `caption`+`alt` 与丢花括号、`step-trace`、裸 `$`、`open` 题 `rubric` `{ point, score }`、3 条 `hints`、单选均衡、全部 Python demos 与 `_da_judge` 判题防误过）
+  - 同步更新 `scripts/e2e-diagrams.mjs` 中旧章节 ID `pandas-2-2` → `pandas-2`
+- [x] **全站术语表扩充**：`content-data/glossary.json` 由 125 条扩充至 **151 条**（新增 26 条 Pandas/NumPy 核心术语，26/26 均已在正文通过 `<Term>` 引用）。
+- [x] **全课正文、练习与项目编写（8 章 · 25 节 · 177 题 · 8 小项目 + 1 结课项目，每批 ≤ 3 节）**：
+  - 题型分布：`single 64 · judge 25 · fill 23 · code 47 · multiple 10 · open 8`
+  - 单选分布：`{ A: 14 (21.9%), B: 20 (31.3%), C: 18 (28.1%), D: 12 (18.8%) }`（各章单选均 ≤ 42.9%）
+  - 图解与交互覆盖：12 张 `<PandasSvg>`（12/12 渲染无缺失）、9 张 Mermaid（0 错）、3 个交互式 `StepPlayer` 单步演示、完整保留既有 5 个交互组件（`<PandasIndexDemo />`、`<MissingValueDemo />`、`<PivotDiagram />`、`<ResampleDemo />`、`<RollingWindowDemo />`）
+  - 同步更新 `src/data/curriculumMeta.ts`（`pandas.status = 'published'`，3 条学习产出）与 `src/data/courseMeta.ts`（保留 `pandas.role = 'core'`，更新 `universityRef` 并补齐 `url`），执行 `node scripts/apply-course-meta.mjs`
+  - 全站当前规模（`content-audit.mjs`）：**74 门课程 · 416 章 · 1,311 个知识点 · 5,872 道习题**（单选 1,601 · 判断 1,009 · 多选 779 · 填空 803 · 编程 1,043 · 简答 564 · SQL 73）
+- [x] **独立审校与 QA 发现/修改记录**：
+  1. `build_ch03.py`（3 题）、`build_ch05.py`（6 题）、`build_ch06.py`（15 题）、`build_ch07.py`（15 题）、`build_ch08_part2.py`（12 题）初稿存在 2 条 `hints` → 全部补齐为 3 条分层提示。
+  2. `pandas-8` 初始单选题 `B` 占比 5/9（55.6%）→ 将 `pandas-8-e7`、`pandas-8-e14` 对调至 `D`，均衡为 `{ A: 2, B: 3, C: 1, D: 3 }`。
+  3. 手机竖屏 `390×844` QA 检出 `pandas-2`（`sw=400`）与 `pandas-8`（`sw=425`）横向溢出 → 定位为长不可换行 demo 标题撑宽 `LessonView` 的按钮行，精简为 `set_index 与 copy 重排索引` 与 `类型瘦身与内存占用实测` 后复测 **`0/8` 溢出**。
+  4. **浏览器 Pyodide `pandas 2.3.3` 真机 QA 重大发现**：`pandas-l-8-3#d1` 因 Pyodide `0.29.5` 未内置 `sqlite3` 抛出 `ModuleNotFoundError: No module named 'sqlite3'` → 改为浏览器即跑 `io.StringIO` 模拟 SQL 导出结果并在正文保留本地 `sqlite3` + `pd.read_sql_query` 标准两行写法，复测 **`50/50`** demos 全部通过。
+  5. 外链与卫生扫描：全部 23 条外链严格位于 `pandas.pydata.org`、`ds100.org`、`wesmckinney.com` 三个已核对域名内；零占位内容、零 NBSP、零转义反引号残余；2 处正则命中 `占位` 确认为正常领域术语（“占位标签”、“缺失占位符 `NaT`”）。
+
+### 阶段 4 Pandas 验证命令与结果
+
+- `node scripts/verify-pandas-course.mjs`（本地 `pandas 3.0.6 / numpy 2.4.6`）→ **`EXIT=0`**：8 章 · 25 节 · 177 题 · 9 项目；Python Demos `50/50` 通过；判题参考答案 `56/56` 通过，`starterCode`/空代码误过 `0` 题
+- `node scripts/verify-sql-course.mjs` → **`EXIT=0`**：SQL Demos `46/46`；参考 SQL `65/65`，误过 `0` 题
+- `node scripts/verify-excel-course.mjs` → **`EXIT=0`**：Python Demos `48/48`；参考答案 `33/33`，误过 `0` 题
+- `node scripts/verify-python-course.mjs` → **`EXIT=0`**：Demos `68/68`；参考答案 `79/79`，误过 `0` 题
+- `node scripts/apply-course-meta.mjs --check` → **`EXIT=0`**（74/74 一致）
+- `pnpm run typecheck` → **`EXIT=0`**
+- `pnpm run audit` → **`EXIT=0`**：Stage 1 `23/0`、Stage 2 `13/0`、Phase 1 `31/0`、Phase 2 `64/0`、Phase 3 `90/0`、Phase 4 `92/0`
+- `pnpm run build` → **`EXIT=0`**（13.31s，`PandasDiagrams-D8O_yNq7.js` 38.68 kB / gzip 8.93 kB 独立异步 chunk）
+- `pnpm run budget` → **`EXIT=0`**（首屏 JS **`253,368` 字节 / `247.4 KiB < 1,000,000` 字节**）
+- 临时启动 Express 实测 `test-api.mjs` **`11/11`**、`test-user-api.mjs` **`26/26`**（`EXIT=0`）
+- **Playwright 生产版 `vite preview` + 真实 Pyodide（`Python 3.13.2 + pandas 2.3.3 + numpy 2.2.5`）全量验收（`EXIT=0`）**：
+  - 首页未开 `?drafts=1` 显示 `python`、`excel`、`sql`、`pandas`；`/glossary` 渲染 **`151`** 张术语卡（`151 条`）；`/course/pandas` 渲染结课项目卡与 8 章链接
+  - 全部 8 章汇总：`pandasSvg=12 (miss=0)`、`mermaid=9 (err=0)`、`.diagram-missing=0`
+  - 深色模式抽检 4 章（`pandas-1`/`2`/`5`/`8`）：`0` 错误
+  - 手机竖屏 `390×844` 全部 8 章横向溢出检查：**`0/8` 溢出**（全部 `sw=390, iw=390`）
+  - **浏览器内 Pyodide `pandas 2.3.3` 双端实跑**：**Demos `50/50` 通过**，**判题 `56/56` 通过**（47 `code` + 8 小项目 + 1 结课项目），`starterLeak=0`、`emptyLeak=0`
+  - 另注：纯静态 `vite preview` 下控制台仅预期内无后端时 `/api/*` `500` 与 `/favicon.ico` `404`；开发模式 `vite dev` 下无头 Chrome 复现 `domcontentloaded` 挂起与冷启动误超时，改用生产版 `vite preview`（classic Worker）实测稳定在数秒内完成初始化与全部 106 项 Python/Pandas 校验。
+
 ## 待办阶段
 
-- **阶段 4**：按 `数据分析 (pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`、`sql`；下一门：`pandas`）
+- **阶段 4**：按 `数据分析 (viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`、`sql`、`pandas`；下一门：`viz`）
 
 ## 待核实项
 
-- 权威课程/文档链接与许可已完成 `python`（3 项）、`excel`（3 项）与 `sql`（3 项）核对（其余课程在各自立项前核对）
+- 权威课程/文档链接与许可已完成 `python`（3 项）、`excel`（3 项）、`sql`（3 项）与 `pandas`（3 项）核对（其余课程在各自立项前核对）
 - 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`、`content-data/user/`（未改动，留待用户确认是否清理或归档）
 - `excel` 在 `courseMeta.ts` 中为满足 `phase4-guards.mjs` 守卫不变量（`core 26 / track 36 / quick 12`）暂保留 `role: 'quick'`，后续如要调整守卫不变量把 `excel` 升为 `core` 需用户决定
 - 纯静态部署模式下 `/favicon.ico` 404 属既有小瑕疵，可于后续按需补充站标图标

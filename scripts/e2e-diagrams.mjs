@@ -53,7 +53,7 @@ await scanChapter('llm-b2', 'llm-b2-c2', 1);
 const sqlN = await scanChapter('sql', 'sql-4', 1);
 
 // 4. Pandas 索引图
-const pdN = await scanChapter('pandas', 'pandas-2-2', 1);
+const pdN = await scanChapter('pandas', 'pandas-2', 1);
 
 // 5. 算法二分树
 const algoN = await scanChapter('algo', 'algo-1', 1);
@@ -73,7 +73,7 @@ check('无"未找到图示"错误', missing === 0, `${missing} 处`);
 await page.goto(`${base}/course/sql/chapter/sql-4`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2000);
 await page.screenshot({ path: 'qa/95-sql-join.png' });
-await page.goto(`${base}/course/pandas/chapter/pandas-2-2`, { waitUntil: 'networkidle' });
+await page.goto(`${base}/course/pandas/chapter/pandas-2`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2000);
 await page.screenshot({ path: 'qa/96-pandas-index.png' });
 await page.goto(`${base}/course/llm-b1/chapter/llm-b1-c1`, { waitUntil: 'networkidle' });

@@ -1237,6 +1237,266 @@
       "explanation": "在 SQLite 中使用 EXPLAIN QUERY PLAN（PG/MySQL 用 EXPLAIN 或 EXPLAIN ANALYZE）。看见 SCAN 表示全表扫描，看见 SEARCH ... USING INDEX 表示命中索引。",
       "example": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE status = '已完成';",
       "firstSeenCourse": "sql"
+    },
+    {
+      "id": "ndarray-vectorization",
+      "term": "向量化运算 Vectorization",
+      "en": "Vectorization (ndarray)",
+      "category": "数据分析",
+      "summary": "用底层 C 编译的数组批量操作替代 Python for 循环，同时更简洁且快数十到上百倍。",
+      "explanation": "NumPy 的 ndarray 把同类型数字连续存储在内存中，对整列执行 price * 0.9 时会在底层一次性批量算完，避免 Python 逐行解释循环开销。",
+      "example": "prices = np.array([100, 200, 300]); discounted = prices * 0.9",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "numpy-broadcasting",
+      "term": "广播机制 Broadcasting",
+      "en": "NumPy Broadcasting",
+      "category": "数据分析",
+      "summary": "让形状不同但末尾维度兼容的数组直接做逐元素运算，无需显式复制内存。",
+      "explanation": "广播从最右边维度向左逐一比对：两个维度要么相等，要么其中一个为 1；不满足则抛出 ValueError。",
+      "example": "np.array([[10, 20], [30, 40]]) + np.array([1, 2])",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "pandas-series",
+      "term": "Series 带标签一维序列",
+      "en": "pandas Series",
+      "category": "数据分析",
+      "summary": "带有显式索引标签（index）的一维同类型数组，是 DataFrame 的每一列。",
+      "explanation": "Series 同时具备位置（整数下标）与标签（index）两套访问方式，并支持向量化算术、布尔筛选和缺失值处理。",
+      "example": "s = pd.Series([100, 200], index=['北京', '上海'])",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "pandas-dataframe",
+      "term": "DataFrame 二维数据表",
+      "en": "pandas DataFrame",
+      "category": "数据分析",
+      "summary": "由多个共享同一行索引的 Series 组成的二维表格，每列可以有不同数据类型。",
+      "explanation": "DataFrame 是 Pandas 的核心数据结构，相当于 Python 里带超强筛选、清洗、聚合、合并能力的电子表格与 SQL 表结合体。",
+      "example": "df = pd.DataFrame({'city': ['北京', '上海'], 'amt': [100, 200]})",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "index-alignment",
+      "term": "索引对齐 Index Alignment",
+      "en": "Index Alignment",
+      "category": "数据分析",
+      "summary": "两个 Series/DataFrame 做运算时按索引标签自动配对，单边缺失的标签产生 NaN。",
+      "explanation": "这一特性防止错行相加引发静默错误；若要把缺失的单边当作 0 计算，请使用 s1.add(s2, fill_value=0)。",
+      "example": "s1.add(s2, fill_value=0)",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "loc-iloc",
+      "term": "loc 与 iloc 索引器",
+      "en": "loc / iloc Indexers",
+      "category": "数据分析",
+      "summary": "loc 按行/列标签选取且切片含右端；iloc 按整数位置选取且切片左闭右开。",
+      "explanation": "显式区分标签与位置是编写无 Bug Pandas 代码的第一铁律，同时 df.loc[条件, 列名] = 新值也是最安全的修改写法。",
+      "example": "df.loc[df['amt'] > 100, ['city', 'amt']]",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "boolean-mask",
+      "term": "布尔掩码 Boolean Mask",
+      "en": "Boolean Mask",
+      "category": "数据分析",
+      "summary": "长度与行/列相等的 True/False 序列，用来一次筛选出所有满足条件的记录。",
+      "explanation": "Pandas 复合条件必须使用 &（与）、|（或）、~（非），且每个比较条件两侧必须加圆括号（因位运算优先级高于比较运算符）。",
+      "example": "mask = (df['city'] == '北京') & (df['amt'] >= 100)",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "copy-on-write",
+      "term": "写时复制 Copy-on-Write",
+      "en": "Copy-on-Write (CoW)",
+      "category": "数据分析",
+      "summary": "pandas 2.x 可选、3.0 默认开启的内存语义：切片与原表互不污染，避免隐式连带修改。",
+      "explanation": "在 CoW 下，任何链式赋值 df[cond][col] = val 都绝不会改动原表 df；要修改原表请始终用一步 df.loc[cond, col] = val。",
+      "example": "df.loc[df['status'] == '待付', 'discount'] = 0",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "missing-nan-na",
+      "term": "缺失值 NaN / NA / NaT",
+      "en": "Missing Values",
+      "category": "数据分析",
+      "summary": "Pandas 用 NaN（浮点）、None（对象）、pd.NA（可空类型）、NaT（时间）统一表达缺失数据。",
+      "explanation": "检测缺失必须用 isna()/notna() 而非 == None 或 == np.nan；在聚合中默认跳过缺失值，但在比较/分组时需留意其特殊行为。",
+      "example": "df.isna().sum()",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "deduplication",
+      "term": "主键去重 Deduplication",
+      "en": "Deduplication",
+      "category": "数据分析",
+      "summary": "按业务主键（subset）识别并清理重复记录，避免订单或用户被重复统计。",
+      "explanation": "在 drop_duplicates 前先按更新时间 sort_values(..., ascending=False) 再配合 keep='first'，可稳妥保留每条主键的最新状态。",
+      "example": "df.sort_values('ts').drop_duplicates(subset=['order_id'], keep='last')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "type-coercion",
+      "term": "强制类型转换 Coercion",
+      "en": "Type Coercion",
+      "category": "数据分析",
+      "summary": "用 errors='coerce' 把脏字符串安全转为数值或日期，无法解析的脏值自动变成 NaN/NaT。",
+      "explanation": "直接用 astype(float) 遇到一个 '未知' 或 '¥100' 就会整列报错崩溃；先清洗符号再 pd.to_numeric(..., errors='coerce') 可定位全部脏行。",
+      "example": "pd.to_numeric(s, errors='coerce')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "iqr-outlier",
+      "term": "IQR 四分位距异常值",
+      "en": "IQR Outlier Detection",
+      "category": "数据分析",
+      "summary": "基于 Q1（25%）与 Q3（75%）的差值 IQR 定义上下围栏，稳健识别极端异常值。",
+      "explanation": "相比均值±3σ，四分位距不受极端大值拉偏；通常把低于 Q1-1.5×IQR 或高于 Q3+1.5×IQR 的点标记为待核查异常值。",
+      "example": "q1, q3 = s.quantile([0.25, 0.75]); iqr = q3 - q1",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "binning-cut-qcut",
+      "term": "分箱 cut 与 qcut",
+      "en": "Binning (cut / qcut)",
+      "category": "数据分析",
+      "summary": "把连续数值切分成离散区间标签：cut 为等宽/自定义边界，qcut 为等频分位数。",
+      "explanation": "做年龄段、价格带分层时用 pd.cut；面对严重右偏数据并希望每组人数差不多（如 RFM 五分位）时用 pd.qcut。",
+      "example": "pd.qcut(df['amt'], q=4, labels=['Q1', 'Q2', 'Q3', 'Q4'])",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "str-accessor",
+      "term": "字符串访问器 .str",
+      "en": "String Accessor (.str)",
+      "category": "数据分析",
+      "summary": "对整列文本执行向量化清洗与正则提取的专用接口，自动跳过缺失值不报错。",
+      "explanation": "支持 strip/lower/replace/contains/extract/split 等方法，比手写循环或 lambda 更简洁且天然容错 NaN。",
+      "example": "df['city'].str.strip().str.upper()",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "categorical-dtype",
+      "term": "分类类型 Categorical",
+      "en": "Categorical Dtype",
+      "category": "数据分析",
+      "summary": "用整数编码映射有限枚举值的专用类型，支持自定义业务排序并大幅节省内存。",
+      "explanation": "如把 ['普通', '银卡', '金卡'] 设为有序 Categorical 后排序会按业务等级而非拼音/笔画排列；groupby 时需显式传 observed=True。",
+      "example": "pd.Categorical(s, categories=['普通', '银卡', '金卡'], ordered=True)",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "split-apply-combine",
+      "term": "拆分-应用-合并范式",
+      "en": "Split-Apply-Combine",
+      "category": "数据分析",
+      "summary": "groupby 的核心三步模型：按键拆桶、桶内独立计算、把各桶结果拼回表。",
+      "explanation": "理解该范式后，无论是多列汇总、自定义聚合还是组内归一化都能一眼看清中间数据结构。",
+      "example": "df.groupby('region', as_index=False).agg(rev=('amt', 'sum'))",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "groupby-transform",
+      "term": "组内广播 transform",
+      "en": "GroupBy Transform",
+      "category": "数据分析",
+      "summary": "把分组计算的结果原样回填成与原表行数完全相等的新列。",
+      "explanation": "非常适合计算组内占比（amt / 组总和）、组内均值填补缺失值或计算值与组均值的偏差，免去多写一次 merge。",
+      "example": "df['pct'] = df['amt'] / df.groupby('region')['amt'].transform('sum')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "groupby-filter",
+      "term": "整组筛选 groupby.filter",
+      "en": "GroupBy Filter",
+      "category": "数据分析",
+      "summary": "根据每个分组的整体统计特征（如订单数 ≥ 3）整组保留或整组丢弃原始明细行。",
+      "explanation": "区别于布尔筛选逐行过滤，filter 的条件函数接收整张子表 g 并返回 True/False，相当于 SQL HAVING 后再取回明细。",
+      "example": "df.groupby('cid').filter(lambda g: len(g) >= 2)",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "pandas-merge",
+      "term": "表合并 pd.merge",
+      "en": "pd.merge (Relational Join)",
+      "category": "数据分析",
+      "summary": "按一个或多个公共键横向关联两张 DataFrame，对应 SQL 的 INNER/LEFT/RIGHT/FULL JOIN。",
+      "explanation": "支持左右键名不同（left_on/right_on），用 indicator=True 可自动生成 _merge 列追踪只出现在单边的对账记录。",
+      "example": "pd.merge(orders, customers, on='customer_id', how='left')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "merge-validate",
+      "term": "合并基数校验 validate",
+      "en": "Merge Validation",
+      "category": "数据分析",
+      "summary": "在 pd.merge 时声明期待的连接关系（如 many_to_one），一旦出现重复键扇出立刻抛错。",
+      "explanation": "这是防止维表脏重复导致销售额静默翻倍的最强工程护栏，生产级分析代码应养成必写习惯。",
+      "example": "pd.merge(orders, cust, on='cid', validate='many_to_one')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "tidy-data",
+      "term": "整洁数据 Tidy Data",
+      "en": "Tidy Data",
+      "category": "数据分析",
+      "summary": "Hadley Wickham 提出的三原则：每列一个变量、每行一条观测、每种观测类型一张表。",
+      "explanation": "符合 Tidy Data 的长表最适合直接送入 Pandas groupby、Seaborn/Matplotlib 图表或机器学习管道。",
+      "example": "id_vars=['city'], var_name='month', value_name='sales'",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "pivot-melt",
+      "term": "长宽表转换 pivot / melt",
+      "en": "Reshaping (pivot / melt)",
+      "category": "数据分析",
+      "summary": "pivot_table 把长表按行列维度展开聚合为宽表；melt 把宽表的多列指标折叠拉长为长表。",
+      "explanation": "pivot 遇到重复组合键会直接报错；pivot_table 支持 aggfunc 聚合并提供 margins 总计行与 fill_value 补零。",
+      "example": "pd.pivot_table(df, index='city', columns='cat', values='amt', aggfunc='sum')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "datetime-index",
+      "term": "时间索引 DatetimeIndex",
+      "en": "DatetimeIndex",
+      "category": "数据分析",
+      "summary": "把日期时间列转为专门的索引类型，解锁按年月字符串切片与 resample 重采样。",
+      "explanation": "解析时推荐显式传 format= 提速并防月/日混淆；配合 .dt 访问器可批量提取年、月、星期、季度。",
+      "example": "df['dt'] = pd.to_datetime(df['date_str'], format='%Y-%m-%d')",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "resample-asfreq",
+      "term": "重采样 resample / asfreq",
+      "en": "Resampling",
+      "category": "数据分析",
+      "summary": "在时间索引上把数据按新频率重新聚合（降频）或补齐空白时间刻度（升频）。",
+      "explanation": "pandas 2.2+ 与 3.0 请统一使用 'ME'（月末）、'QE'（季末）、'YE'（年末），避免已废弃的 'M'/'Q'/'Y'。",
+      "example": "ts.resample('ME')['amt'].sum()",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "rolling-shift",
+      "term": "滑动窗口与错位 rolling / shift",
+      "en": "Rolling Window & Shift",
+      "category": "数据分析",
+      "summary": "rolling 计算移动均值/求和以平滑噪声；shift 将序列整体移位以计算环比、同比与留存。",
+      "explanation": "两者都严格依赖当前行顺序，使用前务必先按实体与时间 sort_values()；配合 min_periods 可控制初期窗口缺失行为。",
+      "example": "df['ma7'] = df['sales'].rolling(7, min_periods=1).mean()",
+      "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "method-chaining-pipe",
+      "term": "方法链与 .pipe() 管道",
+      "en": "Method Chaining & pipe()",
+      "category": "数据分析",
+      "summary": "用括号包裹多步转换并通过 .pipe(自定义函数) 串联，替代凌乱的 df1/df2/df3 临时变量。",
+      "explanation": "每个管道函数接收 DataFrame 并返回新 DataFrame（不原地偷偷修改输入），代码从上到下像配方一样可读、易测试。",
+      "example": "result = raw.pipe(clean_orders).pipe(add_metrics).query('net > 0')",
+      "firstSeenCourse": "pandas"
     }
   ]
 }

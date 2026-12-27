@@ -85,9 +85,10 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
   pandas: {
     role: 'core',
     universityRef: {
-      university: 'UC Berkeley',
-      course: 'Data 100: Principles and Techniques of Data Science',
-      textbook: 'Python for Data Analysis (Wes McKinney)',
+      university: 'UC Berkeley / pandas',
+      course: 'Data 100 & pandas Official User Guide',
+      textbook: 'Python for Data Analysis, 3rd Edition (Wes McKinney)',
+      url: 'https://pandas.pydata.org/docs/user_guide/index.html',
     },
   },
   sql: {

@@ -104,10 +104,11 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
     track: 'data-analysis',
     level: 'beginner',
     outcomes: [
-      '使用 Series/DataFrame 完成索引选取、缺失与去重清洗、分组聚合与表合并',
-      '处理日期时间序列与透视重塑，输出可复现的分析表',
+      '熟练运用 NumPy 向量化、Series/DataFrame 索引对齐、loc/iloc 与 Copy-on-Write 编写无警告的数据操作代码',
+      '独立完成缺失值、重复主键、脏金额文本、IQR 异常值清洗以及 groupby 聚合、pd.merge 防扇出与长宽表重塑',
+      '掌握现代时间序列重采样（resample("ME")）、安全环比与 .pipe() 无副作用分析管道，独立交付端到端电商分析项目',
     ],
-    status: 'draft',
+    status: 'published',
   },
   viz: {
     track: 'data-analysis',
