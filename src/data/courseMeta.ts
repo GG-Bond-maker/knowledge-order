@@ -93,9 +93,9 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
   sql: {
     role: 'core',
     universityRef: {
-      university: 'Carnegie Mellon University',
-      course: '15-445/645 Database Systems',
-      textbook: 'Database System Concepts (Silberschatz, Korth & Sudarshan)',
+      university: 'CMU / SQLite / PostgreSQL',
+      course: 'CMU 15-445/645 & SQLite 3.54 / PostgreSQL Official Docs',
+      url: 'https://www.sqlite.org/docs.html',
     },
   },
   'stats-foundations': {

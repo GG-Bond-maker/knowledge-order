@@ -27,7 +27,9 @@ export function ProjectCard({ spec, courseId, chapterId, kind }: ProjectCardProp
   const [showRef, setShowRef] = useState(false);
 
   const allChecked = spec.acceptanceCriteria.length > 0 && checked.every(Boolean);
-  const canAutoJudge = spec.lang === 'python' && Boolean(spec.tests);
+  const canAutoJudge =
+    (spec.lang === 'python' && Boolean(spec.tests)) ||
+    (spec.lang === 'sql' && Boolean(spec.referenceSolution));
 
   const handleToggle = (i: number) => {
     setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
@@ -47,7 +49,50 @@ export function ProjectCard({ spec, courseId, chapterId, kind }: ProjectCardProp
   };
 
   const handleRunAutoJudge = async () => {
-    if (!spec.tests || running) return;
+    if (running) return;
+    if (spec.lang === 'sql') {
+      if (!spec.referenceSolution) return;
+      setRunning(true);
+      setRunMessage(null);
+      try {
+        const { judgeSql } = await import('../engine/judge');
+        const res = await judgeSql(
+          {
+            id: spec.id,
+            type: 'sql',
+            difficulty: 2,
+            relatedLessonId: '',
+            question: spec.summary,
+            dataset: spec.dataset ?? 'retail',
+            referenceSql: spec.referenceSolution,
+            ordered: Boolean(spec.ordered),
+            explanation: '',
+          },
+          code,
+        );
+        if (res.correct) {
+          recordProjectResult({
+            projectId: spec.id,
+            courseId,
+            chapterId,
+            passed: true,
+            completedAt: Date.now(),
+            checkedCriteria: spec.acceptanceCriteria.map(() => true),
+          });
+          setRunMessage({ ok: true, text: 'SQL 结果集验收通过，本项目已完成！' });
+        } else {
+          const detailText = res.details
+            .filter((d) => !d.passed)
+            .map((d) => `${d.label}: ${d.actual ?? '未通过'}`)
+            .join('\n');
+          setRunMessage({ ok: false, text: [res.message, detailText].filter(Boolean).join('\n') || '未通过验收测试' });
+        }
+      } finally {
+        setRunning(false);
+      }
+      return;
+    }
+    if (!spec.tests) return;
     setRunning(true);
     setRunMessage(null);
     try {
@@ -129,7 +174,7 @@ export function ProjectCard({ spec, courseId, chapterId, kind }: ProjectCardProp
             onChange={(e) => setCode(e.target.value)}
             rows={10}
             spellCheck={false}
-            placeholder="在此编写你的项目实现…"
+            placeholder={spec.lang === 'sql' ? '在此编写你的 SQL 查询（基于站内 SQLite 3.54）…' : '在此编写你的项目实现…'}
           />
         </div>
       )}

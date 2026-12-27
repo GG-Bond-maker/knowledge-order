@@ -40,6 +40,9 @@ const PythonSvgDiagram = lazy(() =>
 const ExcelSvgDiagram = lazy(() =>
   import('./diagrams/ExcelDiagrams').then((m) => ({ default: m.ExcelSvgDiagram })),
 );
+const SqlSvgDiagram = lazy(() =>
+  import('./diagrams/SqlDiagrams').then((m) => ({ default: m.SqlSvgDiagram })),
+);
 
 function StepTraceBlock({ code }: { code: string }) {
   const parsed = useMemo(() => {
@@ -85,6 +88,7 @@ type Block =
   | { type: 'diagram'; kind: DiagramKind; name?: string; steps?: string; note?: string }
   | { type: 'python-svg'; name: string }
   | { type: 'excel-svg'; name: string }
+  | { type: 'sql-svg'; name: string }
   | { type: 'pro'; tag: string }
   | { type: 'attention-workbench' }
   | { type: 'cross-entropy-lab' };
@@ -142,6 +146,10 @@ function parseDiagramTag(line: string): Block | null {
 
   if (tag === 'ExcelSvg' && attrs.name) {
     return { type: 'excel-svg', name: attrs.name };
+  }
+
+  if (tag === 'SqlSvg' && attrs.name) {
+    return { type: 'sql-svg', name: attrs.name };
   }
 
   if (tag === 'Diagram') {
@@ -1206,6 +1214,12 @@ export function Markdown({ text, className }: MdProps) {
           return (
             <Suspense key={key} fallback={<DiagramSkeleton />}>
               <ExcelSvgDiagram name={b.name} />
+            </Suspense>
+          );
+        case 'sql-svg':
+          return (
+            <Suspense key={key} fallback={<DiagramSkeleton />}>
+              <SqlSvgDiagram name={b.name} />
             </Suspense>
           );
         case 'pro': {

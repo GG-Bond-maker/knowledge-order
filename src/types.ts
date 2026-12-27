@@ -66,6 +66,8 @@ export interface ProjectSpec {
   requirements: string[];
   acceptanceCriteria: string[];
   lang?: 'python' | 'sql' | 'checklist';
+  dataset?: 'retail' | 'biz';
+  ordered?: boolean;
   starterCode?: string;
   setupCode?: string;
   tests?: string;

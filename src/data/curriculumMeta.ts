@@ -94,10 +94,11 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
     track: 'data-analysis',
     level: 'beginner',
     outcomes: [
-      '独立编写含筛选、分组、多表 JOIN、子查询/CTE 与窗口函数的分析查询',
-      '避免 JOIN 行数放大、NULL 误判与指标口径偏差等常见取数错误',
+      '零基础独立编写包含筛选、NULL 安全判断、条件聚合、多表 JOIN 防扇出与集合运算的 SQL 查询',
+      '熟练运用子查询、递归 CTE、窗口函数（排名/同比环比/滑动均值）与 DDL/DML/事务完成业务建模与指标口径固化',
+      '能够阅读 EXPLAIN QUERY PLAN 执行计划定位全表扫描，并合理设计单列/复合 B-Tree 索引优化查询性能',
     ],
-    status: 'draft',
+    status: 'published',
   },
   pandas: {
     track: 'data-analysis',

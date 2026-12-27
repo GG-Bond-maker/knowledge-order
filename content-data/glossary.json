@@ -997,6 +997,246 @@
       "explanation": "典型场景是盈亏平衡分析（目标利润 = 0 时反推最低销量或最低售价）。注意目标单元格必须包含依赖可变单元格的公式，且每次只能调整一个输入变量。",
       "example": "数据 → 模拟分析 → 单变量求解",
       "firstSeenCourse": "excel"
+    },
+    {
+      "id": "relational-table",
+      "term": "关系表",
+      "en": "Relational Table",
+      "category": "数据库",
+      "summary": "由固定列（字段/属性）与若干行（记录/元组）组成的二维关系结构。",
+      "explanation": "每列具有明确的数据类型与语义，每行代表一个独立实体或事件（例如一笔订单或一名客户），多张表之间通过键值引用而非重复拷贝来关联。",
+      "example": "customers(customer_id, name, city)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "primary-foreign-key",
+      "term": "主键与外键",
+      "en": "Primary Key / Foreign Key",
+      "category": "数据库",
+      "summary": "主键唯一标识本表每一行；外键引用另一张表的主键以建立关系。",
+      "explanation": "主键（PK）要求非空且唯一；外键（FK）确保引用的记录真实存在，防止出现找不到客户的“孤儿订单”。",
+      "example": "orders.customer_id → customers.customer_id",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "sql-execution-order",
+      "term": "SQL 逻辑执行顺序",
+      "en": "SQL Logical Query Order",
+      "category": "数据库",
+      "summary": "SQL 书写顺序从 SELECT 开始，但逻辑求值从 FROM / JOIN 开始。",
+      "explanation": "标准顺序为 FROM/JOIN → WHERE → GROUP BY → HAVING → 窗口函数 → SELECT（别名在此生效）→ DISTINCT → ORDER BY → LIMIT。因此在 WHERE 里通常不能引用 SELECT 定义的列别名。",
+      "example": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "null-three-valued",
+      "term": "NULL 三值逻辑",
+      "en": "Three-Valued Logic (3VL)",
+      "category": "数据库",
+      "summary": "NULL 表示“未知/缺失”，与任何值比较都得到 UNKNOWN 而非 TRUE/FALSE。",
+      "explanation": "WHERE 只保留结果为 TRUE 的行，丢弃 FALSE 与 UNKNOWN。因此判断空值必须用 IS NULL / IS NOT NULL，且 NOT IN 子查询一旦含 NULL 会退化为空集。",
+      "example": "WHERE member_level IS NULL",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "coalesce-nullif",
+      "term": "COALESCE 与 NULLIF",
+      "en": "COALESCE / NULLIF",
+      "category": "数据库",
+      "summary": "COALESCE 返回首个非 NULL 值；NULLIF 在两值相等时返回 NULL 防除零。",
+      "explanation": "两者均为 ANSI 标准 SQL 函数，跨 SQLite / PostgreSQL / MySQL 通用。常用 x / NULLIF(y, 0) 安全避免除零报错。",
+      "example": "COALESCE(member_level, '未评级') / x * 1.0 / NULLIF(y, 0)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "case-when",
+      "term": "CASE WHEN 条件分支",
+      "en": "CASE WHEN Expression",
+      "category": "数据库",
+      "summary": "SQL 中按顺序求值并返回首个命中分支结果的表达式。",
+      "explanation": "既可在 SELECT 中做客户分层、价格分档，也可放进聚合函数 SUM(CASE WHEN ...) 里完成行转列条件聚合。务必留意分支顺序与 ELSE 兜底。",
+      "example": "CASE WHEN price >= 500 THEN '高价' ELSE '常规' END",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "aggregate-function",
+      "term": "聚合函数",
+      "en": "Aggregate Function",
+      "category": "数据库",
+      "summary": "把多行数据浓缩汇总为单个值的函数（COUNT/SUM/AVG/MIN/MAX）。",
+      "explanation": "除 COUNT(*) 外，其他聚合函数都会自动忽略 NULL 值；特别要注意 AVG(col) 的分母是“非 NULL 行数”，而非全表总行数。",
+      "example": "COUNT(*), COUNT(col), SUM(col), AVG(col)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "group-by-having",
+      "term": "GROUP BY 与 HAVING",
+      "en": "GROUP BY / HAVING",
+      "category": "数据库",
+      "summary": "GROUP BY 按指定维度把明细装桶；HAVING 对分组聚合后的桶再筛选。",
+      "explanation": "WHERE 在分组前过滤原始明细行（不能放聚合函数），HAVING 在分组后过滤统计结果（如 HAVING COUNT(*) >= 3）。",
+      "example": "GROUP BY city HAVING COUNT(*) >= 3",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "conditional-aggregation",
+      "term": "条件聚合",
+      "en": "Conditional Aggregation",
+      "category": "数据库",
+      "summary": "用 SUM/COUNT 配合 CASE WHEN 或 FILTER (WHERE ...) 一次扫描算出多口径指标。",
+      "explanation": "常用于把行数据“透视”成多列（如同时统计已完成订单数与已取消订单数）。SQLite 3.30+ 与 PostgreSQL 原生支持 FILTER 语法，MySQL 用 CASE WHEN 兼容。",
+      "example": "COUNT(*) FILTER (WHERE status = '已完成')",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "sql-join",
+      "term": "多表连接 JOIN",
+      "en": "SQL JOIN",
+      "category": "数据库",
+      "summary": "按关联条件把多张表的字段横向拼接在一起。",
+      "explanation": "INNER JOIN 仅保留两边都匹配的行；LEFT JOIN 保留左表全部行并给右表未匹配处补 NULL；RIGHT/FULL OUTER JOIN 需 SQLite 3.39+、PostgreSQL 等支持。",
+      "example": "FROM orders o LEFT JOIN customers c ON o.customer_id = c.customer_id",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "join-fanout",
+      "term": "JOIN 行数扇出（放大）",
+      "en": "JOIN Fan-out",
+      "category": "数据库",
+      "summary": "一对多或多对多连接把主表一行复制成多行，导致直接 SUM 主表金额翻倍。",
+      "explanation": "典型场景是 orders JOIN order_items：一笔订单有 3 件商品就会重复 3 行。防范原则是先看粒度，必要时先用派生表/CTE 聚合到同一粒度后再 JOIN。",
+      "example": "先按 order_id 聚合明细，再关联订单表",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "anti-join",
+      "term": "反连接",
+      "en": "Anti-Join",
+      "category": "数据库",
+      "summary": "专门筛选“左表存在但右表没有匹配记录”的查询模式。",
+      "explanation": "常用写法为 LEFT JOIN ... WHERE 右表主键 IS NULL，或 NOT EXISTS 子查询。适合找出从未下单的客户、从未售出的商品以及脏外键记录。",
+      "example": "LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "set-operations",
+      "term": "SQL 集合运算",
+      "en": "UNION / INTERSECT / EXCEPT",
+      "category": "数据库",
+      "summary": "对两个列数与类型对齐的查询结果集执行纵向并集、交集或差集操作。",
+      "explanation": "UNION 会去重并增加排序开销，确定不需要去重时优先使用更快的 UNION ALL；INTERSECT 求共有行，EXCEPT（部分方言称 MINUS）求前者独有行。",
+      "example": "SELECT city FROM t1 UNION ALL SELECT city FROM t2",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "distinct-limit",
+      "term": "DISTINCT 去重与分页",
+      "en": "DISTINCT / ORDER BY / LIMIT",
+      "category": "数据库",
+      "summary": "DISTINCT 消除完全相同的行；ORDER BY + LIMIT/OFFSET 取排序后 Top N 或分页。",
+      "explanation": "DISTINCT 作用于 SELECT 后的整行组合；没有 ORDER BY 时 LIMIT 返回哪几行是不确定的，务必先 ORDER BY（必要时加主键作稳定次序键）再 LIMIT。",
+      "example": "ORDER BY price DESC, product_id ASC LIMIT 5 OFFSET 0",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "subquery-exists",
+      "term": "子查询与 EXISTS",
+      "en": "Subquery / EXISTS",
+      "category": "数据库",
+      "summary": "嵌套在主查询内部的子查询，EXISTS 专门测试关联行是否存在且天然免疫 NULL。",
+      "explanation": "按位置分为标量子查询、派生表（FROM 中）和条件子查询（WHERE 中）；相关子查询会逐行依赖外层表，用 NOT EXISTS 替代 NOT IN 可彻底避开 NULL 退化空集的陷阱。",
+      "example": "WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "cte-with",
+      "term": "公用表表达式 CTE",
+      "en": "Common Table Expression (WITH)",
+      "category": "数据库",
+      "summary": "用 WITH 命名的临时结果集，把多层嵌套查询拆解成清晰的流水线步骤。",
+      "explanation": "多个 CTE 可串联引用，大幅提升复杂业务 SQL 的可读性与可维护性；加上 RECURSIVE 关键字还能编写递归 CTE 生成连续日期序列或遍历树形层级。",
+      "example": "WITH step1 AS (...) SELECT * FROM step1;",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "window-function",
+      "term": "窗口函数",
+      "en": "Window Function (OVER)",
+      "category": "数据库",
+      "summary": "在保留每一行原始明细的前提下，对分区窗口执行排名、累计、偏移或聚合计算。",
+      "explanation": "与 GROUP BY 把多行折叠成 1 行不同，窗口函数通过 OVER (PARTITION BY ... ORDER BY ...) 计算跨行指标并写回每一行；注意窗口函数在 WHERE/GROUP BY 之后、SELECT 阶段才执行。",
+      "example": "SUM(amt) OVER (PARTITION BY region ORDER BY order_date)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "rank-dense-rank",
+      "term": "排名窗口函数",
+      "en": "ROW_NUMBER / RANK / DENSE_RANK",
+      "category": "数据库",
+      "summary": "三种处理并列得分的排名方式：连续编号、并列跳号、并列不跳号。",
+      "explanation": "对 [100, 90, 90, 80]：ROW_NUMBER 输出 1,2,3,4（强制唯一，常用于每组取 Top 1）；RANK 输出 1,2,2,4（跳号）；DENSE_RANK 输出 1,2,2,3（不跳号）。",
+      "example": "ROW_NUMBER() OVER (PARTITION BY region ORDER BY rev DESC)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "window-frame",
+      "term": "窗口帧",
+      "en": "Window Frame (ROWS BETWEEN)",
+      "category": "数据库",
+      "summary": "精确控制窗口函数针对当前行选取“向前几行到向后几行”的滑动区间。",
+      "explanation": "写 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW 可按物理行数求近 3 期移动平均；若省略帧子句且含 ORDER BY，默认采用 RANGE（会把并列值打包一起算），常令新手意外。",
+      "example": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "ddl-constraints",
+      "term": "DDL 表结构与完整性约束",
+      "en": "DDL & Constraints",
+      "category": "数据库",
+      "summary": "建表时通过约束规则让数据库自动拦截非法、缺失或重复数据写入。",
+      "explanation": "六大核心约束包括 PRIMARY KEY（主键）、FOREIGN KEY（外键）、NOT NULL（非空）、UNIQUE（唯一）、CHECK（条件检查）与 DEFAULT（默认值）。注意 SQLite 默认需开启 PRAGMA foreign_keys = ON 才强制校验外键。",
+      "example": "price REAL NOT NULL CHECK (price >= 0)",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "dml-safe-write",
+      "term": "安全 DML 写入规范",
+      "en": "Safe INSERT / UPDATE / DELETE",
+      "category": "数据库",
+      "summary": "修改或删除数据前先用同一 WHERE 子句执行 SELECT 预览受影响行数，避免误伤全表。",
+      "explanation": "UPDATE 或 DELETE 一旦漏写 WHERE 条件会直接覆盖或清空整张表。生产操作应遵循“先 SELECT 核对 → 包裹事务 BEGIN → 执行 DML → 复查无误再 COMMIT”的安全流。",
+      "example": "SELECT COUNT(*) FROM orders WHERE order_id = 1004;",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "acid-transaction",
+      "term": "事务与 ACID",
+      "en": "Transaction & ACID",
+      "category": "数据库",
+      "summary": "把一组相关读写操作捆绑为不可分割的工作单元，要么全部成功要么全部回滚。",
+      "explanation": "ACID 代表原子性（Atomicity）、一致性（Consistency）、隔离性（Isolation）和持久性（Durability）。使用 BEGIN ... COMMIT 提交或 ROLLBACK 回滚，典型场景是银行转账或订单扣库存。",
+      "example": "BEGIN; UPDATE ...; COMMIT;",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "btree-index",
+      "term": "B-Tree 索引",
+      "en": "B-Tree Index",
+      "category": "数据库",
+      "summary": "基于平衡多路有序树的数据结构，将点查与范围查询从 O(n) 加速到 O(log n)。",
+      "explanation": "联合索引遵循“最左前缀原则”；若查询所需全部列都包含在索引本身中，即成为免回表的“覆盖索引”。注意索引会略微增加写入开销，并非建得越多越好。",
+      "example": "CREATE INDEX idx_orders_status_date ON orders(status, order_date);",
+      "firstSeenCourse": "sql"
+    },
+    {
+      "id": "explain-query-plan",
+      "term": "执行计划 EXPLAIN QUERY PLAN",
+      "en": "Query Execution Plan",
+      "category": "数据库",
+      "summary": "让数据库展示它将如何扫描表、使用哪个索引以及是否发生临时排序的诊断工具。",
+      "explanation": "在 SQLite 中使用 EXPLAIN QUERY PLAN（PG/MySQL 用 EXPLAIN 或 EXPLAIN ANALYZE）。看见 SCAN 表示全表扫描，看见 SEARCH ... USING INDEX 表示命中索引。",
+      "example": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE status = '已完成';",
+      "firstSeenCourse": "sql"
     }
   ]
 }

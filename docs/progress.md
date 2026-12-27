@@ -181,13 +181,55 @@
   - **Pyodide `3.13.2` 真实浏览器判题**：**`33/33` 全部通过**，`starterCode`/空代码误过 **`0` 题**
   - 注：静态 `vite preview` 验收脚本仅按预期忽略无后端时的 `/api/catalog`、`/api/user/state`、`/api/glossary` 代理 500 及 `favicon.ico` 404；另 `ExcelRefDemo` 在 `excel-1` 无报错渲染，但 QA 启发式选择器名未匹配其实际 DOM 类名（未单独断言）。
 
+## 阶段 4：SQL 课程 `/course/sql`（已完成，2026-12-27）
+
+- [x] **知识地图与权威来源落盘**：新建 `docs/sql-knowledge-map.md`（经用户回复“继续”确认），对照 **SQLite 官方文档（Public Domain / CC0）**、**PostgreSQL 官方文档（PostgreSQL License）** 与 **CMU 15-445/645 Intro to Database Systems（保留版权，仅对照大纲与外链）** 登记 7 章 23 节、7 个可自动判分的 SQL 章节小项目与 1 个 SQL 结课项目。
+- [x] **懒加载图解、平台 SQL 项目判题与校验基建**：
+  - 新增 `src/components/diagrams/SqlDiagrams.{tsx,css}`（12 张深浅色自适应响应式 SVG 图解，按需懒加载，`dist/assets/SqlDiagrams-CuLJQwuQ.js` 为 31.94 kB / gzip 8.27 kB，未进入首屏）并接入 `src/components/Markdown.tsx`（`<SqlSvg name="..." />`）
+  - 扩展 `src/types.ts`（`ProjectSpec` 新增可选 `dataset?: 'retail' | 'biz'` 与 `ordered?: boolean`）及 `src/components/ProjectCard.tsx`（接入 `lang === 'sql'` 动态 `import('../engine/judge')` 的 `judgeSql` 实时自动判分）
+  - 新增 `scripts/verify-sql-course.mjs`（提取真实 `RETAIL_INIT_SQL` 并用 `sql.js` **SQLite `3.54.0`** 校验 10 段标准模板、图解/术语、Mermaid `caption`+`alt` 与丢花括号、`step-trace`、裸 `$`、`open` 题 `rubric` 格式、3 条 `hints`、单选均衡、全部 SQL demos 与参考 SQL/starter 防误过）
+- [x] **全站术语表扩充**：`content-data/glossary.json` 由 101 条扩充至 **125 条**（新增 24 条 SQL 核心术语，24/24 均已在正文通过 `<Term>` 引用）。
+- [x] **全课正文、练习与项目编写（7 章 · 23 节 · 167 题 · 7 小项目 + 1 结课项目，每批 ≤ 3 节）**：
+  - 题型分布：`single 52 · judge 23 · fill 17 · sql 57 · multiple 10 · open 8`
+  - 单选分布：`{ A: 13 (25.0%), B: 15 (28.8%), C: 13 (25.0%), D: 11 (21.2%) }`（各章单选均 ≤ 45%）
+  - 图解与方言覆盖：12 张 `<SqlSvg>`（12/12 渲染无缺失）、10 张 Mermaid（0 错）、3 个交互式 `StepPlayer` 单步演示、1 处 `<SqlJoinDemo />`（`sql-l-4-1`）、7 张 SQL `ProjectCard` + 结课项目卡；SQLite 说明覆盖 23/23 节，PostgreSQL 与 MySQL 差异说明各覆盖 17/23 节
+  - 同步更新 `src/data/curriculumMeta.ts`（`sql.status = 'published'`，3 条学习产出）与 `src/data/courseMeta.ts`（保留 `sql.role = 'core'`，更新 `universityRef` 为 `CMU / SQLite / PostgreSQL` 并补齐 `url`），执行 `node scripts/apply-course-meta.mjs`
+  - 全站当前规模（`content-audit.mjs`）：**74 门课程 · 413 章 · 1,301 个知识点 · 5,817 道习题**（单选 1,565 · 判断 1,006 · 多选 784 · 填空 798 · 编程 1,028 · 简答 563 · SQL 73）
+- [x] **独立审校与自检发现/修改记录**：
+  1. `sql-2` 初始单选题 `B` 占比 4/7（57.1%）→ 对调 `sql-2-e1`、`sql-2-e14` 至 `A` 后均衡为 `{ A: 2, B: 2, C: 2, D: 1 }`。
+  2. `sql-4-e26` 初始 `starterSql` 误通过参考结果校验 → 改为未完成模板后复测 0 误过。
+  3. `sql-5` 初始单选题 `B` 占比 4/8（50.0%）→ 对调 `sql-5-e2`、`sql-5-e15` 至 `D` 后均衡为 `{ A: 2, B: 2, C: 2, D: 2 }`。
+  4. `sql-6-e19`（事务 `ROLLBACK` 练习）因初始模板省略扣款回滚导致返回原余额误过参考结果 → 强化题干为同题对比 `ROLLBACK`（1 号账户保持 `500.0`）与 `COMMIT`（2 号账户 `+200` 变为 `300.0`）后复测通过且 0 误过。
+  5. 独立审计发现新增术语 `distinct-limit` 尚未在正文通过 `<Term>` 引用 → 已在 `sql-l-2-2` 补齐 `<Term id="distinct-limit">DISTINCT 去重与分页</Term>`，达成 **24/24** 全引用。
+  6. `ProjectCard.tsx` SQL 判分临时对象初稿缺少 `difficulty` 字段且误写字符串 → 修正为 `difficulty: 2`（`Difficulty` 数值枚举），`pnpm run typecheck` 通过。
+  7. 外部链接白名单审计：全部 3 条外链严格位于 `www.sqlite.org`、`www.postgresql.org`、`15445.courses.cs.cmu.edu` 域名内，零占位符、零 NBSP、零转义反引号残余。
+
+### 阶段 4 SQL 验证命令与结果
+
+- `node scripts/verify-sql-course.mjs` → **`EXIT=0`**：7 章 · 23 节 · 167 题 · 8 项目；SQL Demos `46/46` 通过；参考 SQL `65/65` 通过，`starterSql` 误过 `0` 题
+- `node scripts/verify-excel-course.mjs` → **`EXIT=0`**：8 章 · 24 节 · 162 题 · 9 项目；Python Demos `48/48`；判题 `33/33`，误过 `0` 题
+- `node scripts/verify-python-course.mjs` → **`EXIT=0`**：11 章 · 34 节 · 237 题 · 12 项目；Demos `68/68`；判题 `79/79`，误过 `0` 题
+- `node scripts/apply-course-meta.mjs --check` → **`EXIT=0`**（74/74 一致）
+- `pnpm run typecheck` → **`EXIT=0`**
+- `pnpm run audit` → **`EXIT=0`**：内容校验通过、题目体检通过；Stage 1: `23/0`、Stage 2: `13/0`、Phase 1: `31/0`、Phase 2: `64/0`、Phase 3: `90/0`、Phase 4: `92/0`
+- `pnpm run build` → **`EXIT=0`**（17.79s，`SqlDiagrams-CuLJQwuQ.js` 31.94 kB / gzip 8.27 kB 独立异步 chunk）
+- `pnpm run budget` → **`EXIT=0`**（首屏 JS **`253,368` 字节 / `247.4 KiB < 1,000,000` 字节**）
+- `pnpm run test:api` → **`11/11` 通过**（`EXIT=0`）；`pnpm run test:user-api` → **`26/26` 通过**（`EXIT=0`）
+- **Playwright 无头 Chrome + `sql.js`（SQLite `3.54.0`）全量验收**：
+  - 首页未开 `?drafts=1` 默认同时显示已发布的 `python`、`excel`、`sql`；`/glossary` 渲染 **`125`** 张术语卡（页面显示 `125 条`）；`/course/sql` 渲染结课项目卡与 7 章链接
+  - 全部 7 章（`/course/sql/chapter/sql-1`..`sql-7`）渲染汇总：`sqlSvg=12 (miss=0)`、`mermaid=10 (err=0)`、3 个 `StepPlayer`、7 张 `ProjectCard`
+  - 桌面深色模式抽检 4 章（`sql-1`/`4`/`5`/`7`）：`0` Mermaid 错误
+  - 手机竖屏 `390×844` 全部 7 章横向溢出检查：**`0/7` 溢出**（全部 `scrollWidth=390, innerWidth=390`）
+  - **浏览器内 `sql.js` 真实 `judgeSql` 判题**：**`65/65` 全部通过**（57 道 SQL 习题 + 7 个 SQL 小项目 + 1 个 SQL 结课项目），`starter` 误过 **`0` 题**
+  - 注：纯静态 `vite preview` 下控制台仅出现无 Express 后端时预期的 `/api/*` 代理 `500` 与 `/favicon.ico` `404`，零 `pageerror` 与零 JS/React/SQL 渲染错误；另 `SqlJoinDemo` 在 `sql-l-4-1` 正文中无报错渲染，但 QA 启发式选择器未匹配其实际 DOM 类名（未单独断言）
+
 ## 待办阶段
 
-- **阶段 4**：按 `数据分析 (sql → pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`；下一门：`sql`）
+- **阶段 4**：按 `数据分析 (pandas → viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`、`sql`；下一门：`pandas`）
 
 ## 待核实项
 
-- 权威课程/文档链接与许可已完成 `python`（3 项）与 `excel`（3 项）核对（其余课程在各自立项前核对）
+- 权威课程/文档链接与许可已完成 `python`（3 项）、`excel`（3 项）与 `sql`（3 项）核对（其余课程在各自立项前核对）
 - 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`、`content-data/user/`（未改动，留待用户确认是否清理或归档）
 - `excel` 在 `courseMeta.ts` 中为满足 `phase4-guards.mjs` 守卫不变量（`core 26 / track 36 / quick 12`）暂保留 `role: 'quick'`，后续如要调整守卫不变量把 `excel` 升为 `core` 需用户决定
 - 纯静态部署模式下 `/favicon.ico` 404 属既有小瑕疵，可于后续按需补充站标图标
