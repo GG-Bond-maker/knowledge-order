@@ -113,6 +113,7 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
       university: 'University of Washington',
       course: 'CSE 412: Introduction to Data Visualization',
       textbook: 'Fundamentals of Data Visualization (Claus O. Wilke)',
+      url: 'https://matplotlib.org/stable/users/index.html',
     },
   },
   methodology: {

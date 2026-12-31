@@ -1497,6 +1497,206 @@
       "explanation": "每个管道函数接收 DataFrame 并返回新 DataFrame（不原地偷偷修改输入），代码从上到下像配方一样可读、易测试。",
       "example": "result = raw.pipe(clean_orders).pipe(add_metrics).query('net > 0')",
       "firstSeenCourse": "pandas"
+    },
+    {
+      "id": "visual-encoding",
+      "term": "视觉编码 Visual Encoding",
+      "en": "Visual Encoding",
+      "category": "数据可视化",
+      "summary": "把数据字段映射到位置、长度、角度、面积、颜色等视觉通道的过程。",
+      "explanation": "人眼定量精度排序为：位置 > 长度 > 角度/斜率 > 面积 > 颜色深浅/色相；核心指标应优先使用位置和长度。",
+      "example": "金额映射到柱子长度（Y 轴位置），品类映射到 X 轴类别。",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "figure-axes-oo",
+      "term": "面向对象画布 Figure / Axes",
+      "en": "Figure & Axes (OO API)",
+      "category": "数据可视化",
+      "summary": "Matplotlib 的核心双层对象：Figure 是整张画纸，Axes 是真正绘图的坐标系子图。",
+      "explanation": "使用 fig, ax = plt.subplots() 显式操作特定子图，比隐式全局 plt.plot() 更适合多面板图表与可复用函数封装。",
+      "example": "fig, ax = plt.subplots(figsize=(8, 4), layout='constrained')",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "dpi-vector-export",
+      "term": "分辨率与矢量导出 DPI / SVG",
+      "en": "DPI & Vector Export",
+      "category": "数据可视化",
+      "summary": "位图（PNG）通过 dpi 控制像素清晰度；矢量图（SVG/PDF）无限放大不失真。",
+      "explanation": "网页/PPT 导出推荐 PNG(dpi=150~300)，学术论文与印刷推荐使用 SVG 或 PDF；生成后记得 plt.close(fig) 释放内存。",
+      "example": "fig.savefig('report.png', dpi=200, bbox_inches='tight')",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "zero-baseline",
+      "term": "零基线原则 Zero Baseline",
+      "en": "Zero Baseline",
+      "category": "数据可视化",
+      "summary": "依赖长度编码的柱状图/条形图数值轴必须从 0 开始，否则会严重夸大视觉差异。",
+      "explanation": "折线图关注变化趋势且不以面积/长度比绝对值，可在明确标注轴范围时适度裁剪 Y 轴；柱状图则严禁截断。",
+      "example": "ax.set_ylim(0, max_val * 1.15)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "event-annotation",
+      "term": "事件标注 ax.annotate",
+      "en": "Event Annotation",
+      "category": "数据可视化",
+      "summary": "在趋势折线或散点关键峰谷处直接标出数值与业务原因（如大促、政策变更）。",
+      "explanation": "好的解释性图表会主动把“为什么这里突然飙升”写进画面，省去读者在正文和图之间来回寻找。",
+      "example": "ax.annotate('Peak', xy=(x, y), xytext=(x, y+10), arrowprops=dict(arrowstyle='->'))",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "histogram-bins",
+      "term": "直方图分箱 Histogram Bins",
+      "en": "Histogram Bins",
+      "category": "数据可视化",
+      "summary": "把连续数值轴切成等宽区间并统计落入各区间的频数或密度。",
+      "explanation": "bins 太少会掩盖双峰/偏态，bins 太多会出现锯齿噪声；建议尝试多组 bins 或配合无分箱 ECDF 验证。",
+      "example": "ax.hist(data, bins=20, density=True, alpha=0.7)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "ecdf-kde",
+      "term": "ECDF 经验累积分布",
+      "en": "ECDF (Empirical CDF)",
+      "category": "数据可视化",
+      "summary": "直接画出每个数据点对应的累计百分比曲线，彻底摆脱直方图分箱选择偏差。",
+      "explanation": "横轴是排序后的样本值，纵轴是 <= x 的样本占比（0~1），一眼就能读出中位数、90 分位数等阈值。",
+      "example": "x = np.sort(vals); y = np.arange(1, len(x)+1) / len(x)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "boxplot-five-number",
+      "term": "箱线图五数概括",
+      "en": "Boxplot Five-Number Summary",
+      "category": "数据可视化",
+      "summary": "用箱体与须线同时浓缩展示 Q1、中位数、Q3、IQR 须线范围与离群点。",
+      "explanation": "多组分布并排对比时远比柱状图“只画均值”诚实，能瞬间暴露偏态和极端大值。",
+      "example": "ax.boxplot(groups); ax.set_xticks(range(1, len(names)+1)); ax.set_xticklabels(names)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "log-scale-axis",
+      "term": "对数坐标轴 Log Scale",
+      "en": "Logarithmic Scale",
+      "category": "数据可视化",
+      "summary": "当数据跨越多个数量级（如 1 元到 100 万元）时，对数轴把乘法倍数拉伸成等距间距。",
+      "explanation": "必须仅用于严格正数数据，并在坐标轴标题或刻度上明确标出 log 尺度避免误读。",
+      "example": "ax.set_yscale('log')",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "overplotting",
+      "term": "过度绘制 Overplotting",
+      "en": "Overplotting",
+      "category": "数据可视化",
+      "summary": "大量散点彼此叠压成一团黑块，掩盖真实的高密度簇分布。",
+      "explanation": "常用解法包括降低透明度（alpha=0.2）、缩小点尺寸（s=8）、抖动或改用 ax.hexbin 二维密度分箱。",
+      "example": "ax.hexbin(x, y, gridsize=25, cmap='viridis')",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "correlation-heatmap",
+      "term": "相关性热力图 Heatmap",
+      "en": "Correlation Heatmap",
+      "category": "数据可视化",
+      "summary": "用对称发散色带把多变量相关系数矩阵（-1 到 +1）编码为二维颜色格子。",
+      "explanation": "务必锁定 vmin=-1, vmax=1 以 0 为中性色，并在格内直接打印数值方便精确核对。",
+      "example": "ax.imshow(corr, cmap='coolwarm', vmin=-1, vmax=1)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "small-multiples",
+      "term": "小倍数分面 Small Multiples",
+      "en": "Small Multiples (Faceting)",
+      "category": "数据可视化",
+      "summary": "把多条缠绕的折线拆成一排共享坐标轴的小子图，每张子图只突出一个类别。",
+      "explanation": "这是 Seaborn FacetGrid/relplot 的核心思想，在纯 Matplotlib 中用 plt.subplots(..., sharey=True) 即可优雅实现。",
+      "example": "fig, axes = plt.subplots(2, 2, sharex=True, sharey=True)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "colormap-families",
+      "term": "色彩映射三大家族",
+      "en": "Colormap Families",
+      "category": "数据可视化",
+      "summary": "按数据属性严格区分：定性（类别）、顺序（低→高大小）、发散（围绕零点正负偏离）。",
+      "explanation": "不要使用彩虹 jet 色板（亮度不均且制造虚假边界）；顺序选 viridis，发散选 coolwarm。",
+      "example": "cmap='viridis'  # 顺序  |  cmap='coolwarm'  # 发散",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "colorblind-safe",
+      "term": "色盲友好配色",
+      "en": "Colorblind-Safe Palette",
+      "category": "数据可视化",
+      "summary": "避免单靠红绿区分数据系列，优先使用 Okabe-Ito 等对色觉差异人群友好的调色盘。",
+      "explanation": "叠加不同线型（实线/虚线）、标记点形状或直接文字标注，即使黑白打印也能清晰辨认。",
+      "example": "colors = ['#0072B2', '#E69F00', '#009E73', '#D55E00']",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "data-ink-ratio",
+      "term": "数据墨水比 Data-Ink Ratio",
+      "en": "Data-Ink Ratio",
+      "category": "数据可视化",
+      "summary": "Edward Tufte 提出的极简原则：删掉不承载数据的多余装饰，让每一滴墨水都服务于信息。",
+      "explanation": "实操动作包括隐藏上/右框线（spines）、弱化浅灰网格、去掉多余边框与 3D 阴影。",
+      "example": "ax.spines[['top', 'right']].set_visible(False)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "direct-labeling",
+      "term": "直接数据标注 Direct Labeling",
+      "en": "Direct Labeling",
+      "category": "数据可视化",
+      "summary": "把类别名或数值直接贴在柱顶或折线终点，取代让读者来回扫视的外部图例。",
+      "explanation": "结合“陪衬系列灰化 + 单色高亮主角”，图表理解速度可提升数倍。",
+      "example": "ax.text(val + offset, y, f'{val:.0f}', va='center')",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "truncated-axis-trap",
+      "term": "截断坐标轴陷阱",
+      "en": "Truncated Axis Trap",
+      "category": "数据可视化",
+      "summary": "把柱状图 Y 轴起点设为非零值，人为放大微小差异制造误导性视觉冲击。",
+      "explanation": "审查任何商业柱状图的第一眼，就是看左下角 Y 轴起点是不是 0。",
+      "example": "ax.set_ylim(0, upper)  # 拒绝 ylim(95, 104)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "dual-axis-risk",
+      "term": "双 Y 轴操纵风险",
+      "en": "Dual Y-Axis Risk",
+      "category": "数据可视化",
+      "summary": "通过随意拉伸左右两条 Y 轴刻度，能让两条毫无关系的曲线强行重合制造伪相关。",
+      "explanation": "尽量用上下两个共享 X 轴的子图替代 twinx；若确需双轴，务必用颜色清晰绑定曲线与对应坐标轴。",
+      "example": "fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "gridspec-mosaic",
+      "term": "非对称布局 subplot_mosaic",
+      "en": "subplot_mosaic / GridSpec",
+      "category": "数据可视化",
+      "summary": "用直观的二维字符矩阵定义跨行跨列的复合仪表盘子图布局。",
+      "explanation": "相比手算 GridSpec 切片坐标，subplot_mosaic 返回按名字索引的字典 axd，大幅提升多面板代码可读性。",
+      "example": "fig, axd = plt.subplot_mosaic([['top', 'top'], ['left', 'right']])",
+      "firstSeenCourse": "viz"
+    },
+    {
+      "id": "tick-formatter",
+      "term": "刻度格式化 FuncFormatter",
+      "en": "Tick Formatter",
+      "category": "数据可视化",
+      "summary": "把原始刻度数字 120000 或 0.25 自动渲染为友好的 '120k'、'120,000' 或 '25%'。",
+      "explanation": "通过 matplotlib.ticker.FuncFormatter 或 PercentFormatter 无需篡改底层真实数据值。",
+      "example": "ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f'{y/1000:.0f}k'))",
+      "firstSeenCourse": "viz"
     }
   ]
 }

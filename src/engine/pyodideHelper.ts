@@ -412,6 +412,13 @@ def _da_judge(user_code, tests, setup_code="", allowed_modules=None):
             out["error"] = "测试脚本中没有可执行的断言"
     except Exception:  # noqa
         out["error"] = traceback.format_exc()[-3000:]
+    finally:
+        try:
+            _plt = sys.modules.get("matplotlib.pyplot")
+            if _plt is not None:
+                _plt.close("all")
+        except Exception:  # noqa
+            pass
     return json.dumps(out, ensure_ascii=False, default=str)
 
 
@@ -448,11 +455,16 @@ def _da_handle_reset(payload_json):
     return "true"
 `;
 
-/** pandas 中文显示设置（numpy / pandas / matplotlib 安装完成后执行） */
+/** pandas / matplotlib 运行环境设置（numpy / pandas / matplotlib 安装完成后执行） */
 export const PANDAS_SETUP_CODE = String.raw`
 import pandas as pd, numpy as np
 pd.set_option("display.max_rows", 200)
 pd.set_option("display.max_columns", 60)
 pd.set_option("display.width", 160)
 pd.set_option("display.unicode.east_asian_width", True)
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+except Exception:
+    pass
 `;

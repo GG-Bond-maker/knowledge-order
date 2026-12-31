@@ -114,10 +114,11 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
     track: 'data-analysis',
     level: 'intermediate',
     outcomes: [
-      '根据分析目标选择合适的图表类型，正确映射视觉通道避免误导',
-      '用 Matplotlib/可视化工具绘制清晰可读的趋势、分布与对比图表',
+      '根据视觉编码精度阶梯与分析任务（比较/趋势/分布/关系）正确选型，避开饼图、截断 Y 轴、彩虹 jet 与双轴操纵等常见误导陷阱',
+      '熟练使用 Matplotlib 面向对象 API（Figure/Axes、subplot_mosaic、GridSpec、FuncFormatter）编写可复用（ax=None）并兼容双端版本的绘图函数',
+      '独立完成涵盖趋势、构成、分布、关系四视角的 4 面板电商经营月报仪表盘，并通过自动化基线与框线合规审计',
     ],
-    status: 'draft',
+    status: 'published',
   },
   'stats-foundations': {
     track: 'data-analysis',

@@ -264,13 +264,51 @@
   - **浏览器内 Pyodide `pandas 2.3.3` 双端实跑**：**Demos `50/50` 通过**，**判题 `56/56` 通过**（47 `code` + 8 小项目 + 1 结课项目），`starterLeak=0`、`emptyLeak=0`
   - 另注：纯静态 `vite preview` 下控制台仅预期内无后端时 `/api/*` `500` 与 `/favicon.ico` `404`；开发模式 `vite dev` 下无头 Chrome 复现 `domcontentloaded` 挂起与冷启动误超时，改用生产版 `vite preview`（classic Worker）实测稳定在数秒内完成初始化与全部 106 项 Python/Pandas 校验。
 
+## 阶段 4：数据可视化与图表叙事课程 `/course/viz`（已完成，2026-12-31）
+
+- [x] **知识地图与权威来源落盘**：新建 `docs/viz-knowledge-map.md`（经用户回复“继续”确认），对照 **Matplotlib 官方文档与教程（PSF-compatible / Apache-2.0 兼容许可）**、**Claus O. Wilke《Fundamentals of Data Visualization》（CC BY-NC-ND 4.0）** 与 **Seaborn 官方文档与统计图形教程（BSD 3-Clause）** 登记 6 章 19 节、6 个可自动判分的 Matplotlib 章节小项目与 1 个 4 面板仪表盘结课项目。
+- [x] **懒加载图解、校验基建与浏览器 Matplotlib 后端修复**：
+  - 新增 `src/components/diagrams/VizDiagrams.{tsx,css}`（12 张深浅色自适应响应式 SVG 图解，按需懒加载，`dist/assets/VizDiagrams-Btrgqfcu.js` 为 28.56 kB / gzip 8.35 kB，未进入首屏）并接入 `src/components/Markdown.tsx`（`<VizSvg name="..." />`）
+  - 新增 `scripts/verify-viz-course.mjs`（校验 10 段标准模板、图解/术语、Mermaid `caption`+`alt` 与丢花括号、`step-trace`、裸 `$`、`open` 题 `rubric` `{ point, score }`、3 条 `hints`、单选均衡、真实 Matplotlib Demos 与 `_da_judge` 干净命名空间判题防误过）
+  - **修复平台级 Pyodide Web Worker Bug**（`src/engine/pyodideHelper.ts`）：在 `PANDAS_SETUP_CODE` 显式切换 `matplotlib.use("Agg")`（原默认 `WebAgg` 在 Worker 内无 `js.document` 导致全部 `plt.subplots()` 报 `ImportError`），并在 `_da_judge` 结束 `finally` 块清理 `plt.close("all")` 防图窗泄漏
+- [x] **全站术语表扩充**：`content-data/glossary.json` 由 151 条扩充至 **171 条**（新增 20 条可视化核心术语，`firstSeenCourse: "viz"`，20/20 均已在正文通过 `<Term>` 引用）。
+- [x] **全课正文、练习与项目编写（6 章 · 19 节 · 134 题 · 6 小项目 + 1 结课项目，每批 ≤ 3 节）**：
+  - 题型分布：`single 54 · judge 19 · code 31 · fill 18 · multiple 6 · open 6`
+  - 单选分布：`{ A: 12 (22.2%), B: 16 (29.6%), C: 16 (29.6%), D: 10 (18.5%) }`（各章单选均 ≤ 40.0%）
+  - 图解与交互覆盖：12 张 `<VizSvg>`（12/12 渲染无缺失）、17 处 Mermaid 渲染无错（`err=0`）、保留全部 3 个既有交互演示（`<ChartTypeDemo />`、`<FatTailDemo />`、`<CorrelationDemo />`）及 `step-trace` 单步演示
+  - 同步更新 `src/data/curriculumMeta.ts`（`viz.status = 'published'`，3 条学习产出）与 `src/data/courseMeta.ts`（保留 `viz.role = 'core'`，为 `universityRef` 补充 `url`），执行 `node scripts/apply-course-meta.mjs`（仅更新 `viz.json`，73 份未变化）
+  - 全站当前规模（`content-audit.mjs`）：**74 门课程 · 429 章 · 1,378 个知识点 · 6,307 道习题**（注：工作区含其他未提交的 `quant-*` 扩展改动，本次提交未触碰）
+- [x] **独立审校与 QA 发现/修改记录**：
+  1. 补齐 `viz-1`～`viz-6` 初始草稿中的 2 条 `hints` 习题（共调整为严格 3 条分层提示）并均衡 `viz-2` 单选分布。
+  2. `build_ch06_part1.py` 中 `PercentFormatter(1.0, 1)(0.036, 0)` 在未绑定轴对象时抛 `AttributeError` → 改为调用已绑定 `ax2.yaxis.get_major_formatter().format_pct(0.036, 1.0)`。
+  3. `viz-6-e23` 在 NumPy 2.x 下 `bar_ax.get_xlim()[0] == 0.0` 返回 `np.bool_` 导致 `is False` 断言失败 → 已外包 `bool(...)`。
+  4. **浏览器 Pyodide `matplotlib 3.8.4` 真机 QA 重大发现**：① Worker 内 `WebAgg` 后端无 `js.document` 导致全部 38/38 demos 报 `ImportError` → 在 `src/engine/pyodideHelper.ts` 切换为 `Agg` 后端并在判题后关闭图窗；② `viz-5-e11`、`viz-6-e11`、`viz-6-e23` 的 `tests` 缺少显式 `import matplotlib.pyplot as plt`（已补齐），同步移除 `scripts/verify-viz-course.mjs` 预注入命名空间以严格对齐生产 `_da_judge`。
+  5. 外链与卫生扫描：全部 17 条外链严格位于 `matplotlib.org`、`clauswilke.com`、`seaborn.pydata.org` 三个已核对域名内；零占位内容、零 NBSP、零转义反引号残余、零 `boxplot(labels=/tick_labels=)` 跨版本不兼容调用。
+
+### 阶段 4 Viz 验证命令与结果
+
+- `node scripts/verify-viz-course.mjs`（本地干净命名空间 `matplotlib 3.11.2 / pandas 3.0.6`）→ **`EXIT=0`**：6 章 · 19 节 · 134 题 · 7 项目；Python Demos `38/38` 通过；判题参考答案 `38/38` 通过，`starterCode`/空代码误过 `0` 题
+- 跨课程回归：`verify-pandas-course.mjs`（`50/50`、`56/56`）、`verify-sql-course.mjs`（`46/46`、`65/65`）、`verify-excel-course.mjs`（`48/48`、`33/33`）、`verify-python-course.mjs`（`68/68`、`79/79`）全部 **`EXIT=0`**，误过 `0` 题
+- `node scripts/apply-course-meta.mjs --check` → **`EXIT=0`**（74/74 一致）
+- `pnpm run typecheck` → **`EXIT=0`**
+- `pnpm run audit` → **`EXIT=0`**：Stage 1 `23/0`、Stage 2 `13/0`、Phase 1 `31/0`、Phase 2 `64/0`、Phase 3 `90/0`、Phase 4 `92/0`
+- `pnpm run build` → **`EXIT=0`**（14.73s，`VizDiagrams-Btrgqfcu.js` 28.56 kB / gzip 8.35 kB 独立异步 chunk）
+- `pnpm run budget` → **`EXIT=0`**（首屏 JS **`253,727` 字节 / `247.8 KiB < 1,000,000` 字节**）
+- 临时启动 Express（`node server/index.mjs`）实测 `node scripts/test-api.mjs` **`11/11`**、`node scripts/test-user-api.mjs` **`26/26`**（`EXIT=0`）
+- **Playwright 生产版 `vite preview` + 真实 Pyodide（`Python 3.13.2 + matplotlib 3.8.4 + pandas 2.3.3 + numpy 2.2.5`）全量验收（`EXIT=0`）**：
+  - 首页未开 `?drafts=1` 显示 `python`、`excel`、`sql`、`pandas`、`viz`；`/glossary` 渲染 **`171`** 张术语卡；`/course/viz` 渲染结课项目卡与 6 章链接（`links=13`）
+  - 全部 6 章汇总：`vizSvg=12 (miss=0)`、`mermaid=17 (err=0)`、`.diagram-missing=0`
+  - 深色模式抽检 4 章（`viz-1`/`3`/`5`/`6`）：`0` 错误
+  - 手机竖屏 `390×844` 全部 6 章横向溢出检查：**`0/6` 溢出**
+  - **浏览器内 Pyodide `matplotlib 3.8.4` 实跑**：**Demos `38/38` 通过（实时捕获 `37` 张 PNG 图片）**，**判题 `38/38` 通过**（31 `code` + 6 小项目 + 1 结课项目），`starterLeak=0`、`emptyLeak=0`，`0` `pageerror`，`0` 意外 `console.error`
+
 ## 待办阶段
 
-- **阶段 4**：按 `数据分析 (viz → stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`、`sql`、`pandas`；下一门：`viz`）
+- **阶段 4**：按 `数据分析 (stats-foundations → methodology) → AI 应用开发 → 大模型原理 → 选修` 逐门推进，每次只做一门（已完成：`python`、`excel`、`sql`、`pandas`、`viz`；下一门：`stats-foundations`）
 
 ## 待核实项
 
-- 权威课程/文档链接与许可已完成 `python`（3 项）、`excel`（3 项）、`sql`（3 项）与 `pandas`（3 项）核对（其余课程在各自立项前核对）
+- 权威课程/文档链接与许可已完成 `python`（3 项）、`excel`（3 项）、`sql`（3 项）、`pandas`（3 项）与 `viz`（3 项）核对（其余课程在各自立项前核对）
 - 历史未跟踪文件 `.claude/`、`docs/AUDIT_REPORT.md`、`CLAUDE.md`、`content-data/user/`（未改动，留待用户确认是否清理或归档）
 - `excel` 在 `courseMeta.ts` 中为满足 `phase4-guards.mjs` 守卫不变量（`core 26 / track 36 / quick 12`）暂保留 `role: 'quick'`，后续如要调整守卫不变量把 `excel` 升为 `core` 需用户决定
 - 纯静态部署模式下 `/favicon.ico` 404 属既有小瑕疵，可于后续按需补充站标图标
