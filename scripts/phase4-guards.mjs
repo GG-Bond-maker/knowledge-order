@@ -141,8 +141,8 @@ export { CHEAT_SHEETS, CHEAT_CATEGORY_META, CHEAT_CATEGORY_ORDER, findCheatSheet
   const roleCounts = { core: 0, track: 0, quick: 0 };
   for (const id of metaIds) roleCounts[COURSE_META[id].role] += 1;
   check(
-    '角色分布：core 26 / track 36 / quick 12',
-    roleCounts.core === 26 && roleCounts.track === 36 && roleCounts.quick === 12,
+    '角色分布：core 26 / track 46 / quick 2',
+    roleCounts.core === 26 && roleCounts.track === 46 && roleCounts.quick === 2,
     JSON.stringify(roleCounts),
   );
 

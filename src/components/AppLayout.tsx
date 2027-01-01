@@ -136,17 +136,18 @@ export function AppLayout() {
     coding: ['algo'],
     crawling: ['web-crawling'],
     quant: [
-      'financial-statements',
-      'quant-market',
-      'quant-math',
+      'quant-xquant',
       'quant-python',
+      'quant-market',
       'quant-data',
-      'quant-strategy',
       'quant-backtest',
+      'quant-math',
+      'quant-strategy',
       'quant-portfolio',
       'quant-ml',
       'quant-live',
       'quant-project',
+      'financial-statements',
     ],
   };
 

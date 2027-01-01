@@ -420,61 +420,91 @@ export const CURRICULUM_META: Record<CourseId, CurriculumMetaEntry> = {
   'quant-market': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解股票市场基础制度与交易规则（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '理解 A 股股票与 ETF 现货制度差异（ETF 免印花税、T+1/T+0、IOPV 折溢价与整手取整）',
+      '能构建覆盖显性费用、买卖价差、滑点与流动性冲击的交易成本计算器',
+    ],
     status: 'draft',
   },
   'quant-math': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解收益、波动与相关性等金融数学基础（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '理解金融收益率厚尾偏度与夏普比率抽样误差（Lo 2002），能评估策略收益显著性',
+      '掌握多重检验校正（DSR/PBO/BHY）、Newey-West 稳健回归与 ADF/协整检验',
+    ],
     status: 'draft',
   },
   'quant-python': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解 NumPy/pandas 金融向量化编程基础（待合并吸收）'],
+    outcomes: [
+      '掌握金融简单/对数收益率、交易日历对齐、重采样与滚动窗口防前视写法',
+      '能用 NumPy 与 pandas 封装可复用、经数值核对的向量化技术指标函数库',
+    ],
     status: 'draft',
   },
   'quant-data': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解金融行情复权与数据清洗流程（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '能基于 AKShare 与 SQLite/Parquet 搭建可增量更新和自动化质检的本地行情库',
+      '掌握前/后复权精算算法并能识别与清洗幸存者、前视、PIT 与回填四大偏差',
+    ],
     status: 'draft',
   },
   'quant-strategy': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解常见量化因子与策略规则（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '掌握趋势动量、均值回归、波动率突破与协整配对等经典策略的机制与失效边界',
+      '能在宽池横截面上完成因子预处理、IC/Rank IC/IR 体检、分层回测与多因子合成',
+    ],
     status: 'draft',
   },
   'quant-backtest': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解向量化与事件驱动回测差异及绩效指标（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '能手写含成本、T+1 与整手约束的回测引擎，并计算回撤、夏普与归因指标',
+      '能使用样本外与 Walk-Forward 验证过拟合，并完成自写引擎与 backtrader 的逐笔对账',
+    ],
     status: 'draft',
   },
   'quant-portfolio': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解组合波动率分散化与风险控制基础（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '理解均值方差有效前沿与 1/N 悖论，掌握 Ledoit-Wolf 协方差收缩与风险平价配置',
+      '能实现 VaR/CVaR 风险度量、动态回撤控制规则与极端历史场景压力测试',
+    ],
     status: 'draft',
   },
   'quant-ml': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解机器学习在量化预测中的基本范式（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '掌握金融时序三重屏障标签、样本唯一性权重与 Purged & Embargoed K-Fold/CPCV 防泄漏验证',
+      '能用 LightGBM 完成 MDA/SFI 特征重要性归因，并了解 Qlib 标准研究流水线',
+    ],
     status: 'draft',
   },
   'quant-live': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解实盘执行、滑点与风控系统概念（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '能搭建日频盘后 ETF 模拟盘闭环（拉数、信号、虚拟撮合、账本与执行落差日志）',
+      '理解 OMS/EMS 架构、事前硬风控、TWAP/VWAP 拆单、断线容灾与程序化交易合规红线',
+    ],
     status: 'draft',
   },
   'quant-project': {
     track: 'elective',
     level: 'topic',
-    outcomes: ['了解量化研究项目端到端流程（待合并吸收至 quant-xquant）'],
+    outcomes: [
+      '能从经济学假设与实验规格书出发，完成宽池数据、策略组合、样本外与压力测试全流程',
+      '能持续跟踪日频模拟盘并输出结构完整、可完全复现的机构级量化研究报告',
+    ],
     status: 'draft',
   },
   'mining-prep': {

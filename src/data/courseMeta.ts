@@ -30,14 +30,6 @@ export const COURSE_ROLE_META: Record<CourseRole, { label: string; icon: string;
 
 const VALID_ROLES: CourseRole[] = ['core', 'track', 'quick'];
 
-/** 量化速通课共用：学完 quant-xquant 即可跳过 */
-const QUANT_XQUANT: CourseEquivalent[] = [
-  {
-    courseId: 'quant-xquant',
-    reason: '量化入门（10 章 / 43 节 / 438 题）已系统覆盖本课核心内容，完成 quant-xquant 后可跳过本课',
-  },
-];
-
 const CS146S_REF: UniversityRef = { university: 'Stanford University', course: 'CS146S: The Modern Software Developer' };
 
 const MINING_REF: UniversityRef = {
@@ -400,71 +392,56 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
       textbook: 'Advances in Financial Machine Learning (Marcos López de Prado)',
     },
   },
-  'financial-statements': {
-    role: 'track',
-    universityRef: {
-      university: 'University of Pennsylvania (Wharton)',
-      course: 'Introduction to Financial Accounting',
-      textbook: 'Financial Statement Analysis and Security Valuation (Stephen Penman)',
-    },
-  },
-  'quant-market': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
-    universityRef: {
-      university: 'Yale University',
-      course: 'ECON 252: Financial Markets',
-      textbook: 'Investments (Bodie, Kane & Marcus)',
-    },
-  },
-  'quant-math': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
-    universityRef: {
-      university: 'MIT',
-      course: '15.450 Analytics of Finance',
-      textbook: 'Options, Futures, and Other Derivatives (John C. Hull)',
-    },
-  },
   'quant-python': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'CFA Institute',
       course: 'Quantitative Methods (CFA Program)',
       textbook: 'Python for Finance (Yves Hilpisch)',
     },
   },
+  'quant-market': {
+    role: 'track',
+    universityRef: {
+      university: 'Yale University',
+      course: 'ECON 252: Financial Markets',
+      textbook: 'Investments (Bodie, Kane & Marcus)',
+    },
+  },
   'quant-data': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'CFA Institute',
       course: 'Quantitative Methods (CFA Program)',
       textbook: 'Python for Data Analysis (Wes McKinney)',
     },
   },
-  'quant-strategy': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
-    universityRef: {
-      university: 'MIT',
-      course: '15.450 Analytics of Finance',
-      textbook: 'Active Portfolio Management (Grinold & Kahn)',
-    },
-  },
   'quant-backtest': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'MIT',
       course: '15.450 Analytics of Finance',
       textbook: 'Advances in Financial Machine Learning (Marcos López de Prado)',
     },
   },
+  'quant-math': {
+    role: 'track',
+    universityRef: {
+      university: 'MIT',
+      course: '15.450 Analytics of Finance',
+      textbook: 'Options, Futures, and Other Derivatives (John C. Hull)',
+    },
+  },
+  'quant-strategy': {
+    role: 'track',
+    universityRef: {
+      university: 'MIT',
+      course: '15.450 Analytics of Finance',
+      textbook: 'Active Portfolio Management (Grinold & Kahn)',
+    },
+  },
   'quant-portfolio': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'Yale University',
       course: 'ECON 252: Financial Markets',
@@ -472,8 +449,7 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
     },
   },
   'quant-ml': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'MIT',
       course: '15.450 Analytics of Finance',
@@ -481,8 +457,7 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
     },
   },
   'quant-live': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'CFA Institute',
       course: 'CFA Program: Trading and Execution',
@@ -490,12 +465,19 @@ export const COURSE_META: Record<CourseId, CourseMeta> = {
     },
   },
   'quant-project': {
-    role: 'quick',
-    equivalentTo: QUANT_XQUANT,
+    role: 'track',
     universityRef: {
       university: 'MIT',
       course: '15.450 Analytics of Finance',
       textbook: 'Active Portfolio Management (Grinold & Kahn)',
+    },
+  },
+  'financial-statements': {
+    role: 'track',
+    universityRef: {
+      university: 'University of Pennsylvania (Wharton)',
+      course: 'Introduction to Financial Accounting',
+      textbook: 'Financial Statement Analysis and Security Valuation (Stephen Penman)',
     },
   },
 
